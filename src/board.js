@@ -24,7 +24,18 @@ export async function writeAnswer(question, options, signal, paint) {
     rest = lines.pop();
     for (const line of lines) {
       const event = JSON.parse(line);
-      if (event.done && answer.trim()) return answer.trim();
+      if (event.error) throw Error(event.error);
+      if (event.done) {
+        if (
+          !event.steps?.length ||
+          event.steps.some(
+            ({ note, voice }) =>
+              !note?.trim() || !voice?.trim() || repetition(note) || repetition(voice),
+          )
+        )
+          throw Error('The explanation was incomplete or repeated. Please try again.');
+        return event.steps;
+      }
       if (event.text) {
         answer += event.text;
         if (repetition(answer)) {
@@ -35,11 +46,24 @@ export async function writeAnswer(question, options, signal, paint) {
               : 'The teacher repeated a phrase. Please rephrase your question.',
           );
         }
-        paint(answer);
+        paint?.(answer);
       }
     }
   }
   throw Error('The explanation was interrupted. Please try again.');
+}
+
+// Old boards have full paragraphs but no narration. Teach from them once,
+// keeping their original content and saved step numbers intact.
+export async function explainNotes(turn, frames, options, signal) {
+  const steps = [];
+  for (let i = 0; i < frames.length; i += 5) {
+    const notes = frames.slice(i, i + 5).map(({ note }) => note);
+    const spoken = await writeAnswer(turn.q, { ...options, notes }, signal);
+    if (spoken.length !== notes.length) throw Error('Some concepts are missing. Please try again.');
+    steps.push(...spoken.map(({ voice }, j) => ({ note: notes[j], voice })));
+  }
+  return steps;
 }
 
 export function notebook(learner, subject, medium) {
@@ -56,6 +80,36 @@ export function notebook(learner, subject, medium) {
     saveCanvas(canvas) {
       touch();
       current.canvas = canvas;
+    },
+    // A bookmark points to a teacher's topic and step. Further questions append
+    // new turns without replacing the explanation or the learner's bookmark.
+    bookmark(topic, step, model) {
+      if (
+        !Number.isInteger(topic) ||
+        topic < 0 ||
+        topic > this.turns.length ||
+        !Number.isInteger(step) ||
+        step < 0
+      )
+        return;
+      touch();
+      current.canvas ??= { pages: {} };
+      current.canvas.model = model;
+      current.canvas.active = topic;
+      (current.saved ??= {})[topic] = { step, time: current.time };
+    },
+    get bookmarks() {
+      return all
+        .filter(matches)
+        .flatMap((board) =>
+          Object.entries(board.saved || {}).map(([key, { step, time }]) => ({
+            board,
+            topic: Number(key),
+            step,
+            time,
+          })),
+        )
+        .sort((a, b) => b.time - a.time);
     },
     get turns() {
       return current?.turns || [];
@@ -74,9 +128,10 @@ export function notebook(learner, subject, medium) {
       if (i >= 0) all.splice(i, 1);
       if (current === board) current = null;
     },
-    append(q, a, source, parent) {
+    append(q, a, source, parent, steps) {
       touch();
       const turn = source ? { q, a, source } : { q, a };
+      if (steps) turn.steps = steps;
       if (Number.isInteger(parent)) turn.parent = parent;
       current.turns.push(turn);
     },

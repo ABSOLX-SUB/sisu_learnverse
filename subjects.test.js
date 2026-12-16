@@ -210,7 +210,7 @@ import { teachers, levels as difficulties, settings, hint, gradeAnswer } from '.
 test('personalizing is free, learner-specific, and does not bypass access confirmation', () => {
   const p = { name: 'Guest' };
   const subject = subjects[0];
-  assert.equal(selection('setup/' + subject.id, p).subject, subject);
+  assert.deepEqual(selection('setup/' + subject.id, p), { product: 'lesson', subject: null });
   assert.equal(selection('setup/missing', p).subject, null);
   assert.equal(balance(p).credits, 300);
   assert.deepEqual(settings(p), { name: '', teacher: 0, difficulty: 'Beginner' });
@@ -219,6 +219,7 @@ test('personalizing is free, learner-specific, and does not bypass access confir
   assert.equal(selection('lesson/' + subject.id, p).subject, null);
   assert.ok(confirmStart(p, 'lesson', subject, 'spend'));
   const amount = balance(p).credits;
+  assert.deepEqual(selection('setup/' + subject.id, p), { product: 'lesson', subject });
   for (const t of teachers)
     for (const difficulty of difficulties) {
       p.classroom = { name: 'Aya', teacher: t.id, difficulty };

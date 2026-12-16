@@ -17,32 +17,33 @@ function select(key, label, selected) {
 
 // Both steps share an unsaved draft. Changing a teacher or going back never
 // creates a profile, moves a guest balance or starts a lesson.
-export function profileWizard(page, ui, { canMove, taken, save }) {
+export function profileWizard(page, ui, { canMove, taken, save, user, editing }) {
   const source = ui.student();
   const draft = {
-    name: '',
+    name: editing ? source.name : (user?.name?.split(' ')[0] ?? '').slice(0, 19),
     catalog: preferences(source),
-    classroom: canMove ? { ...source.classroom } : {},
+    classroom: (canMove && !user) || editing ? { ...source.classroom } : {},
   };
-  let move = canMove;
+  let move = canMove && !user;
   let dispose;
   function details() {
     dispose?.();
     dispose = null;
     window.scrollTo(0, 0);
     page.innerHTML = `<section class="shelf profilePage">
-      <div class="planTop"><button class="catalogBack" type="button">${ui.icon('left')} Back</button><span>Step 1 of 2 · Profile details</span></div>
+      <div class="planTop"><button class="catalogBack" type="button">${ui.icon('left')} ${editing ? 'Profile' : 'Back'}</button><span>${editing ? 'Profile details' : 'Step 1 of 2 · Profile details'}</span></div>
       <div class="profileLayout">
-        <aside><h2>Learn your way<span>.</span></h2><p>Choose what you study, how you learn and who guides you.</p>
+        <aside><h2>Learn your way<span>.</span></h2><p>${editing ? 'Update your name and the subjects you see when you open your classroom.' : 'Choose what you study, then pick your teacher and how you want to learn.'}</p>
           <img src="assets/classroom.png" alt="" width="1080" height="660"></aside>
         <form class="createLearner">
-          <h1>Create your profile<span>.</span></h1>
+          <h1>${editing ? 'Edit your profile' : 'Create your profile'}<span>.</span></h1>
+          ${user ? `<p class="accountEmail">Signed in as ${ui.safe(user.email)}</p>` : ''}
           <label>Nickname<input name="alias" type="text" required maxlength="19" autocomplete="nickname" placeholder="Choose a nickname" value="${ui.safe(draft.name)}"></label>
           <div class="profilePair">${select('syllabus', 'Syllabus', draft.catalog)}${select('level', 'Level', draft.catalog)}</div>
           ${select('medium', 'Teaching language', draft.catalog)}
           ${canMove ? `<label class="carry"><input type="checkbox" name="migrate" ${move ? 'checked' : ''}>Move my guest credits, boards and progress to this profile</label>` : ''}
-          <p>${ui.storage() ? 'Profiles are saved in this browser. Anyone using it can open them.' : 'Storage is unavailable. Your profile will last until you reload.'}</p>
-          <button class="classAction">Choose your teacher ${ui.icon('right')}</button>
+          <p>${!ui.storage() ? 'Storage is unavailable. Your profile will last until you reload.' : user ? 'Your profile and progress are saved in this browser for this Google account.' : 'This local profile is available to anyone using this browser.'}</p>
+          <button class="classAction">${editing ? 'Save changes' : 'Choose your teacher'} ${ui.icon('right')}</button>
         </form>
       </div></section>`;
     const form = page.querySelector('form');
@@ -62,8 +63,9 @@ export function profileWizard(page, ui, { canMove, taken, save }) {
       move = !!form.elements.migrate?.checked;
       for (const key of ['syllabus', 'level', 'medium'])
         draft.catalog[key] = form.elements[key].value;
+      if (editing) return save(draft, false);
       window.scrollTo(0, 0);
-      dispose = personalize(page, null, ui, {
+      dispose = personalize(page, ui, {
         draft,
         back: details,
         finish() {
@@ -85,7 +87,7 @@ const milestones = [
 ];
 export function learnerProfile(
   page,
-  { learner, profiles, active, stored, icon, safe, paused, switchLearner, back },
+  { learner, profiles, active, user, hasProfile, stored, icon, safe, paused, switchLearner, back },
 ) {
   const { medium, syllabus, level } = preferences(learner);
   const { teacher, difficulty } = settings(learner);
@@ -95,12 +97,14 @@ export function learnerProfile(
   page.innerHTML = `<section class="shelf dashboard">
     <div class="planTop">
       <button class="catalogBack">${icon('left')}Back</button>
-      <label>Switch learner<select id="learner">${profiles.map((p, i) => `<option value="${i}" ${active === i ? 'selected' : ''}>${safe(p.name)}</option>`).join('')}</select></label>
-      <button data-act="create">${icon('plus')} New profile</button>
+      ${user ? `<span class="accountEmail">${safe(user.email)}</span>` : ''}
+      ${profiles.length > 2 && hasProfile ? `<label>Switch learner<select id="learner">${profiles.map((p, i) => (i ? `<option value="${i}" ${active === i ? 'selected' : ''}>${safe(p.name)}</option>` : '')).join('')}</select></label>` : ''}
+      ${profiles.length && hasProfile ? `<button data-act="create">${icon('plus')} New profile</button>` : ''}
+      ${user || hasProfile ? '<button data-act="logout">Sign out</button>' : '<button data-act="account">Log in / Sign up</button>'}
     </div>
     <div class="studentBanner">
       <div>
-        <span>Student profile</span>
+        <span>Student profile</span>${hasProfile ? `<a class="editProfile" href="#edit-profile">Edit profile ${icon('right')}</a>` : ''}
         <h1>${safe(learner.name)}</h1>
         <p>${choices.syllabus[syllabus]} · ${level === 'al' ? 'A/L' : 'O/L'} · ${choices.medium[medium]}</p>
         ${balanceButton(learner)}
@@ -119,7 +123,7 @@ export function learnerProfile(
             <img alt="" src="${t.portrait}" style="background:${t.tint}">
             <div><h3>${t.name}</h3><p>${difficulty} · ${approaches[focus].label} · ${fontSize} pt</p></div>
           </div>
-          <button class="primary" data-act="preferences">Personalize your class ${icon('right')}</button>
+          <button class="primary" data-act="${hasProfile ? 'preferences' : 'account'}">${hasProfile ? 'Personalize your class' : 'Set up your profile'} ${icon('right')}</button>
         </section>
         <section class="labProgress">
           <div class="profileHeading"><h2>Light Lab</h2><strong>${count * 100} XP</strong></div>
@@ -129,9 +133,11 @@ export function learnerProfile(
         </section>
       </aside>
     </div>
-    <div class="profileFoot"><span>${stored ? 'Profiles and rewards are saved in this browser. Anyone using it can switch learners.' : 'Storage is unavailable. Your progress will last until you reload.'}</span>
+    <div class="profileFoot"><span>${!stored ? 'Storage is unavailable. Your progress will last until you reload.' : user ? 'Your profile and progress are saved in this browser. Sign out on shared devices.' : 'Local profiles and progress are available to anyone using this browser.'}</span>
     <button id="profileMotion" data-act="pause">${paused ? 'Enable motion' : 'Reduce motion'}</button></div>
   </section>`;
-  page.querySelector('#learner').onchange = (e) => switchLearner(Number(e.target.value));
+  page
+    .querySelector('#learner')
+    ?.addEventListener('change', (e) => switchLearner(Number(e.target.value)));
   page.querySelector('.catalogBack').onclick = back;
 }

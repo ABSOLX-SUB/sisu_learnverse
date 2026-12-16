@@ -132,8 +132,151 @@ test('My Work exports plain text from both existing boards and sourced questions
   assert.match(result, /ආලෝකය/);
 });
 
-import { ancestry, arrange } from './src/branches.js';
+import { ancestry } from './src/branches.js';
 import { sections } from './src/lessonMap.js';
+import { waterLesson, waterDiagram } from './src/molecule.js';
+import { courses } from './src/subjects.js';
+import { exploration } from './src/explorations.js';
+import { playback } from './src/playback.js';
+
+test('Save remembers the latest step of a guided lesson before the first question', () => {
+  const learner = {};
+  const book = notebook(learner, 'chemistry', 'en');
+  const model = { title: 'Balancing equations', text: '2H₂ + O₂ → 2H₂O' };
+  book.bookmark(0, 1, model);
+  book.bookmark(0, 3, model);
+  const saved = JSON.parse(JSON.stringify(learner));
+  const restored = notebook(saved, 'chemistry', 'en');
+  assert.equal(restored.list.length, 1);
+  assert.equal(restored.bookmarks.length, 1);
+  const { board, topic, step } = restored.bookmarks[0];
+  assert.deepEqual(board.turns, []);
+  assert.deepEqual(board.canvas.model, model);
+  assert.equal(topic, 0);
+  assert.equal(board.canvas.active, topic);
+  assert.equal(step, 3);
+  assert.equal(notebook({}, 'chemistry', 'en').bookmarks.length, 0);
+  assert.equal(notebook(saved, 'chemistry', 'si').bookmarks.length, 0);
+  assert.equal(notebook(saved, 'intl-chemistry', 'en').bookmarks.length, 0);
+});
+
+test('saving a topic leaves earlier work and later answers intact across boards', () => {
+  const learner = {};
+  const book = notebook(learner, 'chemistry', 'en');
+  const pages = { 0: { items: [{ type: 'sticky', text: 'My earlier note' }] } };
+  const model = { title: 'Balancing equations' };
+  book.saveCanvas({ pages });
+  book.bookmark(0, 2, model);
+  book.append('Why?', 'Atoms are conserved.', undefined, 0);
+  book.bookmark(1, 0, model);
+  book.append('What next?', 'Count hydrogen.', undefined, 1);
+  book.open(null);
+  book.bookmark(0, 1, model);
+  const restored = notebook(JSON.parse(JSON.stringify(learner)), 'chemistry', 'en');
+  assert.equal(restored.bookmarks.length, 3);
+  const { board, topic } = restored.bookmarks.find((item) => item.topic === 1);
+  restored.open(board);
+  assert.equal(restored.turns[topic - 1].a, 'Atoms are conserved.');
+  assert.equal(restored.turns[1].a, 'Count hydrogen.');
+  assert.equal(restored.current.saved[0].step, 2);
+  assert.deepEqual(restored.current.canvas.pages, pages);
+  assert.match(boardText(restored.current, 'Chemistry', 'English'), /My earlier note/);
+  restored.delete(board);
+  assert.equal(restored.bookmarks.length, 1);
+  assert.equal(restored.bookmarks[0].step, 1);
+});
+
+const editingControls = /<(?:input|button|textarea|select)\b|contenteditable|draggable="true"/i;
+
+test('the teacher balances oxygen then hydrogen with matching read-only diagrams', () => {
+  for (const si of [false, true]) {
+    const { steps } = waterLesson(si);
+    assert.deepEqual(
+      steps.map((step) => step.equation),
+      ['H₂ + O₂ → H₂O', 'H₂ + O₂ → 2H₂O', '2H₂ + O₂ → 2H₂O', '2H₂ + O₂ → 2H₂O'],
+    );
+    for (const [i, step] of steps.entries()) {
+      const [h, o, w] = step.counts;
+      assert.deepEqual(step.atoms, [
+        [2 * h, 2 * w],
+        [2 * o, w],
+      ]);
+      assert.equal(
+        step.atoms.findIndex(([left, right]) => left !== right),
+        [1, 0, -1, -1][i],
+      );
+      const diagram = waterDiagram(step, si);
+      assert.ok(diagram.includes(step.equation));
+      assert.ok(diagram.includes(step.note));
+      assert.doesNotMatch(diagram, editingControls);
+    }
+  }
+});
+
+test('other subjects show a worked diagram without editable model controls', (t) => {
+  globalThis.document = { createElement: () => ({ style: {} }) };
+  t.after(() => delete globalThis.document);
+  for (const subject of courses.filter((course) => course.source !== 'chemistry')) {
+    for (const si of [false, true]) {
+      const { element } = exploration(subject, si);
+      assert.match(element.innerHTML, /<svg\b/);
+      assert.ok(element.innerHTML.includes(element.snapshot().text));
+      assert.doesNotMatch(element.innerHTML, editingControls, subject.id);
+    }
+  }
+});
+
+test('lesson playback pauses the teacher and ignores narration from a stopped step', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const callbacks = [];
+  const player = {
+    read: (text, si, done) => callbacks.push(done),
+    pause: t.mock.fn(),
+    resume: t.mock.fn(),
+    stop: t.mock.fn(),
+  };
+  const advance = t.mock.fn(() => false);
+  const lesson = playback(player, { voice: () => true, advance, changed: () => {} });
+  lesson.start('Count the atoms.');
+  lesson.stop();
+  lesson.start('Balance oxygen.');
+  callbacks[0]();
+  t.mock.timers.tick(10000);
+  assert.equal(advance.mock.callCount(), 0);
+  lesson.pause();
+  assert.equal(player.pause.mock.callCount(), 1);
+  assert.equal(lesson.state, 'paused');
+  lesson.resume();
+  assert.equal(player.resume.mock.callCount(), 1);
+  assert.equal(lesson.state, 'playing');
+  callbacks[1]();
+  t.mock.timers.tick(1000);
+  assert.equal(advance.mock.callCount(), 1);
+  assert.equal(lesson.state, 'ended');
+});
+
+test('silent and unavailable narration both leave reading time and respect pause and stop', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  for (const enabled of [false, true]) {
+    const player = { stop() {}, read: (text, si, done) => done(true) };
+    const advance = t.mock.fn(() => false);
+    const lesson = playback(player, { voice: () => enabled, advance, changed: () => {} });
+    lesson.start('Count the atoms.');
+    t.mock.timers.tick(1000);
+    assert.equal(advance.mock.callCount(), 0);
+    lesson.pause();
+    t.mock.timers.tick(10000);
+    assert.equal(advance.mock.callCount(), 0);
+    lesson.resume();
+    t.mock.timers.tick(10000);
+    assert.equal(advance.mock.callCount(), 1);
+    lesson.start('Balance oxygen.');
+    lesson.stop();
+    t.mock.timers.tick(10000);
+    assert.equal(advance.mock.callCount(), 1);
+    assert.equal(lesson.state, 'idle');
+  }
+});
 
 test('follow-up context includes its ancestors in order and excludes sibling discussions', () => {
   const book = notebook({}, 'physics', 'en');
@@ -157,38 +300,6 @@ test('legacy questions and invalid parents use the previous question without cre
     { parent: 1.5 },
   ];
   assert.deepEqual(ancestry(turns, turns.length), turns);
-  const nodes = arrange(turns);
-  assert.deepEqual(
-    nodes.slice(1).map((node) => node.parent),
-    [0, 1, 2, 3, 4],
-  );
-  assert.deepEqual(
-    nodes.map((node) => node.depth),
-    [0, 1, 2, 3, 4, 5],
-  );
-  assert.ok(nodes.every((node) => node.y === nodes[0].y));
-});
-
-test('the map separates sibling branches and centres each parent between its outer children', () => {
-  const turns = [0, 0, 1, 2, 1, 5, 2].map((parent) => ({ parent }));
-  const nodes = arrange(turns);
-  assert.equal(nodes.length, turns.length + 1);
-  assert.deepEqual(nodes[0].children, [1, 2]);
-  assert.deepEqual(nodes[1].children, [3, 5]);
-  assert.deepEqual(nodes[2].children, [4, 7]);
-  assert.ok(nodes[3].y < nodes[6].y && nodes[6].y < nodes[4].y && nodes[4].y < nodes[7].y);
-  for (const [i, node] of nodes.entries()) {
-    assert.ok(Number.isFinite(node.x) && Number.isFinite(node.y));
-    if (i) assert.ok(nodes[node.parent].x < node.x);
-    if (node.children.length) {
-      const first = nodes[node.children[0]],
-        last = nodes[node.children.at(-1)];
-      assert.equal(node.y, (first.y + last.y) / 2);
-    }
-  }
-  const root = arrange([]);
-  assert.equal(root.length, 1);
-  assert.deepEqual(root[0].children, []);
 });
 
 test('canvas-only boards survive reload and editing one board leaves the other board intact', () => {

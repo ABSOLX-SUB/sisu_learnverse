@@ -42,12 +42,12 @@ function artwork(id) {
         21,
         [
           [0, '#ffffff'],
-          [0.39, '#f3f9ff'],
-          [0.64, '#d2deed'],
-          [0.86, '#8da3bd'],
-          [1, '#6f7b93'],
+          [0.39, '#e1f4ff'],
+          [0.64, '#9bd3ff'],
+          [0.86, '#5496d6'],
+          [1, '#2c6299'],
         ],
-        '#485e7e',
+        '#174470',
       )}
       ${atom(
         'O',
@@ -81,181 +81,132 @@ function artwork(id) {
   </svg>`;
 }
 
-function molecules(id, index, count) {
-  const scale = [
-    [1.36, 1.04, 1.06],
-    [0.87, 0.69, 0.64],
-    [0.72, 0.54, 0.51],
-    [0.68, 0.54, 0.51],
-    [0.46, 0.36, 0.35],
-    [0.46, 0.36, 0.35],
-  ][count - 1][index];
-  return Array.from({ length: count }, (_, n) => {
-    let x = 77,
-      y = 61;
-    if (count === 2) {
-      x = n ? 108 : 46;
-      y = n ? 88 : 36;
-    } else if (count > 2) {
-      const full = Math.ceil(count / 2);
-      const row = n < full ? 0 : 1;
-      const cols = row ? count - full : full;
-      x = (((n % full) + 0.5) * 154) / cols;
-      y = row ? 91 : 32;
-    }
-    return `<use href="#${id}${index}" transform="translate(${x} ${y}) scale(${scale})"/>`;
-  }).join('');
+const stages = [
+  [1, 1, 1],
+  [1, 1, 2],
+  [2, 1, 2],
+  [2, 1, 2],
+];
+
+export function reaction(step) {
+  const [h, o, w] = stages[step];
+  const coefficient = (n) => (n === 1 ? '' : n);
+  return {
+    counts: [h, o, w],
+    atoms: [
+      [2 * h, 2 * w],
+      [2 * o, w],
+    ],
+    equation: `${coefficient(h)}H₂ + ${coefficient(o)}O₂ → ${coefficient(w)}H₂O`,
+  };
 }
 
-const styles = `
-.waterModel {
-  margin-inline:auto; width:min(526px,100%); container-type:inline-size;
-  color:#222238;font:520 14px/1.45 Inter,Noto,sans-serif;
-  font-variant-numeric:tabular-nums;user-select:none;
+export function waterLesson(si) {
+  const title = si ? 'සමීකරණ තුලනය' : 'Balancing equations';
+  const idea = si
+    ? 'ප්‍රතික්‍රියාවේ දෙපසම එක් එක් වර්ගයේ පරමාණු ගණන සමාන විය යුතුයි.'
+    : 'A reaction rearranges atoms. The number of atoms of each element stays the same.';
+  const question = si
+    ? 'ඔක්සිජන් අණුවකට ජල අණු දෙකක් අවශ්‍ය ඇයි?'
+    : 'Why do we need two water molecules for each oxygen molecule?';
+  const script = si
+    ? [
+        [
+          'පරමාණු ගණන් කරමු',
+          'වම් පස O₂ අණුවේ ඔක්සිජන් පරමාණු දෙකක් ඇත. දකුණු පස ජල අණුවේ ඇත්තේ එකක් පමණයි.',
+          'ඔක්සිජන් පරමාණුවක් අඩුයි',
+        ],
+        [
+          'ඔක්සිජන් තුලනය කරමු',
+          'ජල අණු දෙකක් ගැනීමට H₂O ඉදිරියේ 2 ලියමු. දැන් දෙපසම ඔක්සිජන් පරමාණු දෙක බැගින් ඇත.',
+          'දැන් හයිඩ්‍රජන් බලමු',
+        ],
+        [
+          'හයිඩ්‍රජන් තුලනය කරමු',
+          'ජල අණු දෙකේ හයිඩ්‍රජන් පරමාණු හතරක් ඇත. වම් පස H₂ ඉදිරියේ 2 ලියමු.',
+          'දෙපසම සමානයි!',
+        ],
+        [
+          'සමීකරණය පරීක්ෂා කරමු',
+          'දෙපසම හයිඩ්‍රජන් පරමාණු හතරක් සහ ඔක්සිජන් පරමාණු දෙකක් ඇත. අපි වෙනස් කළේ අණු ගණන පමණයි.',
+          'සමීකරණය තුලිතයි!',
+        ],
+      ]
+    : [
+        [
+          'Count the atoms',
+          'Start by counting each type of atom. Hydrogen already matches, but there are two oxygen atoms on the left and only one on the right.',
+          'One oxygen atom short!',
+        ],
+        [
+          'Balance oxygen',
+          'Put a 2 in front of water. Two water molecules give us two oxygen atoms, but now we have four hydrogen atoms on the right.',
+          'Now check hydrogen!',
+        ],
+        [
+          'Balance hydrogen',
+          'Put a 2 in front of hydrogen on the left. Two pairs of hydrogen atoms give us the four we need to make two water molecules.',
+          'Both sides match!',
+        ],
+        [
+          'Check the equation',
+          'Both sides have four hydrogen atoms and two oxygen atoms. We changed how many molecules take part, without changing the formulas.',
+          'Atoms are conserved!',
+        ],
+      ];
+  const steps = script.map(([label, voice, note], i) => ({ label, voice, note, ...reaction(i) }));
+  return {
+    title,
+    idea,
+    challenge: question,
+    steps,
+  };
 }
-.waterModel .reaction {display:grid;grid-template-columns:1fr 5% 1fr 7% 1fr;align-items:center}
-.waterModel .chemical {display:grid;justify-items:center;min-width:0}
-.waterModel .particle {display:block;width:100%;max-height:130px;overflow:visible}
-.waterModel .operator {width:100%;align-self:start;margin-top:9.4cqw;color:#70678b;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.5;fill:none}
-.waterModel .coefficient {display:flex;align-items:center;gap:clamp(2px,1.4cqw,8px);margin:12px 0 18px}
-.waterModel .formula {font:730 clamp(15px,4.4cqw,23px)/1.2 Inter,sans-serif;letter-spacing:-.035em;white-space:nowrap}
-.waterModel .formula b {color:#6236c9;font-weight:730;margin-right:2px}
-.waterModel button {
-  font:630 14px/1.45 Inter,Noto,sans-serif;
-  padding:0;display:inline-flex;align-items:center;justify-content:center;
-  background:none;border:none;cursor:pointer;transform:none;border-radius:10px;
-  color:#6236c9;position:relative;flex:none;gap:5px;letter-spacing:0;
-}
-.waterModel .coefficient button {
-  width:clamp(22px,6.3cqw,34px);aspect-ratio:1;
-  background:#f5f2ff;border:1px solid #e3ddf9;
-}
-.waterModel button::after {content:'';position:absolute;inset:-5px;}
-.waterModel button:disabled {color:#a7a3b8;background:#f7f7fa;border-color:#eeedf3;cursor:default}
-.waterModel button:hover:enabled {background:#ebe4ff;color:#4b20ac;transform:none}
-.waterModel button:focus-visible {outline:2px solid #6236c9;outline-offset:2px}
-.waterModel button svg,.waterModel .result svg {width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.waterModel .waterMeter {display:flex;align-items:center;gap:4%;border-top:1px solid #eeebf5;padding-top:13px}
-.waterModel .total {display:inline-flex;align-items:center;gap:6px;color:#47435c;white-space:nowrap;font-weight:600}
-.waterModel .total b {font-weight:700;border-radius:50%;width:25px;height:25px;display:grid;place-items:center;background:#e8f1ff;color:#375783;font-size:13px}
-.waterModel .total:nth-child(2) b {background:#ffebe8;color:#b52624}
-.waterModel .total.mismatch {color:#a03811}
-.waterModel .result {display:inline-flex;align-items:center;gap:5px;border-radius:30px;color:#0b7253;background:#e3f7ef;padding:6px 11px;font-weight:660;font-size:13px}
-.waterModel .result.mismatch {background:#fff0de;color:#944007}
-.waterModel .restart {margin-left:auto;color:#675e7a;font-size:13px;padding:8px}
-@container (max-width:430px) {
-  .waterModel .waterMeter {gap:8px;flex-wrap:wrap;padding-top:10px}
-  .waterModel .total,.waterModel .result {font-size:12px;gap:4px}
-  .waterModel .total b {width:20px;height:20px;font-size:11px}
-  .waterModel .restart span {display:none}
-  .waterModel .coefficient {margin-bottom:10px}
-}
-@container (max-width:335px) {
-  .waterModel .coefficient {display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
-  .waterModel .coefficient button {width:30px}
-  .waterModel .formula {grid-area:1/1/2/-1;text-align:center}
-  .waterModel .result {padding:4px 6px}
-}
-`;
 
-const mark = (d) => `<svg aria-hidden="true" viewBox="0 0 20 20"><path d="${d}"/></svg>`;
+const match = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5.5 5.5L20 6.5"/></svg>';
+const highlight =
+  '<svg viewBox="0 0 74 52" preserveAspectRatio="none" aria-hidden="true"><path d="M54 6C25-2 1 10 4 28C7 51 66 54 70 26C73 6 47 1 27 6"/></svg>';
+const pointer =
+  '<svg viewBox="0 0 62 51" aria-hidden="true"><path d="M4 45Q51 48 53 6m-11 9L53 4l6 13"/></svg>';
+const bracket =
+  '<svg viewBox="0 0 170 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 2q0 6 8 6h66q9 0 9 6q0-6 9-6h66q8 0 8-6"/></svg>';
 
-export function waterModel({ si = false } = {}) {
-  const id = `water-${++sequence}-`;
-  const counts = [2, 1, 2];
-  const names = si ? ['හයිඩ්‍රජන්', 'ඔක්සිජන්', 'ජලය'] : ['hydrogen', 'oxygen', 'water'];
-  const model = document.createElement('div');
-  model.className = 'waterModel';
-  model.lang = si ? 'si' : 'en';
-  model.setAttribute('role', 'group');
-  model.setAttribute(
-    'aria-label',
-    si ? 'ජලය සෑදීමේ ප්‍රතික්‍රියාව තුලනය කරන්න' : 'Balance the equation for water',
-  );
-  const minus = si ? 'අඩු කරන්න' : 'Decrease';
-  const plus = si ? 'වැඩි කරන්න' : 'Increase';
-  const reset = si ? 'යළි සකසන්න' : 'Reset';
-  const chemical = (index, formula) => `<div class="chemical">
-    <svg class="particle" viewBox="0 0 154 126" aria-hidden="true"></svg>
-    <div class="coefficient">
-      <button type="button" aria-label="${minus} ${names[index]}">${mark('M4 10h12')}</button>
-      <span class="formula"><b></b>${formula}</span>
-      <button type="button" aria-label="${plus} ${names[index]}">${mark('M4 10h12M10 4v12')}</button>
-    </div>
-  </div>`;
-  model.innerHTML = `<style>${styles}</style>${artwork(id)}
-    <div class="reaction">
-      ${chemical(0, 'H₂')}
-      <svg class="operator" aria-hidden="true" viewBox="0 0 26 26"><path d="M5 13h16M13 5v16"/></svg>
-      ${chemical(1, 'O₂')}
-      <svg class="operator" aria-hidden="true" viewBox="0 0 36 26"><path d="M3 13h29m-8-8 8 8-8 8"/></svg>
+export function waterDiagram(frame, si) {
+  const id = 'water-' + ++sequence + '-';
+  const names = si ? ['හයිඩ්‍රජන්', 'ඔක්සිජන්', 'ජලය'] : ['Hydrogen', 'Oxygen', 'Water'];
+  const chemical = (i, formula) => {
+    const count = frame.counts[i];
+    const positions =
+      count === 1
+        ? [[78, 66, [1.32, 1.06, 1][i]]]
+        : [
+            [49, 39, 0.68],
+            [107, 98, 0.68],
+          ];
+    return `<div class="chemical">
+      <svg class="particle" viewBox="0 0 156 142" aria-hidden="true">${positions.map(([x, y, k]) => `<use href="#${id}${i}" transform="translate(${x} ${y}) scale(${k})"/>`).join('')}</svg>
+      <strong>${count === 1 ? '' : '<b>2</b>'}${formula}</strong></div>`;
+  };
+  const mismatch = frame.atoms.findIndex(([l, r]) => l !== r);
+  const rows = frame.atoms
+    .map(
+      ([l, r], i) => `<tr>
+    <th scope="row"><span class="elementSymbol">${i ? 'O' : 'H'}</span>${names[i]}</th>
+    <td>${l}</td><td><span>${r}${l === r ? match : highlight}</span></td></tr>`,
+    )
+    .join('');
+  return `<div class="waterModel">
+    <div class="reaction" role="img" aria-label="${frame.equation}">${artwork(id)}
+      ${chemical(0, 'H₂')}<span class="operator">+</span>${chemical(1, 'O₂')}
+      <svg aria-hidden="true" class="operator" viewBox="0 0 60 30"><path d="M3 15h53m-13-12 13 12-13 12"/></svg>
       ${chemical(2, 'H₂O')}
+      <div class="reactants">${bracket}${si ? 'ප්‍රතික්‍රියක' : 'Reactants'}</div>
+      <div class="product">${bracket}${si ? 'ඵල' : 'Product'}</div>
     </div>
-    <div class="waterMeter" role="status" aria-atomic="true">
-      <span class="total"><b>H</b><span></span></span>
-      <span class="total"><b>O</b><span></span></span>
-      <span class="result"></span>
-      <button type="button" class="restart" title="${reset}" aria-label="${reset}">${mark('M3 3v5h5M3 8a7 7 0 1 1 1 7')}<span>${reset}</span></button>
-    </div>`;
-  const controls = [...model.querySelectorAll('.chemical')];
-  const totals = model.querySelectorAll('.total');
-  const result = model.querySelector('.result');
-  const paint = () => {
-    const [h, o, w] = counts;
-    controls.forEach((el, i) => {
-      const [down, up] = el.querySelectorAll('button');
-      down.disabled = counts[i] === 1;
-      up.disabled = counts[i] === 6;
-      el.querySelector('b').textContent = counts[i] === 1 ? '' : counts[i];
-      el.querySelector('.particle').innerHTML = molecules(id, i, counts[i]);
-    });
-    [
-      [h * 2, w * 2],
-      [o * 2, w],
-    ].forEach(([left, right], i) => {
-      totals[i].classList.toggle('mismatch', left !== right);
-      totals[i].lastChild.textContent = left + (left === right ? ' = ' : ' ≠ ') + right;
-    });
-    const balanced = h === w && 2 * o === w;
-    result.classList.toggle('mismatch', !balanced);
-    result.innerHTML = balanced
-      ? mark('M3 10l5 5L17 5') + (si ? 'තුලිතයි' : 'Balanced')
-      : si
-        ? 'අතුලිතයි'
-        : 'Unbalanced';
-  };
-  model.snapshot = () => {
-    const [h, o, w] = counts;
-    const equation =
-      (h === 1 ? '' : h) + 'H₂ + ' + (o === 1 ? '' : o) + 'O₂ → ' + (w === 1 ? '' : w) + 'H₂O';
-    return { coefficients: counts.slice(), text: equation + ' · ' + result.textContent };
-  };
-  model.setCounts = (values) => {
-    if (
-      Array.isArray(values) &&
-      values.length === 3 &&
-      values.every((n) => Number.isInteger(n) && n >= 1 && n <= 6)
-    ) {
-      counts.splice(0, 3, ...values);
-      paint();
-    }
-  };
-  function update() {
-    paint();
-    model.dispatchEvent(new CustomEvent('balancechange', { detail: counts.slice() }));
-  }
-  controls.forEach((el, i) =>
-    el.querySelectorAll('button').forEach((b, n) => {
-      b.onclick = () => {
-        counts[i] += n ? 1 : -1;
-        update();
-      };
-    }),
-  );
-  model.querySelector('.restart').onclick = () => {
-    counts.splice(0, 3, 2, 1, 2);
-    update();
-  };
-  paint();
-  return model;
+    <div class="atomCheck" data-difference="${mismatch}">
+      <table><caption>${si ? 'පරමාණු ගණන' : 'Atom count'}</caption>
+      <thead><tr><th>${si ? 'මූලද්‍රව්‍යය' : 'Element'}</th><th>${si ? 'වම' : 'Left'}</th><th>${si ? 'දකුණ' : 'Right'}</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+      <div class="inkFeedback"><span>${frame.note}</span>${mismatch === 1 ? pointer : ''}</div>
+    </div></div>`;
 }

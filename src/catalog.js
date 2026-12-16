@@ -10,6 +10,7 @@ import {
   confirmStart,
 } from './subjects.js';
 import { localized } from './medium.js';
+import { settings, teachers } from './faculty.js';
 
 const paths = {
   lesson: 'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
@@ -53,13 +54,14 @@ function filter(key, label, value) {
 export function catalog(page, product, ui) {
   const { student, icon, persist } = ui;
   const pref = preferences(student());
+  const { teacher, difficulty } = settings(student());
   let category = 'All subjects';
   page.innerHTML = `<section class="shelf">
  <div class="planTop"><a class="catalogBack" href="#products">${icon('left')} Back to experiences</a>${balanceButton(student(), product)}</div>
  <div class="catalogHead">
  <div>
  <h1>Choose your subject<span>.</span></h1>
- ${product === 'lesson' ? '<p class="setupHint">Select a subject to choose your teacher and difficulty.</p>' : ''}</div>
+ ${product === 'lesson' ? `<p class="setupHint">${teachers[teacher].name} · ${difficulty} · <a href="#profile" data-act="profile"><u>Change in Profile</u></a></p>` : ''}</div>
  <div class="formats" role="group" aria-label="Learning experience">
  ${Object.entries(products)
    .map(
@@ -135,14 +137,12 @@ export function catalog(page, product, ui) {
     }
     const button = target.closest('[data-subject]');
     if (!button) return;
-    if (product === 'lesson') location.hash = 'setup/' + button.dataset.subject;
-    else
-      reviewActivity(
-        ui,
-        product,
-        pref,
-        courses.find((s) => s.id === button.dataset.subject),
-      );
+    reviewActivity(
+      ui,
+      product,
+      pref,
+      courses.find((s) => s.id === button.dataset.subject),
+    );
   };
 }
 export function reviewActivity(ui, product, pref, subject, purchase = false) {

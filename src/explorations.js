@@ -9,13 +9,13 @@ const models = {
       'Turning light',
       'Why does a tiny adjustment to a mirror change the view so much?',
       'The incoming ray stays fixed. The reflected ray turns twice as far as the mirror.',
-      'Can you turn the reflected ray by 30°?',
+      'How far must the mirror turn for the reflected ray to turn 30°?',
     ],
     si: [
       'ආලෝක පරාවර්තනය',
       'දර්පණය ටිකක් හැරවූ විට පෙනෙන දේ මෙතරම් වෙනස් වන්නේ ඇයි?',
       'පතන කිරණය ස්ථිර නම් පරාවර්තිත කිරණය දර්පණය හැරෙන කෝණය මෙන් දෙගුණයක් හැරේ.',
-      'පරාවර්තිත කිරණය 30° කින් හරවන්න.',
+      'පරාවර්තිත කිරණය 30° කින් හැරවීමට දර්පණය කොපමණ කෝණයකින් හැරවිය යුතුද?',
     ],
     formula: (x) => '2 × ' + x + '°',
     tint: '#f2edff',
@@ -27,13 +27,13 @@ const models = {
       'The fountain curve',
       'Where does the water in a fountain reach its highest point?',
       'The curve is y = 9 − (x − 3)². The closer x gets to 3, the less you subtract from 9.',
-      'Find the peak. Then find two positions where the water is 5 m high.',
+      'Why does the water reach a height of 5 m at two different positions?',
     ],
     si: [
       'වතුර මලේ වක්‍රය',
       'වතුර මලක ජලය ඉහළම ස්ථානයට ළඟා වන්නේ කොතැනදී ද?',
       'y = 9 − (x − 3)². x අගය 3 ට ළං වන විට 9 න් අඩු කරන අගය කුඩා වේ.',
-      'ඉහළම තැන සොයන්න. උස 5 m වන ස්ථාන දෙකත් සොයන්න.',
+      'වෙනස් ස්ථාන දෙකකදී ජලයේ උස 5 m වන්නේ ඇයි?',
     ],
     formula: (x) => '9 − (' + x + ' − 3)²',
     tint: '#e5f4ff',
@@ -45,13 +45,13 @@ const models = {
       'Reading a pulse',
       'Can you estimate a runner’s heart rate in just 15 seconds?',
       'Four 15-second intervals fit into one minute. At a steady pace, each has the same beat count.',
-      'Set the pulse to 84 bpm. How many beats did you count in 15 seconds?',
+      'At 84 beats per minute, how many beats would you count in 15 seconds?',
     ],
     si: [
       'නාඩි වේගය',
       'තත්පර 15 කින් ධාවකයෙකුගේ නාඩි වේගය තක්සේරු කළ හැකිද?',
       'මිනිත්තුවකට තත්පර 15 කොටස් හතරකි. වේගය නියත නම් එක් එක් කොටසේ ස්පන්දන ගණන සමානයි.',
-      'වේගය 84 bpm කරන්න. තත්පර 15 කදී ස්පන්දන කීයක් තිබේද?',
+      'මිනිත්තුවකට ස්පන්දන 84 ක් නම් තත්පර 15 කදී ස්පන්දන කීයක් තිබේද?',
     ],
     formula: (x) => x + ' × 4',
     tint: '#ffedf3',
@@ -63,7 +63,7 @@ const models = {
       'Harvesting sunshine',
       'How much energy can our school roof collect in five sunny hours?',
       'Each panel supplies 200 W. Five hours of steady sunshine give 1,000 Wh per panel before losses.',
-      'Power a 4,000 Wh school day. How many panels would you need?',
+      'How many panels would supply 4,000 Wh in five sunny hours?',
     ],
     si: [
       'සූර්ය ශක්තිය',
@@ -81,13 +81,13 @@ const models = {
       'Gears in motion',
       'How can a small gear slow down a much larger one?',
       'A 12-tooth gear turns 120 times a minute. Both gears pass 1,440 teeth a minute at their contact point.',
-      'Adjust the driven gear to get 40 rpm. What happens if you halve its tooth count?',
+      'How many teeth would the driven gear need to slow down to 40 rpm?',
     ],
     si: [
       'දැති රෝද',
       'කුඩා දැති රෝදයක් විශාල රෝදයක් සෙමින් කරකවන්නේ කෙසේද?',
       'දැති 12 ක රෝදය මිනිත්තුවකට වට 120 ක් කැරකේ. ස්පර්ශ ලක්ෂ්‍යය හරහා මිනිත්තුවකට දැති 1,440 ක් යයි.',
-      'වේගය 40 rpm කරන්න. දැති ගණන අඩක් කළොත් කුමක් සිදුවේ ද?',
+      'වේගය 40 rpm දක්වා අඩු කිරීමට දෙවන රෝදයට දැති කීයක් අවශ්‍යද?',
     ],
     formula: (x) => '120 × 12 ÷ ' + x,
     tint: '#e9f6f5',
@@ -99,15 +99,15 @@ const models = {
       'A pixel’s palette',
       'How does adding one bit change the colours a pixel can show?',
       'Each bit has two states. Adding one more bit doubles the combinations you can store.',
-      'Make a palette of exactly 64 colours. Now add one bit.',
+      'How many bits let a pixel show 64 colours? What would one extra bit do?',
     ],
     si: [
       'පික්සලයක වර්ණ',
       'බිටුවක් එකතු කළ විට පික්සලයක පෙන්විය හැකි වර්ණ ගණන වෙනස් වන්නේ කෙසේද?',
       'බිටුවකට අවස්ථා දෙකකි. අමතර බිටුවක් සමඟ ගබඩා කළ හැකි සංයෝජන ගණන දෙගුණ වේ.',
-      'වර්ණ 64 ක් පෙන්වන්න. දැන් තව බිටුවක් එක් කරන්න.',
+      'වර්ණ 64 ක් පෙන්වීමට බිටු කීයක් අවශ්‍යද? තව බිටුවක් එක් කළොත් කුමක් සිදු වේද?',
     ],
-    formula: (x, y) => '2' + '⁰¹²³⁴⁵⁶⁷⁸'[x] + ' = ' + y,
+    formula: (x) => '2' + '⁰¹²³⁴⁵⁶⁷⁸'[x],
     tint: '#f0ebff',
   },
   agriculture: {
@@ -117,13 +117,13 @@ const models = {
       'Watering the garden',
       'How long should a garden timer run to deliver the right amount of water?',
       'A steady flow of 2 litres per minute adds the same amount each minute. Volume equals flow × time.',
-      'Deliver 24 litres. How much water would you save by stopping two minutes earlier?',
+      'How long would it take to deliver 24 litres at the same flow rate?',
     ],
     si: [
       'වගාවට ජලය',
       'අවශ්‍ය ජල ප්‍රමාණය ලබා දීමට කොපමණ වේලාවක් ගත වේද?',
       'නියත ප්‍රවාහයකින් මිනිත්තුවකට ලීටර් 2 ක් ලැබේ. ජල පරිමාව = ප්‍රවාහ වේගය × කාලය.',
-      'ලීටර් 24 ක් ලබා දෙන්න. මිනිත්තු දෙකකට පෙර නැවැත්වූවොත් ඉතිරි වන ජල පරිමාව කීයද?',
+      'එම ප්‍රවාහ වේගයෙන් ජලය ලීටර් 24 ක් ලබා දීමට කොපමණ කාලයක් ගත වේද?',
     ],
     formula: (x) => '2 L/min × ' + x + ' min',
     tint: '#e6f8ec',
@@ -135,13 +135,13 @@ const models = {
       'The ride to school',
       'How far can you cycle in the half hour before school?',
       'Distance equals speed × time. Half an hour at a steady speed takes you half as far as a full hour.',
-      'School is 9 km away. Find the speed that gets you there in 30 minutes.',
+      'If school is 9 km away, what speed gets you there in 30 minutes?',
     ],
     si: [
       'පාසලට පාපැදියෙන්',
       'පැය භාගයක් තුළ පාපැදියෙන් කොපමණ දුරක් යා හැකිද?',
       'දුර = වේගය × කාලය. එකම වේගයෙන් පැය භාගයකදී යා හැක්කේ පැයකදී යන දුරින් අඩකි.',
-      'පාසලට දුර 9 km. මිනිත්තු 30 කින් එතැනට යාමට අවශ්‍ය වේගය සොයන්න.',
+      'පාසලට දුර 9 km නම් මිනිත්තු 30 කින් එතැනට යාමට අවශ්‍ය වේගය කීයද?',
     ],
     formula: (x) => x + ' km/h × 0.5 h',
     tint: '#e1f5ff',
@@ -153,13 +153,13 @@ const models = {
       'Design a classroom',
       'What happens to floor space when we move one wall?',
       'Each square is 1 m². A room 6 m long gains 6 m² of floor for every extra metre of width.',
-      'Build a classroom with exactly 48 m² of floor space.',
+      'How wide must a 6 m long classroom be to have 48 m² of floor space?',
     ],
     si: [
       'පන්ති කාමර සැලැස්ම',
       'එක් බිත්තියක් වෙනස් කළ විට බිමේ වර්ගඵලයට කුමක් සිදු වේද?',
       'සෑම කොටුවක්ම 1 m² කි. දිග 6 m නම් පළල මීටරයකින් වැඩි කරන විට වර්ගඵලය 6 m² කින් වැඩි වේ.',
-      'බිමේ වර්ගඵලය 48 m² වන පන්ති කාමරයක් සාදන්න.',
+      'දිග 6 m හා බිමේ වර්ගඵලය 48 m² වන පන්ති කාමරයක පළල කීයද?',
     ],
     formula: (x) => '6 m × ' + x + ' m',
     tint: '#e9f4ff',
@@ -379,14 +379,11 @@ const format = (value) => Number(value.toFixed(2)).toLocaleString('en-US');
 export function exploration(subject, si = false) {
   const model = models[subject.source];
   if (!model) return null;
-  const { draw, formula, initial, tint } = model;
+  const { draw, formula, initial: x, tint } = model;
   const [title, question, idea, challenge] = si ? model.si : model.en;
   const lab =
     subject.source === 'physics'
       ? {
-          min: 0,
-          max: 20,
-          goal: 30,
           control: si ? 'දර්පණයේ හැරීම' : 'Mirror turn',
           unit: '°',
           output: si ? 'කිරණයේ හැරීම' : 'Ray deflection',
@@ -396,66 +393,29 @@ export function exploration(subject, si = false) {
       : localized(subject, si ? 'si' : 'en').lab;
   const id = 'explore' + ++instance;
   const element = document.createElement('div');
+  element.className = 'workedExample';
   element.style.cssText =
-    'width:526px;max-width:100%;font-family:Inter,Noto,sans-serif;color:#222238;line-height:1.4;user-select:none;';
+    'width:100%;font-family:Inter,Noto,sans-serif;color:#222238;line-height:1.4';
   element.lang = si ? 'si' : 'en';
   const quantity = (value, unit) =>
     format(value) + (!unit || unit === '°' || unit === 'ක්' ? '' : ' ') + (unit || '');
-  element.innerHTML = `<style>
-    #${id}-range {
-      display:block; appearance:none; box-sizing:border-box;
-      cursor:ew-resize; touch-action:none; width:calc(100% - 10px);
-      height:44px; margin:-4px 5px 0; padding:0; border:0;
-      background:linear-gradient(to right,#6236c9 var(--fill),#e8e3f4 var(--fill)) center / 100% 6px no-repeat;
-    }
-    #${id}-range::-webkit-slider-thumb {
-      appearance:none; width:21px; height:21px; border-radius:50%; background:white;
-      border:5px solid #6236c9; box-shadow:0 2px 5px #5f397237;
-    }
-    #${id}-range::-moz-range-thumb {
-      width:11px; height:11px; border-radius:50%; background:white;
-      border:5px solid #6236c9; box-shadow:0 2px 5px #5f397237;
-    }
-    #${id}-range:focus-visible {outline:2px solid #6236c9;outline-offset:2px}
-    @media(forced-colors:active){#${id}-range{appearance:auto}}
-   </style>
-   <svg viewBox="0 0 526 182" style="display:block;width:100%;height:auto;border-radius:16px;background:linear-gradient(120deg,${tint},${tint}99)" aria-hidden="true"></svg>
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:11px 5px 0;font-size:14px;font-weight:620">
-    <label for="${id}-range" style="font:inherit;margin:0;">${lab.control}</label>
-    <span style="color:#6236c9;font-variant-numeric:tabular-nums"></span>
-   </div>
-   <input id="${id}-range" type="range" min="${lab.min ?? 1}" max="${lab.max}" step="${lab.step ?? 1}" value="${initial}"/>`;
-  const svg = element.querySelector('svg');
-  const slider = element.querySelector('input');
-  const meter = element.querySelector('span');
-
-  function update() {
-    const x = slider.valueAsNumber;
-    const y = lab.value(x);
-    const hit = lab.goal === y;
-    const unit = x === 1 && !si ? { bits: 'bit', panels: 'panel' }[lab.unit] || lab.unit : lab.unit;
-    const value = quantity(x, unit),
-      result = quantity(y, lab.measure);
-    const feedback = hit
-      ? si
-        ? 'ඉලක්කය හරි'
-        : 'Target reached'
-      : (si ? 'ඉලක්කය ' : 'Target ') + quantity(lab.goal, lab.measure);
-    element.snapshot = () => ({
-      value: String(x),
-      text: lab.control + ' ' + value + ' → ' + lab.output + ' ' + result,
-    });
-    meter.textContent = value;
-    slider.style.setProperty('--fill', (100 * (x - slider.min)) / (slider.max - slider.min) + '%');
-    slider.setAttribute('aria-valuetext', `${value}, ${lab.output} ${result}, ${feedback}`);
-    svg.innerHTML = `<text x="21" y="38" font-size="14" font-weight="610" fill="#524b68">${lab.output}</text>
-     <text x="19" y="80" font-family="Jakarta,Inter,Noto,sans-serif" font-weight="780" font-size="${result.length > 10 ? 27 : 31}" fill="#29233c">${result}</text>
-     <text x="22" y="108" font-size="15" font-weight="560" fill="#514963">${formula(x, y)}</text>
-     ${strip(18, 129, 153, 32, hit ? '#c4f3d9' : '#ffffffd6', 16)}
-     ${label(94, 150, feedback, 13, hit ? '#136143' : '#504675')}
-     ${draw(x, y, id)}`;
-  }
-  slider.addEventListener('input', update);
-  update();
+  const y = lab.value(x);
+  const value = quantity(x, lab.unit);
+  const result = quantity(y, lab.measure);
+  const text = `${lab.control} ${value} → ${lab.output} ${result}`;
+  element.snapshot = () => ({ value: String(x), text });
+  element.innerHTML = `
+    <svg role="img" aria-label="${text}" viewBox="0 0 526 182"
+      style="display:block;width:100%;height:auto;border-radius:16px;background:linear-gradient(120deg,${tint},${tint}99)">
+      <text x="21" y="36" font-size="15" font-weight="560" fill="#524b68">${lab.control}</text>
+      <text x="20" y="65" font-size="23" font-weight="680" fill="#29233c">${value}</text>
+      ${line('M21 86H170', '#28234322', 1)}
+      <text x="21" y="113" font-size="15" font-weight="560" fill="#524b68">${lab.output}</text>
+      <text x="19" y="150" font-size="29" font-weight="760" fill="#29233c">${result}</text>
+      ${draw(x, y, id)}
+    </svg>
+    <div style="margin-top:16px;text-align:center;font-weight:550;font-size:var(--board-font,18px);font-variant-numeric:tabular-nums">
+      ${formula(x)} = <strong style="color:#6236c9">${result}</strong>
+    </div>`;
   return { title, question, idea, challenge, element };
 }

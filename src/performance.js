@@ -16,7 +16,13 @@ export function speechTrack(marks) {
     for (let j = i; j < end; j++) {
       const id = marks[j][1],
         at = ms + (j - i) * length;
-      const target = at + Math.min(19, length * 0.23) - (id === 21 ? 36 : 24);
+      // Leave the short closure before a P, B or M visible even on a small
+      // face. The lookup below needs strictly ordered cues at high speeds.
+      const lead = id === 21 ? 36 : 24;
+      const target = Math.max(
+        at + Math.min(19, length * 0.23) - lead,
+        (track.at(-1)?.at ?? -Infinity) + 1,
+      );
       track.push({ at: target, id, duration: length });
     }
     i = end;
@@ -25,6 +31,43 @@ export function speechTrack(marks) {
   if (last?.id) track.push({ at: last.at + last.duration, id: 0, duration: 120 });
   return track;
 }
+
+// Device voices expose word boundaries, but no timed mouth shapes. Estimate
+// within each word and re-anchor to the device's UTF-16 index as it speaks.
+export function browserSpeechTrack(text, rate = 1) {
+  const marks = [],
+    offsets = [];
+  let ms = 0;
+  function cue(id, duration) {
+    marks.push([ms, id]);
+    ms += duration / rate;
+  }
+  for (const { 0: sound, index } of text.matchAll(/ph|sh|ch|th|oo|ee|ea|[.,!?;:\s…]+|./giu)) {
+    offsets[index] = ms;
+    const c = sound.toLowerCase();
+    if (/[.!?…\n]/.test(c)) cue(0, 320);
+    else if (/[,;:]/.test(c)) cue(0, 175);
+    else if (/\s/.test(c)) ms += 30 / rate;
+    else if (/^[mbpමබපභඵ]$/.test(c)) cue(21, 82);
+    else if (/^[fvවෆ]$|^ph$/.test(c)) cue(18, 78);
+    else if (/^(sh|ch)$|[ශෂචජ]/.test(c)) cue(16, 95);
+    else if (c === 'th') cue(17, 72);
+    else if (/^[wuඋඌුූ]$|^oo$/.test(c)) cue(7, 103);
+    else if (/[oඔඕොෝ]/.test(c)) cue(8, 114);
+    else if (/[eiඉඊිීඑඒෙේ]/.test(c)) cue(6, 100);
+    else if (/[aඅආාඇඈැෑ]/.test(c)) cue(2, 115);
+    else if (/[lලළ]/.test(c)) cue(14, 68);
+    else if (/[szස]/.test(c)) cue(15, 78);
+    else if (/[tdnතටදඩනණ]/.test(c)) cue(19, 68);
+    else if (/[\p{L}\p{N}]/u.test(c)) cue(20, 76);
+    // Sinhala consonants have an inherent short vowel unless a following
+    // vowel sign or virama supplies or suppresses it.
+    if (/[ක-ෆ]/.test(c) && !/[්ා-ෟ]/.test(text[index + 1])) cue(1, 70);
+  }
+  cue(0, 95);
+  return { track: speechTrack(marks), offsets };
+}
+
 export function articulation(track, ms) {
   let lo = 0,
     hi = track.length;
@@ -37,7 +80,8 @@ export function articulation(track, ms) {
     next = track[lo];
   const a = shapes[prev?.id ?? 0],
     b = shapes[next?.id ?? 0];
-  const span = next && prev ? Math.min(prev.id === 21 ? 45 : 89, (next.at - prev.at) * 0.84) : 1;
+  const shortBlend = !prev?.id || !next?.id || prev.id === 21;
+  const span = next && prev ? Math.min(shortBlend ? 40 : 72, (next.at - prev.at) * 0.65) : 1;
   const t = next && prev ? ease(1 - (next.at - ms) / span) : 0;
   return a.map((x, i) => x + (b[i] - x) * t);
 }

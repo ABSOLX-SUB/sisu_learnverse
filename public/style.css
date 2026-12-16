@@ -2921,7 +2921,6 @@ dialog:has(.walletDialog) {
   color: #60596e;
 }
 .sample,
-#speak,
 .boardBottom button,
 .askTeacher button {
   font-weight: 640;
@@ -2932,7 +2931,6 @@ dialog:has(.walletDialog) {
   font-size: 0.89em;
 }
 .sample[aria-pressed='true'],
-#speak[aria-pressed='true'],
 .askTeacher .sendAnswer,
 .askTeacher button[aria-pressed='true'],
 .classAction {
@@ -3381,91 +3379,6 @@ body.inLesson {
 .boardBar #newBoard .icon {
   width: 18px;
 }
-.boardBar #speak {
-  font-size: inherit;
-}
-.writing {
-  overflow: auto;
-  overscroll-behavior: contain;
-  min-height: 0;
-  flex: auto;
-  padding: 1.5vh clamp(16px, 2vw, 36px) 0;
-  overflow-anchor: none;
-  scrollbar-width: thin;
-  scrollbar-color: #c9c2d8 transparent;
-}
-.startBoard {
-  display: grid;
-  place-items: center;
-  min-height: 90%;
-  text-align: center;
-  letter-spacing: -0.02em;
-}
-.startBoard h1 {
-  font:
-    730 clamp(26px, 2.8vw, 54px) / 1.2 Jakarta,
-    Noto,
-    sans-serif;
-  color: #543482;
-  overflow-wrap: anywhere;
-  max-width: 80%;
-  padding: 5px 0 18px;
-}
-.startBoard h1:after {
-  content: '';
-  display: block;
-  margin: 9px auto 0;
-  height: 4px;
-  width: 42%;
-  border-radius: 100%;
-  background: #b29bd7;
-  transform: rotate(-1.7deg);
-}
-.writing:lang(si) h1 {
-  font:
-    650 clamp(25px, 2.9vw, 47px) / 1.6 Noto,
-    sans-serif;
-}
-.notes {
-  padding-bottom: 3vh;
-  overflow-wrap: anywhere;
-}
-.notes section + section {
-  border-top: 1px solid #dfdcea;
-  padding-top: 25px;
-  margin-top: 32px;
-}
-.notes h2 {
-  font:
-    730 clamp(21px, 1.6vw, 32px) / 1.35 Jakarta,
-    Noto,
-    sans-serif;
-  color: #552787;
-  margin: 0 0 0.6em;
-  letter-spacing: -0.018em;
-  text-wrap: wrap;
-}
-.writing:lang(si) h2 {
-  font:
-    650 clamp(20px, 1.65vw, 32px) / 1.6 Noto,
-    sans-serif;
-}
-.notes section > div {
-  white-space: pre-wrap;
-  font:
-    420 clamp(17px, 1.14vw, 22px) / 1.65 Inter,
-    Noto,
-    sans-serif;
-  letter-spacing: -0.012em;
-  color: #242134;
-}
-.notes strong {
-  color: #443173;
-}
-.notes .working {
-  color: #746987;
-  font-size: 16px;
-}
 .desk {
   margin: clamp(10px, 1.6dvh, 22px) 0 0;
 }
@@ -3540,7 +3453,7 @@ body.inLesson {
   border-bottom: 1px solid #dedbea;
   gap: 15px;
 }
-.notebook [data-board] {
+.notebook :is([data-board], [data-bookmark]) {
   grid-template-columns: minmax(0, 1fr);
   text-align: left;
   flex: 1;
@@ -3617,22 +3530,9 @@ body.inLesson {
     gap: 4px;
     padding: 10px;
   }
-  .boardBar #newBoard,
-  .boardBar #speak {
+  .boardBar #newBoard {
     gap: 3px;
     padding: 7px;
-  }
-  .boardBar #speak .icon {
-    display: none;
-  }
-  .writing {
-    padding: 12px 18px 0;
-  }
-  .boardSurface:has(.companion:not([hidden])) .startBoard {
-    padding-block: min(15vh, 120px);
-  }
-  .startBoard h1 {
-    max-width: 100%;
   }
   .studio .askTeacher {
     border-radius: 16px;
@@ -3648,9 +3548,6 @@ body.inLesson {
   .boardFoot label {
     gap: 3px;
   }
-  .notes section > div {
-    font-size: 16px;
-  }
   .studio .askTeacher textarea {
     padding-left: 8px;
   }
@@ -3662,9 +3559,6 @@ body.inLesson {
   .boardBar a {
     font-size: 11px;
     gap: 2px;
-  }
-  .boardBar #speak {
-    font-size: 11px;
   }
   .studio .askTeacher textarea {
     font-size: 15px;
@@ -3756,22 +3650,6 @@ body.inLesson {
   border-radius: 50%;
   background: #e3d8fc;
 }
-/* The float affects line boxes only across the height of the portrait. */
-.notes[data-dock]::before {
-  content: '';
-  float: left;
-  width: min(45%, var(--wrap-width));
-  height: var(--wrap-bottom);
-  shape-outside: inset(var(--wrap-top) 0 0);
-}
-.notes[data-dock='right']::before {
-  float: right;
-}
-
-.writing:lang(si) :is(h1, h2, .notes section > div) {
-  letter-spacing: normal;
-  line-height: 1.75;
-}
 @media (max-width: 750px) {
   #showTeacher {
     padding: 3px;
@@ -3789,6 +3667,196 @@ body.inLesson {
 @media (max-width: 480px) {
   .boardBar {
     flex-wrap: wrap;
+  }
+}
+
+/* Account entry and the persistent profile shortcut */
+header .profile.hasLearner {
+  gap: 12px;
+  padding: 5px 5px 5px 20px;
+  font-size: min(1em, 17px);
+  font-weight: 620;
+}
+.profile.hasLearner i {
+  display: grid;
+  order: 1;
+  place-items: center;
+  width: 2.35em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #eee7ff;
+  color: #52218e;
+  font-weight: 750;
+}
+.inLesson header .profile.hasLearner {
+  padding: 0;
+}
+.inLesson header .profile.hasLearner i {
+  width: 100%;
+  background: transparent;
+  color: white;
+}
+.dashboard .planTop .catalogBack {
+  margin-right: auto;
+}
+.accountEmail {
+  overflow-wrap: anywhere;
+  color: var(--secondary);
+  font-size: 0.9em;
+}
+.editProfile {
+  margin-left: 14px;
+  gap: 4px;
+  color: var(--violet);
+  font-size: 0.86em;
+  font-weight: 650;
+}
+.editProfile:hover,
+.setupHint a:hover {
+  color: #331655;
+  text-decoration: underline;
+}
+.setupHint a {
+  color: var(--violet);
+  text-underline-offset: 3px;
+}
+dialog:has(.signIn) {
+  width: min(454px, 93vw);
+  background: white;
+  box-shadow: 0 20px 80px #1c0b3b29;
+}
+#inside:has(.signIn) {
+  padding: 0;
+}
+#inside:has(.signIn) .close {
+  background: #fffc;
+  border: 0;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  color: #453651;
+}
+.welcomeArt {
+  position: relative;
+  overflow: hidden;
+  height: clamp(110px, 19dvh, 164px);
+  background: linear-gradient(110deg, #f2ebff, #e5dbff 48%, #ffebde);
+  display: flex;
+  justify-content: center;
+  align-items: end;
+}
+.welcomeArt img {
+  width: 29%;
+  height: 83%;
+  object-fit: contain;
+  object-position: bottom;
+  transform: translateX(8%) rotate(-6deg) translateY(4%);
+}
+.welcomeArt img:nth-child(2) {
+  z-index: 1;
+  height: 95%;
+  width: 33%;
+  margin-inline: -6%;
+  transform: none;
+}
+.welcomeArt img:nth-child(3) {
+  transform: translateX(-8%) rotate(6deg) translateY(4%);
+}
+.welcomeArt svg {
+  position: absolute;
+  width: 100%;
+  height: 83%;
+  bottom: 0;
+}
+.signInBody {
+  text-align: center;
+  color: #241d35;
+  padding: clamp(20px, 4vw, 32px) clamp(18px, 5vw, 38px);
+}
+.signIn h2 {
+  font-size: clamp(26px, 6vw, 33px);
+  margin: 0;
+}
+.signIn h2 span,
+.addLocal {
+  color: var(--violet);
+}
+#inside .signInBody > p {
+  color: #615b70;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 10px auto 24px;
+  max-width: 36ch;
+}
+.signInOptions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  font-size: 15px;
+}
+.signInOptions small {
+  color: #6c667b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.signInOptions .primary,
+.signInOptions select {
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 48px;
+  padding: 12px 16px;
+}
+.signInOptions select {
+  border-color: #dcd6e7;
+  background: white;
+  border-radius: 13px;
+}
+.googlePreview {
+  cursor: default;
+  color: #53505c;
+  font-weight: 540;
+  gap: 12px;
+  border: 1px solid #dddce3;
+  border-radius: 100px;
+  height: 46px;
+  transform: none !important;
+}
+.localDivider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #746c84;
+  font-weight: 550;
+  font-size: 13px;
+  margin: 10px 0 6px;
+}
+.localDivider::before,
+.localDivider::after {
+  content: '';
+  height: 1px;
+  background: #e9e5f0;
+  flex: 1;
+}
+.addLocal {
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 36px;
+}
+@media (max-width: 550px) {
+  header .profile.hasLearner {
+    gap: 8px;
+    padding-left: 14px;
+    min-height: 40px;
+  }
+  .dashboard .planTop .accountEmail {
+    order: 3;
+    width: 100%;
+  }
+  .dashboard .editProfile {
+    margin-left: 8px;
+  }
+  .dashboard .editProfile .icon {
+    display: none;
   }
 }
 
@@ -3971,15 +4039,6 @@ body.inLesson {
   background: #ffffffd9;
   border-bottom: 1px solid #ebe8f1;
   padding-block: clamp(10px, 1.6vh, 17px);
-}
-.notes section > div,
-.notes h2,
-.writing:lang(si) h2 {
-  font-size: var(--board-font);
-}
-.notes section + section {
-  padding-top: 20px;
-  margin-top: 24px;
 }
 .companionArea {
   bottom: clamp(30px, 5dvh, 64px);
@@ -4217,13 +4276,6 @@ body.inLesson {
 }
 .studyChip button .icon {
   width: 16px;
-}
-.noteSource {
-  display: block;
-  font-size: 12px;
-  font-weight: 550;
-  color: #655a76;
-  margin: 0 0 10px;
 }
 #downloadNotes {
   font-weight: 570;
@@ -4630,6 +4682,7 @@ body.inLesson {
     grid-template-columns: minmax(0, 1fr);
   }
   .profileSections aside {
+    order: -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .courseRow {
@@ -4647,7 +4700,10 @@ body.inLesson {
     grid-column: 1/-1;
   }
   .profileSections aside {
-    grid-template-columns: minmax(0, 1fr);
+    display: contents;
+  }
+  .profileSections .classSummary {
+    order: -1;
   }
   .studentBanner {
     padding: 24px;
@@ -4751,6 +4807,7 @@ body.inLesson {
   width: clamp(90px, 6vw, 116px);
 }
 .inLesson .boardCrumb {
+  min-width: 0;
   gap: 12px;
   line-height: 1.2;
   font-size: 14px;
@@ -4761,114 +4818,24 @@ body.inLesson {
   font-weight: 700;
 }
 .inLesson .boardCrumb a {
+  min-width: 0;
   padding: 0 0 0 20px;
   border-left: 1px solid #e2dfeb;
   min-height: 24px;
 }
 .inLesson .boardCrumb > span {
+  flex: none;
   font-size: 13px;
 }
 .inLesson .boardTools {
   font-size: 14px;
 }
 .inLesson .right {
+  flex: none;
   gap: 14px;
 }
-.inLesson .studyModes {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  background: #f2f1f7;
-  border-radius: 13px;
-  padding: 4px;
-}
-.inLesson .studyModes button {
-  gap: 7px;
-  height: 35px;
-  border-radius: 10px;
-  padding: 0 12px;
-  font-size: 14px;
-  font-weight: 550;
-  color: #606076;
-}
-.inLesson .studyModes [aria-pressed='true'] {
-  background: white;
-  box-shadow: 0 1px 5px #1d153324;
-  color: #6535be;
-  font-weight: 660;
-}
-.inLesson .studyModes button:hover,
 .studio button:hover {
   transform: none;
-}
-.inLesson .studyModes button:hover {
-  color: #6730c1;
-}
-.inLesson .studio {
-  --teacher: clamp(98px, 9vw, 145px);
-  --accent: #6134c0;
-  --shadow: 0 3px 12px #2f24510b, 0 1px 3px #2f24510b;
-  position: fixed;
-  inset: var(--catalogTop) 0 0;
-  height: auto;
-  padding: 0;
-  min-height: 0;
-  display: block;
-}
-.studio .whiteboard {
-  border: 0;
-  border-radius: 0;
-  width: 100%;
-  height: 100%;
-  background: #f9f9fc;
-}
-.canvasPort {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 1px 1px, #d9d9e5 0.95px, transparent 1.18px) 0 0/22px 22px,
-    #fafafd;
-  touch-action: none;
-  user-select: none;
-  outline-offset: -4px;
-}
-.canvasWorld {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform-origin: 0 0;
-}
-.canvasPort[data-mode='hand'] {
-  cursor: grab;
-}
-.canvasPort.grabbing {
-  cursor: grabbing;
-}
-.canvasPort:is(
-    [data-mode='pen'],
-    [data-mode='connect'],
-    [data-mode='sticky'],
-    [data-mode='eraser']
-  ) {
-  cursor: crosshair;
-}
-.canvasPort[data-mode='text'] {
-  cursor: text;
-}
-.canvasPort:not([data-mode='pointer']) .mapContent {
-  pointer-events: none;
-}
-.canvasWorld .mapContent {
-  position: absolute;
-  width: 1230px;
-  height: 520px;
-  left: 0;
-  top: 0;
-  color: #242134;
 }
 .studio .floating {
   position: absolute;
@@ -4898,8 +4865,7 @@ body.inLesson {
   background: #f3efff;
   color: var(--accent);
 }
-.studio .floating button:disabled,
-.stepControls button:disabled {
+.studio .floating button:disabled {
   opacity: 0.35;
   cursor: default;
 }
@@ -4912,17 +4878,6 @@ body.inLesson {
   right: var(--pad);
   z-index: 8;
   gap: 4px;
-}
-.studio .boardBar #speak {
-  background: #f1ebff;
-  color: #5627ab;
-  border-radius: 11px;
-  font-size: 14px;
-  padding: 0 14px;
-}
-.studio .boardBar #speak[aria-pressed='true'] {
-  color: #fff;
-  background: var(--accent);
 }
 .studio .boardBar #showTeacher {
   padding: 0;
@@ -5016,95 +4971,6 @@ body.inLesson {
 .topicList .icon {
   color: var(--accent);
 }
-.studio .artTools {
-  top: 45%;
-  left: var(--pad);
-  transform: translateY(-50%);
-  flex-direction: column;
-  gap: 5px;
-  padding: 7px;
-  border-radius: 17px;
-}
-.studio .artTools button {
-  min-width: 40px;
-  height: 40px;
-}
-.studio .artTools .icon {
-  width: 21px;
-  height: 21px;
-}
-.studio .artTools button[aria-pressed='true']:not(:disabled) {
-  background: var(--accent);
-  color: white;
-}
-.studio .artTools [data-tool='pointer'] path {
-  fill: currentColor;
-}
-.studio .artTools hr {
-  border: none;
-  border-bottom: 1px solid #eceaf1;
-  width: 85%;
-  margin: 3px 0;
-}
-.studio .inkChoices {
-  left: calc(100% + 10px);
-  top: 43%;
-  padding: 6px;
-}
-.studio .inkChoices button {
-  min-width: 33px;
-  height: 33px;
-  border-radius: 50%;
-  background: var(--color) !important;
-  border: 3px solid #fff;
-}
-.studio .inkChoices button[aria-pressed='true'] {
-  box-shadow: 0 0 0 1.6px #7545df;
-}
-.studio .viewTools {
-  right: var(--pad);
-  bottom: 34px;
-  padding: 4px;
-  gap: 0;
-}
-.studio .viewTools button {
-  height: 34px;
-  min-width: 34px;
-}
-.studio .viewTools [data-zoom='reset'] {
-  min-width: 52px;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-.studio [data-zoom='fit'] {
-  border-left: 1px solid #ebebf2;
-  border-radius: 0 9px 9px 0;
-  margin-left: 3px;
-  padding: 0 6px 0 10px;
-}
-.studio .canvasHint {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 130px;
-  font-size: 13px;
-  color: white;
-  background: #28253a;
-  padding: 10px 17px;
-  border-radius: 24px;
-  text-align: center;
-  pointer-events: none;
-}
-.studio .desk {
-  width: min(57%, 820px);
-  position: absolute;
-  left: 50%;
-  bottom: 5px;
-  transform: translateX(-50%);
-  margin: 0;
-  z-index: 6;
-}
 .studio .askTeacher {
   border-radius: 22px;
   min-height: 68px;
@@ -5146,13 +5012,6 @@ body.inLesson {
   min-height: 31px;
   color: #6d6a80;
 }
-.studio .companionArea {
-  z-index: 4;
-  inset: 70px var(--pad) 26px;
-}
-.studio .companion {
-  height: calc(var(--teacher) * 1.18 + 34px);
-}
 .studio .teacherStage::before {
   background: linear-gradient(170deg, #efe9ff, #d9c8fd);
 }
@@ -5166,476 +5025,12 @@ body.inLesson {
   color: var(--accent);
   background: #f0eafc;
 }
-.studio .boardSurface:has(.companion[style*='--x: 100%']:not([hidden])) .viewTools {
-  left: var(--pad);
-  right: auto;
-}
-.mapTitle {
-  position: absolute;
-  top: 0;
-  width: 630px;
-  left: 300px;
-  height: 105px;
-  display: grid;
-  place-items: center;
-  font:
-    710 61px/1 Caveat,
-    Noto,
-    sans-serif;
-  letter-spacing: -1.6px;
-  text-align: center;
-  color: #262239;
-  transform: rotate(-1.3deg);
-}
-.mapTitle span {
-  position: relative;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.mapTitle.long {
-  font-size: 39px;
-  line-height: 1.09;
-  letter-spacing: -0.3px;
-}
-.inkLine {
-  position: absolute;
-  width: 90%;
-  height: 15px;
-  bottom: -11px;
-  left: 4%;
-  z-index: -1;
-}
-.inkRays {
-  position: absolute;
-  right: -48px;
-  width: 44px;
-  top: -10px;
-}
-.mapTitle.long .inkRays {
-  display: none;
-}
-.ideaLines {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: #393449;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-  position: absolute;
-}
-.ideaPaper,
-.tryPaper {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  width: 248px;
-  min-height: 228px;
-  padding: 27px 23px 21px;
-  background: linear-gradient(172deg, #fff1a3, #ffe78b);
-  border-radius: 3px;
-  box-shadow:
-    1px 3px 3px #462d2414,
-    1px 10px 14px -6px #482e2426;
-  top: 143px;
-  left: 10px;
-  transform: rotate(-5deg);
-}
-.tryPaper {
-  left: auto;
-  right: 6px;
-  top: 97px;
-  background: linear-gradient(175deg, #c1f5df, #a6efd6);
-  transform: rotate(4deg);
-}
-.tape {
-  position: absolute;
-  width: 92px;
-  height: 28px;
-  left: 32%;
-  top: -11px;
-  background: #f0deb7bd;
-  transform: rotate(4deg);
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    98% 18%,
-    100% 33%,
-    98% 48%,
-    100% 66%,
-    98% 80%,
-    100% 100%,
-    0 100%,
-    2% 83%,
-    0 69%,
-    2% 50%,
-    0 30%,
-    2% 17%
-  );
-}
-.tryPaper .tape {
-  transform: rotate(-8deg);
-  background: #d9ddcec9;
-}
-.mapContent :is(.ideaPaper, .tryPaper) h2 {
-  font:
-    700 34px/1.05 Caveat,
-    Noto,
-    sans-serif;
-  margin-bottom: 12px;
-  letter-spacing: -0.6px;
-}
-.mapContent :is(.ideaPaper, .tryPaper) p {
-  font:
-    510 calc(var(--board-font) * 0.98) / 1.44 Inter,
-    Noto,
-    sans-serif;
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
-  user-select: text;
-}
-.ideaPaper svg {
-  width: 61px;
-  color: #eab63a;
-  align-self: flex-end;
-  margin-top: auto;
-  padding-top: 7px;
-}
-.tryAsk {
-  margin-top: 20px;
-  font-size: 15px;
-  font-weight: 680;
-  color: #175f50;
-  align-self: flex-start;
-  gap: 5px;
-}
-.tryAsk:hover,
-.stepControls .viewFull:hover {
-  text-decoration: underline;
-}
-.lessonTile {
-  position: absolute;
-  left: 323px;
-  top: 134px;
-  width: 584px;
-  min-height: 340px;
-  padding: 20px 28px 26px;
-  background: white;
-  border: 1px solid #e4e1ee;
-  border-radius: 25px;
-  box-shadow:
-    0 2px 3px #29174905,
-    0 12px 36px -11px #35255b24;
-}
-.tileBar,
-.tileBar b,
-.tileBar button,
-.stepControls {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.tileBar {
-  justify-content: space-between;
-  margin-bottom: 13px;
-}
-.tileBar b {
-  font:
-    740 19px/1.4 Jakarta,
-    Noto,
-    sans-serif;
-  letter-spacing: -0.45px;
-}
-.tileBar b .icon {
-  color: var(--accent);
-  width: 22px;
-}
-.tileBar button {
-  font-size: 14px;
-  font-weight: 610;
-  color: var(--accent);
-  border-radius: 10px;
-  background: #f4efff;
-  padding: 9px 12px;
-}
-.tileBar button:hover {
-  background: #ebe1fc;
-}
-.stepText {
-  height: 194px;
-  overflow: auto;
-  user-select: text;
-  touch-action: pan-y;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.58;
-  font-size: var(--board-font);
-  font-weight: 430;
-  padding: 4px 6px 6px 0;
-  scrollbar-width: thin;
-}
-.stepText strong {
-  color: #55278f;
-}
-.stepControls {
-  border-top: 1px solid #e8e6f1;
-  margin-top: 12px;
-  padding-top: 14px;
-  font-size: 14px;
-}
-.stepControls [data-step] {
-  border-radius: 9px;
-  width: 36px;
-  height: 36px;
-  background: #f4f3f9;
-}
-.stepControls .viewFull {
-  margin-left: auto;
-  color: var(--accent);
-}
-.mapContent:lang(si) .mapTitle {
-  font:
-    700 32px/1.5 Noto,
-    sans-serif;
-  letter-spacing: 0;
-}
-.mapContent:lang(si) .mapTitle.long {
-  font-size: 21px;
-}
-.mapContent:lang(si) :is(.ideaPaper, .tryPaper) h2 {
-  font:
-    680 21px Noto,
-    sans-serif;
-}
-.mapContent:lang(si) :is(.ideaPaper, .tryPaper) p {
-  font-size: 16px;
-  line-height: 1.6;
-}
-.annotations > svg {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 1px;
-  overflow: visible;
-  pointer-events: none;
-}
-.annotations > svg > path {
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-  pointer-events: stroke;
-}
-.written {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  width: 216px;
-  padding: 6px 12px 13px;
-  box-shadow: 0 5px 14px #36252926;
-  border-radius: 4px;
-}
-.written.text {
-  width: 225px;
-  box-shadow: none;
-}
-.written > div {
-  display: flex;
-  justify-content: space-between;
-  cursor: move;
-}
-.written button {
-  height: 31px;
-  width: 31px;
-  color: #292437;
-  font-size: 14px;
-}
-.written .moveNote {
-  cursor: move;
-  font-size: 20px;
-}
-.written textarea {
-  color: inherit;
-  padding: 0;
-  margin: 0;
-  background: none;
-  border: 0;
-  resize: none;
-  min-height: 120px;
-  outline: none;
-  touch-action: pan-y;
-  font:
-    620 24px/1.22 Caveat,
-    Noto,
-    sans-serif;
-}
-.written.text textarea {
-  font:
-    600 var(--board-font) / 1.45 Inter,
-    Noto,
-    sans-serif;
-  min-height: 70px;
-}
-.written.text:not(:focus-within, :hover) button {
-  opacity: 0.25;
-}
-.written:focus-within {
-  outline: 2px solid var(--accent);
-}
-.canvasPort[data-mode='eraser'] .written > * {
-  pointer-events: none;
-}
-.canvasPort[data-mode='eraser'] [data-item]:hover {
-  filter: opacity(0.5);
-}
-
-.studio:not([data-view='board']) :is(.artTools, .canvasHint),
-.studio:not([data-view='board'], [data-view='map']) :is(.canvasPort, .viewTools),
-.studio:not([data-view='notes']) .writing,
-.studio:not([data-view='recall']) .recallSheet {
-  display: none;
-}
-.studio .writing,
-.studio .recallSheet {
-  position: absolute;
-  top: 82px;
-  bottom: 122px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(940px, 82%);
-  padding: 0 14px 24px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scroll-padding-top: 10px;
-}
-.studio .startBoard,
-.studio .notes section,
-.recallSheet section {
-  display: block;
-  min-height: auto !important;
-  padding: clamp(20px, 2.1vw, 34px) !important;
-  text-align: left;
-  letter-spacing: -0.005em;
-  background: white;
-  border: 1px solid #ebe9f2;
-  border-radius: 20px;
-  box-shadow: 0 4px 15px #39245a04;
-  overflow-wrap: anywhere;
-}
-.studio .startBoard p,
-.studio .comparison > div:first-child {
-  font-size: var(--board-font);
-  line-height: 1.7;
-  font-weight: 420;
-  white-space: pre-wrap;
-}
-.studio .writing h2,
-.recallSheet h2 {
-  font:
-    720 clamp(19px, 1.5vw, 25px) / 1.4 Jakarta,
-    Noto,
-    sans-serif;
-  letter-spacing: -0.02em;
-  margin: 0 0 15px;
-  color: #28223c;
-}
-.studio .writing button {
-  color: var(--accent);
-  margin-top: 16px;
-  font-size: 14px;
-  font-weight: 630;
-}
-.studio .notes section {
-  margin-top: 14px;
-}
-.studio .notes section button:disabled {
-  display: none;
-}
-.studio .notes[data-dock]::before {
-  display: none;
-}
-.recallSheet {
-  font-size: 15px;
-}
-.recallTop,
-.recallActions,
-.recallMeta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.recallTop {
-  margin: 0 auto 15px;
-  justify-content: center;
-  color: #554975;
-}
-.recallTop button {
-  width: 38px;
-  height: 38px;
-  border: 1px solid #e3deec;
-  background: white;
-  border-radius: 50%;
-}
-.recallSheet button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.recallMeta {
-  color: var(--accent);
-  font-weight: 650;
-  margin-bottom: 16px;
-}
-.recallMeta span {
-  margin-left: auto;
-  color: #177760;
-}
-.recallSheet textarea {
-  width: 100%;
-  resize: vertical;
-  line-height: 1.55;
-  border-radius: 12px;
-  border: 1px solid #e1deed;
-  background: #fbfaff;
-  color: inherit;
-  padding: 14px;
-  font-size: 16px;
-}
-.recallActions {
-  margin-top: 14px;
-  flex-wrap: wrap;
-}
-.recallActions button {
-  font-weight: 600;
-  border-radius: 12px;
-  padding: 12px 17px;
-  background: #eee9fa;
-  color: var(--accent);
-}
-.recallActions :is(.reveal, .got) {
-  background: var(--accent);
-  color: white;
-}
-.comparison {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid #e1deed;
-}
 @media (max-width: 1200px) {
   .inLesson header {
     gap: 14px;
   }
-  .inLesson .studyModes button {
-    font-size: 13px;
-    padding: 0 12px;
-  }
   .inLesson .boardTools .balanceButton {
     font-size: 12px;
-  }
-  .inLesson .boardCrumb span {
-    display: none;
   }
   .inLesson .right,
   .inLesson .boardTools {
@@ -5645,211 +5040,10 @@ body.inLesson {
     padding: 0 8px;
   }
 }
-@media (max-width: 1020px) {
-  .inLesson .boardTools .past span {
-    display: none;
-  }
-  .inLesson .boardCrumb b {
-    max-width: 115px;
-  }
-  .inLesson .boardTools .balanceButton {
-    max-width: 116px;
-    line-height: 1.15;
-  }
-  .inLesson .studyModes button {
-    padding: 0 9px;
-  }
-  .inLesson .studyModes .icon {
-    display: none;
-  }
-}
-@media (max-height: 700px) and (min-width: 840px) {
-  .studio .artTools {
-    gap: 0;
-    padding: 4px;
-    top: 43%;
-  }
-  .studio .artTools button {
-    height: 34px;
-    min-width: 35px;
-  }
-  .studio .companionArea {
-    bottom: 12px;
-  }
-  .studio .companion {
-    height: 130px;
-  }
-}
 @media (max-width: 839px) {
   .inLesson header {
     gap: 12px;
   }
-  .inLesson .boardTools .balanceButton {
-    display: none;
-  }
-  .inLesson .studyModes {
-    position: static;
-    transform: none;
-    margin-left: auto;
-  }
-  .inLesson .right {
-    margin-left: 4px;
-  }
-  .inLesson .studio {
-    --teacher: 65px;
-  }
-  .inLesson .studio .companion {
-    width: 87px;
-    height: 105px;
-  }
-  .studio .companionArea {
-    bottom: 140px;
-    left: 4px;
-    right: 4px;
-  }
-  .studio .petActions {
-    padding: 0 2px;
-  }
-  .studio .petActions button {
-    width: 27px;
-    height: 28px;
-  }
-  .studio .sceneNav,
-  .studio .boardBar {
-    top: 10px;
-    gap: 0;
-    padding: 3px;
-    border-radius: 13px;
-  }
-  .studio .sceneNav {
-    left: 10px;
-  }
-  .studio .boardBar {
-    right: 10px;
-  }
-  .studio .sceneNav button,
-  .studio .boardBar button {
-    height: 36px;
-    min-width: 34px;
-    font-size: 13px;
-  }
-  #sceneMenu {
-    padding: 0 5px;
-    gap: 4px;
-  }
-  #sceneMenu span {
-    max-width: 25vw;
-  }
-  .studio .boardBar #speak {
-    font-size: 13px;
-    padding: 0 11px;
-  }
-  .studio .boardBar #speak .icon {
-    display: none;
-  }
-  .studio .artTools {
-    transform: translateX(-50%);
-    left: 50%;
-    top: auto;
-    bottom: 93px;
-    flex-direction: row;
-    gap: 1px;
-    padding: 4px;
-    border-radius: 14px;
-  }
-  .studio .artTools button {
-    min-width: min(10vw, 42px);
-    height: 39px;
-  }
-  .studio .artTools hr {
-    width: 1px;
-    border: 0;
-    background: #eceaf2;
-    height: 22px;
-    margin: 0 1px;
-  }
-  .studio .artTools .inkChoices {
-    top: auto;
-    bottom: calc(100% + 8px);
-    left: 20px;
-  }
-  .studio .viewTools {
-    bottom: 147px;
-    right: 12px;
-    padding: 2px;
-  }
-  .studio .viewTools button {
-    font-size: 12px;
-    min-width: 30px;
-    height: 31px;
-  }
-  .studio .viewTools [data-zoom='reset'] {
-    min-width: 39px;
-  }
-  .studio .desk {
-    width: calc(100% - 24px);
-    bottom: 0;
-  }
-  .studio .askTeacher {
-    min-height: 54px;
-    padding: 6px;
-    gap: 2px;
-    border-radius: 19px;
-  }
-  .studio .askTeacher button {
-    width: 39px;
-    height: 39px;
-  }
-  .studio .boardFoot {
-    min-height: 31px;
-    font-size: 11px;
-    padding: 4px;
-  }
-  .studio .canvasHint {
-    bottom: 194px;
-    width: max-content;
-    max-width: 90vw;
-  }
-  .studio .writing,
-  .studio .recallSheet {
-    top: 65px;
-    bottom: 100px;
-    width: 100%;
-  }
-  .studio:not([data-view='board'], [data-view='map']) .companionArea {
-    bottom: 92px;
-  }
-  .studio:not([data-view='board']) .writing,
-  .studio:not([data-view='board']) .recallSheet {
-    padding-bottom: 135px;
-  }
-}
-.stacked .mapContent {
-  width: 584px;
-}
-.stacked .mapTitle {
-  left: 0;
-  width: 584px;
-  font-size: 52px;
-}
-.stacked .mapTitle.long {
-  font-size: 36px;
-}
-.stacked .ideaLines {
-  display: none;
-}
-.stacked .lessonTile {
-  top: 121px;
-  left: 0;
-}
-.stacked .ideaPaper,
-.stacked .tryPaper {
-  top: 508px;
-  transform: rotate(-2deg);
-  width: 271px;
-}
-.stacked .tryPaper {
-  transform: rotate(2deg);
 }
 @media (max-width: 650px) {
   .inLesson header {
@@ -5859,28 +5053,12 @@ body.inLesson {
   .inLesson header .logo img {
     width: 65px;
   }
-  .inLesson .studyModes {
-    gap: 0;
-    padding: 3px;
-  }
-  .inLesson .studyModes button {
-    padding: 0 7px;
-    font-size: 12px;
-    height: 32px;
-  }
   .inLesson .boardCrumb a {
     padding: 0 0 0 5px;
     gap: 4px;
     font-size: 12px;
   }
-  .inLesson .boardCrumb b {
-    max-width: 17vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   .inLesson .right {
-    margin-left: 0;
     gap: 4px;
   }
   .inLesson .boardTools .past {
@@ -5894,440 +5072,1074 @@ body.inLesson {
   }
 }
 @media (max-width: 465px) {
-  .inLesson .studyModes button {
-    font-size: 0;
-    width: 34px;
-    padding: 0;
-    gap: 0;
-  }
-  .inLesson .studyModes .icon {
-    display: block;
-    width: 17px;
-    height: 17px;
-  }
-  .inLesson .studyModes span {
-    position: absolute;
-    clip-path: inset(100%);
-    font-size: 12px;
-  }
-  .inLesson .boardCrumb b {
-    max-width: 20vw;
-  }
-  #sceneMenu .icon:first-child {
-    display: none;
-  }
-  .studio .floating #showTeacher {
-    width: 30px;
-  }
-  .studio .boardBar #speak {
-    padding: 0 7px;
-  }
-}
-@media (max-width: 365px) {
-  .inLesson header .logo img {
-    width: 49px;
-  }
-  .inLesson header {
-    gap: 5px;
-  }
-  .inLesson .studyModes button {
-    width: 30px;
-  }
-  .inLesson .boardCrumb b {
-    max-width: 16vw;
-  }
-  #sceneMenu span {
-    max-width: 18vw;
-  }
-}
-
-.branchEdge {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: visible;
-  pointer-events: none;
-  fill: none;
-  stroke-width: 2.8;
-}
-.canvasWorld .branchNode {
-  position: absolute;
-  display: block;
-  width: 288px;
-  height: 146px;
-  border-radius: 18px;
-  background: #fff;
-  border: 1px solid #e2dfee;
-  box-shadow: 0 5px 16px #28203f0d;
-  text-align: left;
-  padding: 16px 20px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.canvasWorld .branchNode[aria-current='true'],
-.branchNode:hover {
-  box-shadow:
-    0 0 0 2px var(--branch),
-    0 9px 18px #26243910;
-}
-.branchNode span {
-  font:
-    650 13px/1.5 Inter,
-    Noto,
-    sans-serif;
-  color: var(--branch);
-}
-.branchNode b,
-.branchNode small {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.branchNode b {
-  font:
-    740 17px/1.3 Jakarta,
-    Noto,
-    sans-serif;
-  margin: 7px 0;
-}
-.branchNode small {
-  font-size: 13px;
-  color: #636176;
-  line-height: 1.44;
-}
-.branchNode .icon {
-  position: absolute;
-  top: 17px;
-  right: 17px;
-  color: var(--branch);
-}
-@media (min-width: 840px) and (max-height: 799px) {
-  .studio .artTools {
-    gap: 1px;
-    padding: 4px;
-    top: 44%;
-  }
-  .studio .artTools button {
-    height: 36px;
-  }
-  .studio .companion {
-    height: 131px;
-  }
-  .studio .companionArea {
-    bottom: 12px;
-  }
-}
-@media (min-width: 840px) and (max-height: 662px) {
-  .studio .artTools {
-    max-height: calc(100dvh - 280px);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    left: 6px;
-    top: 43%;
-  }
-  .studio .artTools hr {
-    display: none;
-  }
-  .studio .companionArea {
-    bottom: 7px;
-  }
-}
-@media (max-width: 700px) {
-  .inLesson .studyModes button {
-    font-size: 0;
-    width: 34px;
-    padding: 0;
-    gap: 0;
-  }
-  .inLesson .studyModes .icon {
-    display: block;
-    width: 17px;
-    height: 17px;
-  }
-  .inLesson .studyModes span {
-    position: absolute;
-    clip-path: inset(100%);
-    font-size: 12px;
-  }
-}
-@media (max-width: 465px) {
   .inLesson header .logo img {
     width: 53px;
   }
-  .inLesson .studyModes button {
-    width: 31px;
-  }
-  .inLesson .boardCrumb b {
-    max-width: 17vw;
-  }
-}
-@media (max-width: 370px) {
-  .inLesson header .logo {
-    display: none;
-  }
-  .inLesson .boardCrumb a {
-    padding: 0;
-    border: 0;
-  }
-  .inLesson .boardCrumb b {
-    max-width: 21vw;
-  }
 }
 
-.mapContent:has(.mapTitle.long) .ideaLines path:first-child {
-  transform: translateX(-78px);
-}
-.tileBar .pinResult {
-  margin-left: auto;
-  color: #5f5c72;
-  background: transparent;
-}
-.tileBar .pinResult:hover {
-  color: var(--accent);
-}
-.written.resultPin {
-  border-radius: 10px;
-  background: #e9e2ff;
-  color: #382270;
-  gap: 5px;
-  min-height: 144px;
-}
-.written.resultPin strong {
-  font:
-    650 15px/1.4 Inter,
-    Noto,
-    sans-serif;
-  text-align: center;
-}
-.resultPin footer {
-  margin-top: auto;
-  display: flex;
-  gap: 6px;
-}
-.written.resultPin footer button {
-  width: auto;
-  flex: 1;
-  font-size: 13px;
-  font-weight: 650;
-  border-radius: 6px;
-  background: #ffffffba;
-  color: #462484;
-}
-.written.resultPin footer button:hover {
-  background: white;
-}
-.studio .stepText.brief {
-  padding-top: 45px;
-  text-align: center;
-  font-size: calc(var(--board-font) * 1.14);
-  text-wrap: balance;
-}
-.studio .stepControls [hidden] {
-  display: none;
-}
-
-.studio .companionArea {
-  pointer-events: none;
-}
-.studio .companion {
-  pointer-events: auto;
-}
 .inLesson .boardCrumb b {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.mapContent:lang(si) .tileBar b {
+
+/* Guided classroom */
+.inLesson .studio {
+  --teacher: clamp(104px, min(10.5vw, 16vh), 158px);
+  --accent: #5e31bb;
+  --shadow: 0 3px 12px #2f245109, 0 1px 3px #2f245109;
+  --edge-gap: clamp(12px, 1.45vw, 24px);
+  position: fixed;
+  inset: var(--catalogTop) 0 0;
+  height: auto;
+  min-height: 0;
+  padding: clamp(12px, 2.2vh, 28px) var(--pad) 0;
+  gap: clamp(12px, 1.9vh, 22px);
+  background: #f5f5fa;
+  display: flex;
+  align-items: center;
+  color: #23213b;
+}
+.studio .whiteboard {
+  position: relative;
+  width: 100%;
+  border-radius: 21px;
+  border: 1px solid #dedeea;
+  box-shadow: 0 3px 12px #30235106;
+  background: white;
+}
+.studio .boardSurface {
+  background-color: #fdfdff;
+  background-image:
+    linear-gradient(#e9e9f380 1px, transparent 1px),
+    linear-gradient(90deg, #e9e9f380 1px, transparent 1px);
+  background-size: clamp(22px, 1.7vw, 32px) clamp(22px, 1.7vw, 32px);
+  background-position: center;
+  overflow: hidden;
+  container: sheet / size;
+}
+.studio .sceneNav,
+.studio .boardBar {
+  top: var(--edge-gap);
+  background: #fff;
+  padding: 4px;
+  gap: 3px;
+  border-radius: 14px;
+}
+.studio .sceneNav {
+  left: var(--edge-gap);
+}
+.studio .boardBar {
+  right: var(--edge-gap);
+}
+.studio .boardBar #saveLesson {
+  font-weight: 640;
+  padding: 0 13px;
+  color: #5928b1;
+  background: #f1ebff;
+}
+.studio .boardBar #saveLesson[data-saved='true'] {
+  background: #e2f6ee;
+  color: #136951;
+}
+.studio .boardBar #saveLesson:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.studio .floating button:focus-visible {
+  outline-offset: 0;
+}
+.studio .floating .boardPrefs {
+  max-height: calc(100dvh - 240px);
+  overflow: auto;
+  z-index: 10;
+}
+.studio .topicList {
+  max-height: min(47vh, 65cqh);
+}
+.studio .canvasHint {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #292241;
+  box-shadow: 0 3px 14px #27145921;
+  color: white;
+  text-align: center;
+  padding: 10px 18px;
+  border-radius: 14px;
+  font-size: 14px;
+  pointer-events: none;
+  z-index: 9;
+}
+.canvasHint:empty {
+  display: none;
+}
+.studio .desk {
+  flex: none;
+  width: min(960px, 85%);
+  margin: 0;
+  z-index: 6;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.studio .askTeacher {
+  border-radius: 20px;
+  min-height: 62px;
+  padding: 8px 10px;
+}
+.studio .askTeacher textarea {
+  font-size: 16px;
+  overflow-x: hidden;
+  text-overflow: ellipsis;
+}
+.studio .askTeacher textarea::placeholder {
+  color: #6b687c;
+}
+.studio .boardFoot {
+  color: #615d75;
+  min-height: 30px;
+}
+.studio .companionArea {
+  z-index: 3;
+  inset: 75px var(--edge-gap) var(--edge-gap);
+}
+.studio .companion {
+  width: 186px;
+  height: calc(var(--teacher) * 1.18 + 40px);
+}
+.studio .petActions {
+  padding: 4px;
+  margin-top: -3px;
+  gap: 2px;
+  box-shadow: 0 3px 12px #35295b14;
+}
+.studio .petActions button {
+  width: 30px;
+  height: 32px;
+}
+.studio .petActions .explainLesson {
+  border-radius: 20px;
+  gap: 4px;
+  width: 80px;
+  font-weight: 640;
+  background: var(--accent);
+  color: white;
+}
+.studio .petActions .explainLesson:hover {
+  background: #492195;
+  color: white;
+}
+.studio .petActions .explainLesson:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.studio .petActions .explainLesson .icon {
+  fill: currentColor;
+  width: 14px;
+  stroke-width: 2;
+}
+.studio .companion[data-playback='ended'] .explainLesson .icon {
+  fill: none;
+}
+.studio .teacherVoice .icon {
+  width: 18px;
+  height: 18px;
+}
+.studio .teacherVoice.muted {
+  color: #a53347;
+  background: #ffedf0;
+}
+.studio .companion[data-playback='playing'] .teacherStage::before {
+  box-shadow: inset 0 0 0 2px #966bed;
+}
+.studio .companion .teacherStage::before {
+  background: linear-gradient(140deg, #f3efff, #ddd1fc);
+}
+.studio .lessonStage {
+  position: absolute;
+  inset: calc(49px + var(--edge-gap)) 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline-offset: -3px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbc5e2 transparent;
+  padding: 0 max(122px, 10vw) 5cqh;
+}
+.studio .lessonPaper {
+  flex: none;
+  margin: auto;
+  padding: 3cqh 0;
+  width: min(100%, 1360px, 217cqh);
+}
+.studio .lessonPaper h1 {
+  text-align: center;
   font:
-    650 16px Noto,
+    700 clamp(40px, min(4.4cqw, 10cqh), 83px) / 1.05 Caveat,
+    Noto,
+    sans-serif;
+  color: #22203c;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+  margin: 0 0 clamp(32px, 7.3cqh, 96px);
+  overflow-wrap: anywhere;
+}
+.lessonPaper h1 span {
+  position: relative;
+  display: inline-block;
+}
+.lessonInk {
+  position: absolute;
+  left: 6%;
+  bottom: -0.15em;
+  width: 90%;
+  height: 0.24em;
+}
+.lessonRays {
+  position: absolute;
+  right: -0.62em;
+  top: -0.1em;
+  width: 0.62em;
+  height: 0.56em;
+}
+.lessonStage:lang(si) .lessonPaper h1 {
+  font:
+    720 clamp(23px, 3.2cqw, 52px) / 1.5 Noto,
+    sans-serif;
+  letter-spacing: 0;
+}
+.studio .lessonVisual {
+  container-type: inline-size;
+}
+.waterModel {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 6%;
+  align-items: center;
+  margin: 0 auto;
+}
+.waterModel .reaction {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr 9% 1fr 12% 1fr;
+  align-items: start;
+  text-align: center;
+  position: relative;
+}
+.waterModel .particle {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.waterModel .chemical strong {
+  display: block;
+  font:
+    700 3.35cqw/1.2 Inter,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.chemical strong b {
+  color: #6a36d4;
+  margin-right: 0.06em;
+}
+.waterModel .operator {
+  color: #49435e;
+  margin-top: 5.55cqw;
+  height: 3.4cqw;
+  font:
+    510 3.5cqw/0.89 Inter,
     sans-serif;
 }
-.mapContent:lang(si) .tileBar button {
-  font-size: 13px;
-  padding: 9px;
+.waterModel svg.operator {
+  width: 100%;
+  padding: 0 4%;
+  stroke-width: 3.4;
 }
-@media (min-width: 1021px) and (max-width: 1340px) {
-  .inLesson .boardCrumb b {
-    max-width: 15vw;
+.waterModel :is(.reactants, .product) {
+  margin: 0.95cqw 0.5cqw 0;
+  font:
+    650 2.5cqw/1 Caveat,
+    Noto,
+    sans-serif;
+  color: #6438ba;
+}
+.waterModel :is(.reactants, .product) svg {
+  width: 100%;
+  height: 1.33cqw;
+  margin-bottom: 0.25em;
+  display: block;
+  stroke-width: 1.9;
+}
+.waterModel .reactants {
+  grid-column: 1/4;
+}
+.waterModel .product {
+  grid-column: 5;
+}
+.waterModel :is(.atomCheck, .reactants, .product) svg,
+.waterModel svg.operator {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke: currentColor;
+}
+.waterModel .atomCheck {
+  position: relative;
+  padding-left: 5cqw;
+  border-left: 2px dashed #d9d5e7;
+}
+.atomCheck table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.atomCheck caption {
+  text-align: left;
+  font:
+    700 3.05cqw/1.14 Caveat,
+    Noto,
+    sans-serif;
+  margin-bottom: 0.48em;
+}
+.atomCheck tr {
+  border-bottom: 1.5px solid #d7d4e4;
+}
+.atomCheck th {
+  font:
+    560 max(12px, 1.55cqw) / 1.3 Inter,
+    Noto,
+    sans-serif;
+  text-align: left;
+}
+.atomCheck thead th {
+  font-size: max(12px, 1.32cqw);
+  color: #5d5971;
+  padding: 0 0 0.8em;
+}
+.atomCheck thead th:not(:first-child) {
+  text-align: center;
+  width: 24%;
+}
+.atomCheck tbody th,
+.atomCheck td {
+  padding: 0.95cqw 0;
+}
+.atomCheck td {
+  font:
+    620 max(13px, 1.92cqw) / 1.2 Inter,
+    sans-serif;
+}
+.atomCheck td span {
+  display: inline-block;
+  position: relative;
+}
+.atomCheck td svg {
+  position: absolute;
+  color: #159572;
+  width: 0.9em;
+  height: 0.9em;
+  left: calc(100% + 0.21em);
+  top: 0.1em;
+  stroke-width: 2.8;
+}
+.atomCheck[data-difference='0'] tbody tr:first-child td:last-child svg,
+.atomCheck[data-difference='1'] tbody tr:last-child td:last-child svg {
+  color: #e34052;
+  width: 2.12em;
+  height: 1.72em;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -48%);
+  stroke-width: 3.8;
+}
+.elementSymbol {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 1.85em;
+  height: 1.85em;
+  margin-right: 0.56em;
+  background: #dcefff;
+  color: #195f9e;
+  font-weight: 720;
+}
+.atomCheck tr + tr .elementSymbol {
+  background: #ffe2df;
+  color: #bc2632;
+}
+.inkFeedback {
+  color: #b22c42;
+  text-align: left;
+  font:
+    670 2.33cqw/1.3 Caveat,
+    Noto,
+    sans-serif;
+  margin: 1.9cqw 0 0;
+  position: relative;
+}
+.inkFeedback span {
+  background: linear-gradient(175deg, transparent 17%, #ffe990c9 18% 84%, transparent 85%);
+  padding: 0 0.2em;
+  display: inline-block;
+  transform: rotate(-2.4deg);
+}
+.inkFeedback svg {
+  position: absolute;
+  right: 6%;
+  bottom: 0.5em;
+  width: 1.95em;
+  stroke-width: 2.3;
+}
+.atomCheck[data-difference='-1'] .inkFeedback {
+  color: #146750;
+}
+.atomCheck[data-difference='-1'] .inkFeedback span {
+  background: #ccf5df;
+}
+.waterModel:lang(si) :is(.product, .reactants, .inkFeedback) {
+  font:
+    600 1.5cqw/1.5 Noto,
+    sans-serif;
+}
+.waterModel:lang(si) caption {
+  font:
+    700 1.85cqw/1.6 Noto,
+    sans-serif;
+}
+.waterModel:lang(si) .inkFeedback svg {
+  display: none;
+}
+.waterModel:lang(si) th {
+  font-size: max(11px, 1.25cqw);
+}
+/* Read-only explanations */
+.lessonStage[data-lesson='answer'] .lessonPaper {
+  margin: 0 auto;
+  width: min(92%, 980px);
+  padding: clamp(20px, 6cqh, 80px) 0;
+}
+.studio .lessonStage[data-lesson='answer'] .lessonPaper h1 {
+  font:
+    650 min(var(--board-font) + 1.5pt, 15pt) / 1.45 Jakarta,
+    Noto,
+    sans-serif;
+  text-align: left;
+  color: #3c256b;
+  letter-spacing: normal;
+  margin-bottom: 0.8em;
+}
+.liveWriting,
+.answerStep {
+  font:
+    450 var(--board-font) / 1.72 Inter,
+    Noto,
+    sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.answerStep {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  margin-bottom: 1.2em;
+  color: #59576e;
+}
+.answerStep > span {
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #623eb0;
+  background: #efe8ff;
+  font-weight: 640;
+  font-size: 0.9em;
+}
+.answerStep.current {
+  color: #211e35;
+}
+.answerStep.current > span {
+  background: var(--accent);
+  color: white;
+}
+.studio:has([data-playback='playing']) .answerStep.current > span {
+  box-shadow: 0 0 0 5px #eee7ff;
+}
+.teacherTranscript {
+  display: none;
+  font-size: var(--board-font);
+  line-height: 1.65;
+  border-left: 2px solid #cbb6f5;
+  color: #4b4261;
+  padding-left: 14px;
+  margin-top: 0.65em;
+}
+.lessonPaper > .teacherTranscript {
+  max-width: 70ch;
+  margin: 1.5em auto 0;
+  list-style-position: inside;
+}
+.teacherTranscript li + li {
+  margin-top: 0.6em;
+}
+.withTranscript .teacherTranscript {
+  display: block;
+}
+@media (min-width: 901px) and (min-height: 556px) {
+  .studio .whiteboard:has(.companion:not([hidden])) .lessonStage[data-lesson='answer'] {
+    padding-inline: calc(184px + var(--edge-gap));
   }
-  .inLesson .boardCrumb > span {
+}
+.answerStep strong,
+.liveWriting strong {
+  color: #50318e;
+}
+.answerStep > div {
+  min-width: 0;
+}
+.answerStep .equationLine,
+.liveWriting .equationLine {
+  display: inline-block;
+  max-width: 100%;
+  color: #422584;
+  font-size: 1.13em;
+  line-height: 1.45;
+  font-weight: 650;
+  background: linear-gradient(transparent 66%, #fbefae 66% 95%, transparent 95%);
+}
+.liveWriting::after {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  background: var(--accent);
+  vertical-align: middle;
+  margin-left: 3px;
+}
+.lessonStage[data-lesson='example'] .lessonVisual {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 5%;
+}
+.exampleText {
+  font-size: var(--board-font);
+  line-height: 1.66;
+}
+.exampleText h2 {
+  font-size: 1.15em;
+  color: #6233b4;
+  margin: 0 0 0.4em;
+}
+.notebook h3 {
+  font-size: 15px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #52218e;
+  margin: 23px 0 4px;
+}
+.notebook [data-bookmark]:hover b,
+.notebook [data-board]:hover b {
+  color: #58249a;
+}
+body.inLesson.focusBoard header {
+  display: none;
+}
+.inLesson.focusBoard .studio {
+  inset: 0;
+  padding: 0;
+  gap: 0;
+}
+.focusBoard .studio .whiteboard {
+  border: none;
+  border-radius: 0;
+}
+.focusBoard .desk {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) :is(.lessonPaper, .answerStep.current) {
+    animation: lessonIn 0.27s ease-out;
+  }
+  body:not(.still) .waterModel .atomCheck td svg {
+    stroke-dasharray: 215;
+    animation: markIn 0.58s ease-out;
+  }
+}
+@keyframes lessonIn {
+  from {
+    opacity: 0.25;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes markIn {
+  from {
+    stroke-dashoffset: 215;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (max-width: 900px) {
+  .inLesson .studio {
+    --teacher: 74px;
+    --edge-gap: 10px;
+    padding: 10px 12px 0;
+    gap: 10px;
+  }
+  .studio .desk {
+    width: 100%;
+  }
+  .studio .askTeacher {
+    min-height: 52px;
+    padding: 6px;
+    gap: 5px;
+    border-radius: 16px;
+  }
+  .studio .boardFoot {
+    font-size: 11px;
+    min-height: 26px;
+    padding: 2px;
+  }
+  .studio .lessonStage {
+    padding: 0 26px 10cqh;
+  }
+  .studio .lessonPaper {
+    width: 100%;
+  }
+  .studio .companion {
+    width: 132px;
+    height: 125px;
+  }
+  .studio .sceneNav button,
+  .studio .boardBar button {
+    font-size: 13px;
+  }
+  .studio .canvasHint {
+    top: 65px;
+    width: max-content;
+    max-width: 90%;
+  }
+}
+@media (max-width: 760px) {
+  .studio .lessonStage {
+    padding: 0 20px 12px;
+    inset-block-start: 60px;
+  }
+  .studio .lessonPaper {
+    width: min(100%, 470px);
+  }
+  .studio .lessonPaper h1 {
+    font-size: clamp(28px, 8.8vw, 42px);
+    margin: 0 auto 20px;
+  }
+  .lessonStage[data-lesson='answer'] .lessonPaper {
+    width: 100%;
+    padding: 12px 0;
+  }
+  .answerStep {
+    gap: 10px;
+  }
+  .lessonStage[data-lesson='example'] .lessonVisual {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 0;
+  }
+  .studio .topicList {
+    max-width: calc(100vw - 50px);
+  }
+  #sceneMenu {
+    padding: 0 6px;
+    gap: 4px;
+  }
+  .studio .boardBar,
+  .studio .sceneNav {
+    padding: 2px;
+    gap: 0;
+  }
+  .studio .floating button {
+    min-width: 36px;
+    height: 38px;
+  }
+  .studio .boardBar #saveLesson {
+    padding: 0 8px;
+  }
+  .studio .floating .boardPrefs {
+    max-width: calc(100vw - 36px);
+    min-width: min(288px, 90vw);
+    max-height: calc(100dvh - 185px);
+  }
+}
+@media (max-width: 520px) {
+  .inLesson .studio {
+    --edge-gap: 7px;
+    padding: 6px 7px 0;
+    gap: 8px;
+  }
+  .studio .whiteboard {
+    border-radius: 16px;
+  }
+  .studio .lessonStage {
+    padding: 0 12px 10px;
+    inset-block-start: 53px;
+  }
+  .studio .lessonPaper {
+    padding: 10px 0;
+  }
+  .studio .lessonPaper h1 {
+    font-size: 8.25vw;
+    margin-bottom: 14px;
+  }
+  .studio .floating .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .studio #sceneMenu span,
+  .studio .boardBar:has(#showTeacher:not([hidden])) #saveLesson span {
+    display: none;
+  }
+  .studio .boardBar #saveLesson {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .studio .sceneNav #sceneMenu .icon:first-child {
+    display: block;
+  }
+  .studio .floating .boardPrefs {
+    gap: 10px;
+    padding: 12px;
+  }
+  .inkFeedback svg {
+    right: 2%;
+  }
+  .studio .lessonStage:lang(si) h1 {
+    font-size: 20px;
+  }
+  .studio .askTeacher textarea::placeholder {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+/* Reserve a small strip below the content for the teacher on narrow screens. */
+@media (min-width: 761px) and (max-width: 900px), (max-height: 555px) {
+  .studio .petActions .explainLesson span {
+    display: none;
+  }
+  .studio .petActions .explainLesson {
+    width: 30px;
+  }
+}
+@media (max-width: 760px), (max-height: 555px) {
+  .studio .companionArea {
+    inset: auto 8px 8px;
+    height: 80px;
+  }
+  .studio .companion {
+    --teacher: 52px;
+    height: 80px;
+    width: 124px;
+    padding-bottom: 26px;
+  }
+  .studio .companion .petActions {
+    padding: 2px;
+    position: absolute;
+    bottom: 0;
+  }
+  .studio .companion .petActions button {
+    width: 27px;
+    height: 27px;
+  }
+}
+@media (max-width: 760px) and (min-height: 556px) {
+  .studio .companion {
+    width: 260px;
+    flex-direction: row;
+    gap: 6px;
+    padding-bottom: 0;
+  }
+  .studio .companion .teacherStage {
+    height: 100%;
+  }
+  .studio .companion .petActions {
+    position: relative;
+    padding: 4px;
+  }
+  .studio .companion .petActions button {
+    height: 36px;
+    width: 32px;
+  }
+  .studio .companion .petActions .explainLesson {
+    width: 80px;
+  }
+}
+@media (max-width: 760px) and (min-height: 556px), (max-width: 589px) and (min-height: 440px) {
+  .studio .whiteboard:has(.companion:not([hidden])) .lessonStage {
+    bottom: 92px;
+  }
+}
+@media (max-height: 555px) and (min-width: 590px) {
+  .studio .whiteboard:has(.companion:not([hidden])) .lessonStage {
+    padding-inline: 136px;
+  }
+}
+@media (max-height: 439px) and (max-width: 589px) {
+  .studio .companionArea {
     display: none;
   }
 }
-@media (min-width: 840px) and (max-width: 1040px) {
-  .studio .desk {
-    width: 52%;
+@media (min-width: 761px) and (max-width: 900px) and (min-height: 556px) {
+  .studio .lessonStage {
+    padding: 0 144px 2cqh;
   }
-}
-@media (max-width: 839px) {
-  .studio .artTools {
-    bottom: calc(var(--desk-height, 85px) + 7px);
-  }
-  .studio .viewTools {
-    bottom: calc(var(--desk-height, 85px) + 62px);
-  }
-  .studio .companionArea {
-    bottom: calc(var(--desk-height, 85px) + 56px);
-  }
-  .studio:not([data-view='board'], [data-view='map']) .companionArea {
-    bottom: calc(var(--desk-height, 85px) + 4px);
-  }
-  .studio .writing,
-  .studio .recallSheet {
-    bottom: calc(var(--desk-height, 85px) + 12px);
-  }
-  .studio .canvasHint {
-    bottom: calc(var(--desk-height, 85px) + 111px);
-  }
-  .studio .askTeacher textarea {
-    line-height: 1.35;
-  }
-  .studio .askTeacher textarea::placeholder {
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-@media (max-width: 570px) {
-  .studio .boardPrefs {
-    max-width: calc(100vw - 22px);
-  }
-  .studio .artTools button {
-    min-width: min(10vw, 42px);
-  }
-}
-
-.studio .mapTitle.extraLong {
-  font-size: 28px;
-}
-.studio .mapContent:lang(si) .mapTitle.extraLong {
-  font-size: 18px;
-}
-.recallTop .reviewList {
-  width: auto;
-  padding: 0 13px;
-  border-radius: 10px;
-  color: var(--accent);
-  font-size: 14px;
-  font-weight: 620;
-}
-.recallTop .reviewList[aria-pressed='true'] {
-  background: #f0eaff;
-}
-.recallTop button[hidden],
-.recallActions button[hidden] {
-  display: none;
-}
-@media (min-width: 840px) and (max-height: 799px) {
-  .inLesson .studio {
-    --teacher: 94px;
-  }
-}
-@media (max-width: 839px) {
-  .studio .recallTop {
-    gap: 7px;
-  }
-  .studio .recallTop .reviewList {
+  .studio .atomCheck table :is(th, td) {
     font-size: 12px;
-    padding: 0 9px;
   }
-  .stacked .tileBar b {
-    font-size: 21px;
+  .studio .atomCheck .elementSymbol {
+    display: none;
   }
-  .stacked .tileBar button {
-    font-size: 18px;
-    gap: 6px;
+  .studio .inkFeedback {
+    font-size: 15px;
   }
-  .stacked .tileBar .icon {
-    width: 21px;
-    height: 21px;
+  .studio .inkFeedback svg {
+    display: none;
   }
-  .stacked .stepControls,
-  .stacked .tryPaper button {
-    font-size: 19px;
-  }
-  .stacked .stepControls [data-step] {
-    width: 48px;
-    height: 45px;
-  }
-  .stacked .stepText {
-    font-size: calc(var(--board-font) * 1.12);
-  }
-  .stacked .lessonTile {
-    padding: 16px 20px 18px;
-  }
-  .stacked .waterModel .coefficient button {
-    width: 41px;
-  }
-  .stacked .waterModel .waterMeter {
-    font-size: 18px;
-    gap: 3%;
-  }
-  .stacked .waterModel .waterMeter .restart,
-  .stacked .waterModel .waterMeter .result {
-    font-size: 17px;
-  }
-  .stacked .resultPin footer button {
-    font-size: 17px;
-    height: 41px;
+  .studio .atomCheck caption {
+    font-size: 22px;
   }
 }
-
-@media (max-width: 839px) and (max-height: 779px) {
+@media (max-width: 760px), (min-width: 761px) and (max-width: 1000px) and (min-height: 875px) {
+  .waterModel {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .waterModel .operator {
+    margin-top: 8.8cqw;
+    height: 6cqw;
+    font-size: 6cqw;
+  }
+  .waterModel .chemical strong {
+    font-size: 6.2cqw;
+  }
+  .waterModel :is(.reactants, .product) {
+    font-size: 5cqw;
+  }
+  .waterModel :is(.reactants, .product) svg {
+    height: 2.75cqw;
+  }
+  .waterModel .atomCheck {
+    padding: 0 4%;
+    width: min(85%, 350px);
+    margin: auto;
+    border: 0;
+  }
+  .atomCheck caption {
+    display: none;
+  }
+  .atomCheck table :is(th, td),
+  .waterModel:lang(si) .atomCheck th {
+    font-size: 14px;
+  }
+  .atomCheck table thead th {
+    font-size: 12px;
+  }
+  .inkFeedback {
+    text-align: center;
+    font-size: clamp(18px, 5.7cqw, 25px);
+    margin-top: 1.2em;
+  }
+  .waterModel:lang(si) :is(.reactants, .product, .inkFeedback) {
+    font-size: 14px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) and (min-height: 875px) {
+  .studio .lessonStage[data-lesson='water'] .lessonPaper {
+    width: min(500px, 72cqh);
+    padding-block: 12px;
+  }
+  .studio .lessonStage[data-lesson='water'] h1 {
+    font-size: 44px;
+    margin-bottom: 26px;
+  }
+  .studio .waterModel .atomCheck {
+    width: 92%;
+  }
+  .studio .waterModel .atomCheck table :is(th, td) {
+    font-size: 16px;
+  }
+  .studio .waterModel .atomCheck .elementSymbol {
+    display: inline-grid;
+  }
+  .studio .waterModel .inkFeedback {
+    font-size: 24px;
+    margin-top: 18px;
+  }
+}
+@media (max-height: 660px) and (min-width: 761px) {
   .inLesson .studio {
-    --teacher: 48px;
+    padding-top: 6px;
+    gap: 6px;
+    --edge-gap: 8px;
   }
-  .inLesson .studio .companion {
-    width: 140px;
-    height: 55px;
-    flex-direction: row;
-    gap: 3px;
+  .studio .desk {
+    width: 80%;
   }
-  .studio .companion .teacherStage {
-    flex: none;
-    height: 100%;
+  .studio .askTeacher {
+    min-height: 48px;
+    padding: 3px;
   }
-  .studio .petActions {
-    margin: 0;
+  .studio .lessonPaper {
+    width: min(100%, max(710px, 195cqh));
+    padding: 1cqh 0;
   }
-}
-@media (max-width: 839px) and (max-height: 570px) {
-  .studio .canvasHint {
-    bottom: 40%;
-  }
-  .studio .boardPrefs {
-    max-height: calc(100dvh - 136px);
-    overflow: auto;
+  .studio .lessonPaper h1 {
+    font-size: clamp(30px, 9cqh, 45px);
+    margin-bottom: 6cqh;
   }
 }
-@media (min-width: 840px) and (max-height: 560px) {
-  .studio .artTools {
-    max-height: unset;
-    top: 48%;
-    gap: 0;
+@media (max-height: 555px) {
+  .inLesson .studio {
+    gap: 4px;
+    padding: 2px 6px 0;
+    --edge-gap: 4px;
   }
-  .studio .artTools button {
-    height: 30px;
+  body.inLesson {
+    --catalogTop: 47px;
   }
-  .studio .companionArea {
-    bottom: 6px;
-    left: 90px;
-    right: 14px;
+  .studio .lessonStage {
+    inset-block-start: 50px;
+    padding: 0 12px 12px;
   }
-  .studio .companion {
-    height: 108px;
+  .studio .lessonStage[data-lesson='water'] .lessonPaper {
+    width: min(100%, max(445px, 235cqh));
+    padding: 0;
+  }
+  .studio .waterModel .atomCheck {
+    width: 100%;
+    padding-left: 3cqw;
+  }
+  .studio .atomCheck .elementSymbol,
+  .studio .inkFeedback svg {
+    display: none;
+  }
+  .studio .lessonStage[data-lesson='water'] .lessonPaper h1 {
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+  .studio .waterModel {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: 5%;
+  }
+  .studio .atomCheck caption {
+    display: none;
+  }
+  .studio .atomCheck table :is(td, th) {
+    font-size: 12px;
+    padding-block: 3px;
+  }
+  .studio .inkFeedback {
+    font-size: 14px;
+    margin-top: 0.4em;
+  }
+  .studio .waterModel .operator {
+    margin-top: 5.55cqw;
+    height: 3.4cqw;
+    font-size: 3.5cqw;
+  }
+  .studio .waterModel .chemical strong {
+    font-size: 3.35cqw;
+  }
+  .studio .waterModel :is(.reactants, .product) {
+    font-size: 2.8cqw;
+  }
+  .studio .waterModel :is(.reactants, .product) svg {
+    height: 1.25cqw;
+  }
+  .studio .askTeacher {
+    min-height: 44px;
+    padding: 2px 6px;
+  }
+  .studio .askTeacher button {
+    height: 38px;
+    width: 38px;
+  }
+  .studio .boardFoot {
+    min-height: 21px;
+    font-size: 11px;
+    padding: 0;
   }
 }
-
-@media (min-width: 840px) and (max-width: 1280px) {
-  .studio .writing,
-  .studio .recallSheet {
-    width: calc(100% - 272px);
+@media (min-width: 640px) and (max-height: 555px) {
+  .studio .lessonStage[data-lesson='water'] {
+    inset-block-start: 0;
+    padding-bottom: 6px;
+  }
+  .studio .lessonStage[data-lesson='water'] .lessonPaper {
+    padding-top: 10px;
+  }
+  .studio .lessonStage[data-lesson='water'] .lessonPaper h1 {
+    margin: 0 auto 13px;
+    font-size: 24px;
+  }
+  .studio #sceneMenu span {
+    display: none;
+  }
+  .studio .boardBar #saveLesson span {
+    display: none;
   }
 }
-@media (max-width: 839px) {
+@media (max-width: 760px) and (min-height: 556px) and (max-height: 735px) {
+  .studio .lessonStage[data-lesson='water'] .lessonPaper {
+    max-width: 285px;
+    padding-block: 4px;
+  }
+  .studio .lessonStage[data-lesson='water'] h1 {
+    font-size: 25px;
+    margin-bottom: 7px;
+  }
+  .studio .waterModel {
+    gap: 8px;
+  }
+  .studio .atomCheck .inkFeedback {
+    margin-top: 8px;
+  }
+  .studio .atomCheck .inkFeedback svg {
+    display: none;
+  }
+  .studio .waterModel .atomCheck {
+    width: 100%;
+  }
+  .studio .waterModel .atomCheck th,
+  .studio .waterModel .atomCheck td {
+    padding-block: 2px;
+  }
+}
+@media (max-width: 365px) {
+  .studio .boardBar #saveLesson span {
+    display: none;
+  }
+  .studio .floating button {
+    min-width: 32px;
+  }
+  .studio .boardBar #showTeacher {
+    min-width: 28px;
+    width: 28px;
+  }
+  .studio #sceneMenu {
+    padding: 0 2px;
+  }
   .studio .boardBar .boardPrefs {
-    max-height: calc(100dvh - 145px);
-    overflow: auto;
+    right: -6px;
+  }
+  .studio .boardBar #downloadNotes {
+    padding: 0;
   }
 }

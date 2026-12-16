@@ -5,6 +5,11 @@ const icon = (d) =>
 const move = icon('M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3');
 const pause = icon('M8 5v14M16 5v14');
 const play = icon('M6 4l13 8-13 8z');
+const speaker = 'M3 9h4l5-4v14l-5-4H3z';
+const audible = icon(speaker + 'M16 8q4 4 0 8m3-11q7 7 0 14');
+const muted = icon(speaker + 'M16 9l6 6m0-6-6 6');
+const replay = icon('M3 4v6h6M3 10a9 9 0 1 1 1 7');
+const cancel = icon('M6 6l12 12M18 6 6 18');
 const hide = icon('M5 12h14');
 const clamp = (v) => Math.max(0, Math.min(1, v));
 
@@ -13,34 +18,38 @@ export function companion(find, learner, ui, player) {
   const pet = find('.companion');
   const handle = pet.querySelector('.moveTeacher');
   const toggle = find('#showTeacher');
-  const motion = pet.querySelector('.motion');
+  const motion = find('.idleMotion');
+  const explain = pet.querySelector('.explainLesson');
+  const volume = pet.querySelector('.teacherVoice');
+  const enabled = find('.autoRead');
   const close = pet.querySelector('.hideTeacher');
-  const pref = (learner.companion ??= { x: 0, y: 1 });
-  const paper = find('.writing');
-  const notes = find('.notes');
-  // Wrap the lines alongside the docked character. Keep the rest of each
-  // paragraph at full width, including text above and below the portrait.
-  function wrap() {
-    if (pet.hidden || !notes.childElementCount) {
-      notes.removeAttribute('data-dock');
-      return;
-    }
-    const rect = pet.getBoundingClientRect();
-    const area = notes.getBoundingClientRect();
-    const side = pref.x < 0.5 ? 'left' : 'right';
-    const width = side === 'left' ? rect.right - area.left : area.right - rect.left;
-    const start = Math.max(0, rect.top - area.top - 9);
-    const end = Math.max(start, rect.bottom - area.top + 8);
-    notes.dataset.dock = side;
-    notes.style.setProperty('--wrap-width', width + 16 + 'px');
-    notes.style.setProperty('--wrap-top', start + 'px');
-    notes.style.setProperty('--wrap-bottom', end + 'px');
+  const pref = (learner.companion ??= { x: 1, y: 1 });
+  let state = 'idle';
+  // Stopping idle movement should never switch the teacher to a still portrait
+  // while a lesson is being spoken.
+  function playbackState(next) {
+    state = next;
+    const speaking = state === 'playing';
+    const action = {
+      playing: [pause, 'Pause', 'Pause explanation'],
+      paused: [play, 'Resume', 'Resume explanation'],
+      ended: [replay, 'Replay', 'Replay explanation'],
+      preparing: [cancel, 'Cancel', 'Cancel explanation'],
+      writing: [play, 'Wait', 'Preparing lesson'],
+      idle: [play, 'Explain', 'Explain lesson'],
+    };
+    const [symbol, caption, label] = action[state];
+    explain.disabled = state === 'writing';
+    explain.innerHTML = symbol + '<span>' + caption + '</span>';
+    explain.title = !enabled.checked && !explain.disabled ? 'Unmute and explain lesson' : label;
+    explain.setAttribute('aria-label', explain.title);
+    volume.title = enabled.checked ? 'Mute teacher' : 'Unmute teacher';
+    volume.setAttribute('aria-label', volume.title);
+    volume.innerHTML = enabled.checked ? audible : muted;
+    volume.classList.toggle('muted', !enabled.checked);
+    pet.dataset.playback = state;
+    player.animate(!pref.hidden && (!pref.paused || speaking));
   }
-  const observer = new ResizeObserver(wrap);
-  observer.observe(bounds);
-  const turns = new MutationObserver(wrap);
-  turns.observe(notes, { childList: true });
-  paper.addEventListener('scroll', wrap);
   function place() {
     pet.style.setProperty('--x', 100 * pref.x + '%');
     pet.style.setProperty('--y', 100 * pref.y + '%');
@@ -48,16 +57,12 @@ export function companion(find, learner, ui, player) {
   function dock() {
     pref.x = pref.x < 0.5 ? 0 : 1;
     place();
-    wrap();
   }
   function update() {
     pet.hidden = !!pref.hidden;
     toggle.hidden = !pref.hidden;
-    motion.innerHTML = pref.paused ? play : pause;
-    const label = pref.paused ? 'Resume teacher animation' : 'Pause teacher animation';
-    motion.setAttribute('aria-label', label);
-    motion.title = label;
-    player.animate(!pref.hidden && !pref.paused);
+    motion.checked = !pref.paused;
+    playbackState(state);
     dock();
   }
   handle.innerHTML = move;
@@ -71,18 +76,24 @@ export function companion(find, learner, ui, player) {
   toggle.onclick = () => {
     pref.hidden = false;
     update();
-    handle.focus({ preventScroll: true });
+    (handle.offsetWidth ? handle : volume).focus({ preventScroll: true });
     ui.persist();
   };
-  motion.onclick = () => {
-    pref.paused = !pref.paused;
+  motion.onchange = () => {
+    pref.paused = !motion.checked;
     update();
     ui.persist();
   };
 
   let drag, moved;
   pet.onpointerdown = (e) => {
-    if (!e.isPrimary || e.button !== 0 || e.target.closest('.motion,.hideTeacher')) return;
+    if (
+      !handle.offsetWidth ||
+      !e.isPrimary ||
+      e.button !== 0 ||
+      e.target.closest('.explainLesson,.teacherVoice,.hideTeacher')
+    )
+      return;
     const rect = pet.getBoundingClientRect();
     moved = false;
     drag = {
@@ -128,9 +139,5 @@ export function companion(find, learner, ui, player) {
     ui.persist();
   };
   update();
-  return () => {
-    observer.disconnect();
-    turns.disconnect();
-    paper.removeEventListener('scroll', wrap);
-  };
+  return playbackState;
 }

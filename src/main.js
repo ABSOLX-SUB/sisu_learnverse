@@ -1,4 +1,12 @@
 import { profileWizard, learnerProfile } from './profile.js';
+import {
+  currentProfile,
+  addProfile,
+  requiresSignIn,
+  getSession,
+  endSession,
+  signInDialog,
+} from './account.js';
 import { localized } from './medium.js';
 import { showBalance, confirmPlan, planPage } from './membership.js';
 import { wallet } from './credits.js';
@@ -50,6 +58,8 @@ let paused = pref.matches;
 document.body.classList.toggle('still', paused);
 const key = 'sisu.classroom.v2';
 const fresh = (name) => ({ name, solved: [], best: {} });
+const initialSession = getSession();
+let session = { unavailable: true };
 let data = { active: 0, profiles: [fresh('Guest')] },
   stored = true;
 try {
@@ -61,25 +71,60 @@ try {
 function persist() {
   try {
     localStorage.setItem(key, JSON.stringify(data));
+    stored = true;
   } catch {
     stored = false;
   }
-  $('#who').textContent = data.active ? student().name : 'Log in / Sign up';
+  updateHeader();
 }
 function student() {
-  return data.profiles[data.active];
+  return currentProfile(data, session) ?? data.profiles[0];
+}
+function updateHeader() {
+  const learner = currentProfile(data, session);
+  const button = $('header .profile');
+  const signingUp = route === 'create' && !learner;
+  const showProfile = learner || (!session.user && route === 'game' && course?.subject);
+  const [action, label] = showProfile
+    ? ['profile', 'Profile']
+    : signingUp && session.user
+      ? ['logout', 'Sign out']
+      : ['account', session.user ? 'Finish setup' : 'Log in / Sign up'];
+  button.hidden = signingUp && !session.user;
+  button.dataset.act = action;
+  button.classList.toggle('hasLearner', !!learner);
+  button.setAttribute('aria-label', label);
+  button.title = learner ? 'Profile · ' + learner.name : label;
+  $('#who').textContent = label;
+  const avatar = button.querySelector('i');
+  if (learner) avatar.textContent = Array.from(learner.name.trim())[0]?.toUpperCase() || 'S';
+  else avatar.innerHTML = icon('user');
 }
 data.profiles.forEach(wallet);
-persist();
 // Refresh open balance views when another tab changes the local profile or its credits.
 window.addEventListener('storage', (event) => {
   if (event.key !== key || !event.newValue) return;
   const saved = JSON.parse(event.newValue);
   if (!saved?.profiles?.[saved.active]) return;
   data = saved;
-  $('#who').textContent = data.active ? student().name : 'Log in / Sign up';
+  updateHeader();
   if (panel.open) panel.close();
   refreshAccess();
+});
+// Recheck the server cookie when a Google session changes in another tab.
+const authChanges =
+  typeof BroadcastChannel === 'function' ? new BroadcastChannel('sisu.account') : null;
+async function syncSession() {
+  const previous = session;
+  const next = await getSession();
+  if (session !== previous || next.unavailable) return;
+  if (next.user?.id === previous.user?.id && next.clientId === previous.clientId) return;
+  session = next;
+  navigate();
+}
+if (authChanges) authChanges.onmessage = syncSession;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && session.clientId) syncSession();
 });
 const { tone, toggle } = ambience($('[data-act="audio"]'), $('#soundtext'));
 const scenes = ['home', 'why', 'experiment', 'teacher', 'world', 'products'];
@@ -198,48 +243,99 @@ function show(html) {
 panel.addEventListener('click', (e) => {
   if (e.target === panel || e.target.closest('a')) panel.close();
 });
-function account(afterLogin) {
-  if (data.active) return profile();
-  const saved = data.profiles.slice(1);
-  show(`${tag('Student profiles · This device')}<h2>Welcome to Sisu</h2>
-    <p>${stored ? 'Save your progress in this browser with a nickname. Anyone using this browser can open a saved profile.' : 'Browser storage is unavailable. Your profile will last until you reload the page.'}</p>
-    ${saved.length ? '<label>Choose your profile<select id="loginName">' + saved.map((p, i) => '<option value="' + (i + 1) + '">' + safe(p.name) + '</option>').join('') + '</select></label>' : '<p>No saved profiles on this device yet.</p>'}
-    <div class="inline">${saved.length ? '<button class="primary" id="login">Log in</button>' : ''}
-    <button class="${saved.length ? 'minor' : 'primary'}" data-act="create">Sign up ${icon('right')}</button><button class="minor" data-act="profile">Guest progress</button></div>
-    <button class="minor" data-act="pause">${paused ? 'Enable motion' : 'Reduce motion'}</button>`);
-  if (typeof afterLogin === 'function') {
-    const signup = panel.querySelector('[data-act="create"]');
-    delete signup.dataset.act;
-    signup.onclick = () => create(afterLogin);
+let profileOrigin = 'lesson';
+let setupIntent;
+
+function arrive({ destination, resume }) {
+  if (panel.open) panel.close();
+  if (location.hash === '#' + destination) {
+    navigate();
+    resume?.();
+  } else {
+    if (resume) window.addEventListener('hashchange', resume, { once: true });
+    location.hash = destination;
   }
-  if (saved.length)
-    $('#login').onclick = () => {
-      switchLearner(Number($('#loginName').value));
-      if (typeof afterLogin === 'function') {
-        panel.close();
-        afterLogin();
-      } else profile();
-    };
 }
+
+function create(intent = { destination: 'profile' }) {
+  setupIntent = { ...intent, back: location.hash.slice(1) || 'home' };
+  // Both preference screens are already included in first-time setup.
+  if (['personalize', 'edit-profile'].includes(intent.destination))
+    setupIntent.destination = 'lesson';
+  if (panel.open) panel.close();
+  location.hash = 'create';
+}
+
+function account(resume, destination = route === 'game' ? 'game' : 'lesson') {
+  if (currentProfile(data, session)) return profile();
+  const intent = { destination, resume };
+  if (session.user) return create(intent);
+  signInDialog({
+    panel,
+    show,
+    icon,
+    safe,
+    profiles: data.profiles,
+    onSession(next) {
+      session = next;
+      authChanges?.postMessage('login');
+      if (currentProfile(data, session)) arrive(intent);
+      else create(intent);
+    },
+    onLocal(index) {
+      session = { clientId: null, user: null };
+      data.active = index;
+      persist();
+      arrive(intent);
+    },
+    onCreate() {
+      session = { clientId: null, user: null };
+      create(intent);
+    },
+  });
+}
+
+async function logout() {
+  if (session.user) {
+    try {
+      await endSession();
+    } catch {
+      show(
+        '<h2>Still signed in</h2><p>Check your connection, then try signing out again.</p><button class="primary" data-act="logout">Try again</button>',
+      );
+      return;
+    }
+    session = { clientId: session.clientId, user: null };
+    authChanges?.postMessage('logout');
+  } else {
+    data.active = 0;
+    persist();
+  }
+  setupIntent = null;
+  profileOrigin = 'lesson';
+  location.replace('#teacher');
+}
+
 function switchLearner(index) {
+  if (session.clientId !== null || !data.profiles[index]) return;
   data.active = index;
   persist();
   refreshAccess();
 }
-let profileOrigin = 'lesson';
 function profile() {
   if (panel.open) panel.close();
   if (route === 'profile') return;
-  profileOrigin = ['create', 'personalize'].includes(route)
-    ? 'lesson'
-    : location.hash.slice(1) || 'home';
+  if (!['create', 'personalize', 'edit-profile'].includes(route))
+    profileOrigin = location.hash.slice(1) || 'home';
   location.hash = 'profile';
 }
 function dashboard() {
   learnerProfile(page, {
     learner: student(),
-    profiles: data.profiles,
+    profiles: session.clientId === null ? data.profiles : [],
     active: data.active,
+    user: session.user,
+    hasProfile: !!currentProfile(data, session),
     stored,
     safe,
     icon,
@@ -250,19 +346,8 @@ function dashboard() {
     },
   });
 }
-let returnRoute = 'lesson',
-  afterProfile;
-function openSettings(target, continuation) {
-  panel.close();
-  if (route !== 'create' && route !== 'personalize') returnRoute = location.hash.slice(1) || 'home';
-  afterProfile = continuation;
-  if (route === target) navigate();
-  else location.hash = target;
-}
-function create(afterCreate) {
-  openSettings('create', afterCreate);
-}
 function profilePage() {
+  const intent = setupIntent ?? { destination: 'lesson', back: 'teacher' };
   const ui = {
     student,
     persist,
@@ -271,47 +356,44 @@ function profilePage() {
     still: () => paused,
     storage: () => stored,
     back: () => {
-      location.hash = returnRoute;
+      location.hash = route === 'create' ? intent.back : 'profile';
     },
   };
   if (route === 'personalize') {
-    disposeClass = personalize(page, null, ui);
+    disposeClass = personalize(page, ui);
     return;
   }
-  const guest = student();
+  const source = student();
+  const editing = route === 'edit-profile';
   const canMove =
-    !data.active &&
+    source === data.profiles[0] &&
     !!(
-      guest.boards?.length ||
-      guest.solved.length ||
-      guest.unlocks?.length ||
-      wallet(guest).history.length
+      source.boards?.length ||
+      source.solved.length ||
+      source.unlocks?.length ||
+      wallet(source).history.length
     );
   disposeClass = profileWizard(page, ui, {
     canMove,
-    taken: (name) => data.profiles.some((p) => p.name.toLowerCase() === name.toLowerCase()),
+    editing,
+    user: session.user,
+    taken: (name) =>
+      !session.user &&
+      data.profiles.some(
+        (p) => (!editing || p !== source) && p.name.toLowerCase() === name.toLowerCase(),
+      ),
     save(draft, move) {
-      const learner = move ? guest : fresh(draft.name);
-      if (move) data.profiles[0] = fresh('Guest');
-      Object.assign(learner, draft);
-      data.active = data.profiles.push(learner) - 1;
+      if (editing) {
+        Object.assign(source, draft);
+        persist();
+        location.replace('#profile');
+        return;
+      }
+      addProfile(data, session, draft, move);
       persist();
-      const resume = afterProfile;
-      afterProfile = null;
-      const next = selection(returnRoute, learner);
-      const sameCourse =
-        next?.subject &&
-        next.subject.syllabus === draft.catalog.syllabus &&
-        next.subject.level === draft.catalog.level;
-      const destination =
-        sameCourse || returnRoute === 'profile'
-          ? returnRoute
-          : next?.product === 'game'
-            ? 'game'
-            : 'lesson';
-      if (resume && destination === 'game')
-        window.addEventListener('hashchange', resume, { once: true });
-      location.replace('#' + destination);
+      setupIntent = null;
+      if (intent.resume) window.addEventListener('hashchange', intent.resume, { once: true });
+      location.replace('#' + intent.destination);
     },
   });
 }
@@ -340,7 +422,8 @@ const actions = {
   ),
   joinLab: () => goCatalog('game'),
   joinLesson: () => goCatalog('lesson'),
-  account,
+  account: () => account(),
+  logout,
   credits: () => showBalance(student(), show, safe),
   subscribe: () => managePlan(false),
   renewal: () => managePlan(true),
@@ -348,8 +431,10 @@ const actions = {
   why,
   menu,
   profile,
-  preferences: () => openSettings('personalize'),
-  create,
+  preferences: () => {
+    location.hash = 'personalize';
+  },
+  create: () => create(),
   audio: toggle,
   close: () => panel.close(),
   pause: () => {
@@ -407,10 +492,12 @@ function about() {
 }
 let course = null;
 function goCatalog(product) {
+  if (product === 'lesson' && !currentProfile(data, session)) return account(undefined, 'lesson');
   location.hash = product;
 }
 function refreshAccess() {
-  if (course || ['pricing', 'create', 'personalize', 'profile'].includes(route)) navigate();
+  if (course || ['pricing', 'create', 'personalize', 'edit-profile', 'profile'].includes(route))
+    navigate();
 }
 let disposeClass;
 function browse() {
@@ -427,8 +514,7 @@ function browse() {
     guest: () => data.profiles[0],
     still: () => paused,
   };
-  if (course.product === 'setup') disposeClass = personalize(page, course.subject, ui);
-  else if (course.product === 'lesson' && course.subject)
+  if (course.product === 'lesson' && course.subject)
     disposeClass = classroom(page, course.subject, ui);
   else catalog(page, course.product, ui);
 }
@@ -442,23 +528,34 @@ function practical() {
 const pages = {
   profile: dashboard,
   create: profilePage,
+  'edit-profile': profilePage,
   personalize: profilePage,
   pricing,
   about,
   game: practical,
   lesson: browse,
-  setup: browse,
 };
 function navigate() {
   disposeClass?.();
   disposeClass = null;
   if (panel.open) panel.close();
   const first = !route;
-  const hash = location.hash.slice(1);
+  let hash = location.hash.slice(1);
+  const learner = currentProfile(data, session);
+  const requested = requiresSignIn(hash, session, learner) ? hash : null;
+  if (requested) {
+    hash = 'teacher';
+    history.replaceState(null, '', '#teacher');
+  } else if (hash === 'create' && session.user && learner) {
+    hash = 'profile';
+    history.replaceState(null, '', '#profile');
+  }
+  if (hash !== 'create') setupIntent = null;
   course = selection(hash, student());
   // A bookmarked lesson or game must never spend credits on its own.
-  if (course && !course.subject && hash !== course.product) {
-    history.replaceState(null, '', '#' + course.product);
+  if (course) {
+    const canonical = course.product + (course.subject ? '/' + course.subject.id : '');
+    if (hash !== canonical) history.replaceState(null, '', '#' + canonical);
   }
   if (course?.subject) {
     const { level, syllabus } = course.subject;
@@ -476,11 +573,12 @@ function navigate() {
   body.classList.toggle('inner', n > 0);
   body.classList.toggle(
     'catalogOpen',
-    ['pricing', 'create', 'personalize', 'profile'].includes(route) ||
+    ['pricing', 'create', 'personalize', 'edit-profile', 'profile'].includes(route) ||
       (!!course && (!course.subject || route !== 'game')),
   );
   body.classList.toggle('inLesson', route === 'lesson' && !!course.subject);
   body.classList.toggle('gameOpen', route === 'game' && course?.subject?.source === 'physics');
+  updateHeader();
   all('nav a').forEach((el) => el.classList.toggle('selected', el.hash === '#' + route));
   window.scrollTo(0, 0);
   if (n < 0) {
@@ -496,9 +594,7 @@ function navigate() {
   document.title =
     'Sisu Learnverse — ' +
     (course
-      ? (course.subject?.name ?? 'Subjects') +
-        ' · ' +
-        (course.product === 'setup' ? 'Personalize class' : products[course.product].name)
+      ? (course.subject?.name ?? 'Subjects') + ' · ' + products[course.product].name
       : {
           home: 'The classroom',
           why: 'Why Sisu',
@@ -510,9 +606,11 @@ function navigate() {
           pricing: 'Pricing',
           profile: 'My profile',
           create: 'Create your profile',
+          'edit-profile': 'Edit profile',
           personalize: 'Personalize your class',
         }[route]);
   if (!first) tone(1);
+  if (requested) account(undefined, requested === 'create' ? 'lesson' : requested);
 }
 $('#go').onclick = () => go(scene + 1);
 
@@ -611,8 +709,11 @@ try {
   window.addEventListener('resize', fit);
   console.warn('3D not available. Showing the accessible chalkboard.', err);
 }
-window.onhashchange = navigate;
-navigate();
+initialSession.then((initial) => {
+  session = initial;
+  window.onhashchange = navigate;
+  navigate();
+});
 function tick(t) {
   if (active()) room?.update(t);
   requestAnimationFrame(tick);

@@ -56,11 +56,12 @@ export function aboutFooter() {
 }
 export const policies = {
   privacy: `<h2>Privacy policy</h2>
-    <p>This preview stores nicknames, class settings, whiteboard conversations, credit balances, demo subscriptions, activity history, puzzle progress and rewards in this browser. Anyone using the same browser profile can switch learners and see their progress. Choose a nickname that doesn't identify you.</p>
+    <p>This preview stores nicknames, class settings, whiteboard conversations, credit balances, demo subscriptions, activity history, puzzle progress and rewards in this browser. Anyone using the same browser can open local preview profiles. Choose a nickname that doesn't identify you.</p>
+    <p>When Google sign-in is enabled, Google verifies your identity. The Sisu server uses your account ID, name and email for a sign-in session lasting up to 24 hours. Your account ID links you to your profile in this browser. Your learning history stays on this device. Sign out of Sisu after using a shared computer.</p>
     <p>We use your device clock to show the local date and time. The local classroom server generates answers on this computer. You can delete conversations from My Work. Files are processed locally. When you request captions, the local server contacts YouTube using the video ID. My Work stores source names or links with your questions and explanations. Microphone input is optional. If you use it, your browser may send speech to its recognition service. You can always type instead. We don’t upload your learning progress or use advertising trackers.</p>
     <p>Clear this site's data in your browser settings to remove all saved profiles and progress on this device. This also removes guest rewards. If storage is unavailable, progress lasts until the page reloads.</p>`,
   terms: `<h2>Terms of use</h2>
-    <p>This is a free learning preview. You can join a sample class and play Light Lab. Joining creates a profile in this browser or starts a guest session. Practical World subject purchases and Virtual Classroom subscriptions are simulated. No payment details are collected and no money is taken.</p>
+    <p>This is a free learning preview. Set up a profile to join a class. You can try Practical World as a guest. Practical World subject purchases and Virtual Classroom subscriptions are simulated. No payment details are collected and no money is taken.</p>
     <p>Credits, badges and points are for practice. They carry no cash value or academic credit. The activities are simulations for use on screen.</p>`,
   access: `<h2>Accessibility</h2>
     <p>Use the arrow keys to move between scenes, Home for the first scene and End for the posters. Use Tab to reach links and controls, Enter to select and Escape to close a dialog.</p>

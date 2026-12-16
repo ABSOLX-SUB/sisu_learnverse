@@ -6,7 +6,7 @@ let rig, renderer;
 export function sinhalaVoice() {
   return window.speechSynthesis?.getVoices().find((v) => /^si(-|$)/i.test(v.lang));
 }
-import { acting, articulation, speechTrack } from './performance.js';
+import { acting, articulation, browserSpeechTrack, speechTrack } from './performance.js';
 import shapes from './visemes.json';
 export function presenter(host, still, onPlay) {
   const scene = new T.Scene(),
@@ -25,6 +25,10 @@ export function presenter(host, still, onPlay) {
     gaze,
     thinking = false,
     pending,
+    deferred,
+    onComplete,
+    pausedAt = null,
+    playAttempt = 0,
     lips = [],
     arms = [],
     alive = true,
@@ -32,36 +36,18 @@ export function presenter(host, still, onPlay) {
     actor,
     profile,
     frame,
-    clip,
     audio,
     utterance,
-    word = 0,
-    spokenAt = 0;
+    spokenAt = null;
   let last = 0,
     track,
     ready = false;
   const fallback = host.querySelector('img');
   function pose(t) {
-    if (audio) return articulation(track, audio.currentTime * 1000);
-    if (utterance && spokenAt) {
-      const i = word + Math.floor((t - spokenAt) / 87);
-      const c = utterance.text[Math.min(i, utterance.text.length - 1)].toLowerCase();
-      return shapes[
-        /[පබමmbp\s]/.test(c)
-          ? 21
-          : /[ුූොෝඔඕuow]/.test(c)
-            ? 7
-            : /[ඉිීෙේie]/.test(c)
-              ? 6
-              : /[fv]/.test(c)
-                ? 18
-                : /[aආා]/.test(c)
-                  ? 2
-                  : i % 2
-                    ? 1
-                    : 14
-      ];
-    }
+    if (pausedAt !== null) return shapes[0];
+    if (audio && !audio.paused && audio.currentTime > 0)
+      return articulation(track, audio.currentTime * 1000);
+    if (utterance && spokenAt !== null) return articulation(track, t - spokenAt);
     return shapes[0];
   }
   function draw(t) {
@@ -79,17 +65,19 @@ export function presenter(host, still, onPlay) {
       renderer.setSize(w, h, false);
     const compact = h < 220;
     const height = Math.max(
-      compact ? 1.87 : host.closest('.mentorPreview') ? 2.92 : 2.14,
+      compact ? 1.76 : host.closest('.mentorPreview') ? 2.92 : 2.14,
       (1.39 * h) / w,
     );
-    const top = 3.78 + height * 0.027;
+    const top = compact ? 3.77 : 3.78 + height * 0.027;
     cam.position.set(0, top - height / 2, 8);
     cam.left = -(cam.right = (height * w) / h / 2);
     cam.bottom = -(cam.top = height / 2);
     cam.updateProjectionMatrix();
-    const sec = still() ? 0 : t / 1000;
-    const speaking = !!(audio || utterance) && !still();
-    const m = acting(sec, profile.id, pose(t), speaking, thinking, still());
+    const reduced = still();
+    const sec = reduced ? 0 : t / 1000;
+    const mouth = pose(t);
+    const speaking = !reduced && mouth.some((v) => v > 0);
+    const m = acting(sec, profile.id, mouth, speaking, thinking, reduced);
     head.rotation.set(m.pitch, m.yaw, m.roll, 'YXZ');
     gaze.position.x = m.gaze;
     for (const [i, amount] of [m.left, m.right].entries()) {
@@ -130,6 +118,7 @@ export function presenter(host, still, onPlay) {
     ready = true;
   }
   function stop(error = false) {
+    onComplete = deferred = null;
     pending?.abort();
     pending = null;
     if (audio) {
@@ -138,74 +127,126 @@ export function presenter(host, still, onPlay) {
       audio = null;
     }
     if (utterance) {
-      utterance.onend = utterance.onerror = null;
+      utterance.onstart = utterance.onboundary = utterance.onend = utterance.onerror = null;
       window.speechSynthesis.cancel();
+      if (pausedAt !== null) window.speechSynthesis.resume();
       utterance = null;
     }
-    spokenAt = word = 0;
+    pausedAt = null;
+    spokenAt = null;
+    track = null;
     onPlay(false, error);
   }
-  function play(key, text, voice) {
-    if (audio || utterance) {
-      stop();
+  // Only the end of a narration may advance a lesson. Navigation and manual
+  // stops discard the callback, including any queued speech from a slow fetch.
+  function finish(error = false) {
+    const done = onComplete;
+    stop(error);
+    done?.(error);
+  }
+  function playAudio() {
+    const current = audio;
+    const attempt = ++playAttempt;
+    current.play().catch(() => {
+      // Pausing before playback starts also rejects the original play promise.
+      if (current === audio && attempt === playAttempt && pausedAt === null) finish(true);
+    });
+  }
+  function start(clip, text, voice) {
+    if (pausedAt !== null) {
+      deferred = () => start(clip, text, voice);
       return;
     }
-    onPlay(true);
-    if (voice || (!key && text)) {
-      utterance = new SpeechSynthesisUtterance(text);
-      if (voice) utterance.voice = voice;
-      utterance.lang = voice?.lang || 'en-US';
-      utterance.rate = profile.speed;
-      utterance.onstart = () => {
-        spokenAt = performance.now();
+    try {
+      if (clip?.src && clip.marks?.some(([, id]) => id > 0)) {
+        track = speechTrack(clip.marks);
+        const current = (audio = new Audio(clip.src));
+        current.playbackRate = profile.speed;
+        current.preservesPitch = false;
+        current.onended = () => current === audio && finish();
+        current.onerror = () => current === audio && finish(true);
+        playAudio();
+        return;
+      }
+      if (!text || !window.speechSynthesis) return finish(true);
+      const current = (utterance = new SpeechSynthesisUtterance(text));
+      if (voice) current.voice = voice;
+      current.lang = voice?.lang || 'en-US';
+      current.rate = profile.speed;
+      const estimated = browserSpeechTrack(text, current.rate);
+      track = estimated.track;
+      current.onstart = () => {
+        spokenAt = pausedAt ?? performance.now();
       };
-      utterance.onboundary = (e) => {
-        word = e.charIndex;
-        spokenAt = performance.now();
+      current.onboundary = (e) => {
+        const offset = estimated.offsets[e.charIndex];
+        if (offset !== undefined) spokenAt = (pausedAt ?? performance.now()) - offset;
       };
-      utterance.onend = () => stop();
-      utterance.onerror = () => stop(true);
-      window.speechSynthesis.speak(utterance);
-    } else {
-      clip = typeof key === 'string' ? clips[key] : key;
-      track = speechTrack(clip.marks);
-      const current = (audio = new Audio(clip.src));
-      audio.playbackRate = profile.speed;
-      audio.preservesPitch = false;
-      audio.onended = () => stop();
-      audio.onerror = () => stop(true);
-      audio.play().catch(() => {
-        if (current === audio) stop(true);
-      });
+      current.onend = () => current === utterance && finish();
+      current.onerror = () => current === utterance && finish(true);
+      window.speechSynthesis.speak(current);
+    } catch {
+      finish(true);
     }
   }
-  async function read(text, si) {
-    if (pending || audio || utterance) return stop();
-    if (si) {
-      const local = sinhalaVoice();
-      if (!local) return stop(true);
-      return play(null, text, local);
-    }
-    const request = (pending = new AbortController());
+  function pause() {
+    if (pausedAt !== null || !(pending || audio || utterance)) return false;
+    pausedAt = performance.now();
+    if (audio) audio.pause();
+    if (utterance) window.speechSynthesis.pause();
+    onPlay(false, false);
+    return true;
+  }
+  function resume() {
+    if (pausedAt === null) return false;
+    if (spokenAt !== null) spokenAt += performance.now() - pausedAt;
+    pausedAt = null;
     onPlay(true);
+    if (deferred) {
+      const begin = deferred;
+      deferred = null;
+      begin();
+    } else if (audio) playAudio();
+    else if (utterance) window.speechSynthesis.resume();
+    return true;
+  }
+  function play(key, text, voice) {
+    if (!alive) return;
+    if (pending || deferred || audio || utterance) return stop();
+    onPlay(true);
+    start(typeof key === 'string' ? clips[key] : key, text, voice);
+  }
+  async function prepare(text, signal) {
     try {
       const res = await fetch('/api/say', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text, voice: profile.voice }),
-        signal: request.signal,
+        signal,
       });
-      if (!res.ok) throw Error();
-      const spoken = await res.json();
-      if (request === pending) play(spoken);
+      if (res.ok) return await res.json();
     } catch {
-      if (request === pending) {
-        if (window.speechSynthesis) play(null, text, null);
-        else stop(true);
-      }
-    } finally {
-      if (request === pending) pending = null;
+      // Fall back to the browser voice when local synthesis is unavailable.
     }
+  }
+  async function read(text, si, done, prepared) {
+    if (!alive) return;
+    if (pending || deferred || audio || utterance) {
+      stop();
+      if (!done) return;
+    }
+    onComplete = done;
+    if (si) {
+      const local = sinhalaVoice();
+      if (!local) return finish(true);
+      return play(null, text, local);
+    }
+    const request = (pending = new AbortController());
+    onPlay(true);
+    const spoken = await (prepared ?? prepare(text, request.signal));
+    if (request !== pending) return;
+    pending = null;
+    start(spoken, text);
   }
   async function load() {
     try {
@@ -230,7 +271,10 @@ export function presenter(host, still, onPlay) {
   load();
   return {
     select,
+    prepare,
     read,
+    pause,
+    resume,
     animate(enabled) {
       if (enabled === animated) return;
       animated = enabled;

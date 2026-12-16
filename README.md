@@ -22,7 +22,7 @@ Open http://127.0.0.1:4217/ and reload after rebuilding. Run `npm run model` onc
 - Select the desks, crystal, globe or teacher from the opening shot. Drag the globe or crystal sideways to spin it. The account control lets you reduce motion.
 - Choose Practical World, then Physics. Choose Light Lab as a free game or activate the full demo plan. Rotate mirrors to redirect the beam. The first hint explains the puzzle. Ask again to get a specific move.
 - Each first solve awards 100 XP. Badges unlock at one, three and five levels. Replay unlocked levels to improve personal bests.
-- Select Virtual Classroom and choose Join the classroom to browse lessons by subject. Sound controls the original oscillator score and filtered room sound in src/ambience.js.
+- Select Virtual Classroom and choose Join the classroom to sign in and browse lessons by subject. Sound controls the original oscillator score and filtered room sound in src/ambience.js.
 
 ## Subject catalogue
 
@@ -30,23 +30,31 @@ Open `#game` for Practical World or `#lesson` for Virtual Classroom. Both views 
 
 ## Virtual classroom
 
-Open `#create` to create a learner profile. Choose a nickname, syllabus, level and teaching language, then choose the teacher and learning preferences. The profile is saved when the second step is confirmed. Guest access is still available. Open `#personalize` to edit your classroom preferences without starting a lesson.
+**Join the classroom** and **Log in / Sign up** open the same sign-in dialog. First-time learners choose a nickname, syllabus, level and language, then a teacher, difficulty, learning focus and board text size. **Create profile** saves the choices together. Returning learners on this browser go straight to subject selection.
 
-Open the learner page at `#profile` or select the profile icon on the board. Switch learners, view credits, personalize the class and check Light Lab rewards here. My subjects groups the available classroom and practical links by course and syllabus.
+Use **Profile → Personalize your class** to change teachers or learning preferences at any time. **Edit profile** changes the nickname and study details. The profile also includes credits, saved subjects, Light Lab rewards and sign-out. Practical World still supports guest play.
 
-Choose a subject under `#lesson`. The personalization page (`#setup/physics`, for example) lets you choose a classroom nickname, difficulty and one of ten fictional teachers. Review the cost before joining. Settings are local to the learner. The 24-hour replay window applies across difficulty and teacher changes within the same medium.
+Choose a subject under `#lesson` to review the credit cost or open a free replay. Older `#setup/physics` links now use the normal lesson access checks. The 24-hour replay window applies across difficulty and teacher changes within the same medium.
 
-Theory first starts with the reasoning behind a concept. Worked examples shows how to apply it, and Revision focuses on key facts and common mistakes. Class settings (the sliders next to Listen) lets you switch focus for the next explanation and change the board text size from 10 to 15 pt. The default is 14 pt.
+### Enable Google sign-in
+
+Without a configured client ID, the preview offers **Create a local profile** and existing device profiles. Anyone on this browser can use them. The standalone HTML export always runs in local preview mode.
+
+1. Create a **Web application** OAuth client using [Google’s setup guide](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid). Add the exact authorized JavaScript origin you open in the browser, such as `http://127.0.0.1:4217`. For localhost testing, register `http://localhost` and `http://localhost:4217`. Each origin has its own browser storage.
+2. Paste only the public client ID ending in `.apps.googleusercontent.com` into `.local/google-client-id.txt` and reload the page. Create the folder and file if needed. Alternatively, set `GOOGLE_CLIENT_ID` before starting Node. No client secret or redirect URI is required for this popup flow.
+3. Choose **Join the classroom → Continue with Google**. Once enabled, sign-in replaces the local picker. The server verifies Google's ID token against the client ID and a one-time challenge, then issues a session cookie. Sessions expire after 24 hours, on sign-out or on server restart. The tutor endpoints require a valid session when Google is configured.
+
+Each Google account gets a separate profile on this browser, keyed by its verified Google account ID. Profiles, boards and demo balances stay in local storage. They do not sync across devices. Existing local preview profiles are kept separately and are available again in local mode. Treat the preview as a single-device demo. A production deployment needs server-side profile storage and credit enforcement.
 
 ### Learning board
 
-- Board opens an interactive example for the subject. Change the model, choose Pin result, change it again, then choose Compare on the pin. You can edit the question before sending it. Restore returns the model to the pinned values.
-- Use the tool palette for a pen, arrows, sticky notes, typed text, eraser, undo and redo. Drag the background to pan. Pinch to zoom or use the zoom controls. With the board focused, use arrow keys, +, - and 0 to fit. Press Escape to leave a tool. To place a note with the keyboard, focus its tool, press Enter to select, then Enter to place. Move a note by dragging its handle or using arrow keys with the handle focused.
-- Map shows how questions connect. Open a previous card to start a different line of inquiry. The topic picker also lets you revisit any question or return to the model. Earlier saved conversations follow chronological order.
-- Notes shows the full explanations. Each answer also has a board with its own annotations and step controls for longer replies. Only the starter examples have interactive simulations.
-- Recall lets you explain a topic before revealing the answer. Mark cards for another pass, or ask the teacher for feedback. Select Review again to practice just the marked cards on a multi-card board.
+Theory first starts with the reasoning behind a concept. Worked examples shows how to apply it, and Revision focuses on key facts and common mistakes. Use Class settings (the sliders in the top right) to switch focus for the next explanation and change the board text size from 10 to 15 pt. The default is 14 pt.
 
-Drag the teacher to either side of the board, or use the move button and arrow keys. Pause freezes the animation while narration continues. Minimize hides the teacher until you select Show teacher. The position and settings are saved for each learner on this device.
+- Only the teacher writes on the board. Each new question produces concise notes and a separate spoken explanation. The current point is highlighted as the teacher explains it. The opening diagrams also have their own guided explanations.
+- Use Topics to reopen a previous explanation or return to the opening example. A follow-up uses the selected topic as context.
+- Save bookmarks the current lesson in My Work in this browser. Recent boards also includes conversations saved automatically.
+- Use **Explain** under the avatar to hear the whole lesson. **Pause**, **Resume** and **Replay** control the voice and mouth together. The speaker icon mutes the teacher, pauses the explanation and remembers your preference for new questions. Unmuting resumes playback. Older boards generate their spoken explanations the first time you select Explain and keep their original notes.
+- **Class settings** includes Teacher voice, Show transcript and Idle animation. Disabling idle movement keeps the mouth active during speech. You can still move or hide the teacher. Downloads include the spoken script when available.
 
 Type a question and press Enter. Use Shift+Enter for a line break. Beginner uses simple steps, Medium explains the reasoning and Hard asks for detailed reasoning. New board starts a fresh conversation. My Work reopens, downloads or deletes boards for this profile, subject and medium. The local teacher receives the current model details or up to four recent turns along the selected branch, with length limits. An attached source reduces the available context. Boards remain in this browser until deleted or browser storage is cleared.
 
@@ -54,7 +62,7 @@ The + menu contains only Attach file. Use one source at a time. You can also dro
 
 - Supported files up to 8 MB include selectable-text PDFs (up to 120 pages), DOCX, UTF-8 TXT, MD, CSV, SRT and VTT. Files are read locally. Scanned images require text extraction first.
 - YouTube explanations use captions. The local server requests captions from YouTube using the video ID. You can supply a transcript to skip that request. Long materials are sampled for relevant excerpts to fit the local model.
-- Download saves the board as UTF-8 text, including source labels, questions, answers, written annotations, pinned results and recall drafts. Drawings and layouts stay in My Work. Original files, transcripts and videos are excluded from both. Reattach the source after reopening a board to ask about it again.
+- Download saves the board as UTF-8 text, including the lesson, source labels, questions and answers. Downloads also include text annotations, pins and recall drafts from older boards. The app keeps older drawings in browser storage but no longer displays them. Original files, transcripts and videos are excluded from both. Reattach the source after reopening a board to ask about it again.
 
 The preview serves one model request at a time on loopback. The server and wallet are for a local demo. They have no production authentication, content moderation, billing or factual verification. Model responses can be wrong. Sinhala is experimental and may include poor translations or repetition. Microphone input depends on the browser and may involve a remote recognition service. Check the transcript before sending.
 
@@ -109,7 +117,7 @@ Plus Jakarta Sans is used for headings, Inter for interface text and reading, an
 
 ## Demo scope
 
-Profiles, credit balances, demo plan dates, recent activity, subject unlocks, scores and medals are saved in localStorage under `sisu.classroom.v2`. Anyone using the same browser profile can switch learners. A new host, port or file path may have separate storage. If browser storage is blocked, progress lasts for the current session only.
+Profiles, credit balances, demo plan dates, recent activity, subject unlocks, scores and medals are saved in localStorage under `sisu.classroom.v2`. A new host, port or file path may have separate storage. If browser storage is blocked, progress lasts for the current session only.
 
 Purchases and subscriptions are simulated. No money is collected. Balances, dates and access are editable browser data that use the local clock. Before accepting real payments, use authenticated accounts, verify payments with a payment provider on the server and enforce access there. This preview bundles all sample content and has no live AI service, cloud account or analytics. Production billing would require a server-side credit ledger, provider usage records and verified renewal events. The About us footer uses sample contact and social details. Replace them in src/footer.js before publishing.
 

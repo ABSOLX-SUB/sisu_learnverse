@@ -1,9 +1,12 @@
-import { ancestry, branchMap } from './branches.js';
-import { waterModel } from './molecule.js';
+import { ancestry } from './branches.js';
+import { waterLesson, waterDiagram } from './molecule.js';
 import { exploration } from './explorations.js';
-import { canvas } from './canvas.js';
-import { button, mark, setupScenes } from './boardTools.js';
+import { playback } from './playback.js';
+import { guidedVoice } from './guidedVoice.js';
+import { explainNotes } from './board.js';
+import { mark, setupScenes } from './boardTools.js';
 
+// Split on paragraph boundaries so equations and their context stay together.
 export function sections(answer) {
   const result = [];
   for (const line of answer
@@ -11,428 +14,372 @@ export function sections(answer) {
     .replace(/^#{1,5}\s+/gm, '')
     .split(/\n\s*\n/)) {
     const prev = result.at(-1);
-    if (prev && (prev.length < 65 || prev.length + line.length < 225)) {
+    if (prev && (prev.length < 65 || prev.length + line.length < 225))
       result[result.length - 1] = prev + '\n\n' + line;
-    } else if (line) result.push(line);
+    else if (line) result.push(line);
   }
   return result.length ? result : [''];
 }
-const plain = (s) => s.replace(/[*#_]/g, '').trim();
+const plain = (s) => s.replace(/[*#_`]/g, '').trim();
+// Some device voices skip subscripts and operators entirely. Expand them
+// before synthesis so the generated timing cues match what the learner hears.
+export function spokenLine(text, si) {
+  if (si) return plain(text);
+  const operators = {
+    '→': 'yields',
+    '×': 'times',
+    '÷': 'divided by',
+    '=': 'equals',
+    '−': 'minus',
+    '²': 'squared',
+    '³': 'cubed',
+    '≈': 'is about',
+    '°': 'degrees',
+  };
+  return plain(text)
+    .replace(/[₀-₉]/g, (n) => ' ' + (n.charCodeAt(0) - 0x2080) + ' ')
+    .replace(/[→×÷=−²³≈°]/g, (op) => ' ' + operators[op] + ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 function short(s, n) {
   s = plain(s).replace(/\s+/g, ' ');
   return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S{0,15}$/, '') + '…';
 }
-function water(si) {
-  return si
-    ? {
-        title: 'සමීකරණ තුලනය',
-        question: 'ජලය සෑදෙන විට පරමාණු ගණන වෙනස් නොවන්නේ ඇයි?',
-        idea: 'ප්‍රතික්‍රියාවකදී පරමාණු යළි සකස් වේ. දෙපසම එක් එක් වර්ගයේ පරමාණු ගණන සමාන විය යුතුයි.',
-        challenge: 'O₂ ගණන 2 කරන්න. දැන් සමීකරණය තුලනය කරන්නේ කෙසේද?',
-        answer:
-          'හයිඩ්‍රජන් අණු දෙකක් ඔක්සිජන් අණුවක් සමඟ එක් වී ජල අණු දෙකක් සාදයි. දෙපසම H පරමාණු හතරක් සහ O පරමාණු දෙකක් ඇත.',
-        element: waterModel({ si }),
-      }
-    : {
-        title: 'Balancing equations',
-        question: 'Why do we need two water molecules for every oxygen molecule?',
-        idea: 'Atoms rearrange in a reaction. You need the same number of each kind on both sides.',
-        challenge: 'Double the oxygen. How many water molecules do you need now?',
-        answer:
-          'Each oxygen molecule has two oxygen atoms. Each water molecule contains just one. Two water molecules use both oxygen atoms and four hydrogen atoms. Change the numbers in front of the formulas to keep every atom accounted for.',
-        element: waterModel(),
-      };
-}
-const lines = `<svg class="ideaLines" viewBox="0 0 1230 520" aria-hidden="true">
-<path d="M232 116C253 57 353 49 323 94C301 122 278 81 381 78m-18-13 19 13-19 12"/>
-<path d="M873 407c45 28 93 26 111-48m-18 16 18-18 8 23"/>
-</svg>`;
-const ink = `<svg class="inkLine" viewBox="0 0 360 17" preserveAspectRatio="none" aria-hidden="true"><path fill="#9968ee" d="M1 13Q100 -3 286 4L359 10Q292 6 189 10Q114 12 11 17Z"/><path fill="none" stroke="#8156e9" stroke-width="2" d="M19 10Q101 2 305 6"/></svg>`;
-const tape = `<span class="tape"></span>`;
-const accent = `<svg viewBox="0 0 54 44" aria-hidden="true" class="inkRays"><path d="M7 23Q10 13 13 4M20 28 35 11M27 38 49 33" fill="none" stroke="#8751de" stroke-width="5" stroke-linecap="round"/></svg>`;
-export function lessonMap({ find, ui, subject, book, si, teacher, paint, ask, persist, stop }) {
-  let lab;
+
+const ink = `<svg class="lessonInk" viewBox="0 0 380 15" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M2 12Q112-3 299 5L377 11Q176 5 8 15Z" fill="#9765ef"/>
+  <path d="M18 10Q120 0 360 9" stroke="#8452de" stroke-width="2.4" fill="none"/></svg>
+  <svg class="lessonRays" viewBox="0 0 44 38" aria-hidden="true"><path d="M6 20 10 4M17 24 30 10M23 33l17-4" stroke="#8b54e9" fill="none" stroke-width="4" stroke-linecap="round"/></svg>`;
+
+export function lessonBoard({
+  find,
+  ui,
+  subject,
+  book,
+  si,
+  paint,
+  player,
+  voice,
+  persist,
+  options,
+  playbackState,
+}) {
   const txt = (en, local) => (si ? local : en);
-  const root = find('.mapContent'),
-    recall = find('.recallSheet'),
-    notes = find('.writing');
-  let state,
-    index,
-    view = 'board',
-    before = 'board',
-    waiting = false;
-  const title = (i) => (i ? book.turns[i - 1]?.q : lab.title);
-  const answer = (i) => (i ? book.turns[i - 1]?.a : lab.answer || lab.idea);
-  const page = (i) => (state.pages[i] ??= { items: [] });
-  const save = () => {
-    state.active = index;
-    if (!index)
-      state.model = {
-        title: lab.title,
-        idea: lab.idea,
-        challenge: lab.challenge,
-        text: lab.element.snapshot().text,
-      };
-    book.saveCanvas(state);
-    persist();
-  };
-  function setExperiment(snapshot) {
-    const slider = lab.element.querySelector('input[type=range]');
-    if (slider) {
-      if (snapshot.value !== undefined) {
-        slider.value = snapshot.value;
-        slider.dispatchEvent(new Event('input'));
-      }
-    } else if (snapshot.coefficients) lab.element.setCounts(snapshot.coefficients);
+  const chemistry = subject.source === 'chemistry';
+  const lab = chemistry ? waterLesson(si) : exploration(subject, si);
+  if (!chemistry) {
+    const example = lab.element.snapshot().text;
+    lab.steps = [
+      { label: txt('Key idea', 'මූලික අදහස'), note: lab.idea },
+      { label: txt('Worked example', 'උදාහරණය'), note: example },
+      { label: txt('Think about it', 'සිතන්න'), note: lab.challenge },
+    ];
   }
-  const board = canvas(find, save, {
-    txt,
-    restorePin: (item) => {
-      setExperiment(item);
-      if (item.coefficients) state.coefficients = item.coefficients.slice();
-      else state.value = item.value;
-      save();
-      board.fit();
-      board.message(txt('Restored your experiment', 'ආකෘතිය නැවත සකසා ඇත'));
-    },
-    comparePin: (item) => {
-      const current = lab.element.snapshot();
-      if (current.text === item.text) {
-        board.fit();
-        return board.message(
-          txt('Change the model first, then compare.', 'සැසඳීමට පෙර ආකෘතිය වෙනස් කරන්න.'),
-        );
-      }
-      ask(
-        lab.title +
-          '\n' +
-          txt(
-            'Compare these two results. What changed and why?',
-            'මෙම ප්‍රතිඵල දෙක සසඳන්න. වෙනස් වූයේ කුමක්ද? ඇයි?',
-          ) +
-          '\n1. ' +
-          item.text +
-          '\n2. ' +
-          current.text,
+  const script = guidedVoice(subject, si, lab);
+  const guided = lab.steps.map((frame, i) => ({ ...frame, voice: script[i] }));
+  const model = {
+    title: lab.title,
+    idea: lab.idea,
+    challenge: lab.challenge,
+    text: guided.map((s) => [s.equation, s.note, s.voice].filter(Boolean).join('\n')).join('\n\n'),
+  };
+  const board = find('.lessonStage');
+  const save = find('#saveLesson');
+  const title = (i) => (i ? book.turns[i - 1].q : lab.title);
+  let index = 0,
+    step = 0,
+    frames = guided,
+    waiting = false,
+    preparing,
+    timer;
+  const transcript = find('.showTranscript');
+  const studio = find('.studio');
+  function showTranscript(value) {
+    transcript.checked = value;
+    studio.classList.toggle('withTranscript', value);
+  }
+  showTranscript(!!ui.student().showTranscript);
+  transcript.onchange = () => {
+    showTranscript(transcript.checked);
+    ui.student().showTranscript = transcript.checked;
+    ui.persist();
+  };
+  const nav = setupScenes(find, show);
+  function syncControls() {
+    playbackState(waiting ? 'writing' : preparing ? 'preparing' : sequence.state);
+  }
+  const sequence = playback(player, {
+    si,
+    voice,
+    changed: syncControls,
+    unavailable() {
+      clearClips();
+      showTranscript(true);
+      announce(
+        txt(
+          'Audio unavailable. Showing the explanation.',
+          'හඬ ලබා ගත නොහැක. පැහැදිලි කිරීම පෙන්වයි.',
+        ),
       );
     },
+    advance() {
+      if (step >= frames.length - 1) return false;
+      step++;
+      paintStep();
+      start();
+      return true;
+    },
   });
-  const nav = setupScenes(find, {
-    choose: (i) => show(i, view === 'map' ? 'board' : view),
-    saveView: (v) => show(index, v),
-  });
-  function overview() {
-    const items = [lab.title, ...book.turns.map((turn) => short(turn.q, 54))];
-    nav.update(items, index, view);
+  const notice = find('.canvasHint');
+  function announce(message) {
+    clearTimeout(timer);
+    notice.textContent = message;
+    timer = setTimeout(() => (notice.textContent = ''), 3200);
   }
-  function show(i, v = 'board') {
+  function saveState() {
+    const saved = ui.storage() && !!book.current?.saved?.[index];
+    save.innerHTML =
+      mark(saved ? 'check' : 'bookmark') +
+      '<span>' +
+      (saved ? txt('Saved', 'සුරකින ලදී') : txt('Save', 'සුරකින්න')) +
+      '</span>';
+    save.dataset.saved = String(saved);
+    save.title = saved ? 'Saved in My Work' : 'Save to My Work';
+    save.setAttribute('aria-label', save.title);
+  }
+  save.onclick = () => {
+    if (waiting) return;
+    book.bookmark(index, step, model);
+    persist();
+    saveState();
+    announce(
+      ui.storage()
+        ? txt('Saved to My Work on this device', 'මෙම උපාංගයේ සුරකින ලදී')
+        : txt(
+            'Couldn’t save on this device. Download your notes instead.',
+            'සුරැකීමට නොහැක. සටහන් බාගන්න.',
+          ),
+    );
+  };
+  // Synthesize just one step ahead. Never play a clip until the current
+  // voice finishes, even when the next clip is ready immediately.
+  let clips, next;
+  function clearClips() {
+    clips?.abort();
+    clips = next = null;
+  }
+  function start() {
+    const spoken = spokenLine(frames[step].voice, si);
+    const prepared = next?.step === step ? next.clip : undefined;
+    next = null;
+    sequence.start(spoken, prepared);
+    if (!si && frames[step + 1] && sequence.state === 'playing') {
+      clips ??= new AbortController();
+      next = {
+        step: step + 1,
+        clip: player.prepare(spokenLine(frames[step + 1].voice, si), clips.signal),
+      };
+    }
+  }
+  function stop() {
+    clearClips();
+    if (preparing) notice.textContent = '';
+    preparing?.abort();
+    preparing = null;
+    sequence.stop();
+  }
+  async function explain() {
+    if (waiting) return;
+    if (preparing) return stop();
+    if (sequence.state === 'playing') return sequence.pause();
+    if (sequence.state === 'paused') return sequence.resume();
+    if (index && !frames[0].voice) {
+      const request = (preparing = new AbortController());
+      const turn = book.turns[index - 1];
+      syncControls();
+      announce(txt('Preparing a spoken explanation…', 'පැහැදිලි කිරීම සකසමින්…'));
+      try {
+        const spoken = await explainNotes(turn, frames, options(), request.signal);
+        if (request.signal.aborted) return;
+        frames = turn.steps = spoken;
+        ui.persist();
+        notice.textContent = '';
+        buildBoard();
+      } catch (error) {
+        if (!request.signal.aborted)
+          announce(
+            error instanceof TypeError ? 'Cannot reach the teacher. Try again.' : error.message,
+          );
+        return;
+      } finally {
+        if (request === preparing) {
+          preparing = null;
+          syncControls();
+        }
+      }
+    }
+    step = 0;
+    paintStep();
+    if (voice() && !document.hidden && !ui.panel.open) start();
+  }
+  function paintStep() {
+    const frame = frames[step];
+    const body = board.querySelector('.lessonVisual');
+    if (!index && chemistry) {
+      body.innerHTML = waterDiagram(frame, si);
+    } else if (!index) {
+      body.innerHTML = '<div class="exampleText"><h2></h2><p></p></div>';
+      body.querySelector('h2').textContent = frame.label;
+      body.querySelector('p').textContent = frame.note;
+      body.append(lab.element);
+    } else {
+      // Only the active concept changes emphasis as the teacher explains it.
+      const parts = [...body.children];
+      parts.forEach((el, i) => {
+        el.classList.toggle('current', i === step);
+      });
+      const current = parts[step];
+      const top = current.getBoundingClientRect().top - board.getBoundingClientRect().top;
+      if (step === 0) board.scrollTop = 0;
+      else if (top < 0 || top + current.offsetHeight > board.clientHeight)
+        board.scrollTop += top - 20;
+    }
+  }
+  function buildBoard() {
+    board.scrollTop = 0;
+    board.innerHTML =
+      '<div class="lessonPaper"><h1><span></span></h1><div class="lessonVisual"></div></div>';
+    const heading = board.querySelector('h1 span');
+    heading.textContent = index ? short(title(index), 180) : lab.title;
+    if (!index) heading.insertAdjacentHTML('beforeend', ink);
+    const body = board.querySelector('.lessonVisual');
+    board.dataset.lesson = index ? 'answer' : chemistry ? 'water' : 'example';
+    if (index) {
+      frames.forEach((frame, i) => {
+        const line = document.createElement('div');
+        line.className = 'answerStep';
+        line.innerHTML = '<span>' + (i + 1) + '</span><div></div>';
+        const content = line.lastElementChild;
+        paint(content, frame.note);
+        if (frame.voice) {
+          const detail = document.createElement('p');
+          detail.className = 'teacherTranscript';
+          detail.textContent = frame.voice;
+          content.append(detail);
+        }
+        body.append(line);
+      });
+    } else {
+      const transcript = document.createElement('ol');
+      transcript.className = 'teacherTranscript';
+      for (const { voice } of frames) {
+        const line = document.createElement('li');
+        line.textContent = voice;
+        transcript.append(line);
+      }
+      body.after(transcript);
+    }
+    paintStep();
+  }
+  function show(i, at) {
     if (waiting) return;
     stop();
-    if (v !== 'recall') reviewOnly = false;
-    view = v;
+    notice.textContent = '';
     index = i;
-    if (book.current && state.active !== index) {
-      state.active = index;
-      book.current.canvas = state;
-      persist();
-    }
-    overview();
-    if (v === 'map') {
-      const tree = branchMap(root, { book, lab, index, state, show, txt, short });
-      board.load({ items: [] }, tree);
-    } else if (v === 'board') {
-      paintBoard();
-      board.load(page(index));
-    } else if (v === 'notes') {
-      const current = i ? find('.notes').children[i - 1] : find('.startBoard');
-      notes.scrollTop = current?.offsetTop ? current.offsetTop - 12 : 0;
-    } else paintRecall();
-  }
-  function stepper(el, turn, scene) {
-    const parts = sections(turn.a);
-    const body = el.querySelector('.stepText'),
-      bar = el.querySelector('.stepControls');
-    let step = clampStep(scene.step || 0);
-    function clampStep(n) {
-      return Math.max(0, Math.min(n, parts.length - 1));
-    }
-    function render() {
-      paint(body, parts[step]);
-      body.scrollTop = 0;
-      bar.querySelector('.stepNumber').textContent =
-        txt('Part ', 'කොටස ') + (step + 1) + ' / ' + parts.length;
-      bar.querySelector('[data-step="-1"]').disabled = !step;
-      bar.querySelector('[data-step="1"]').disabled = step === parts.length - 1;
-    }
-    bar.innerHTML = `${button('back', 'Previous part', 'data-step="-1"')}<span class="stepNumber"></span>${button('next', 'Next part', 'data-step="1"')}<button class="viewFull">${txt('Full notes', 'සටහන්')} ${mark('arrow')}</button>`;
-    if (parts.length === 1) {
-      for (const el of bar.querySelectorAll('[data-step],.stepNumber')) el.hidden = true;
-      if (parts[0].length < 105) body.classList.add('brief');
-    }
-    bar.onclick = (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      if (!btn.dataset.step) return show(index, 'notes');
-      step = clampStep(step + Number(btn.dataset.step));
-      scene.step = step;
-      render();
-      save();
-    };
-    render();
-  }
-  function layout({ title, idea, challenge, model, turn, scene }) {
-    const label = model
-      ? subject.source === 'chemistry'
-        ? txt('Molecule lab', 'අණු ආකෘතිය')
-        : txt('Interactive model', 'ආකෘතිය')
-      : txt('Explanation', 'පැහැදිලි කිරීම');
-    const full = short(title, si ? 48 : 62);
-    root.innerHTML = `${lines}
-    <h1 class="mapTitle ${full.length > 33 ? 'long' : ''}"><span>${ui.safe(full)}${ink}${accent}</span></h1>
-    <section class="ideaPaper">${tape}<h2>${txt('Key idea', 'මූලික අදහස')}</h2><p></p>
-      <svg viewBox="0 0 68 27" aria-hidden="true"><path d="M4 19Q19 8 44 5Q10 21 21 22L57 12 45 21 64 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </section>
-    <section class="lessonTile">
-      <div class="tileBar"><b>${mark(model ? 'lab' : 'notes')}${label}</b>
-        ${model ? `<button class="pinResult" title="Save the current experiment on your board">${mark('pin')}${txt('Pin result', 'සටහන් කරන්න')}</button>` : ''}
-        <button class="mapRecall">${mark('recall')}${txt('Test myself', 'මතකය බලමු')}</button>
-      </div>
-      <div class="modelHost"></div>
-    </section>
-    <section class="tryPaper">${tape}<h2>${txt('Try this', 'උත්සාහ කරමු')}</h2><p></p>
-    <button class="tryAsk">${txt('Ask ' + teacher, 'අසන්න')} ${mark('arrow')}</button>
-    </section>`;
-    const heading = root.querySelector('.mapTitle span');
-    if (heading.offsetHeight > 100) heading.parentElement.classList.add('long');
-    if (heading.offsetHeight > 100) heading.parentElement.classList.add('extraLong');
-    root.querySelector('.ideaPaper p').textContent = idea;
-    root.querySelector('.tryPaper p').textContent = challenge;
-    root.querySelector('.mapRecall').onclick = () => show(index, 'recall');
-    const host = root.querySelector('.modelHost');
-    if (model) {
-      root.querySelector('.tryAsk').onclick = () =>
-        ask(lab.title + ' — ' + lab.challenge + '\n' + lab.element.snapshot().text);
-      host.append(lab.element);
-      root.querySelector('.pinResult').onclick = () => board.pin(lab.element.snapshot());
-    } else {
-      host.innerHTML = '<div class="stepText" tabindex="0"></div><div class="stepControls"></div>';
-      stepper(host, turn, scene);
-    }
-  }
-  function paintBoard() {
     const turn = book.turns[index - 1];
-    if (!turn) {
-      layout({ ...lab, model: true });
-      return;
-    }
-    const sentences = plain(turn.a)
-      .split(/(?<=[.!?])\s+|\n+/)
-      .filter((s) => s.length > 28 && !/^(great|hello|of course|sure|hi\b)/i.test(s));
-    const first =
-      sentences.find(
-        (s) =>
-          s.length <= 113 &&
-          /\b(?:means|law|always|called|principle|because|rule|key|therefore|remember|so,|formula)\b/i.test(
-            s,
-          ),
-      ) || sentences.find((s) => s.length <= 113);
-    const fallback = txt(
-      'In one sentence, what would you tell a friend about this?',
-      'මෙම අදහස මිතුරෙකුට එක් වාක්‍යයකින් පැහැදිලි කරන්න.',
-    );
-    const isShort = !first || turn.a.length < 70;
-    const challenge = [
-      txt(
-        'Where could you see this idea at work outside the classroom?',
-        'මේ අදහස එදිනෙදා ජීවිතයට යොදා ගන්නේ කොහොමද?',
-      ),
-      txt(
-        'What might someone get wrong about this? How would you correct them?',
-        'මෙහිදී සිදු විය හැකි පොදු වරද කුමක්ද?',
-      ),
-      txt(
-        'Can you sketch this idea? Compare your drawing with an analogy.',
-        'මෙම අදහස රූපයකින් පෙන්වා උපමාවක් සමඟ සසඳන්න.',
-      ),
-    ];
-    const prompts = [
-      txt('Show me a real-world example of this idea. ', 'මෙම අදහසට නිදසුනක් දෙන්න. '),
-      txt('Explain a common mistake about this. ', 'පොදු වරදක් පැහැදිලි කරන්න. '),
-      txt(
-        'Give me an analogy I could draw to explain this. ',
-        'රූපයකින් පෙන්විය හැකි උපමාවක් දෙන්න. ',
-      ),
-    ];
-    const which = (index - 1) % challenge.length;
-    layout({
-      title: turn.q,
-      idea: isShort ? fallback : first,
-      challenge: challenge[which],
-      turn,
-      scene: page(index),
-    });
-    if (isShort) root.querySelector('.ideaPaper h2').textContent = txt('Think about it', 'සිතන්න');
-    root.querySelector('.tryAsk').onclick = () => ask(prompts[which] + short(turn.q, 350));
-  }
-  let reviewOnly = false;
-  function flagged() {
-    return Object.keys(state.pages)
-      .filter((k) => state.pages[k].rating === 'again')
-      .map(Number);
-  }
-  function paintRecall() {
-    const scene = page(index);
-    const count = book.turns.length + 1;
-    const review = flagged();
-    reviewOnly = reviewOnly && review.includes(index);
-    const cards = reviewOnly ? review : Array.from({ length: count }, (_, i) => i);
-    const cursor = cards.indexOf(index);
-    const q = index ? title(index) : lab.question;
-    recall.innerHTML = `<div class="recallTop">${button('back', 'Previous card', 'data-prev')}<span>${cursor + 1} / ${cards.length}</span>${button('next', 'Next card', 'data-next')}
-    <button class="reviewList" aria-pressed="${reviewOnly}">${reviewOnly ? txt('All cards', 'සියල්ල') : txt('Review again', 'නැවත බලන්න') + ' (' + review.length + ')'}</button></div>
-    <section><div class="recallMeta">${mark('recall')} ${txt('In your own words', 'ඔබේ වචනවලින්')}<span></span></div>
-    <h2></h2>
-    <textarea rows="3" aria-label="Your explanation" maxlength="950" placeholder="${txt('Explain it like you’re teaching a friend…', 'යහළුවෙකුට කියා දෙන ලෙස පැහැදිලි කරන්න…')}"></textarea>
-    <div class="recallActions"><button class="reveal">${txt('Reveal explanation', 'පිළිතුර බලන්න')}</button><button class="coach">${txt('Ask for feedback', 'අදහස් විමසන්න')} ${mark('arrow')}</button></div>
-    <div class="comparison" hidden><div></div><div class="recallActions"><button class="again">${txt('Review again', 'නැවත බලන්න')}</button><button class="got">${mark('check')} ${txt('Got it', 'තේරුණා')}</button></div></div>
-    </section>`;
-    const filter = recall.querySelector('.reviewList');
-    filter.hidden = !review.length || count === 1;
-    filter.onclick = () => {
-      reviewOnly = !reviewOnly;
-      show(reviewOnly ? review[0] : index, 'recall');
-    };
-    recall.querySelector('h2').textContent = q;
-    const field = recall.querySelector('textarea'),
-      coach = recall.querySelector('.coach');
-    field.value = scene.reply || '';
-    coach.disabled = !field.value.trim();
-    const rating = recall.querySelector('.recallMeta span');
-    const refresh = () => {
-      rating.textContent =
-        scene.rating === 'got'
-          ? txt('Got it', 'තේරුණා')
-          : scene.rating === 'again'
-            ? txt('Review again', 'නැවත බලන්න')
-            : '';
-    };
-    refresh();
-    field.oninput = () => {
-      scene.reply = field.value;
-      coach.disabled = !field.value.trim();
-      save();
-    };
-    coach.onclick = () =>
-      ask(
-        txt(
-          'Check my explanation. Tell me what is correct and give one improvement. Topic — ',
-          'මගේ පැහැදිලි කිරීම නිවැරදි දැයි බලන්න. ',
-        ) +
-          short(q, 300) +
-          '\n' +
-          field.value,
-      );
-    for (const [key, d] of [
-      ['prev', -1],
-      ['next', 1],
-    ]) {
-      const b = recall.querySelector('[data-' + key + ']');
-      b.hidden = cards.length < 2;
-      b.onclick = () => show(cards[(cursor + d + cards.length) % cards.length], 'recall');
-    }
-    const compare = recall.querySelector('.comparison');
-    paint(compare.firstElementChild, answer(index));
-    recall.querySelector('.reveal').onclick = (e) => {
-      compare.hidden = false;
-      e.currentTarget.hidden = true;
-      compare.scrollIntoView({ block: 'nearest' });
-    };
-    for (const key of ['again', 'got'])
-      recall.querySelector('.' + key).onclick = () => {
-        scene.rating = key;
-        save();
-        if (reviewOnly && key === 'got' && cards.length === 1) {
-          reviewOnly = false;
-          show(index, 'recall');
-        } else if (count > 1) show(cards[(cursor + 1) % cards.length], 'recall');
-        else {
-          refresh();
-          compare.hidden = true;
-          recall.querySelector('.reveal').hidden = false;
-        }
-      };
-    recall.scrollTop = 0;
-  }
-  function restore() {
-    waiting = false;
-    state = book.current?.canvas || { pages: {} };
-    lab = subject.source === 'chemistry' ? water(si) : exploration(subject, si);
-    setExperiment(state);
-    // Older boards have no saved viewport. Open the interactive activity and keep
-    // their whole transcript available in Notes and Map.
-    const initial = state.active ?? 0;
-    const intro = find('.startBoard');
-    const slider = lab.element.querySelector('input[type=range]');
-    if (slider) {
-      slider.addEventListener('change', () => {
-        state.value = slider.value;
-        save();
-      });
-    } else if (lab.element.setCounts) {
-      lab.element.addEventListener('balancechange', (e) => {
-        state.coefficients = e.detail;
-        save();
-      });
-    }
-    intro.innerHTML = `<h2></h2><p></p><button>${mark('lab')} ${txt('Open model', 'ආකෘතිය බලන්න')}</button>`;
-    intro.querySelector('h2').textContent = lab.title;
-    intro.querySelector('p').textContent = answer(0);
-    intro.querySelector('button').onclick = () => show(0);
-    show(Math.min(initial, book.turns.length));
+    frames = index ? (turn.steps ?? sections(turn.a).map((note) => ({ note }))) : guided;
+    step = Math.min(frames.length - 1, Math.max(0, at ?? book.current?.saved?.[i]?.step ?? 0));
+    saveState();
+    nav.update([lab.title, ...book.turns.map((turn) => short(turn.q, 54))], index);
+    buildBoard();
   }
   function loading(value) {
     waiting = value;
-    for (const btn of document.querySelectorAll(
-      '.studyModes button,#sceneMenu,.notes button,.startBoard button',
-    ))
-      btn.disabled = value;
+    for (const control of [find('#sceneMenu'), save, find('#newBoard')]) control.disabled = value;
+    find('.studio').classList.toggle('preparing', value);
+    board.setAttribute('aria-busy', String(value));
     if (value) {
-      before = view;
-      view = 'notes';
-      overview();
+      notice.textContent = '';
+      stop();
+      nav.close();
+      board.scrollTop = 0;
+      board.dataset.lesson = 'answer';
+      board.innerHTML = '<div class="lessonPaper"><h1></h1><div class="liveWriting"></div></div>';
+      board.querySelector('h1').textContent = txt('Preparing your lesson…', 'පාඩම සකසමින්…');
     }
-  }
-  function done() {
-    waiting = false;
-    state.active = book.turns.length;
-    book.saveCanvas(state);
-    show(state.active, before === 'notes' ? 'notes' : 'board');
+    syncControls();
   }
   return {
-    restore,
+    restore(topic) {
+      loading(false);
+      const i = topic ?? book.current?.canvas?.active ?? 0;
+      show(i >= 0 && i <= book.turns.length ? i : 0);
+    },
     loading,
-    done,
-    show,
-    read: () => answer(index),
+    stream(question, text) {
+      const follow = board.scrollHeight - board.clientHeight - board.scrollTop < 55;
+      board.querySelector('h1').textContent = short(question, 180);
+      paint(board.querySelector('.liveWriting'), text);
+      if (follow) board.scrollTop = board.scrollHeight;
+    },
+    done() {
+      loading(false);
+      const state = book.current.canvas ?? { pages: {} };
+      state.active = book.turns.length;
+      state.model = model;
+      book.saveCanvas(state);
+      show(state.active);
+      if (voice() && !document.hidden && !ui.panel.open) start();
+    },
+    exportBoard() {
+      // Download is available even before explicitly saving a starter lesson.
+      const current = book.current ?? { time: Date.now(), turns: [] };
+      return { ...current, canvas: { ...current.canvas, model } };
+    },
+    explain,
+    voiceChanged() {
+      syncControls();
+      if (!voice()) {
+        if (preparing) stop();
+        else sequence.pause();
+      } else if (!waiting) explain();
+    },
+    pause() {
+      if (sequence.state !== 'playing') return false;
+      sequence.pause();
+      return true;
+    },
+    resume() {
+      if (voice()) sequence.resume();
+    },
+    stop,
+    returnToStep() {
+      loading(false);
+      show(index, step);
+    },
     parent: () => index,
-    context: () =>
-      index
-        ? ancestry(book.turns, index)
-        : [
-            {
-              q: lab.title,
-              a: [
-                lab.idea,
-                subject.source === 'chemistry' ? '2H₂ + O₂ → 2H₂O' : lab.answer,
-                txt('Current model', 'වත්මන් ආකෘතිය') + ' — ' + lab.element.snapshot().text,
-              ]
-                .filter(Boolean)
-                .join(' '),
-            },
-          ],
+    context() {
+      const history = index ? ancestry(book.turns, index) : [{ q: lab.title, a: model.text }];
+      const current = history.at(-1);
+      const frame = frames[step];
+      return [
+        ...history.slice(0, -1),
+        {
+          q: current.q,
+          a:
+            txt('Current step', 'වත්මන් පියවර') +
+            ' — ' +
+            [frame.equation, frame.note, frame.voice].filter(Boolean).join(' ') +
+            '\n' +
+            current.a,
+        },
+      ];
+    },
     dispose() {
+      clearTimeout(timer);
+      stop();
       nav.dispose();
-      board.dispose();
     },
   };
 }

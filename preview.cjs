@@ -1,4 +1,5 @@
 const { createServer } = require('node:http');
+const { createAuth } = require('./auth.cjs');
 const fs = require('node:fs'),
   path = require('node:path');
 const publicDir = path.resolve(__dirname, 'public');
@@ -14,7 +15,8 @@ const mime = {
   '.glb': 'model/gltf-binary',
 };
 const port = Number(process.env.SISU_PORT || 4217);
-createServer((req, res) => {
+const auth = createAuth();
+createServer(async (req, res) => {
   let name;
   try {
     name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -22,6 +24,7 @@ createServer((req, res) => {
     res.writeHead(400);
     return res.end();
   }
+  if (name.startsWith('/api/') && (await auth(req, res, name))) return;
   if (['/api/teach', '/api/say', '/api/captions', '/api/pdf'].includes(name)) {
     return import('./tutor.mjs')
       .then(({ teach }) => teach(req, res, name))
@@ -41,6 +44,10 @@ createServer((req, res) => {
     return res.end('Not found');
   }
   res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream');
+  if (path.extname(file) === '.html') {
+    res.setHeader('Referrer-Policy', 'no-referrer-when-downgrade');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  }
   res.setHeader('Cache-Control', 'no-cache');
   fs.createReadStream(file).pipe(res);
 }).listen(port, '127.0.0.1', () => console.log(`Sisu Learnverse · http://127.0.0.1:${port}/`));

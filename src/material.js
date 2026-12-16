@@ -130,7 +130,7 @@ export function boardText(board, subject, medium) {
         : [];
     }),
     ...board.turns.map(
-      ({ q, a, source }, i) =>
+      ({ q, a, source, steps }, i) =>
         '\n' +
         (i + 1) +
         '. ' +
@@ -138,7 +138,8 @@ export function boardText(board, subject, medium) {
         '\n' +
         (source ? 'Source · ' + source + '\n' : '') +
         '\n' +
-        a.replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/^#{1,5}\s+/gm, ''),
+        a.replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/^#{1,5}\s+/gm, '') +
+        (steps?.length ? '\n\nTeacher explanation\n' + steps.map((s) => s.voice).join('\n\n') : ''),
     ),
   ].join('\n');
 }

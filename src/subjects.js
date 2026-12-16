@@ -320,10 +320,10 @@ export function confirmStart(learner, product, subject, expected, now = Date.now
   );
 }
 export function selection(hash, learner) {
-  const [product, id] = hash.split('/');
+  const [path, id] = hash.split('/');
+  // Old subject setup bookmarks now follow the normal lesson access checks.
+  const product = path === 'setup' ? 'lesson' : path;
   const subject = courses.find((s) => s.id === id);
-  if (product === 'setup')
-    return { product: subject ? 'setup' : 'lesson', subject: subject ?? null };
   if (!Object.hasOwn(products, product)) return null;
   return { product, subject: subject && hasAccess(learner, product, subject) ? subject : null };
 }
