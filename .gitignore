@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+Thumbs.db
+.local/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example

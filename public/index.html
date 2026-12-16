@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9f2e7"><meta name="description" content="Step inside Sisu Learnverse. Discover technology through real-world examples, guided lessons and hands-on practice.">
+<title>Sisu Learnverse — Step into the classroom</title>
+<link rel="icon" href="assets/icon.png"><link rel="stylesheet" href="style.css">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/jakarta.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/caveat.woff2">
+<link rel="preload" as="font" type="font/ttf" crossorigin href="assets/inter.ttf">
+</head>
+<body>
+<div id="room">
+<canvas id="stage" aria-label="Interactive classroom. Select the teacher, globe or crystal to explore."></canvas>
+<div class="grain"></div>
+<div class="chalk">
+ <svg class="art" viewBox="0 0 1000 465" aria-hidden="true" fill="none" stroke="#e8efdf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <text id="today" x="974" y="45" fill="#fcf1d1" stroke="none" text-anchor="end" style="font:600 26px Caveat"></text>
+ <path d="M849 55l126 -1" opacity=".55" stroke-width="1.6"/>
+ </svg>
+ <h1 class="caption">SISU LEARNVERSE</h1>
+ <p class="mathFallback">a² + b² = c²<br>sin 2x = 2 sin x cos x<br>sin² x + cos² x = 1</p>
+</div>
+<div id="choices" hidden></div>
+<div id="scrim"></div>
+<div id="copy"></div>
+<div id="spots"></div>
+<div class="dock"><button data-act="audio" aria-label="Sound off" aria-pressed="false"><span class="wave"><b></b><b></b><b></b><b></b><b></b></span><span id="soundtext">Sound off</span></button>
+<button id="go"><span class="mouse"></span><span id="scrolltext">Scroll to explore</span></button>
+</div>
+</div>
+<main id="page" hidden></main>
+<header>
+ <a class="logo" href="#home" aria-label="Sisu Learnverse home"><img src="assets/brand1.webp" alt="Sisu"></a>
+ <nav><a href="#why">Why Sisu</a><a href="#teacher">Virtual Classroom</a><a href="#experiment">Practical World</a><a href="#pricing">Pricing</a><a href="#about">About us</a></nav>
+ <div class="right"><button class="profile" data-act="account"><i data-icon="user"></i><span id="who">Log in / Sign up</span></button>
+ <button class="burger" aria-label="Menu" aria-haspopup="dialog" aria-controls="pop" data-act="menu"><span></span><span></span></button></div>
+</header>
+<template id="footerProducts">
+  <div class="footProducts">
+    <h3>Our products</h3>
+    <a href="#teacher">Virtual Classroom</a>
+    <a href="#experiment">Practical World</a>
+    <!-- Add href="https://..." to each link when its website is ready. -->
+    <a>LMS</a>
+    <a>Exam Labs</a>
+  </div>
+</template>
+<dialog id="pop"><div id="inside"></div></dialog>
+<div role="status" id="notice"></div>
+<script src="sisu.js"></script>
+</body></html>
+
+
+

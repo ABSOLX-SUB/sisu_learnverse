@@ -1,0 +1,122 @@
+# Sisu Learnverse
+
+Open the classroom in a current browser with WebGL 2 enabled. The whiteboard needs the included local server for AI answers and timed English speech. The HTML export previews the interface and recorded introductions.
+
+## Local development
+
+Use Node.js 22.12 or newer. Tested with Node 24 on Windows. The preview server listens only on this computer.
+
+```sh
+npm ci
+npm run model
+npm run build
+node --test
+npm start
+```
+
+Open http://127.0.0.1:4217/ and reload after rebuilding. Run `npm run model` once on a fresh installation. It downloads and verifies the 2.50 GB Qwen3-4B-Instruct-2507 Q4_K_M model from unsloth on Hugging Face. Model weights stay in `.local/tutor.gguf` outside the public folder and source archive. The server loads the model on demand using node-llama-cpp with Vulkan or CPU and releases it after five idle minutes. Allow extra time on the first question.
+
+## Exploring the classroom
+
+- Scroll, swipe, use arrow keys or use the bottom centre prompt to move between chapters. Home and End jump to the first and last shots.
+- Select the desks, crystal, globe or teacher from the opening shot. Drag the globe or crystal sideways to spin it. The account control lets you reduce motion.
+- Choose Practical World, then Physics. Choose Light Lab as a free game or activate the full demo plan. Rotate mirrors to redirect the beam. The first hint explains the puzzle. Ask again to get a specific move.
+- Each first solve awards 100 XP. Badges unlock at one, three and five levels. Replay unlocked levels to improve personal bests.
+- Select Virtual Classroom and choose Join the classroom to browse lessons by subject. Sound controls the original oscillator score and filtered room sound in src/ambience.js.
+
+## Subject catalogue
+
+Open `#game` for Practical World or `#lesson` for Virtual Classroom. Both views remember the syllabus, level and medium for the current learner on this device. O/L offers Science and Maths. The local A/L list has eight subjects across Science, Maths and Technology. International is a general preview with five A/L subjects. It shares the corresponding sample activities with the local syllabus and has no board-specific material. Each subject has an open whiteboard and a practical activity. Physics includes the five Light Lab levels.
+
+## Virtual classroom
+
+Open `#create` to create a learner profile. Choose a nickname, syllabus, level and teaching language, then choose the teacher and learning preferences. The profile is saved when the second step is confirmed. Guest access is still available. Open `#personalize` to edit your classroom preferences without starting a lesson.
+
+Open the learner page at `#profile` or select the profile icon on the board. Switch learners, view credits, personalize the class and check Light Lab rewards here. My subjects groups the available classroom and practical links by course and syllabus.
+
+Choose a subject under `#lesson`. The personalization page (`#setup/physics`, for example) lets you choose a classroom nickname, difficulty and one of ten fictional teachers. Review the cost before joining. Settings are local to the learner. The 24-hour replay window applies across difficulty and teacher changes within the same medium.
+
+Theory first starts with the reasoning behind a concept. Worked examples shows how to apply it, and Revision focuses on key facts and common mistakes. Class settings (the sliders next to Listen) lets you switch focus for the next explanation and change the board text size from 10 to 15 pt. The default is 14 pt.
+
+### Learning board
+
+- Board opens an interactive example for the subject. Change the model, choose Pin result, change it again, then choose Compare on the pin. You can edit the question before sending it. Restore returns the model to the pinned values.
+- Use the tool palette for a pen, arrows, sticky notes, typed text, eraser, undo and redo. Drag the background to pan. Pinch to zoom or use the zoom controls. With the board focused, use arrow keys, +, - and 0 to fit. Press Escape to leave a tool. To place a note with the keyboard, focus its tool, press Enter to select, then Enter to place. Move a note by dragging its handle or using arrow keys with the handle focused.
+- Map shows how questions connect. Open a previous card to start a different line of inquiry. The topic picker also lets you revisit any question or return to the model. Earlier saved conversations follow chronological order.
+- Notes shows the full explanations. Each answer also has a board with its own annotations and step controls for longer replies. Only the starter examples have interactive simulations.
+- Recall lets you explain a topic before revealing the answer. Mark cards for another pass, or ask the teacher for feedback. Select Review again to practice just the marked cards on a multi-card board.
+
+Drag the teacher to either side of the board, or use the move button and arrow keys. Pause freezes the animation while narration continues. Minimize hides the teacher until you select Show teacher. The position and settings are saved for each learner on this device.
+
+Type a question and press Enter. Use Shift+Enter for a line break. Beginner uses simple steps, Medium explains the reasoning and Hard asks for detailed reasoning. New board starts a fresh conversation. My Work reopens, downloads or deletes boards for this profile, subject and medium. The local teacher receives the current model details or up to four recent turns along the selected branch, with length limits. An attached source reduces the available context. Boards remain in this browser until deleted or browser storage is cleared.
+
+The + menu contains only Attach file. Use one source at a time. You can also drop a file on the question box or paste a YouTube link there. Send a source on its own for an explanation or type a specific question. The source stays attached for follow-ups until you remove it, change boards or leave the classroom.
+
+- Supported files up to 8 MB include selectable-text PDFs (up to 120 pages), DOCX, UTF-8 TXT, MD, CSV, SRT and VTT. Files are read locally. Scanned images require text extraction first.
+- YouTube explanations use captions. The local server requests captions from YouTube using the video ID. You can supply a transcript to skip that request. Long materials are sampled for relevant excerpts to fit the local model.
+- Download saves the board as UTF-8 text, including source labels, questions, answers, written annotations, pinned results and recall drafts. Drawings and layouts stay in My Work. Original files, transcripts and videos are excluded from both. Reattach the source after reopening a board to ask about it again.
+
+The preview serves one model request at a time on loopback. The server and wallet are for a local demo. They have no production authentication, content moderation, billing or factual verification. Model responses can be wrong. Sinhala is experimental and may include poor translations or repetition. Microphone input depends on the browser and may involve a remote recognition service. Check the transcript before sending.
+
+- Open `model/Sisu Faculty.blend` to edit the ten standing teachers. Press Space at frame 1 to play the ten introductions. The camera markers cut between teachers, each with packed audio and keyed expressions. Select a Lips object to inspect Open, Round, Wide, Closed, Bite, Tongue, Purse and Grin. Head and Beard contain Jaw keys. Lids contain Blink and Squint. The browser and Blender share speech curves through model/bake.mjs. A separate Three.js stage runs the head, eyes, arms and speech in the browser.
+- To rebuild the model and portraits with Blender 5.3 and Node on your PATH run `blender --background --factory-startup --python model/faculty.py`. The script uses geometry functions from `model/teacher.py`. Output goes to `public/assets/faculty.glb` and ten mentor PNGs.
+- The English audio uses two Windows synthetic voices, ten introductions and per-profile delivery speeds. Use Windows PowerShell 5.1 with the David and Zira desktop voices, Node and FFmpeg to regenerate the clips with `powershell.exe -File .\model\speech.ps1 -Encoder ffmpeg`. The paired timing data in `src/voices.json` drives the mouth shapes at playback time. New English responses use the same desktop voices and timestamped mouth cues through model/read.ps1. Browser speech uses approximate mouth cues. Sinhala narration requires a Sinhala device voice.
+- Use `node --test subjects.test.js` to check access, lesson answers, audio, teacher profiles and the exported GLB.
+
+## Independent purchases and subscriptions
+
+- Practical World costs USD 20 once per subject. Purchase covers both languages and any syllabus sharing the same activity. New learners can try two different subjects for 24 hours each. Prior permanent picks remain available and the previous bundle runs to its original end date.
+- Virtual Classroom starts with 300 free credits. USD 15 monthly provides 10,000 classroom credits. The demo resets the balance on the UTC monthly anniversary, clamping to the last day in shorter months. Cancel or resume renewal in My credits. When a cancelled period ends, leftover free credits become available again.
+- Review a lesson before spending credits. English uses one credit per token and Sinhala uses three. This preview retains the fixed access estimate per subject based on the length of a sample lesson in the chosen language. Follow-up questions are included during the replay window. It does not measure live model tokens. Replays of the same activity in that language are free for 24 hours. Direct links never spend credits.
+- Pricing and allowances are configured in `src/credits.js`. The balance and subscription controls are in `src/membership.js`. A guest can transfer their entire wallet and progress to a new local learner profile.
+- `src/subjects.js` defines products, subjects, teaching content and local access checks. `src/medium.js` provides Sinhala teaching text and `src/light.js` provides the bilingual Physics activity. `src/catalog.js` renders the catalogue, activity confirmations, profile links and practical activities.
+- `model/subjects.py` generates the eight subject cover images. From the project directory, use `blender --background --factory-startup --python model/subjects.py` in Blender 5.3. It uses the shared drawing helpers from `model/poster_art.py` and writes to `public/assets` by default.
+
+## Project guide
+
+- `src/world.js` handles camera shots, lighting, animation and object picking.
+- `src/room.js`, `src/tutor.js` and `src/studio.js` build the geometry and materials. The globe uses land outlines in `src/earth.json` derived from world-atlas.
+- `src/main.js` handles story text, routing, audio, profiles, pricing and contact.
+- `src/light.js` holds the five puzzles and their reflection rules. The tests check the solutions and all possible mirror orientations.
+- `public/index.html` and `public/style.css` define the accessible interface. Rebuild `public/sisu.js` after editing JavaScript sources.
+- `public/assets` includes the supplied Sisu branding, fonts, third-party notices and an unused voice sample kept with the original assets. The standalone exporter embeds the required assets and notices.
+
+## Blender and web animation
+
+Open the separate Sisu Classroom - LED.blend project in Blender 5.3. At frame 1 the animated camera shows the whole room. Press Space over the 3D viewport to play 480 frames at 30 fps. Timeline markers identify the reading, page turn and typing segments. Camera 04 is a stationary wide view. For the full lighting and textures, render a frame with F12. Solid view uses material colors and simplified lighting.
+
+The model folder contains the teacher-only Blender source and the exported teacher.glb. The meshes are animated as named parts. This is a seated performance with keyed object transforms. The web version uses src/tutor.js to drive the head, eyes, hands and page, with a focus response in the Virtual Classroom chapter. Keep those object names on re-export. The esbuild binary loader includes the GLB inside the JavaScript bundle so local playback needs no model server. The teacher.py script was authored for Blender 4.5. Run it only in a fresh background process as it resets the scene and regenerates the files in its directory.
+
+The room is built in Three.js. The separate classroom project includes its editable geometry, packed textures, a green board with Caveat lettering, a teacher, lighting and four cameras. Changes made in the Blender project are separate from the web scene. The font and map notices are in public/assets.
+
+The first classroom project includes four pupils, an editable trigonometry lesson and a shallow relief using the supplied portrait. The web version uses model/classmates.glb and src/classmates.js. The Blender construction script model/classmates.py takes the earlier shelf scene as its input. Do not run it on the finished project. The browser reads the visitor’s device clock and local date without a network request. Blender uses a decorative clock and the date of export.
+
+## Full classroom and products
+
+The classroom has a compact menu next to the profile button. The painted wordmark is centred between the wall trim and the green board. The classroom and its wide shot no longer load the wooden navigation beam. Earlier Blender projects retain the original model. Later story chapters show only the logo and account control.
+
+From the globe (#world), use the wheel to zoom out, pause, or reverse. Scroll again from the wide view to back through the open doors, then turn along the veranda to the two posters. Arrow keys, swipes and the bottom button advance in steps. The link on the globe jumps directly to the two posters. Direct links to #products and reduced motion also bypass the transition.
+
+The walkway in src/campus.js has two illustrated paper posters taped directly to the wall. The two transparent stills are rendered with Blender from model/poster_art.py. Typography and decoration are drawn in src/campaign.js, printed in src/print.js and mounted in src/notices.js. Each poster and its Join now line open the corresponding subject catalogue. The pricing page remains separate. The posters stack on phones.
+
+The students in src/walkway.js use smooth custom heads from src/student-head.js and articulated standing bodies with tailored meshes from src/uniform.js. Two students stop, turn to read the notices and continue down the corridor. Two others pass by. Reduced motion holds the scene still.
+
+Sisu Full Classroom.blend is the separate updated Blender scene. It opens on the wide view. Start playback at frame 1 for the globe-to-classroom camera move. The product interface and cut are in the website. The Blender script model/full_class.py takes the previous Sisu Learnverse Classroom.blend as input and writes to the SISU_EXPORT directory. The browser reuses the four original rigs for the twelve seats with individual poses and animation phases.
+
+## Typography
+
+Plus Jakarta Sans is used for headings, Inter for interface text and reading, and Noto Sans Sinhala for Sinhala text. Caveat is reserved for chalk and poster artwork. The fonts are served locally.
+
+## Demo scope
+
+Profiles, credit balances, demo plan dates, recent activity, subject unlocks, scores and medals are saved in localStorage under `sisu.classroom.v2`. Anyone using the same browser profile can switch learners. A new host, port or file path may have separate storage. If browser storage is blocked, progress lasts for the current session only.
+
+Purchases and subscriptions are simulated. No money is collected. Balances, dates and access are editable browser data that use the local clock. Before accepting real payments, use authenticated accounts, verify payments with a payment provider on the server and enforce access there. This preview bundles all sample content and has no live AI service, cloud account or analytics. Production billing would require a server-side credit ledger, provider usage records and verified renewal events. The About us footer uses sample contact and social details. Replace them in src/footer.js before publishing.
+
+If WebGL is unavailable the story text, audio, profiles and puzzle remain accessible using the scene controls and navigation.
+
+## Updating the About Us footer
+
+In public/index.html, find the footerProducts template and add href attributes to the LMS and Exam Labs anchors. They remain plain text until their websites are set. The single-file HTML contains the same template. Contact examples and social handles live in src/footer.js. Rebuild after editing the JavaScript.
+
+The website uses the original letter contours from model/classmates.glb as matte purple paint on the classroom wall. The paint follows the plaster texture and receives room shadows. The separate historical Blender files retain their original lettering.

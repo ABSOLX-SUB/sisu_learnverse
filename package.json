@@ -1,0 +1,21 @@
+{
+  "name": "sisu-learnverse",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --loader:.glb=binary --minify --outfile=public/sisu.js",
+    "start": "node preview.cjs",
+    "model": "node model/download.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "node-llama-cpp": "^3.22.4",
+    "pdfjs-dist": "^6.5.438",
+    "three": "0.187.0",
+    "youtube-transcript-plus": "^2.0.5"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
