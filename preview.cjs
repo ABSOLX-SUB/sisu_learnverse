@@ -35,6 +35,10 @@ createServer(async (req, res) => {
       });
   }
   const file = path.resolve(publicDir, '.' + (name === '/' ? '/index.html' : name));
+  if (name === '/.local/preview.json' && !fs.existsSync(file)) {
+    res.writeHead(204, { 'Cache-Control': 'no-store' });
+    return res.end();
+  }
   if (
     !file.startsWith(publicDir + path.sep) ||
     !fs.existsSync(file) ||

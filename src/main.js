@@ -1,6 +1,11 @@
 import { profileWizard, learnerProfile } from './profile.js';
+import { workspace } from './workspace.js';
+import './workspace.css';
+import './student.css';
+import './activities.css';
 import {
   currentProfile,
+  headerAccount,
   addProfile,
   requiresSignIn,
   getSession,
@@ -9,8 +14,8 @@ import {
 } from './account.js';
 import { localized } from './medium.js';
 import { showBalance, confirmPlan, planPage } from './membership.js';
-import { wallet } from './credits.js';
-import { catalog, activity } from './catalog.js';
+import { wallet, loadPreview, previewActive, previewUntil } from './credits.js';
+import { catalog, activity, libraryPage } from './catalog.js';
 import { personalize, classroom } from './classroom.js';
 import { selection, products, preferences } from './subjects.js';
 import { aboutFooter, policies } from './footer.js';
@@ -58,7 +63,7 @@ let paused = pref.matches;
 document.body.classList.toggle('still', paused);
 const key = 'sisu.classroom.v2';
 const fresh = (name) => ({ name, solved: [], best: {} });
-const initialSession = getSession();
+const initialSession = Promise.all([getSession(), loadPreview(location)]);
 let session = { unavailable: true };
 let data = { active: 0, profiles: [fresh('Guest')] },
   stored = true;
@@ -81,24 +86,34 @@ function student() {
   return currentProfile(data, session) ?? data.profiles[0];
 }
 function updateHeader() {
-  const learner = currentProfile(data, session);
   const button = $('header .profile');
-  const signingUp = route === 'create' && !learner;
-  const showProfile = learner || (!session.user && route === 'game' && course?.subject);
-  const [action, label] = showProfile
-    ? ['profile', 'Profile']
-    : signingUp && session.user
-      ? ['logout', 'Sign out']
-      : ['account', session.user ? 'Finish setup' : 'Log in / Sign up'];
-  button.hidden = signingUp && !session.user;
+  const current = currentProfile(data, session);
+  const action = headerAccount(
+    session,
+    current,
+    scenes.includes(route),
+    route === 'create',
+    route === 'game' && course?.subject,
+  );
+  const learner = action === 'profile' && current;
+  const label =
+    action === 'profile'
+      ? 'Profile'
+      : action === 'logout'
+        ? 'Sign out'
+        : session.user
+          ? 'Finish setup'
+          : 'Log in / Sign up';
+  button.hidden = action === 'hidden';
   button.dataset.act = action;
   button.classList.toggle('hasLearner', !!learner);
   button.setAttribute('aria-label', label);
   button.title = learner ? 'Profile · ' + learner.name : label;
-  $('#who').textContent = label;
+  $('#who').textContent = learner && body.classList.contains('workspace') ? learner.name : label;
   const avatar = button.querySelector('i');
   if (learner) avatar.textContent = Array.from(learner.name.trim())[0]?.toUpperCase() || 'S';
   else avatar.innerHTML = icon('user');
+  shell.update(student(), route, course);
 }
 data.profiles.forEach(wallet);
 // Refresh open balance views when another tab changes the local profile or its credits.
@@ -128,6 +143,7 @@ document.addEventListener('visibilitychange', () => {
 });
 const { tone, toggle } = ambience($('[data-act="audio"]'), $('#soundtext'));
 const scenes = ['home', 'why', 'experiment', 'teacher', 'world', 'products'];
+const shell = workspace(icon);
 $('#choices').innerHTML = productMarkup();
 let scene = 0,
   route = '',
@@ -267,7 +283,6 @@ function create(intent = { destination: 'profile' }) {
 }
 
 function account(resume, destination = route === 'game' ? 'game' : 'lesson') {
-  if (currentProfile(data, session)) return profile();
   const intent = { destination, resume };
   if (session.user) return create(intent);
   signInDialog({
@@ -276,6 +291,7 @@ function account(resume, destination = route === 'game' ? 'game' : 'lesson') {
     icon,
     safe,
     profiles: data.profiles,
+    activeProfile: session.clientId === null ? data.active : 0,
     onSession(next) {
       session = next;
       authChanges?.postMessage('login');
@@ -369,6 +385,7 @@ function profilePage() {
     source === data.profiles[0] &&
     !!(
       source.boards?.length ||
+      source.savedSubjects?.length ||
       source.solved.length ||
       source.unlocks?.length ||
       wallet(source).history.length
@@ -401,7 +418,7 @@ function menu() {
   show(
     tag('Sisu Learnverse') +
       '<div class="menu"><a href="#home">Classroom</a>' +
-      $('nav').innerHTML +
+      $('header nav').innerHTML +
       '<a href="#products">Explore both experiences</a><a href="#game">Subjects</a></div><button class="minor" data-act="pause">' +
       (paused ? 'Enable motion' : 'Reduce motion') +
       '</button>',
@@ -496,8 +513,7 @@ function goCatalog(product) {
   location.hash = product;
 }
 function refreshAccess() {
-  if (course || ['pricing', 'create', 'personalize', 'edit-profile', 'profile'].includes(route))
-    navigate();
+  if (course || body.classList.contains('workspace')) navigate();
 }
 let disposeClass;
 function browse() {
@@ -514,7 +530,8 @@ function browse() {
     guest: () => data.profiles[0],
     still: () => paused,
   };
-  if (course.product === 'lesson' && course.subject)
+  if (route === 'library') libraryPage(page, ui);
+  else if (course.product === 'lesson' && course.subject)
     disposeClass = classroom(page, course.subject, ui);
   else catalog(page, course.product, ui);
 }
@@ -526,6 +543,7 @@ function practical() {
   activity(page, localized(course.subject, medium), icon, tone, medium);
 }
 const pages = {
+  library: browse,
   profile: dashboard,
   create: profilePage,
   'edit-profile': profilePage,
@@ -537,6 +555,7 @@ const pages = {
 };
 function navigate() {
   disposeClass?.();
+  page.onclick = null;
   disposeClass = null;
   if (panel.open) panel.close();
   const first = !route;
@@ -568,6 +587,7 @@ function navigate() {
   const key = hash === 'contact' ? 'about' : (course?.product ?? hash);
   route = Object.hasOwn(pages, key) || scenes.includes(key) ? key : 'home';
   const n = scenes.indexOf(route);
+  shell.navigate(n < 0 && route !== 'about' && !(route === 'lesson' && course?.subject));
   changed = performance.now();
   body.classList.toggle('pageOpen', n === -1);
   body.classList.toggle('inner', n > 0);
@@ -579,7 +599,7 @@ function navigate() {
   body.classList.toggle('inLesson', route === 'lesson' && !!course.subject);
   body.classList.toggle('gameOpen', route === 'game' && course?.subject?.source === 'physics');
   updateHeader();
-  all('nav a').forEach((el) => el.classList.toggle('selected', el.hash === '#' + route));
+  all('header nav a').forEach((el) => el.classList.toggle('selected', el.hash === '#' + route));
   window.scrollTo(0, 0);
   if (n < 0) {
     body.classList.remove('pullback', 'products');
@@ -605,6 +625,7 @@ function navigate() {
           about: 'About us',
           pricing: 'Pricing',
           profile: 'My profile',
+          library: 'My subjects',
           create: 'Create your profile',
           'edit-profile': 'Edit profile',
           personalize: 'Personalize your class',
@@ -709,10 +730,16 @@ try {
   window.addEventListener('resize', fit);
   console.warn('3D not available. Showing the accessible chalkboard.', err);
 }
-initialSession.then((initial) => {
+initialSession.then(([initial]) => {
   session = initial;
   window.onhashchange = navigate;
   navigate();
+  // Refresh the catalogue at expiry without discarding an open exercise or draft.
+  if (previewActive())
+    setTimeout(() => {
+      if ((course && !course.subject) || route === 'library' || route === 'pricing') refreshAccess();
+      else updateHeader();
+    }, previewUntil - Date.now());
 });
 function tick(t) {
   if (active()) room?.update(t);

@@ -27,37 +27,49 @@ export function personalize(page, ui, wizard) {
     config = settings(learner);
   const { focus, fontSize } = learningPreferences(learner);
   const who = teachers[config.teacher];
-  page.innerHTML = `<section class="shelf classSetup">
- <div class="planTop">
-   <button class="catalogBack" type="button" id="backProfile">${ui.icon('left')} ${wizard ? 'Profile details' : 'Profile'}</button>
-   <span>${wizard ? 'Step 2 of 2 · ' : ''}${ui.safe(learner.name)}</span>
- </div>
- <div class="setupGrid">
- <aside class="mentorPreview">
- ${stage}
- <div class="mentorCaption" aria-live="polite"><h2></h2><p></p><button class="sample" type="button"></button></div>
- </aside>
- <form class="lessonSettings">
- <h1>Personalize your class<span>.</span></h1>
- <div class="readingRow"><label>What should your teacher call you?<input name="nickname" maxlength="24" autocomplete="nickname" placeholder="Your nickname" value="${ui.safe(config.name)}"></label><div><b>Board text</b>${sizeSelect(fontSize)}</div></div>
- <fieldset><legend>Difficulty</legend>
- <div class="skillLevel">${levels.map((level, i) => `<label><input type="radio" name="level" value="${level}" ${level === config.difficulty ? 'checked' : ''}><span><i>${'<b></b>'.repeat(i + 1)}</i>${level}</span></label>`).join('')}</div>
- <p id="difficultyInfo" aria-live="polite"></p></fieldset>
- <fieldset><legend>Learning focus</legend>
- <div class="skillLevel focusChoices">${Object.entries(approaches)
-   .map(
-     ([key, item]) =>
-       `<label><input type="radio" name="focus" value="${key}" ${key === focus ? 'checked' : ''}><span>${item.label}</span></label>`,
-   )
-   .join('')}</div>
- <p id="focusInfo" aria-live="polite"></p></fieldset>
- <fieldset><legend>Choose your teacher</legend>
- <div class="teacherGrid">${teachers.map((t) => `<label style="--tint:${t.tint}" title="${t.name} · ${t.style}"><input type="radio" name="teacher" aria-label="${t.name}" value="${t.id}" ${t.id === who.id ? 'checked' : ''}><span><img alt="" src="${t.portrait}"><i>${ui.icon('tick')}</i><b>${t.name.split(' ')[0]}</b></span></label>`).join('')}</div></fieldset>
- <div class="setupActions">
-   <div><strong>${choices.level[pref.level]}</strong><small>${choices.syllabus[pref.syllabus]} · ${choices.medium[pref.medium]}</small></div>
-   <button class="classAction">${wizard ? 'Create profile' : 'Save preferences'} ${ui.icon('right')}</button>
- </div>
- </form></div></section>`;
+  page.innerHTML = `<section class="shelf studentPane">
+   <div class="studentTools">
+     <button class="catalogBack" type="button" id="backProfile">${ui.icon('left')} ${wizard ? 'Profile details' : 'Profile'}</button>
+     <span>${wizard ? 'Step 2 of 2 · Class settings' : ui.safe(learner.name)}</span>
+   </div>
+   <h1>Personalize your class</h1>
+   <p class="studentIntro">${choices.level[pref.level]} · ${choices.syllabus[pref.syllabus]} · ${choices.medium[pref.medium]}</p>
+   <form class="studentPreferences">
+     <section class="studentCard">
+       <h2>Choose your teacher</h2>
+       <div class="mentorPreview">
+         ${stage}
+         <div class="teacherDescription" aria-live="polite"><h3></h3><p></p><button class="sample" type="button"></button></div>
+       </div>
+       <fieldset class="teacherRoster" aria-label="Teacher">
+         ${teachers.map((t) => `<label title="${t.style}"><input type="radio" name="teacher" value="${t.id}" ${t.id === who.id ? 'checked' : ''}><span>${t.name}</span></label>`).join('')}
+       </fieldset>
+     </section>
+     <section class="studentCard studentDetails">
+       <h2>Learning preferences</h2>
+       <div class="studentPair">
+         <label>Preferred name<input type="text" name="nickname" maxlength="24" autocomplete="nickname" placeholder="Your nickname" value="${ui.safe(config.name)}"></label>
+         <div>Board text${sizeSelect(fontSize)}</div>
+       </div>
+       <fieldset><legend>Difficulty</legend>
+         <div class="studentChoice">${levels.map((level) => `<label><input type="radio" name="level" value="${level}" ${level === config.difficulty ? 'checked' : ''}><span>${level}</span></label>`).join('')}</div>
+         <p id="difficultyInfo" aria-live="polite"></p>
+       </fieldset>
+       <fieldset><legend>Learning focus</legend>
+         <div class="studentChoice">${Object.entries(approaches)
+           .map(
+             ([key, item]) =>
+               `<label><input type="radio" name="focus" value="${key}" ${key === focus ? 'checked' : ''}><span>${item.label}</span></label>`,
+           )
+           .join('')}</div>
+         <p id="focusInfo" aria-live="polite"></p>
+       </fieldset>
+       <div class="studentActions">
+         <button type="button" class="studentButton cancelEdit">${wizard ? 'Back' : 'Cancel'}</button>
+         <button class="studentButton saveStudent">${wizard ? 'Create profile' : 'Save preferences'}</button>
+       </div>
+     </section>
+   </form></section>`;
   const find = (s) => page.querySelector(s),
     form = find('form'),
     sample = find('.sample');
@@ -67,9 +79,8 @@ export function personalize(page, ui, wizard) {
   });
   function change() {
     const t = teachers[Number(form.elements.teacher.value)];
-    find('.mentorPreview').style.setProperty('--tint', t.tint);
-    find('.mentorCaption h2').textContent = t.name;
-    find('.mentorCaption p').textContent = t.style;
+    find('.teacherDescription h3').textContent = t.name;
+    find('.teacherDescription p').textContent = t.style;
     player.select(t);
     sample.onclick = () => player.play('intro' + t.id);
   }
@@ -83,6 +94,7 @@ export function personalize(page, ui, wizard) {
         wizard.back();
       }
     : ui.back;
+  find('.cancelEdit').onclick = find('#backProfile').onclick;
   form.onchange = (e) => (e.target.name === 'teacher' ? change() : update());
   function savePreferences() {
     learner.classroom = {

@@ -7,14 +7,15 @@ import {
   subjectsFor,
   preferences,
   categories,
+  categoriesFor,
   products,
   subjects,
   hasAccess,
   confirmStart,
   selection,
 } from './src/subjects.js';
-test('eight distinct A/L subjects in each product', () => {
-  assert.equal(new Set(subjects.map((s) => s.id)).size, 8);
+test('nine distinct local A/L subjects in each product', () => {
+  assert.equal(new Set(subjects.map((s) => s.id)).size, 9);
   assert.deepEqual(Object.keys(products), ['lesson', 'game']);
   for (const s of subjects) assert.ok(s.options[s.correct] && s.explain && s.lab.name);
 });
@@ -165,17 +166,48 @@ test('each practical target is reachable without starting solved', () => {
   }
 });
 
-test('each syllabus offers only Science and Maths at O/L and three A/L areas', () => {
+test('local A/L streams share courses and keep each technology specialism distinct', () => {
+  const pref = { syllabus: 'local', level: 'al' };
+  const ids = (area) => subjectsFor(pref, area).map((s) => s.id);
+  assert.deepEqual(categories, [
+    'All subjects',
+    'Science',
+    'Maths',
+    'Engineering Technology',
+    'Biosystems Technology',
+  ]);
+  assert.deepEqual(ids('Maths'), ['maths', 'physics', 'chemistry', 'it']);
+  assert.deepEqual(ids('Science'), ['chemistry', 'physics', 'biology', 'agriculture']);
+  assert.deepEqual(ids('Engineering Technology'), ['engineering', 'science', 'it', 'agriculture']);
+  assert.deepEqual(ids('Biosystems Technology'), ['biosystems', 'science', 'it', 'agriculture']);
+  const it = subjectsFor(pref, 'Maths').find((s) => s.id === 'it');
+  const learner = {};
+  assert.ok(confirmStart(learner, 'game', it, 'pick'));
+  for (const stream of ['Engineering Technology', 'Biosystems Technology']) {
+    const shared = subjectsFor(pref, stream).find((s) => s.id === 'it');
+    assert.equal(shared, it);
+    assert.ok(hasAccess(learner, 'game', shared));
+  }
+  assert.equal(balance(learner).remaining, terms.gamePicks - 1);
+});
+test('O/L and international A/L keep their existing subject choices', () => {
   for (const syllabus of ['local', 'international']) {
     const pref = { syllabus, level: 'ol' };
+    assert.deepEqual(categoriesFor(pref), ['All subjects']);
     assert.deepEqual(
       subjectsFor(pref).map((s) => s.name),
       ['Science', 'Maths'],
     );
     pref.level = 'al';
     const all = subjectsFor(pref);
-    assert.equal(all.length, syllabus === 'local' ? 8 : 5);
-    const areas = categories.slice(1).map((c) => subjectsFor(pref, c));
+    assert.equal(all.length, syllabus === 'local' ? 9 : 5);
+    assert.deepEqual(
+      categoriesFor(pref),
+      syllabus === 'local' ? categories : ['All subjects', 'Science', 'Maths', 'Technology'],
+    );
+    const areas = categoriesFor(pref)
+      .slice(1)
+      .map((c) => subjectsFor(pref, c));
     assert.ok(areas.every((group) => group.length));
     assert.deepEqual(new Set(areas.flat()), new Set(all));
   }
@@ -236,6 +268,7 @@ test('every subject and language supports hints, multiple choice and numerical a
     biology: 72,
     science: 600,
     engineering: 1,
+    biosystems: 80,
     it: 3,
     agriculture: 60,
     'ol-science': 24,

@@ -1,5 +1,15 @@
-import { terms, balance, number, wallet, subscribe, setRenewal } from './credits.js';
+import {
+  terms,
+  balance,
+  number,
+  wallet,
+  subscribe,
+  setRenewal,
+  previewActive,
+  previewUntil,
+} from './credits.js';
 import { courses } from './subjects.js';
+import { glyph } from './glyphs.js';
 
 const stamp = (t) =>
   new Date(t).toLocaleString('en-GB', {
@@ -9,14 +19,21 @@ const stamp = (t) =>
     hour: '2-digit',
     minute: '2-digit',
   });
-const badge = '<span class="creditCoin" aria-hidden="true">S</span>';
+const credits = glyph('credit');
+const trial = glyph('clock');
+const previewInfo = () =>
+  previewActive()
+    ? `<p>All lessons and labs are open until ${stamp(previewUntil)} on this computer. Your credits and free trials won’t be used.</p>`
+    : '';
 const fullText = number(terms.full);
 const rates = `English uses ${terms.rates.en} credit per token. Sinhala uses ${terms.rates.si} credits per token.`;
 export function balanceButton(learner, product) {
+  if (product && previewActive())
+    return `<button class="balanceButton" data-act="credits" aria-haspopup="dialog" title="Ends ${stamp(previewUntil)}">${trial}Full preview</button>`;
   const b = balance(learner);
   if (product === 'game')
-    return `<a href="#pricing" class="balanceButton">${b.bundled ? 'Bundle active' : b.remaining ? b.remaining + ' free trial' + (b.remaining === 1 ? '' : 's') + ' left' : 'Practical pricing'}</a>`;
-  return `<button class="balanceButton" data-act="credits" aria-haspopup="dialog">${badge}${b.full ? 'Monthly' : 'Free'} · ${number(b.credits)} credits</button>`;
+    return `<a href="#pricing" class="balanceButton">${trial}${b.bundled ? 'Bundle active' : b.remaining ? b.remaining + ' free trial' + (b.remaining === 1 ? '' : 's') + ' left' : 'Practical pricing'}</a>`;
+  return `<button class="balanceButton" data-act="credits" aria-haspopup="dialog">${credits}${b.full ? 'Monthly' : 'Free'} · ${number(b.credits)} credits</button>`;
 }
 function period(b) {
   return b.full
@@ -28,27 +45,27 @@ export function planPage(page, learner, icon) {
   const list = (items) =>
     `<ul>${items.map((item) => `<li>${icon('tick')}${item}</li>`).join('')}</ul>`;
   page.innerHTML = `<section class="shelf subscriptions">
- <div class="planTop"><a class="catalogBack" href="#products">${icon('left')} Back to experiences</a>${balanceButton(learner)}</div>
- <h1>Choose how you learn<span>.</span></h1>
- <p>Buy games one subject at a time or subscribe to lessons across all subjects.</p>
+ <h1>Plans &amp; pricing</h1>
+ ${previewInfo()}
+ <p>All prices are in USD. You can try these options in the demo without being charged.</p>
  <div class="optionsGrid">
  <article>
- <div class="planName"><h2>Practical World</h2><span>One-time</span></div>
+ <div class="planName"><h2>${glyph('game')} Practical World</h2><span>One-time</span></div>
  <div class="planAmount">$${terms.gameUSD} <small>per subject</small></div>
- ${list(['Keep every game in the subject you buy', 'Play in English or Sinhala as often as you like', 'Games never use classroom credits'])}
+ ${list(['Permanent access to all activities in one subject', 'Unlimited practice in English and Sinhala', 'No classroom credits required'])}
  <div class="planLinks"><a href="#game">Choose a subject ${icon('right')}</a></div>
  <small class="planTrial">${b.bundled ? 'Your previous bundle is still active.' : b.remaining ? `Try ${b.remaining} ${b.remaining === 1 ? 'subject' : 'subjects'} free for ${terms.trialHours} hours each.` : 'You’ve used your free game trials.'}</small>
  </article>
- <article class="featuredPlan">
- <div class="planName"><h2>Virtual Classroom</h2><span>${b.full ? (b.renewing ? 'Active' : 'Ending soon') : 'Monthly'}</span></div>
+ <article class="featuredPlan${b.full ? ' currentPlan' : ''}">
+ <div class="planName"><h2>${glyph('lesson')} Virtual Classroom</h2><span>${b.full ? (b.renewing ? 'Active' : 'Ending soon') : 'Monthly'}</span></div>
  <div class="planAmount">$${terms.monthlyUSD} <small>per month</small></div>
  ${list([`${fullText} credits each month across all subjects`, `English · ${terms.rates.en} credit per token`, `Sinhala · ${terms.rates.si} credits per token`])}
  <div class="planLinks"><button data-act="${b.full ? 'credits' : 'subscribe'}">${b.full ? 'Manage subscription' : 'Subscribe monthly'} ${icon('right')}</button></div>
  <small class="planTrial">${b.full ? period(b) : `<a href="#lesson">${b.credits ? 'Try lessons with ' + number(b.credits) + ' free credits' : 'Browse lessons'}</a>`}</small>
  </article>
  </div>
- <div class="planNotes"><section><h3>How much does a lesson use?</h3><p>A 100-token lesson costs ${100 * terms.rates.en} credits in English or ${100 * terms.rates.si} in Sinhala. You’ll see the cost before you start. Replay in the same language for free for ${terms.replayHours} hours.</p></section>
- <section><h3>What happens each month?</h3><p>Your classroom balance resets to ${fullText} credits. Cancel renewal anytime and keep your games. All prices are in USD. This demo takes no payments.</p></section></div>
+ <div class="planNotes"><section><h3>How much does a lesson cost?</h3><p>You’ll see the credit cost before you start. A 100-token lesson uses ${100 * terms.rates.en} credits in English or ${100 * terms.rates.si} in Sinhala. Replay it in the same language for free for ${terms.replayHours} hours.</p></section>
+ <section><h3>How does renewal work?</h3><p>Your classroom balance resets to ${fullText} credits each month. Unused credits expire. You can cancel renewal anytime and keep the practical activities you’ve purchased.</p></section></div>
  </section>`;
 }
 
@@ -82,6 +99,7 @@ export function showBalance(learner, show, safe) {
   show(`<section class="walletDialog">
  <div class="tag">Virtual Classroom · ${safe(learner.name)}</div>
  <h2>My credits</h2>
+ ${previewInfo()}
  <div class="walletSummary">
  <div><strong>${number(b.credits)}</strong> of ${number(b.capacity)} credits</div>
  <progress value="${b.credits}" max="${b.capacity}" aria-label="Classroom credits remaining"></progress>

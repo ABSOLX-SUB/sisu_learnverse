@@ -1,20 +1,30 @@
-import { access, available, balance, terms, number, lessonQuote, wallet } from './credits.js';
-import { balanceButton } from './membership.js';
+import {
+  access,
+  available,
+  balance,
+  terms,
+  number,
+  lessonQuote,
+  wallet,
+  previewActive,
+} from './credits.js';
 import {
   products,
   courses,
   choices,
   categories,
+  categoriesFor,
+  technologyStreams,
   subjectsFor,
   preferences,
   confirmStart,
 } from './subjects.js';
 import { localized } from './medium.js';
 import { settings, teachers } from './faculty.js';
+import { subjectArt } from './subjectArt.js';
+import { glyph } from './glyphs.js';
 
 const paths = {
-  lesson: 'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14',
-  game: 'M9 3h6m-5 0v6L4 19a1.5 1.5 0 0 0 1.4 2h13.2a1.5 1.5 0 0 0 1.4-2L14 9V3M8 13h8',
   syllabus: 'm12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
   level: 'm12 4 10 5-10 5L2 9zM6 11v6q6 5 12 0v-6M22 9v7',
   medium: 'M3 5h12M9 3v2m3 0c0 5-4 10-9 12m2-9c1 3 3 5 6 7m1 6 5-13 5 13m-8-4h6',
@@ -23,126 +33,314 @@ const paths = {
 const symbol = (key) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
 const summary = (s) => choices.syllabus[s.syllabus] + ' · ' + (s.level === 'ol' ? 'O/L' : 'A/L');
-export function library(learner) {
-  const rows = [];
-  for (const subject of courses) {
-    const links = Object.keys(products).filter((product) =>
-      ['legacy', 'picked', 'owned', 'trial', 'replay'].includes(access(learner, product, subject)),
-    );
-    if (!links.length) continue;
-    rows.push(`<article class="courseRow">
-      <img src="${subject.image}" alt="" style="background:${subject.color}">
-      <div><h3>${subject.name}</h3><small>${summary(subject)}</small></div>
-      <div class="courseLinks">${links.map((key) => `<a class="${key}" href="#${key}/${subject.id}">${symbol(key)}${products[key].name}</a>`).join('')}</div>
-    </article>`);
+
+// Saving is separate from starting a trial, unlocking a class, or saving a lesson.
+export function toggleSaved(learner, key) {
+  const saved = (learner.savedSubjects ??= []);
+  const index = saved.indexOf(key);
+  if (index === -1) saved.unshift(key);
+  else saved.splice(index, 1);
+  return index === -1;
+}
+function pin(learner, key, title) {
+  const saved = !!learner.savedSubjects?.includes(key);
+  return `<button class="saveSubject" data-save="${key}" aria-pressed="${saved}" aria-label="Save ${title} to My subjects" title="${saved ? 'Remove bookmark' : 'Save to My subjects'}">${glyph('bookmark')}</button>`;
+}
+export function mySubjects(learner) {
+  const savedEntries = [];
+  const active = new Map();
+  const { syllabus } = preferences(learner);
+  const recent = new Map();
+  for (const { id, type } of wallet(learner).history) {
+    const s = courses.find((course) => course.id === id);
+    if (!s) continue;
+    const group = (type === 'lesson' ? 'lesson/' : 'game/') + s.source;
+    if (!recent.has(group)) recent.set(group, id);
   }
-  return (
-    rows.join('') ||
-    `<div class="emptySubjects"><img src="assets/practical.png" alt=""><h3>Find your first subject</h3><p>Open a class or try a practical activity to see it here.</p><a href="#lesson" class="primary">Browse subjects</a></div>`
-  );
+  for (const s of courses) {
+    for (const product of Object.keys(products)) {
+      const key = product + '/' + s.id;
+      const saved = !!learner.savedSubjects?.includes(key);
+      const status = access(learner, product, s);
+      if (!saved && !['legacy', 'picked', 'owned', 'trial', 'replay'].includes(status)) continue;
+      const entry = { s, product, key, saved, status };
+      if (saved) savedEntries.push(entry);
+      // A single purchase, trial or replay can cover several syllabuses.
+      // Show it once, using the course the learner actually opened.
+      const group = product + '/' + s.source;
+      const previous = active.get(group);
+      const preferred = recent.has(group) ? recent.get(group) === s.id : syllabus === s.syllabus;
+      if (!previous || saved || (!previous.saved && preferred)) {
+        active.set(group, entry);
+      }
+    }
+  }
+  return savedEntries.concat([...active.values()].filter((e) => !e.saved));
+}
+const emptyLibrary = `<div class="emptySubjects">${glyph('bookmark')}<h3>No subjects yet</h3><p>Use the bookmark on a subject to keep it here.</p><a href="#lesson" class="primary">Browse subjects</a></div>`;
+function rows(learner, entries, compact = false) {
+  const { medium } = preferences(learner);
+  return entries
+    .map(({ s, product, key, status }) => {
+      const copy = localized(s, medium);
+      const title = copy.name;
+      const label = products[product].name;
+      const destination = available(status) ? key : 'library';
+      const attr = compact ? `href="#${destination}"` : `data-open="${key}"`;
+      const tag = compact ? 'a' : 'button';
+      return `<article class="libraryRow">
+      <${tag} class="libraryItem" ${attr}>
+        <span class="libraryImage">${subjectArt(s.source)}</span>
+        <span><strong lang="${medium}">${title}</strong><small>${label} · ${summary(s)}</small></span>${glyph('chevron')}
+      </${tag}>
+      ${compact ? '' : pin(learner, key, title + ' · ' + label)}
+    </article>`;
+    })
+    .join('');
+}
+export function library(learner, limit) {
+  return rows(learner, mySubjects(learner).slice(0, limit), true) || emptyLibrary;
+}
+export function libraryPage(page, ui) {
+  const learner = ui.student();
+  page.innerHTML = `<section class="shelf courseShelf">
+    <div class="courseHead"><div><h1>My subjects</h1><p>Return to your saved subjects and active classes.</p></div>
+    <a class="primary" href="#lesson" id="browseMore">Browse subjects ${ui.icon('right')}</a></div>
+    <div class="courseLine"><div class="subjectTabs" role="group" aria-label="My subjects">
+    <button data-saved-only="false" aria-pressed="true">All subjects</button>
+    <button data-saved-only="true" aria-pressed="false">Bookmarked</button>
+    </div><small role="status"></small></div>
+    <div class="libraryTable"></div></section>`;
+  const table = page.querySelector('.libraryTable');
+  let onlySaved = false;
+  function render() {
+    const list = mySubjects(learner).filter((e) => !onlySaved || e.saved);
+    page.querySelector('#browseMore').hidden = !list.length;
+    page.querySelector('[role=status]').textContent =
+      list.length + (list.length === 1 ? ' entry' : ' entries');
+    table.innerHTML = rows(learner, list) || emptyLibrary;
+  }
+  page.onclick = ({ target }) => {
+    const tab = target.closest('[data-saved-only]');
+    if (tab) {
+      onlySaved = tab.dataset.savedOnly === 'true';
+      page
+        .querySelectorAll('[data-saved-only]')
+        .forEach((b) => b.setAttribute('aria-pressed', String(b === tab)));
+      return render();
+    }
+    const save = target.closest('[data-save]');
+    if (save) {
+      const key = save.dataset.save;
+      toggleSaved(learner, key);
+      ui.persist();
+      render();
+      (
+        table.querySelector('[data-save="' + key + '"]') ||
+        page.querySelector('[aria-pressed=true]')
+      ).focus({ preventScroll: true });
+      return;
+    }
+    const entry = target.closest('[data-open]');
+    if (!entry) return;
+    const [product, id] = entry.dataset.open.split('/');
+    if (product === 'lesson' && learner === ui.guest()) return ui.account(undefined, 'library');
+    const subject = courses.find((s) => s.id === id);
+    reviewActivity(
+      ui,
+      product,
+      { ...preferences(learner), level: subject.level, syllabus: subject.syllabus },
+      subject,
+    );
+  };
+  render();
 }
 function filter(key, label, value) {
-  return `<label class="catalogFilter">
-  ${symbol(key)}<span>${label}</span>
-  <span class="filterValue" aria-hidden="true">${choices[key][value]}</span><select name="${key}" aria-label="${label}">${Object.entries(
-    choices[key],
-  )
-    .map(([id, text]) => `<option value="${id}" ${value === id ? 'selected' : ''}>${text}</option>`)
-    .join('')}</select>
-  ${symbol('expand')}</label>`;
+  return `<label class="courseFilter">
+    ${symbol(key)}<span>${label}</span>
+    <span class="filterSelection" aria-hidden="true">${choices[key][value]}</span>
+    <select name="${key}" aria-label="${label}">${Object.entries(choices[key])
+      .map(
+        ([id, text]) => `<option value="${id}" ${value === id ? 'selected' : ''}>${text}</option>`,
+      )
+      .join('')}</select>
+    ${symbol('expand')}</label>`;
+}
+const subjectCodes = new Map([
+  ['et', 'engineering'],
+  ['bt', 'biosystems'],
+  ['bst', 'biosystems'],
+  ['sft', 'science'],
+  ['it', 'it'],
+  ['ict', 'it'],
+]);
+export function matchingSubjects(pref, category, query = '') {
+  const term = query
+    .trim()
+    .toLowerCase()
+    .replace(/^bio\s*systems?\b/, 'biosystems');
+  const code = subjectCodes.get(term);
+  return subjectsFor(pref, category).filter((s) => {
+    if (code) return s.source === code;
+    const copy = localized(s, pref.medium);
+    return [s.name, copy.name, s.lab.name, copy.lab.name, s.title, copy.title].some((x) =>
+      x.toLowerCase().includes(term),
+    );
+  });
+}
+function streamGuide(category, pref) {
+  const stream = technologyStreams[category];
+  if (!stream) return '';
+  const [main, sft, it, agriculture] = subjectsFor(pref, category).map(
+    (s) => localized(s, pref.medium).name,
+  );
+  const si = pref.medium === 'si';
+  return `<div lang="${pref.medium}"><b>${si ? 'ප්‍රධාන විෂයයන්' : 'Core subjects'}</b>
+      <span>${main} (${stream.code}) + ${sft} (SFT)</span></div>
+    <div lang="${pref.medium}"><b>${si ? 'තුන්වන විෂය' : 'Third subject'}</b>
+      <span>${it} ${si ? 'හෝ' : 'or'} ${agriculture}</span></div>`;
+}
+function availability(learner, product, subject, medium) {
+  const status = access(learner, product, subject, Date.now(), medium);
+  const game = product === 'game';
+  if (available(status))
+    return [
+      'check',
+      {
+        trial: 'Trial active',
+        owned: 'Purchased',
+        replay: 'Free replay',
+        preview: 'Preview',
+      }[status] ?? 'Included',
+      game ? 'Open lab' : 'Open class',
+    ];
+  if (game)
+    return status === 'pick'
+      ? ['clock', terms.trialHours + 'h free trial', 'Try lab']
+      : ['pricing', '$' + terms.gameUSD + ' per subject', 'View details'];
+  return [
+    'credit',
+    number(lessonQuote(subject, medium).cost) + ' credits',
+    status === 'limit' ? 'View plans' : 'Start lesson',
+  ];
 }
 export function catalog(page, product, ui) {
   const { student, icon, persist } = ui;
-  const pref = preferences(student());
-  const { teacher, difficulty } = settings(student());
-  let category = 'All subjects';
-  page.innerHTML = `<section class="shelf">
- <div class="planTop"><a class="catalogBack" href="#products">${icon('left')} Back to experiences</a>${balanceButton(student(), product)}</div>
- <div class="catalogHead">
- <div>
- <h1>Choose your subject<span>.</span></h1>
- ${product === 'lesson' ? `<p class="setupHint">${teachers[teacher].name} · ${difficulty} · <a href="#profile" data-act="profile"><u>Change in Profile</u></a></p>` : ''}</div>
- <div class="formats" role="group" aria-label="Learning experience">
- ${Object.entries(products)
-   .map(
-     ([key, p]) =>
-       `<a href="#${key}" ${key === product ? 'aria-current="page"' : ''}>${symbol(key)}${p.name}</a>`,
-   )
-   .join('')}
- </div></div>
- <div class="catalogFilters">
- ${filter('syllabus', 'Syllabus', pref.syllabus)}
- ${filter('level', 'Level', pref.level)}
- ${filter('medium', 'Medium', pref.medium)}
- </div>
- <div class="catalogLine">
- <div class="streams" role="group" aria-label="Subject areas"></div>
- <span role="status" class="courseCount"></span>
- </div>
- <div class="subjectGrid"></div>
- </section>`;
-  const shelf = page.querySelector('.shelf');
-  const tabs = shelf.querySelector('.streams');
+  const learner = student(),
+    pref = preferences(learner);
+  const { teacher, difficulty } = settings(learner);
+  const game = product === 'game';
+  let category = categories[0];
+  let view = learner.catalogView === 'list' ? 'list' : 'grid';
+  const views = `<div class="courseViews" role="group" aria-label="Display subjects">
+      ${['grid', 'list'].map((mode) => `<button type="button" data-view="${mode}" aria-label="${mode === 'list' ? 'List' : 'Grid'} view" title="${mode === 'list' ? 'List' : 'Grid'} view">${glyph(mode)}</button>`).join('')}</div>`;
+  page.innerHTML = `<section class="shelf courseShelf">
+    <div class="courseHead">
+      <div><h1>${products[product].name}</h1>
+      ${game ? '<p>Choose a subject to explore its interactive lab.</p>' : `<p>${teachers[teacher].name} · ${difficulty} <a href="#personalize">Class settings</a></p>`}</div>
+      <label class="searchSubjects">${glyph('search')}<input type="search" aria-label="Search subjects" placeholder="Search subjects" autocomplete="off"></label>
+       ${views}
+    </div>
+    <div class="courseFilters">
+      ${filter('syllabus', 'Syllabus', pref.syllabus)}
+      ${filter('level', 'Level', pref.level)}
+      ${filter('medium', 'Language', pref.medium)}
+    </div>
+    <div class="courseLine">
+      <div class="subjectTabs" role="group" aria-label="Subject areas"></div>
+      ${views}
+    </div>
+    <div class="streamGuide"></div>
+    <div class="courseCards"></div><div class="courseStatus" role="status"></div>
+  </section>`;
+  const shelf = page.querySelector('.courseShelf');
+  const tabs = shelf.querySelector('.subjectTabs');
+  const grid = shelf.querySelector('.courseCards');
+  const search = shelf.querySelector('input[type=search]');
+  const status = shelf.querySelector('.courseStatus');
+  function layout() {
+    grid.dataset.layout = view;
+    for (const b of shelf.querySelectorAll('[data-view]'))
+      b.setAttribute('aria-pressed', String(b.dataset.view === view));
+  }
   function render() {
-    const list = subjectsFor(pref, category);
-
-    tabs.innerHTML =
-      pref.level === 'ol'
-        ? '<strong>O/L subjects</strong>'
-        : categories
-            .map(
-              (c) =>
-                `<button type="button" data-category="${c}" aria-pressed="${category === c}">${c}</button>`,
-            )
-            .join('');
-    shelf.querySelector('.courseCount').textContent =
-      list.length + (list.length === 1 ? ' subject' : ' subjects');
-    shelf.querySelector('.subjectGrid').innerHTML = list
-      .map((s) => {
-        const status = access(student(), product, s, Date.now(), pref.medium);
-        const label = {
-          legacy: 'Unlocked',
-          picked: 'Your game',
-          owned: 'Purchased',
-          trial: 'Free trial',
-          replay: 'Free replay',
-        }[status];
-        const copy = localized(s, pref.medium);
-        return `<button class="subjectCard" data-subject="${s.id}" style="--cover:${s.color}">
-     <span class="subjectArt"><img alt="" src="${s.image}" width="512" height="360">
-     ${label ? `<span class="enrolled">${icon('tick')}${label}</span>` : ''}</span>
-     <span class="subjectInfo" lang="${pref.medium}"><span>
-     <strong>${copy.name}</strong><small>${product === 'game' ? copy.lab.name : 'Virtual Classroom'}</small>
-     </span>${icon('right')}</span>
-     </button>`;
+    const list = matchingSubjects(pref, category, search.value);
+    tabs.innerHTML = categoriesFor(pref)
+      .map((c) => {
+        const code = technologyStreams[c]?.code;
+        const title = code
+          ? `<span class="streamName">${c}</span><abbr title="${c}">${code}</abbr>`
+          : c;
+        return `<button type="button" data-category="${c}" aria-label="${c}" aria-pressed="${category === c}">${title}${c === category ? `<span class="subjectCount">${list.length}</span>` : ''}</button>`;
       })
       .join('');
+    shelf.querySelector('.streamGuide').innerHTML = streamGuide(category, pref);
+    status.textContent = list.length + (list.length === 1 ? ' subject' : ' subjects');
+    grid.innerHTML =
+      list
+        .map((s) => {
+          const copy = localized(s, pref.medium);
+          const [mark, info, action] = availability(learner, product, s, pref.medium);
+          return `<article class="courseCard">
+        <button class="courseLink" data-subject="${s.id}">
+          <span class="courseArt">${subjectArt(s.source)}</span>
+          <span class="courseTitle" lang="${pref.medium}">
+            <strong>${copy.name}</strong><span>${game ? copy.lab.name : copy.title}</span>
+          </span>
+          <span class="courseAccess ${mark === 'check' ? 'active' : ''}">${glyph(mark)}${info}</span>
+          <span class="courseAction">${action} ${icon('right')}</span>
+        </button>
+        ${pin(learner, product + '/' + s.id, copy.name)}
+        </article>`;
+        })
+        .join('') ||
+      `<div class="emptySubjects">${glyph('search')}<h3>No subjects found</h3><p>Try a different subject or change your filters.</p><button data-clear>Clear search and category</button></div>`;
   }
   render();
+  layout();
+  search.oninput = render;
   shelf.onchange = ({ target }) => {
+    if (target.tagName !== 'SELECT') return;
     pref[target.name] = target.value;
-    target.previousElementSibling.textContent = choices[target.name][target.value];
-    if (target.name !== 'medium') category = 'All subjects';
-    student().catalog = { ...pref };
+    target.previousElementSibling.textContent = target.selectedOptions[0].text;
+    if (target.name !== 'medium') category = categories[0];
+    learner.catalog = { ...pref };
     persist();
     render();
   };
   shelf.onclick = ({ target }) => {
-    const tab = target.closest('[data-category]');
-    if (tab) {
-      category = tab.dataset.category;
-      render();
-      tabs.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
-      return;
-    }
-    const button = target.closest('[data-subject]');
+    const button = target.closest('button');
     if (!button) return;
-    reviewActivity(
-      ui,
-      product,
-      pref,
-      courses.find((s) => s.id === button.dataset.subject),
-    );
+    const d = button.dataset;
+    if (d.category) {
+      category = d.category;
+      render();
+      tabs.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+    } else if (d.view) {
+      view = learner.catalogView = d.view;
+      layout();
+      persist();
+    } else if (d.save) {
+      const saved = toggleSaved(learner, d.save);
+      button.setAttribute('aria-pressed', String(saved));
+      button.title = saved ? 'Remove bookmark' : 'Save to My subjects';
+      persist();
+      status.textContent =
+        (saved ? 'Saved to My subjects' : 'Bookmark removed') +
+        (ui.storage() ? '' : '. Changes last until you reload.');
+    } else if (d.clear !== undefined) {
+      category = categories[0];
+      search.value = '';
+      render();
+      search.focus();
+    } else if (d.subject) {
+      reviewActivity(
+        ui,
+        product,
+        pref,
+        courses.find((s) => s.id === d.subject),
+      );
+    }
   };
 }
 export function reviewActivity(ui, product, pref, subject, purchase = false) {
@@ -159,7 +357,7 @@ export function reviewActivity(ui, product, pref, subject, purchase = false) {
     location.hash = product + '/' + subject.id;
   };
   const trial = status === 'trial';
-  if (available(status) && !trial) return enter();
+  if (available(status) && (!trial || previewActive())) return enter();
   const copy = localized(subject, pref.medium);
   const game = product === 'game';
   const buying = game && (purchase || status === 'buy');
@@ -188,7 +386,7 @@ export function reviewActivity(ui, product, pref, subject, purchase = false) {
   const gamePrice = `$${terms.gameUSD}`;
   show(`<section class="checkout walletDialog">
     <div class="tag">${plan.name} · ${game ? (buying ? 'One-time purchase' : 'Free trial') : b.full ? 'Monthly' : 'Free'}</div><h2>${title}</h2>
-    <div class="order"><img src="${subject.image}" style="background:${subject.color}" width="88" height="78" alt=""><div lang="${pref.medium}"><b>${copy.name}</b><small>${game ? copy.lab.name : 'Virtual Classroom'} · ${choices.medium[pref.medium]}</small></div></div>
+    <div class="order"><span class="orderArt">${subjectArt(subject.source)}</span><div lang="${pref.medium}"><b>${copy.name}</b><small>${game ? copy.lab.name : 'Virtual Classroom'} · ${choices.medium[pref.medium]}</small></div></div>
     <dl><div><dt>Learner</dt><dd>${safe(current.name)}</dd></div>
     <div><dt>Syllabus</dt><dd>${summary(subject)}</dd></div>
     ${
@@ -243,33 +441,59 @@ export function reviewActivity(ui, product, pref, subject, purchase = false) {
       enter();
     };
 }
+// Plot exactly the inputs the slider can select, including non-unit steps.
+export function labPlot(lab) {
+  const min = lab.min ?? 1;
+  const step = lab.step ?? 1;
+  const inputs = Array.from({ length: (lab.max - min) / step + 1 }, (_, i) => min + step * i);
+  const maximum = Math.max(...inputs.map(lab.value));
+  const x = (input) => ((input - min) / (lab.max - min)) * 100;
+  const y = (output) => 100 - (output / maximum) * 100;
+  const points = inputs.map((input) => `${x(input)},${y(lab.value(input))}`).join(' ');
+  const graph = `<div class="labPlot" aria-hidden="true">
+    <div class="plotScale"><span>${maximum}</span><span>${maximum / 2}</span><span>0</span></div>
+    <div class="plotArea">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M0 0H100M0 25H100M0 50H100M0 75H100M25 0V100M50 0V100M75 0V100M100 0V100" stroke="#e8ecf2"/>
+        <path d="M0 0V100H100" stroke="#a1abbc"/>
+        <polyline points="${points}" stroke="var(--accent)" stroke-width="2.5"/>
+        <path d="M0 ${y(lab.goal)}H100" stroke="#138369" stroke-dasharray="5 4" stroke-width="1.6"/>
+      </svg>
+      <div class="plotMarker"></div>
+    </div>
+    <div class="plotTicks"><span>${min}</span><span>${lab.control}</span><span>${lab.max}</span></div>
+  </div>`;
+  return { graph, x, y };
+}
 export function activity(page, subject, icon, tone, medium) {
   const si = medium === 'si';
   const a = subject.lab;
   const min = a.min ?? 1;
+  const plot = labPlot(a);
   page.innerHTML = `<section class="sheet simulation" lang="${medium}"><a class="return" href="#game">${icon('left')} ${si ? 'සියලු විෂයයන්' : 'All subjects'}</a>
  <div class="split"><article>
  <div class="tag">Practical World · ${subject.name}</div><h2>${a.name}</h2>
  <p class="lead">${a.prompt}</p><p>${a.rule}</p>
  <a class="minor" href="#game">${si ? 'වෙනත් විෂයක් තෝරන්න' : 'Choose another subject'}</a>
  </article>
- <div class="instrument" style="--cover:${subject.color}">
- <img alt="" src="${subject.image}" width="512" height="360">
+ <div class="instrument">
  <div class="reading">${a.output}<output id="readout" for="setting"></output></div>
- <div class="meter"><span></span><i></i></div>
+ ${plot.graph}
  <label for="setting">${a.control}<output id="unit" for="setting"></output></label>
  <input type="range" id="setting" min="${min}" max="${a.max}" step="${a.step ?? 1}" value="${min}">
  <div class="reading"><span role="status"></span><button class="minor" id="again">${si ? 'නැවත සකසන්න' : 'Reset'}</button></div>
  </div></div></section>`;
   const find = (s) => page.querySelector(s);
   const control = find('#setting');
-  const max = Math.max(...Array.from({ length: a.max - min + 1 }, (_, i) => a.value(min + i)));
-  find('.meter i').style.left = (100 * a.goal) / max + '%';
+  const marker = find('.plotMarker');
   function draw() {
     const value = a.value(+control.value);
     find('#readout').value = Number(value.toFixed(1)) + ' ' + a.measure;
     find('#unit').value = control.value + ' ' + a.unit;
-    find('.meter span').style.width = (100 * value) / max + '%';
+    control.setAttribute('aria-valuetext', find('#unit').value);
+    marker.style.left = plot.x(+control.value) + '%';
+    marker.style.top = plot.y(value) + '%';
+    marker.classList.toggle('atGoal', value === a.goal);
     find('[role=status]').textContent =
       value === a.goal
         ? si

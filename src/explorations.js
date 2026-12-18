@@ -128,6 +128,24 @@ const models = {
     formula: (x) => '2 L/min × ' + x + ' min',
     tint: '#e6f8ec',
   },
+  biosystems: {
+    initial: 5,
+    draw: rainTank,
+    en: [
+      'Harvesting rainwater',
+      'How much rainwater can the school roof collect for the garden?',
+      'Each 1 mm of rain delivers 1 L per square metre. The roof covers 20 m² of ground. The tank collects 80% of the water.',
+      'How much rain would fill an empty tank to the 160 L mark?',
+    ],
+    si: [
+      'වැසි ජලය රැස් කිරීම',
+      'පාසල් වත්තට වතුර දීමට වහලයෙන් කොපමණ වැසි ජලයක් රැස් කරගත හැකිද?',
+      'වර්ෂාපතනය 1 mm නම් සෑම වර්ග මීටරයකටම ජලය 1 L බැගින් ලැබේ. වහලයෙන් ආවරණය වන බිම් ප්‍රමාණය 20 m² කි. වැසි ජලයෙන් 80% ක් ටැංකියට එකතු වේ.',
+      'හිස් ටැංකියක් 160 L සලකුණ දක්වා පිරෙන්නට කොපමණ වර්ෂාපතනයක් අවශ්‍යද?',
+    ],
+    formula: (x) => x + ' mm × 20 m² × 0.8',
+    tint: '#e1f6f2',
+  },
   'ol-science': {
     initial: 12,
     draw: cyclist,
@@ -339,6 +357,30 @@ function irrigation(x, y, id) {
   </g>`,
   )}
   `;
+}
+function rainTank(x, litres) {
+  // A 320 L tank spans 88 units. The water and graduations use the same scale.
+  const level = (volume) => 158 - (volume / 320) * 88;
+  const frame = '#366175';
+  return `${line('M207 160H476', '#83b6ae', 2)}
+    ${repeat(11, (i) => line(`M${228 + i * 12} ${10 + (i % 3) * 6}l-4 9`, '#338acf', 2))}
+    ${repeat(7, (i) => line(`M${273 + i * 12} ${29 + (i % 2) * 6}l-4 9`, '#338acf', 2))}
+    <path d="M226 39L341 61V159H226Z" fill="#fff" stroke="${frame}" stroke-width="2"/>
+    ${line('M215 35L352 61', '#305c68', 8)}
+    ${line('M245 37L341 55l-6-6m6 6-8 3', '#2687c0', 2)}
+    ${line('M346 64h13v-7M354 65h52v5', frame, 5)}
+    ${line('M238 77v5h91v-5', '#7fa7a3', 1.5)}
+    ${label(283, 101, '20 m²', 16, frame)}
+    ${strip(247, 119, 73, 24, '#d6eef5', 2)}
+    ${line('M271 119v24m24-24v24', '#fff', 3)}
+    ${line('M367 158v-28', '#34835d', 3)}
+    <path d="M367 148q-18-2-18-19 17 1 18 19M367 138q1-18 18-21-1 18-18 21" fill="#43a273"/>
+    ${strip(390, 70, 76, 88, '#fff')}
+    ${strip(390, level(litres), 76, 158 - level(litres), '#65c4e8')}
+    ${line(`M390 ${level(litres)}h76`, '#167cab')}
+    ${line('M390 70H466V158H390Z', frame, 2)}
+    ${repeat(5, (i) => line(`M458 ${level(i * 80)}h8`, frame) + label(491, level(i * 80) + 4, i * 80 + ' L', 12, frame))}
+    ${label(397, 42, '80%', 14, frame)}`;
 }
 function cyclist(x, y) {
   const pos = 242 + 15 * y;

@@ -6,6 +6,14 @@ export function currentProfile(data, session) {
   return null;
 }
 
+// A saved preview learner can open a class, but isn't a verified login.
+export function headerAccount(session, learner, publicScene, creating, practical) {
+  if (publicScene && !session.user) return 'account';
+  if (learner || (!session.user && practical)) return 'profile';
+  if (creating) return session.user ? 'logout' : 'hidden';
+  return 'account';
+}
+
 export function addProfile(data, session, draft, move) {
   const fresh = { name: 'Guest', solved: [], best: {} };
   const learner = Object.assign(move ? data.profiles[0] : fresh, draft);
@@ -85,18 +93,22 @@ const googleLogo = `<svg aria-hidden="true" viewBox="0 0 24 24" width="20" heigh
   <path fill="#ea4335" d="M12 5.37c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.57 10.57 0 0 0 12 1a11 11 0 0 0-9.85 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37z"/>
 </svg>`;
 
-export function signInDialog({ panel, show, icon, safe, profiles, onSession, onLocal, onCreate }) {
+export function signInDialog({
+  panel,
+  show,
+  icon,
+  safe,
+  profiles,
+  activeProfile,
+  onSession,
+  onLocal,
+  onCreate,
+}) {
   show(`<section class="signIn">
-    <div class="welcomeArt" aria-hidden="true">
-      <img src="assets/mentor1.png" alt=""><img src="assets/mentor0.png" alt=""><img src="assets/mentor3.png" alt="">
-      <svg viewBox="0 0 440 130" fill="none" stroke-linecap="round" stroke-width="3">
-        <path stroke="#8350c5" d="m65 45-8-6m19-5-4-12M59 59l-12-1M354 36l7-12m7 25 12-5"/>
-        <path fill="#ffce62" d="m383 70 4 13 13 4-13 4-4 13-4-13-13-4 13-4zM147 8l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
-      </svg>
-    </div>
     <div class="signInBody">
-      <h2 id="signInTitle">Welcome to Sisu<span>.</span></h2>
-      <p>Log in or sign up to choose your teacher and pick up where you left off.</p>
+      <img src="assets/brand1.webp" width="94" alt="Sisu">
+      <h2 id="signInTitle">Log in or sign up</h2>
+      <p>Continue learning or set up a new student profile.</p>
       <div class="signInOptions" aria-live="polite"></div>
     </div>
   </section>`);
@@ -116,11 +128,12 @@ export function signInDialog({ panel, show, icon, safe, profiles, onSession, onL
       <div class="localDivider">On this device</div>
       ${
         saved.length
-          ? `<select aria-label="Local profile">${saved.map((p, i) => `<option value="${i + 1}">${safe(p.name)}</option>`).join('')}</select>
+          ? `<select aria-label="Local profile">${saved.map((p, i) => `<option value="${i + 1}" ${activeProfile === i + 1 ? 'selected' : ''}>${safe(p.name)}</option>`).join('')}</select>
         <button class="primary" id="useLocal">Continue with this profile ${icon('right')}</button>`
           : ''
       }
       <button id="startLocal" class="${saved.length ? 'addLocal' : 'primary'}">Create a local profile ${icon(saved.length ? 'plus' : 'right')}</button>
+      ${activeProfile && profiles[activeProfile] ? `<button class="manageLocal" data-act="profile">Manage ${safe(profiles[activeProfile].name)}’s profile</button>` : ''}
       <small>Your profile and progress stay in this browser.</small>`;
     options.querySelector('#startLocal').onclick = onCreate;
     if (saved.length)

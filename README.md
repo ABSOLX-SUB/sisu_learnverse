@@ -16,6 +16,8 @@ npm start
 
 Open http://127.0.0.1:4217/ and reload after rebuilding. Run `npm run model` once on a fresh installation. It downloads and verifies the 2.50 GB Qwen3-4B-Instruct-2507 Q4_K_M model from unsloth on Hugging Face. Model weights stay in `.local/tutor.gguf` outside the public folder and source archive. The server loads the model on demand using node-llama-cpp with Vulkan or CPU and releases it after five idle minutes. Allow extra time on the first question.
 
+For temporary access to all lessons and labs, run `node preview-access.cjs` and reload the local site. This writes a 24-hour deadline to the Git-ignored `public/.local/preview.json`. Reloading does not extend it. No credits or trials are used. Sign-in and learner profiles work as usual, and open activities can be finished. To end the preview early, run `node preview-access.cjs off` and reload.
+
 ## Exploring the classroom
 
 - Scroll, swipe, use arrow keys or use the bottom centre prompt to move between chapters. Home and End jump to the first and last shots.
@@ -26,13 +28,17 @@ Open http://127.0.0.1:4217/ and reload after rebuilding. Run `npm run model` onc
 
 ## Subject catalogue
 
-Open `#game` for Practical World or `#lesson` for Virtual Classroom. Both views remember the syllabus, level and medium for the current learner on this device. O/L offers Science and Maths. The local A/L list has eight subjects across Science, Maths and Technology. International is a general preview with five A/L subjects. It shares the corresponding sample activities with the local syllabus and has no board-specific material. Each subject has an open whiteboard and a practical activity. Physics includes the five Light Lab levels.
+Open `#game` for Practical World or `#lesson` for Virtual Classroom. Both views remember the syllabus, level and medium for the current learner on this device. O/L offers Science and Maths. The local A/L catalogue has nine subjects. Maths includes Combined Maths, Physics, Chemistry and IT. Engineering Technology (ET) and Biosystems Technology (BT) are separate streams. Each pairs its main subject with Science for Technology (SFT) and offers IT or Agriculture as a third subject. The Science stream keeps Chemistry, Physics, Bio Science and Agriculture.
+
+The international preview has five A/L subjects. It shares the corresponding sample activities with the local syllabus and has no board-specific material. Each subject has an open whiteboard and a practical activity. Physics includes the five Light Lab levels.
 
 ## Virtual classroom
 
 **Join the classroom** and **Log in / Sign up** open the same sign-in dialog. First-time learners choose a nickname, syllabus, level and language, then a teacher, difficulty, learning focus and board text size. **Create profile** saves the choices together. Returning learners on this browser go straight to subject selection.
 
-Use **Profile → Personalize your class** to change teachers or learning preferences at any time. **Edit profile** changes the nickname and study details. The profile also includes credits, saved subjects, Light Lab rewards and sign-out. Practical World still supports guest play.
+Use **Class settings** in the sidebar or **Personalize your class** in your profile to change teachers or learning preferences. **Edit profile** changes the nickname and study details. The profile also includes credits, saved subjects, Light Lab rewards and sign-out. Practical World still supports guest play.
+
+Search by subject or topic, filter by subject area and switch between grid and list views. Bookmark a class or lab to keep it in **My subjects** (`#library`) without spending credits or using a trial. Removing a bookmark leaves active access intact. The saved list and view preference are stored for each learner in this browser.
 
 Choose a subject under `#lesson` to review the credit cost or open a free replay. Older `#setup/physics` links now use the normal lesson access checks. The 24-hour replay window applies across difficulty and teacher changes within the same medium.
 
@@ -78,7 +84,7 @@ The preview serves one model request at a time on loopback. The server and walle
 - Review a lesson before spending credits. English uses one credit per token and Sinhala uses three. This preview retains the fixed access estimate per subject based on the length of a sample lesson in the chosen language. Follow-up questions are included during the replay window. It does not measure live model tokens. Replays of the same activity in that language are free for 24 hours. Direct links never spend credits.
 - Pricing and allowances are configured in `src/credits.js`. The balance and subscription controls are in `src/membership.js`. A guest can transfer their entire wallet and progress to a new local learner profile.
 - `src/subjects.js` defines products, subjects, teaching content and local access checks. `src/medium.js` provides Sinhala teaching text and `src/light.js` provides the bilingual Physics activity. `src/catalog.js` renders the catalogue, activity confirmations, profile links and practical activities.
-- `model/subjects.py` generates the eight subject cover images. From the project directory, use `blender --background --factory-startup --python model/subjects.py` in Blender 5.3. It uses the shared drawing helpers from `model/poster_art.py` and writes to `public/assets` by default.
+- `src/workspace.js` and `src/workspace.css` define the student dashboard. `src/subjectArt.js` draws flat SVG diagrams for each subject. The web build outputs `public/sisu.js` and `public/sisu.css` together.
 
 ## Project guide
 

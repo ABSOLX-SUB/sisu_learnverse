@@ -99,6 +99,18 @@ const scripts = {
       'ලීටර් දහසයේ ඉඳලා විසිහතරට යන්න තව ලීටර් අටක් ඕනේ. මිනිත්තුවකට ලීටර් දෙක බැගින් ඒකට තව මිනිත්තු හතරක් යනවා. මුල් මිනිත්තු අටට ඒ හතර එකතු කළාම මුළු කාලය මිනිත්තු දොළහයි.',
     ],
   },
+  biosystems: {
+    en: [
+      'Imagine a square tray one metre wide and one metre long. A layer of rain just one millimetre deep fills it with one litre. Our school roof covers the same ground as twenty of those trays.',
+      'Five millimetres gives us five litres per tray, or a hundred litres across the roof. Some water splashes away or stays on the roof. If four litres in every five reach the tank, the blue level rises to eighty litres.',
+      'The garden needs a hundred and sixty litres. Look at the next mark on the tank. That is twice what we collected. With the same roof and collection rate, we need twice the rain, or ten millimetres.',
+    ],
+    si: [
+      'දිගත් පළලත් මීටරය බැගින් ඇති තැටියක් ගැන හිතන්න. ඒකේ මිලිමීටරයක් උසට වැසි වතුර පිරුණොත් වතුර ලීටරයක් තියෙනවා. පාසලේ වහලයෙන් වැහෙන බිමට ඒ වගේ තැටි විස්සක් තියන්න පුළුවන්.',
+      'මිලිමීටර් පහක් වැස්සොත් එක තැටියකට ලීටර් පහයි. වහලය පුරාම ලීටර් සීයක් ලැබෙනවා. වතුර ටිකක් ඉවතට විසි වෙනවා. තවත් ටිකක් වහලයේ රැඳෙනවා. ලීටර් පහෙන් හතරක් බැගින් ටැංකියට ගියොත් එකතු වෙන්නේ ලීටර් අසූවයි.',
+      'වත්තට ලීටර් එකසිය හැටක් ඕනේ. ටැංකියේ නිල් පාට ජල මට්ටමට උඩින් තියෙන ඊළඟ සලකුණ බලන්න. ඒ ප්‍රමාණය අපි රැස් කළ වතුර වගේ දෙගුණයක්. එකම වහලයෙන් එකම අනුපාතයට වතුර එකතු කළොත් වැස්සත් දෙගුණයක් ඕනේ. ඒ කියන්නේ මිලිමීටර් දහයක්.',
+    ],
+  },
   'ol-science': {
     en: [
       'Picture riding to school at a steady pace. Your speed tells you how far you would travel in one hour. Our ride lasts thirty minutes, so we can split that hour into two equal rides.',

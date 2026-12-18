@@ -1,0 +1,507 @@
+/* Profile and class settings share the study workspace's colors and type. */
+.workspace .studentPane {
+  --pad: clamp(18px, 2vw, 28px);
+  --panel-gap: clamp(16px, 2vw, 24px);
+  container: student / inline-size;
+  color: var(--ink);
+}
+.workspace .studentPane :is(h2, h3) {
+  font:
+    650 17px/1.4 Inter,
+    Noto,
+    sans-serif;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.workspace .studentPane h3 {
+  font-size: 15px;
+}
+.workspace .studentPane p,
+.workspace .studentPane fieldset p {
+  font-size: 13.5px;
+  font-weight: 440;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.workspace .studentPane .studentIntro {
+  margin: 8px 0 var(--panel-gap);
+  font-size: 14px;
+}
+.workspace .studentCard {
+  padding: var(--pad);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  min-width: 0;
+}
+.workspace .studentTools,
+.workspace .studentRow,
+.workspace .identityActions,
+.workspace .studentActions,
+.workspace .studentTools label,
+.workspace .studentDetails .studentCarry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.workspace .studentTools {
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.workspace .studentTools .catalogBack {
+  margin: 0 auto 0 0;
+  min-height: 36px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.workspace .studentPane .studentButton,
+.workspace .studentPane .sample {
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 580;
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #d7dce5;
+  padding: 8px 16px;
+  gap: 8px;
+}
+.workspace .studentPane :is(.studentButton, .sample):hover {
+  border-color: #c2b4e0;
+  background: #f7f5ff;
+}
+.workspace .studentPane .saveStudent,
+.workspace .studentPane .sample[aria-pressed='true'] {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.workspace .studentPane .saveStudent:hover {
+  background: #5127a9;
+}
+.workspace .studentPane :is(.studentFoot button, .studentSubjects > .studentRow a, summary) {
+  color: var(--accent);
+  font-weight: 580;
+  font-size: 14px;
+  cursor: pointer;
+}
+.workspace
+  .studentPane
+  :is(.studentFoot button, .studentSubjects > .studentRow a, summary, .catalogBack):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.workspace .studentPane #learner {
+  max-width: 175px;
+  width: auto;
+  color: var(--ink);
+  background: white;
+  border-color: var(--line);
+  font-size: 14px;
+  height: 42px;
+  padding: 0 10px;
+}
+
+/* Student summary */
+.workspace .studentRow {
+  justify-content: space-between;
+}
+.workspace .studentIdentity .studentRow,
+.workspace .tutorName {
+  justify-content: flex-start;
+}
+.workspace .studentIdentity h1 {
+  overflow-wrap: anywhere;
+}
+.workspace .studentInitial {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: #efebfb;
+  font-size: 19px;
+  font-weight: 640;
+  flex-shrink: 0;
+}
+.workspace .identityActions {
+  margin-left: auto;
+}
+.workspace .studentFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.workspace .studentPane dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 460;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.workspace .studentPane dd {
+  font-size: 14px;
+  font-weight: 550;
+  margin: 0;
+}
+.workspace .studentFacts dd {
+  margin-top: 4px;
+}
+.workspace .studentColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(324px, 1fr);
+  margin: var(--panel-gap) 0;
+  gap: var(--panel-gap);
+  align-items: start;
+}
+.workspace .studentColumns aside {
+  display: grid;
+  gap: var(--panel-gap);
+}
+.workspace .studentSubjects > .studentRow {
+  margin-bottom: 14px;
+}
+.workspace .studentSubjects:has(.emptySubjects) > .studentRow a {
+  display: none;
+}
+.workspace .studentColumns .studentInitial {
+  background: #edf3fa;
+  color: #315a8f;
+  font-size: 14px;
+  width: 40px;
+  height: 40px;
+}
+.workspace .studentColumns .saveStudent {
+  width: 100%;
+}
+.workspace .tutorName {
+  margin-top: 18px;
+}
+.workspace .studentList {
+  margin: 18px 0;
+  display: grid;
+  gap: 10px;
+}
+.workspace .studentList > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.workspace .studentList dd {
+  text-align: right;
+  font-size: 13px;
+}
+.workspace .studentProgress .studentRow {
+  font-size: 13px;
+  color: var(--muted);
+}
+.workspace .studentProgress .studentRow + .studentRow {
+  margin-top: 16px;
+}
+.workspace .studentProgress strong {
+  color: var(--accent);
+}
+.workspace .studentProgress progress {
+  height: 6px;
+  flex: 1;
+  min-width: 52px;
+  width: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  border: none;
+  background: #ebedf3;
+  accent-color: var(--accent);
+}
+.workspace .studentProgress progress::-webkit-progress-bar {
+  background: #ebedf3;
+}
+.workspace .studentProgress progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.workspace .studentProgress .completed :is(dt, dd) {
+  color: #147059;
+}
+.workspace .studentProgress details {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  margin-bottom: 0;
+}
+.workspace .studentProgress .studentList:last-child {
+  margin-bottom: 0;
+}
+.workspace .studentFoot {
+  padding-bottom: 20px;
+}
+
+/* Profile forms */
+.workspace .studentEditor {
+  max-width: 730px;
+  margin-inline: auto;
+}
+.workspace .studentDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.workspace .studentPane .studentActions {
+  justify-content: flex-end;
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.workspace .studentPair {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workspace .studentPreferences .studentPair {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.workspace .studentPane .studentActions button {
+  min-height: 44px;
+}
+.workspace .studentDetails label,
+.workspace .studentDetails legend,
+.workspace .studentPair > div {
+  font-weight: 570;
+  font-size: 14px;
+  min-width: 0;
+  gap: 7px;
+  display: grid;
+  padding: 0;
+}
+.workspace .studentDetails :is(input[type='text'], .sizeChoice),
+.workspace .studentEditor .studentDetails select {
+  color: var(--ink);
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #d7dce5;
+  height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 450;
+  min-width: 0;
+}
+.workspace .studentDetails .sizeChoice {
+  display: flex;
+  align-items: center;
+}
+.workspace .studentDetails .sizeChoice select {
+  padding: 0;
+  font: inherit;
+}
+.workspace .studentDetails .sizeChoice span {
+  color: var(--muted);
+}
+.workspace .studentDetails .studentCarry {
+  flex-wrap: nowrap;
+  font-weight: 460;
+  cursor: pointer;
+}
+.workspace .studentCarry input,
+.workspace .teacherRoster input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.workspace .studentPreferences {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--panel-gap);
+}
+.workspace .studentPreferences fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.workspace .studentPreferences .mentorPreview {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 18px;
+  border: none;
+  background: none;
+  margin: 18px 0;
+  border-radius: 0;
+  height: auto;
+}
+.workspace .mentorPreview .teacherStage {
+  width: 106px;
+  height: 106px;
+  position: relative;
+  border-radius: 50%;
+  background: #f1f2f7;
+  mask-image: none;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.workspace .mentorPreview .teacherStage > * {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+.workspace .studentPane .sample {
+  min-height: 38px;
+  margin-top: 8px;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+.workspace .teacherRoster,
+.workspace .studentChoice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.workspace .studentChoice {
+  margin: 9px 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.workspace .teacherRoster label,
+.workspace .studentChoice label span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  min-height: 44px;
+  font-weight: 500;
+  font-size: 13.5px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.workspace .studentChoice label {
+  position: relative;
+}
+.workspace .studentChoice label span {
+  text-align: center;
+  justify-content: center;
+  padding: 7px;
+}
+.workspace .studentChoice input {
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  opacity: 0;
+  padding: 0;
+}
+.workspace .teacherRoster label:hover,
+.workspace .studentChoice label:hover span {
+  border-color: #bdb3d7;
+}
+.workspace .teacherRoster label span {
+  overflow-wrap: anywhere;
+}
+.workspace .teacherRoster label:has(:checked),
+.workspace .studentChoice input:checked + span {
+  color: var(--accent);
+  font-weight: 600;
+  background: #f5f2ff;
+  border-color: var(--accent);
+}
+.workspace .studentChoice input:focus-visible + span {
+  outline: 3px solid #b597ff;
+  outline-offset: 2px;
+}
+@container student (width < 870px) {
+  .workspace .studentPreferences,
+  .workspace .studentColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace .studentColumns aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container student (width < 650px) {
+  .workspace .studentColumns aside,
+  .workspace .studentEditor .studentPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace .studentFacts {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .workspace .studentFacts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .workspace .studentFacts dd {
+    text-align: right;
+    margin: 0;
+  }
+  .workspace .identityActions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .workspace .studentEditor {
+    max-width: none;
+  }
+  .workspace .studentTools:has(#learner) label {
+    width: 100%;
+    order: 1;
+    justify-content: space-between;
+  }
+  .workspace .studentTools .studentButton {
+    padding: 8px 10px;
+  }
+}
+@container student (width < 420px) {
+  .workspace .teacherRoster label {
+    padding: 6px 8px;
+    font-size: 13px;
+    gap: 7px;
+  }
+  .workspace .studentChoice {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .workspace .studentPreferences .mentorPreview {
+    gap: 12px;
+  }
+  .workspace .mentorPreview .teacherStage {
+    width: 88px;
+    height: 88px;
+  }
+  .workspace .studentActions .studentButton {
+    padding-inline: 10px;
+  }
+  .workspace .studentDetails :is(input[type='text'], select) {
+    font-size: 16px;
+  }
+  .workspace .studentPreferences .studentPair {
+    gap: 8px;
+  }
+  .workspace .studentDetails .sizeChoice span {
+    display: none;
+  }
+}
+@container student (width < 320px) {
+  .workspace .studentActions .studentButton {
+    width: 100%;
+  }
+  .workspace .studentActions .saveStudent {
+    order: -1;
+  }
+}

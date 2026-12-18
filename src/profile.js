@@ -30,22 +30,28 @@ export function profileWizard(page, ui, { canMove, taken, save, user, editing })
     dispose?.();
     dispose = null;
     window.scrollTo(0, 0);
-    page.innerHTML = `<section class="shelf profilePage">
-      <div class="planTop"><button class="catalogBack" type="button">${ui.icon('left')} ${editing ? 'Profile' : 'Back'}</button><span>${editing ? 'Profile details' : 'Step 1 of 2 · Profile details'}</span></div>
-      <div class="profileLayout">
-        <aside><h2>Learn your way<span>.</span></h2><p>${editing ? 'Update your name and the subjects you see when you open your classroom.' : 'Choose what you study, then pick your teacher and how you want to learn.'}</p>
-          <img src="assets/classroom.png" alt="" width="1080" height="660"></aside>
-        <form class="createLearner">
-          <h1>${editing ? 'Edit your profile' : 'Create your profile'}<span>.</span></h1>
-          ${user ? `<p class="accountEmail">Signed in as ${ui.safe(user.email)}</p>` : ''}
+    page.innerHTML = `<section class="shelf studentPane">
+      <div class="studentEditor">
+        <div class="studentTools">
+          <button class="catalogBack" type="button">${ui.icon('left')} ${editing ? 'Profile' : 'Back'}</button>
+          ${editing ? '' : '<span>Step 1 of 2 · Profile details</span>'}
+        </div>
+        <h1>${editing ? 'Edit profile' : 'Create your profile'}</h1>
+        <p class="studentIntro">${editing ? 'Set your name and default subject filters.' : 'Choose your study details. You’ll select a teacher in the next step.'}</p>
+        <form class="studentCard studentDetails">
+          ${user ? `<p>Signed in as ${ui.safe(user.email)}</p>` : ''}
           <label>Nickname<input name="alias" type="text" required maxlength="19" autocomplete="nickname" placeholder="Choose a nickname" value="${ui.safe(draft.name)}"></label>
-          <div class="profilePair">${select('syllabus', 'Syllabus', draft.catalog)}${select('level', 'Level', draft.catalog)}</div>
+          <div class="studentPair">${select('syllabus', 'Syllabus', draft.catalog)}${select('level', 'Level', draft.catalog)}</div>
           ${select('medium', 'Teaching language', draft.catalog)}
-          ${canMove ? `<label class="carry"><input type="checkbox" name="migrate" ${move ? 'checked' : ''}>Move my guest credits, boards and progress to this profile</label>` : ''}
-          <p>${!ui.storage() ? 'Storage is unavailable. Your profile will last until you reload.' : user ? 'Your profile and progress are saved in this browser for this Google account.' : 'This local profile is available to anyone using this browser.'}</p>
-          <button class="classAction">${editing ? 'Save changes' : 'Choose your teacher'} ${ui.icon('right')}</button>
+          ${canMove ? `<label class="studentCarry"><input type="checkbox" name="migrate" ${move ? 'checked' : ''}>Move my guest credits, bookmarks, boards and progress to this profile</label>` : ''}
+          <p>${!ui.storage() ? 'Storage is unavailable. Your profile will last until you reload.' : user ? 'Your profile and progress stay in this browser for this Google account.' : 'Anyone using this browser can access this local profile.'}</p>
+          <div class="studentActions">
+            <button type="button" class="studentButton cancelEdit">Cancel</button>
+            <button class="studentButton saveStudent">${editing ? 'Save changes' : 'Choose your teacher' + ui.icon('right')}</button>
+          </div>
         </form>
       </div></section>`;
+    page.querySelector('.cancelEdit').onclick = ui.back;
     const form = page.querySelector('form');
     const input = form.elements.alias;
     page.querySelector('.catalogBack').onclick = ui.back;
@@ -94,46 +100,64 @@ export function learnerProfile(
   const { focus, fontSize } = learningPreferences(learner);
   const t = teachers[teacher];
   const count = learner.solved.length;
-  page.innerHTML = `<section class="shelf dashboard">
-    <div class="planTop">
-      <button class="catalogBack">${icon('left')}Back</button>
-      ${user ? `<span class="accountEmail">${safe(user.email)}</span>` : ''}
+  const initials = (name) =>
+    name
+      .trim()
+      .split(/\s+/u)
+      .slice(0, 2)
+      .map((s) => Array.from(s)[0])
+      .join('')
+      .toUpperCase();
+  page.innerHTML = `<section class="shelf studentPane">
+    <div class="studentTools">
+      <button type="button" class="catalogBack">${icon('left')} Back</button>
       ${profiles.length > 2 && hasProfile ? `<label>Switch learner<select id="learner">${profiles.map((p, i) => (i ? `<option value="${i}" ${active === i ? 'selected' : ''}>${safe(p.name)}</option>` : '')).join('')}</select></label>` : ''}
-      ${profiles.length && hasProfile ? `<button data-act="create">${icon('plus')} New profile</button>` : ''}
-      ${user || hasProfile ? '<button data-act="logout">Sign out</button>' : '<button data-act="account">Log in / Sign up</button>'}
+      ${profiles.length && hasProfile ? `<button class="studentButton" data-act="create">${icon('plus')} New profile</button>` : ''}
+      ${user || hasProfile ? '<button class="studentButton" data-act="logout">Sign out</button>' : '<button class="studentButton saveStudent" data-act="account">Log in / Sign up</button>'}
     </div>
-    <div class="studentBanner">
-      <div>
-        <span>Student profile</span>${hasProfile ? `<a class="editProfile" href="#edit-profile">Edit profile ${icon('right')}</a>` : ''}
-        <h1>${safe(learner.name)}</h1>
-        <p>${choices.syllabus[syllabus]} · ${level === 'al' ? 'A/L' : 'O/L'} · ${choices.medium[medium]}</p>
-        ${balanceButton(learner)}
+    <div class="studentCard studentIdentity">
+      <div class="studentRow">
+        <span class="studentInitial" aria-hidden="true">${safe(initials(learner.name))}</span>
+        <div><h1>${safe(learner.name)}</h1><p>${user ? safe(user.email) : hasProfile ? 'Local profile' : 'Guest profile'}</p></div>
+        <div class="identityActions">
+          ${balanceButton(learner)}
+          ${hasProfile ? '<a class="studentButton" href="#edit-profile">Edit profile</a>' : ''}
+        </div>
       </div>
-      <img src="assets/classroom.png" alt="">
+      <dl class="studentFacts">
+        <div><dt>Syllabus</dt><dd>${choices.syllabus[syllabus]}</dd></div>
+        <div><dt>Level</dt><dd>${choices.level[level]}</dd></div>
+        <div><dt>Teaching language</dt><dd>${choices.medium[medium]}</dd></div>
+      </dl>
     </div>
-    <div class="profileSections">
-      <section class="studentSubjects">
-        <div class="profileHeading"><h2>My subjects</h2><a href="#lesson">Browse subjects ${icon('right')}</a></div>
-        ${library(learner)}
+    <div class="studentColumns">
+      <section class="studentCard studentSubjects">
+        <div class="studentRow"><h2>My subjects</h2><a href="#library">View all ${icon('right')}</a></div>
+        ${library(learner, 3)}
       </section>
       <aside>
-        <section class="classSummary">
+        <section class="studentCard">
           <h2>My classroom</h2>
-          <div class="teacherInfo">
-            <img alt="" src="${t.portrait}" style="background:${t.tint}">
-            <div><h3>${t.name}</h3><p>${difficulty} · ${approaches[focus].label} · ${fontSize} pt</p></div>
+          <div class="studentRow tutorName">
+            <span class="studentInitial" aria-hidden="true">${initials(t.name)}</span>
+            <div><h3>${t.name}</h3><p>${t.style}</p></div>
           </div>
-          <button class="primary" data-act="${hasProfile ? 'preferences' : 'account'}">${hasProfile ? 'Personalize your class' : 'Set up your profile'} ${icon('right')}</button>
+          <dl class="studentList">
+            <div><dt>Difficulty</dt><dd>${difficulty}</dd></div>
+            <div><dt>Learning focus</dt><dd>${approaches[focus].label}</dd></div>
+            <div><dt>Board text</dt><dd>${fontSize} pt</dd></div>
+          </dl>
+          <button class="studentButton saveStudent" data-act="${hasProfile ? 'preferences' : 'account'}">${hasProfile ? 'Personalize your class' : 'Set up your profile'} ${icon('right')}</button>
         </section>
-        <section class="labProgress">
-          <div class="profileHeading"><h2>Light Lab</h2><strong>${count * 100} XP</strong></div>
-          <div class="labMeter"><progress aria-label="Light Lab levels completed" max="${levels.length}" value="${count}"></progress><span>${count} of ${levels.length} levels</span></div>
-          <div class="badges">${milestones.map(([n, label]) => `<div class="${count >= n ? 'earned' : ''}">${icon('star')}<b>${label}</b><small>${count >= n ? 'Earned' : 'Level ' + n}</small></div>`).join('')}</div>
-          ${count ? `<details><summary>Personal bests</summary>${learner.solved.map((n) => `<p>${levels[n].title}<b>${learner.best[n]} move${learner.best[n] === 1 ? '' : 's'}</b></p>`).join('')}</details>` : ''}
+        <section class="studentCard studentProgress">
+          <div class="studentRow"><h2>Light Lab</h2><strong>${count * 100} XP</strong></div>
+          <div class="studentRow"><progress aria-label="Light Lab levels completed" max="${levels.length}" value="${count}"></progress><span>${count} of ${levels.length} levels</span></div>
+          <dl class="studentList">${milestones.map(([n, label]) => `<div class="${count >= n ? 'completed' : ''}"><dt>${icon(count >= n ? 'tick' : 'star')}${label}</dt><dd>${count >= n ? 'Earned' : 'Level ' + n}</dd></div>`).join('')}</dl>
+          ${count ? `<details><summary>Personal bests</summary><dl class="studentList">${learner.solved.map((n) => `<div><dt>${levels[n].title}</dt><dd>${learner.best[n]} move${learner.best[n] === 1 ? '' : 's'}</dd></div>`).join('')}</dl></details>` : ''}
         </section>
       </aside>
     </div>
-    <div class="profileFoot"><span>${!stored ? 'Storage is unavailable. Your progress will last until you reload.' : user ? 'Your profile and progress are saved in this browser. Sign out on shared devices.' : 'Local profiles and progress are available to anyone using this browser.'}</span>
+    <div class="studentRow studentFoot"><p>${!stored ? 'Storage is unavailable. Your progress will last until you reload.' : user ? 'Your profile and progress are saved in this browser. Sign out on shared devices.' : 'Anyone using this browser can access local profiles and progress.'}</p>
     <button id="profileMotion" data-act="pause">${paused ? 'Enable motion' : 'Reduce motion'}</button></div>
   </section>`;
   page

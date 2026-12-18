@@ -123,6 +123,10 @@ const hints = {
     'Count the teeth that pass the contact point. Divide by 36.',
     'ස්පර්ශ ස්ථානය පසු කරන දැති ගණන 36න් බෙදන්න.',
   ],
+  biosystems: [
+    'Multiply the rainwater volume by 0.8 to find the amount collected.',
+    'රැස් වන ජල ප්‍රමාණය සෙවීමට වැසි ජල පරිමාව 0.8න් ගුණ කරන්න.',
+  ],
   it: [
     'Start with two colours for one bit. Each extra bit doubles the count.',
     'එක් බිටුවකට වර්ණ දෙකයි. එක් එක් අමතර බිටුවෙන් ගණන දෙගුණ වේ.',
@@ -149,6 +153,7 @@ const units = {
   biology: ['bpm'],
   science: ['wh'],
   engineering: ['turn', 'turns'],
+  biosystems: ['l', 'litres', 'liters', 'ලීටර්'],
   it: ['bit', 'bits'],
   agriculture: ['l', 'litres'],
   'ol-science': ['km/h'],

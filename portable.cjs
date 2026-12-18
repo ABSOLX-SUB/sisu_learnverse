@@ -15,12 +15,24 @@ function inline(name) {
   const bytes = fs.readFileSync(path.join(__dirname, 'public/assets', name));
   return 'data:' + types[name.split('.').pop()] + ';base64,' + bytes.toString('base64');
 }
-const licenses = ['caveat', 'noto', 'archivo', 'inter', 'firacode', 'jakarta', 'three', 'world-atlas']
+const licenses = [
+  'caveat',
+  'noto',
+  'archivo',
+  'inter',
+  'firacode',
+  'jakarta',
+  'three',
+  'world-atlas',
+]
   .map((n) => get('assets/' + n + '-license.txt'))
   .join('\n\n');
 const html = get('index.html')
   .replace(/<link rel="preload"[^>]*>/g, '')
-  .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + get('style.css') + '</style>')
+  .replace(
+    /<link rel="stylesheet" href="(style|sisu)\.css">/g,
+    (_, name) => '<style>' + get(name + '.css') + '</style>',
+  )
   .replace(
     '<script src="sisu.js"></script>',
     () => '<script>' + get('sisu.js').replace(/<\/script/gi, '<\\/script') + '</script>',
@@ -33,6 +45,6 @@ const html = get('index.html')
       licenses.replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
       '</template></body>',
   );
-if (/assets\/|src="sisu\.js"|href="style\.css"/.test(html)) throw Error('Unpacked assets');
+if (/assets\/|src="sisu\.js"|href="(?:style|sisu)\.css"/.test(html)) throw Error('Unpacked assets');
 fs.writeFileSync(target, html);
 console.log(target, Buffer.byteLength(html), 'bytes');

@@ -1,0 +1,560 @@
+/* Pricing, balances and the confirmation shared by both learning modes. */
+:is(.workspace, .inLesson) .balanceButton {
+  color: var(--accent, #6034be);
+  background: #f4f0fc;
+  border: 1px solid #e6ddf9;
+  box-shadow: none;
+  border-radius: 8px;
+  min-height: 36px;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 550;
+}
+:is(.workspace, .inLesson) .balanceButton .icon {
+  width: 16px;
+  height: 16px;
+}
+:is(.workspace, .inLesson) .balanceButton:hover {
+  background: #ede6fa;
+  border-color: #cfbced;
+  transform: none;
+}
+.workspace .subscriptions {
+  container: plans / inline-size;
+}
+.workspace .subscriptions h1,
+.workspace .subscriptions > p {
+  text-align: left;
+  margin: 0;
+}
+.workspace .subscriptions > p {
+  margin-top: 6px;
+  color: var(--muted);
+  max-width: none;
+}
+.workspace :is(.optionsGrid, .planNotes) {
+  max-width: none;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 28px;
+}
+.workspace .optionsGrid article {
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: none;
+  padding: clamp(20px, 3cqi, 32px);
+}
+.workspace .featuredPlan::before,
+.workspace .featuredPlan::after,
+.walletDialog .tag::before,
+.workspace .simulation .tag::before {
+  content: none;
+}
+.workspace .planName h2,
+.walletDialog .order b,
+.workspace .gamelabel b {
+  font:
+    620 18px/1.4 Inter,
+    Noto,
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.workspace .planName h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.workspace .planName .icon {
+  color: var(--accent);
+  width: 21px;
+  height: 21px;
+}
+.workspace .planName span {
+  font-size: 12px;
+  color: #525e72;
+  background: #eef1f6;
+  padding: 4px 9px;
+  font-weight: 550;
+  border-radius: 5px;
+}
+.workspace .currentPlan .planName span {
+  color: #14674e;
+  background: #e5f6ee;
+}
+.workspace .planAmount {
+  font-size: 36px;
+  font-weight: 630;
+  gap: 8px;
+}
+.workspace .planAmount small {
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--muted);
+  opacity: 1;
+}
+.workspace .optionsGrid ul {
+  border-color: var(--line);
+  margin: 22px 0 28px;
+  padding-top: 22px;
+  gap: 12px;
+}
+.workspace .optionsGrid li .icon {
+  color: var(--accent);
+  margin-top: 2px;
+}
+.workspace .planLinks :is(button, a),
+.workspace .labbox .primary,
+.walletDialog .primary {
+  font-size: 14px;
+  font-weight: 580;
+  min-height: 44px;
+  padding: 11px 16px;
+  border-radius: 8px;
+  color: white;
+  background: var(--accent, #6034be);
+}
+.workspace .planLinks button:hover,
+.workspace .labbox .primary:hover,
+.walletDialog .primary:hover {
+  background: #4f29a1;
+}
+.workspace .planLinks a {
+  color: var(--accent);
+  border: 1px solid #d8ceed;
+  background: white;
+}
+.workspace .planLinks a:hover {
+  background: #f4f0fc;
+}
+.workspace .planTrial {
+  color: var(--muted);
+  font-size: 13px;
+}
+.workspace .planTrial a {
+  color: var(--accent);
+}
+.workspace .planNotes {
+  padding: 24px 0 12px;
+  border-top: 1px solid var(--line);
+}
+.workspace .planNotes h3,
+.walletDialog h3 {
+  font-size: 15px;
+  font-weight: 620;
+}
+.workspace .planNotes p {
+  color: var(--muted);
+  max-width: 62ch;
+}
+@container plans (max-width: 680px) {
+  .workspace :is(.optionsGrid, .planNotes) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+}
+
+dialog:has(.walletDialog) {
+  border-radius: 14px;
+  width: min(460px, 94vw);
+  font-size: 14px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+#inside:has(.walletDialog) {
+  padding: clamp(18px, 4vw, 28px);
+}
+#inside:has(.walletDialog) .close {
+  border-radius: 8px;
+  border: 0;
+  top: 12px;
+  right: 12px;
+  color: var(--muted, #626b7d);
+}
+#inside:has(.walletDialog) .close:hover,
+.walletDialog .minor:hover {
+  background: #f5f6f9;
+}
+.walletDialog .tag,
+.workspace .simulation .tag {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--accent, #6034be);
+  letter-spacing: 0;
+}
+.walletDialog .tag {
+  margin: 3px 36px 6px 0;
+}
+.walletDialog h2 {
+  margin: 0 26px 18px 0;
+  font:
+    650 23px/1.3 Inter,
+    Noto,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.walletDialog .order {
+  margin: 0;
+  gap: 14px;
+  padding-block: 14px;
+  border-block: 1px solid var(--line, #e1e5ec);
+}
+.walletDialog .order b {
+  font-size: 16px;
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+}
+.walletDialog .orderArt {
+  flex: none;
+  width: clamp(72px, 22vw, 100px);
+  height: 58px;
+  overflow: hidden;
+  border-radius: 7px;
+}
+.orderArt svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.walletDialog dl {
+  margin: 12px 0;
+}
+.walletDialog dl div {
+  border: 0;
+  padding: 6px 0;
+  color: var(--muted, #626b7d);
+}
+.walletDialog dd {
+  color: var(--ink);
+  font-weight: 550;
+}
+.walletDialog dl div:last-child {
+  font-size: 14px;
+  border-top: 1px solid var(--line, #e1e5ec);
+  color: var(--ink);
+  font-weight: 600;
+  padding-top: 14px;
+  margin-top: 8px;
+}
+.walletDialog .muted,
+.walletDialog .order small,
+.walletDialog .creditHistory small {
+  color: var(--muted, #626b7d);
+  font-size: 13px;
+}
+.walletDialog .walletSummary {
+  border-radius: 10px;
+  padding: 16px;
+  background: #f6f4fc;
+  color: #433360;
+}
+.walletDialog .minor {
+  min-height: 44px;
+  color: var(--accent, #6034be);
+  border-radius: 8px;
+  font-size: 14px;
+  text-decoration: none;
+  margin: 2px 0 0;
+}
+.walletDialog .inline {
+  gap: 8px;
+  margin-top: 0;
+}
+.walletDialog .creditHistory li {
+  font-size: 13px;
+}
+
+/* Simulations and the mirror exercise share the same activity workspace. */
+.workspace .simulation,
+.workspace .labbox {
+  background: transparent;
+  width: 100%;
+  max-width: 1180px;
+  min-height: 0;
+  margin-inline: auto;
+  padding: 0;
+}
+.workspace .simulation {
+  container: activity / inline-size;
+}
+.workspace .simulation .split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: clamp(24px, 6cqi, 80px);
+  align-items: start;
+  padding: 0;
+}
+.workspace :is(.simulation, .instructions) .return {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.workspace :is(.simulation, .instructions) .return:hover {
+  color: var(--accent);
+}
+.workspace .simulation .tag {
+  font-size: 14px;
+}
+.workspace .simulation .split h2,
+.workspace .labbox .instructions h2 {
+  font:
+    650 clamp(24px, 2.4vw, 30px) / 1.26 Inter,
+    Noto,
+    sans-serif;
+  letter-spacing: -0.035em;
+  margin: 8px 0 14px;
+}
+.workspace .simulation .split p,
+.workspace .labbox .instructions p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 420;
+}
+.workspace .simulation .split .lead {
+  color: var(--ink);
+  font-size: 17px;
+  margin: 0;
+}
+.workspace .simulation .minor {
+  font-size: 14px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.workspace .simulation .minor:hover {
+  text-decoration: underline;
+}
+.workspace .instrument,
+.workspace .instructions {
+  --inset: clamp(18px, 2.4vw, 32px);
+  padding: var(--inset);
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: none;
+  overflow: hidden;
+  min-width: 0;
+}
+.labPlot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  color: var(--muted);
+  margin: 24px 10px 24px 0;
+  font:
+    480 12px/1.5 Inter,
+    Noto,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.plotScale,
+.plotTicks {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.plotScale {
+  flex-direction: column;
+  margin-block: -9px;
+  text-align: right;
+}
+.plotTicks {
+  grid-column: 2;
+  margin-inline: -4px;
+  text-align: center;
+}
+.plotArea {
+  position: relative;
+  height: clamp(130px, 22cqi, 245px);
+}
+.plotArea svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  overflow: visible;
+  stroke-linejoin: round;
+}
+.plotArea svg * {
+  vector-effect: non-scaling-stroke;
+}
+.plotMarker {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%);
+  background: var(--accent);
+  border: 2px solid white;
+  border-radius: 50%;
+  outline: 1px solid var(--accent);
+}
+.plotMarker.atGoal {
+  background: #138369;
+  outline-color: #138369;
+}
+.instrument [role='status'] {
+  color: #126854;
+}
+.instrument [role='status']::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  border-top: 2px dashed #138369;
+  margin-right: 8px;
+  width: 22px;
+}
+.workspace .instrument :is(.reading, label) {
+  font:
+    500 14px/1.5 Inter,
+    Noto,
+    sans-serif;
+  color: var(--muted);
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.workspace .instrument .reading:last-child {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  margin-bottom: -10px;
+}
+.workspace .instrument output {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.workspace #readout {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.workspace .instrument input {
+  accent-color: var(--accent);
+  background: transparent;
+  border: none;
+  margin: 0 0 14px;
+}
+@container activity (max-width: 680px) {
+  .workspace .simulation .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .workspace .simulation article .minor {
+    display: none;
+  }
+  .workspace .simulation .return {
+    margin: 0 0 8px;
+  }
+}
+
+.workspace .labbox {
+  flex-flow: row wrap;
+  align-items: start;
+  gap: clamp(20px, 2vw, 32px);
+}
+.workspace .puzzle {
+  flex: 1.15 1 310px;
+  width: auto;
+  min-width: 0;
+  max-width: clamp(450px, 70dvh, 620px);
+  background: #1d253b;
+  box-shadow: none;
+  border-radius: 12px;
+  padding: clamp(20px, 2.2vw, 32px);
+}
+.workspace .gamelabel b {
+  font-size: 17px;
+}
+.workspace .gamelabel #points {
+  color: #e0e6fa;
+  font-weight: 500;
+  font-size: 13px;
+}
+.workspace .puzzle .grid {
+  background-color: #12192a;
+  border-radius: 4px;
+  margin: 22px 0;
+}
+.workspace .mirror {
+  background: #28344d;
+  border: 1px solid #52607e;
+  border-radius: 10%;
+}
+.workspace .mirror:hover,
+.workspace .mirror:focus-visible {
+  background: #455477;
+}
+.workspace .mirror i {
+  background: #b1e4ff;
+  border-radius: 2px;
+  box-shadow: none;
+}
+.workspace .legend {
+  font-size: 13px;
+  color: #e1e6f0;
+  flex-wrap: wrap;
+}
+.workspace .instructions {
+  flex: 1 1 300px;
+  width: auto;
+  max-width: 590px;
+}
+.workspace .instructions .return {
+  margin: -8px 0 12px;
+}
+.workspace .levelsteps {
+  gap: 6px;
+  margin: 0 0 24px;
+}
+.workspace .levelsteps button {
+  max-width: 18%;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.workspace .levelsteps .on {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.workspace .levelsteps .done {
+  color: #176349;
+  background: #e6f6ef;
+  border-color: #c3ebdc;
+}
+.workspace .levelsteps button:enabled:hover {
+  border-color: var(--accent);
+}
+.workspace .gameActions {
+  gap: 6px 18px;
+  margin: 20px 0 0;
+  flex-wrap: wrap;
+  border-color: var(--line);
+  font-size: 14px;
+}
+.workspace .gameActions button {
+  gap: 6px;
+  color: var(--accent);
+}
+.workspace .gameActions span {
+  color: var(--muted);
+}
+.workspace .instructions #result {
+  min-height: 0;
+  color: var(--accent);
+}
+.workspace .instructions #result:not(:empty) {
+  margin-top: 20px;
+}
+.workspace .instructions #result strong {
+  font-size: 17px;
+}
+.workspace :is(.labbox, .simulation, .order) :lang(si) {
+  letter-spacing: 0;
+  line-height: 1.6;
+}

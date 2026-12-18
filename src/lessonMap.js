@@ -47,11 +47,6 @@ function short(s, n) {
   return s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S{0,15}$/, '') + '…';
 }
 
-const ink = `<svg class="lessonInk" viewBox="0 0 380 15" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M2 12Q112-3 299 5L377 11Q176 5 8 15Z" fill="#9765ef"/>
-  <path d="M18 10Q120 0 360 9" stroke="#8452de" stroke-width="2.4" fill="none"/></svg>
-  <svg class="lessonRays" viewBox="0 0 44 38" aria-hidden="true"><path d="M6 20 10 4M17 24 30 10M23 33l17-4" stroke="#8b54e9" fill="none" stroke-width="4" stroke-linecap="round"/></svg>`;
-
 export function lessonBoard({
   find,
   ui,
@@ -252,7 +247,6 @@ export function lessonBoard({
       '<div class="lessonPaper"><h1><span></span></h1><div class="lessonVisual"></div></div>';
     const heading = board.querySelector('h1 span');
     heading.textContent = index ? short(title(index), 180) : lab.title;
-    if (!index) heading.insertAdjacentHTML('beforeend', ink);
     const body = board.querySelector('.lessonVisual');
     board.dataset.lesson = index ? 'answer' : chemistry ? 'water' : 'example';
     if (index) {

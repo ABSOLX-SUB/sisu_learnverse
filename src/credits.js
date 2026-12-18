@@ -11,6 +11,25 @@ export const terms = Object.freeze({
   rates: Object.freeze({ en: 1, si: 3 }),
 });
 const hour = 3600000;
+// The local preview deadline is shared across learners and never enters their wallets.
+export let previewUntil = 0;
+export const previewActive = (now = Date.now()) => previewUntil > 0 && now < previewUntil;
+export async function loadPreview({ hostname, protocol }, request = fetch) {
+  previewUntil = 0;
+  if (protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(hostname)) return;
+  try {
+    const response = await request('/.local/preview.json', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(1500),
+    });
+    if (response.status !== 200) return;
+    const { until } = await response.json();
+    const now = Date.now();
+    if (Number.isSafeInteger(until) && until > now && until <= now + 24 * hour) previewUntil = until;
+  } catch {
+    // A missing or unreadable local configuration keeps normal access rules.
+  }
+}
 export const number = (n) => n.toLocaleString('en-US');
 const language = (learner) => (learner.catalog?.medium === 'si' ? 'si' : 'en');
 
@@ -96,16 +115,18 @@ export function access(learner, product, subject, now = Date.now(), medium = lan
     if (w.picks.includes(key)) return 'picked';
     if (b.bundled) return 'included';
     if (w.trials[key] > now) return 'trial';
+    if (previewActive(now)) return 'preview';
     return b.remaining && !w.trials[key] ? 'pick' : 'buy';
   }
   if (product === 'lesson' && Object.hasOwn(terms.rates, medium)) {
     if (w.lessons[key] > now || w.lessons[key + '/' + medium] > now) return 'replay';
+    if (previewActive(now)) return 'preview';
     return b.credits >= lessonQuote(subject, medium).cost ? 'spend' : 'limit';
   }
   return 'invalid';
 }
 export const available = (status) =>
-  ['legacy', 'included', 'owned', 'picked', 'trial', 'replay'].includes(status);
+  ['legacy', 'included', 'owned', 'picked', 'trial', 'replay', 'preview'].includes(status);
 
 export function start(
   learner,
@@ -115,6 +136,7 @@ export function start(
   now = Date.now(),
   medium = language(learner),
 ) {
+  if (previewActive(now)) return false;
   const status = access(learner, product, subject, now, medium);
   const w = wallet(learner);
   const entry = { id: subject.id, time: now };

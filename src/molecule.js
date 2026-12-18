@@ -3,77 +3,28 @@ let sequence = 0;
 // The drawing is made from reusable vector parts so every coefficient can be
 // represented by the corresponding number of whole molecules on the board.
 function artwork(id) {
-  const atom = (element, r, shades, ink) => `
-    <radialGradient id="${id}${element}skin" cx=".34" cy=".25" r=".77">
-      ${shades.map(([at, color]) => `<stop offset="${at}" stop-color="${color}"/>`).join('')}
-    </radialGradient>
-    <g id="${id}${element}" transform="scale(${r / 30})">
-      <circle r="30" fill="url(#${id}${element}skin)"/>
-      <circle r="29.7" fill="url(#${id}rim)" stroke="#242243" stroke-opacity=".08" stroke-width=".6"/>
-      <ellipse cx="-11" cy="-14" rx="13" ry="8" transform="rotate(-32 -11 -14)" fill="url(#${id}shine)"/>
-      <path d="M-20,-14Q-16,-20 -9,-22" stroke="white" opacity=".84" stroke-width="3" stroke-linecap="round" fill="none"/>
-      <circle cx="-22" cy="-9.5" r="1.3" fill="white" opacity=".68"/>
-      <path d="M11 25Q19 22 23 14" opacity=".4" stroke="white" stroke-width="1.4" stroke-linecap="round" fill="none"/>
-      <text y="7" x=".7" text-anchor="middle" font-family="Inter, sans-serif" font-size="19" font-weight="740" fill="${ink}">${element}</text>
+  const atom = (element, radius, fill, stroke, ink) => `
+    <g id="${id}${element}">
+      <circle r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+      <text y="6" text-anchor="middle" font-family="Inter, sans-serif" font-size="17" font-weight="650" fill="${ink}">${element}</text>
     </g>`;
-
-  const bond = (x1, y1, x2, y2, width) =>
-    `<rect transform="translate(${x1} ${y1}) rotate(${(Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI})" y="${-width / 2}" width="${Math.hypot(x2 - x1, y2 - y1)}" height="${width}" fill="url(#${id}bond)"/>`;
+  const bond = (x1, y1, x2, y2) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#626b82" stroke-width="3.2"/>`;
 
   return `<svg aria-hidden="true" style="position:absolute;width:0;height:0;pointer-events:none">
     <defs>
-      <linearGradient id="${id}bond" x1="0" y1="0" x2="0" y2="1">
-        <stop stop-color="#85829a"/><stop offset=".23" stop-color="#f7f9ff"/>
-        <stop offset=".61" stop-color="#b2b4ca"/><stop offset=".92" stop-color="#6d6d82"/><stop offset="1" stop-color="#b2b3bf"/>
-      </linearGradient>
-      <radialGradient id="${id}rim">
-        <stop offset=".69" stop-color="white" stop-opacity="0"/><stop offset=".94" stop-color="#fff5e1" stop-opacity=".03"/>
-        <stop offset="1" stop-color="#fff8f3" stop-opacity=".46"/>
-      </radialGradient>
-      <radialGradient id="${id}shine">
-        <stop stop-color="white" stop-opacity=".75"/><stop offset="1" stop-color="white" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="${id}shadow">
-        <stop stop-color="#3b335d" stop-opacity=".18"/><stop offset=".6" stop-color="#423965" stop-opacity=".065"/>
-        <stop offset="1" stop-color="#443957" stop-opacity="0"/>
-      </radialGradient>
-      ${atom(
-        'H',
-        21,
-        [
-          [0, '#ffffff'],
-          [0.39, '#e1f4ff'],
-          [0.64, '#9bd3ff'],
-          [0.86, '#5496d6'],
-          [1, '#2c6299'],
-        ],
-        '#174470',
-      )}
-      ${atom(
-        'O',
-        28,
-        [
-          [0, '#ffbbb4'],
-          [0.31, '#ff6255'],
-          [0.59, '#f13631'],
-          [0.83, '#c31428'],
-          [1, '#910f25'],
-        ],
-        '#fff8f5',
-      )}
+      ${atom('H', 20, '#e1f1ff', '#659fd7', '#16548d')}
+      ${atom('O', 25, '#ffebe9', '#df796e', '#ad2934')}
       <g id="${id}0">
-        <ellipse cy="33" rx="51" ry="9" fill="url(#${id}shadow)"/>
-        ${bond(-27, 11, 27, -11, 12)}
+        ${bond(-27, 11, 27, -11)}
         <use href="#${id}H" x="-27" y="11"/><use href="#${id}H" x="27" y="-11"/>
       </g>
       <g id="${id}1">
-        <ellipse cy="44" rx="63" ry="11" fill="url(#${id}shadow)"/>
-        ${bond(-35, -18, 35, 4, 9)}${bond(-35, -4, 35, 18, 9)}
+        ${bond(-35, -18, 35, 4)}${bond(-35, -4, 35, 18)}
         <use href="#${id}O" x="-35" y="-11"/><use href="#${id}O" x="35" y="11"/>
       </g>
       <g id="${id}2">
-        <ellipse cy="43" rx="68" ry="11" fill="url(#${id}shadow)"/>
-        ${bond(-44, 19, 0, -15, 12)}${bond(44, 19, 0, -15, 12)}
+        ${bond(-44, 19, 0, -15)}${bond(44, 19, 0, -15)}
         <use href="#${id}O" y="-15"/>
         <use href="#${id}H" x="-44" y="19"/><use href="#${id}H" x="44" y="19"/>
       </g>
@@ -165,9 +116,7 @@ export function waterLesson(si) {
 
 const match = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5.5 5.5L20 6.5"/></svg>';
 const highlight =
-  '<svg viewBox="0 0 74 52" preserveAspectRatio="none" aria-hidden="true"><path d="M54 6C25-2 1 10 4 28C7 51 66 54 70 26C73 6 47 1 27 6"/></svg>';
-const pointer =
-  '<svg viewBox="0 0 62 51" aria-hidden="true"><path d="M4 45Q51 48 53 6m-11 9L53 4l6 13"/></svg>';
+  '<svg viewBox="0 0 74 52" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="37" cy="26" rx="32" ry="23"/></svg>';
 const bracket =
   '<svg viewBox="0 0 170 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 2q0 6 8 6h66q9 0 9 6q0-6 9-6h66q8 0 8-6"/></svg>';
 
@@ -207,6 +156,6 @@ export function waterDiagram(frame, si) {
       <table><caption>${si ? 'පරමාණු ගණන' : 'Atom count'}</caption>
       <thead><tr><th>${si ? 'මූලද්‍රව්‍යය' : 'Element'}</th><th>${si ? 'වම' : 'Left'}</th><th>${si ? 'දකුණ' : 'Right'}</th></tr></thead>
       <tbody>${rows}</tbody></table>
-      <div class="inkFeedback"><span>${frame.note}</span>${mismatch === 1 ? pointer : ''}</div>
+      <div class="inkFeedback"><span>${frame.note}</span></div>
     </div></div>`;
 }

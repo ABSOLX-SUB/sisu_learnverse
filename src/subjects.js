@@ -10,8 +10,6 @@ const advanced = [
   {
     id: 'chemistry',
     name: 'Chemistry',
-    color: '#f6c6b7',
-    image: 'assets/chemistry.png',
     title: 'Molar mass',
     question: 'One mole of water has a mass of about 18 g. How much do three moles weigh?',
     options: ['36 g', '54 g'],
@@ -33,8 +31,6 @@ const advanced = [
   {
     id: 'physics',
     name: 'Physics',
-    color: '#bee0f9',
-    image: 'assets/physics.png',
     title: 'Mirror angles',
     question:
       'A beam strikes a flat mirror. If you turn the mirror by 10° and keep the light source still, how far does the reflected beam turn?',
@@ -50,8 +46,6 @@ const advanced = [
   {
     id: 'maths',
     name: 'Combined Maths',
-    color: '#fce09b',
-    image: 'assets/maths.png',
     title: 'Turning points',
     question:
       'A fountain jet follows the curve y = 9 − (x − 3)². Where does the water reach its highest point?',
@@ -76,8 +70,6 @@ const advanced = [
   {
     id: 'biology',
     name: 'Bio Science',
-    color: '#bce6c9',
-    image: 'assets/biology.png',
     title: 'Heart rhythm',
     question:
       'A runner counts 18 heartbeats in 15 seconds. At a steady rhythm, how many beats would you expect in a minute?',
@@ -103,8 +95,6 @@ const advanced = [
   {
     id: 'science',
     name: 'Science for Technology',
-    color: '#fed1a6',
-    image: 'assets/science.png',
     title: 'Solar power',
     question: 'A solar panel produces 200 watts for three hours. How much energy does it supply?',
     options: ['600 Wh', '200 Wh'],
@@ -127,8 +117,6 @@ const advanced = [
   {
     id: 'engineering',
     name: 'Engineering Technology',
-    color: '#c3e7e5',
-    image: 'assets/engineering.png',
     title: 'Gear ratios',
     question:
       'A 12-tooth gear drives a 36-tooth gear. When the small gear turns three times, how many turns does the large gear make?',
@@ -152,10 +140,31 @@ const advanced = [
     },
   },
   {
+    id: 'biosystems',
+    name: 'Biosystems Technology',
+    title: 'Rainwater harvesting',
+    question:
+      'A roof receives 100 litres of rain. If the tank collects 80 percent of that water, how many litres reach the tank?',
+    options: ['80 L', '100 L'],
+    correct: 0,
+    explain:
+      'For every 10 litres that fall, the tank collects 8. Ten groups of 8 give us 80 litres.',
+    lab: {
+      name: 'Rainwater collection',
+      prompt: 'Find the rainfall needed to collect 160 litres for the school garden.',
+      rule: 'Each millimetre of rain brings 20 litres to the 20 m² roof. The gutters collect 80% of that water.',
+      control: 'Rainfall',
+      unit: 'mm',
+      max: 20,
+      goal: 160,
+      output: 'Water collected',
+      measure: 'L',
+      value: (x) => 16 * x,
+    },
+  },
+  {
     id: 'it',
     name: 'IT',
-    color: '#d9cef6',
-    image: 'assets/it.png',
     title: 'Binary numbers',
     question:
       'A pixel can display one of eight colours. What is the smallest number of bits needed to store its colour?',
@@ -179,8 +188,6 @@ const advanced = [
   {
     id: 'agriculture',
     name: 'Agriculture',
-    color: '#e0e8a7',
-    image: 'assets/agriculture.png',
     title: 'Water use',
     question:
       'Two garden beds each use 6 litres of water per day. How much water do they use together over five days?',
@@ -206,8 +213,6 @@ const ordinary = [
   {
     id: 'ol-science',
     name: 'Science',
-    image: 'assets/physics.png',
-    color: '#bee0f9',
     title: 'Average speed',
     question:
       'A cyclist travels 12 km in 30 minutes. What is the average speed in kilometres per hour?',
@@ -230,8 +235,6 @@ const ordinary = [
   {
     id: 'ol-maths',
     name: 'Maths',
-    image: 'assets/maths.png',
-    color: '#fce09b',
     title: 'Area of a rectangle',
     question: 'A classroom is 8 m long and 5 m wide. How much floor space does it have?',
     options: ['40 m²', '26 m²'],
@@ -256,12 +259,34 @@ export const choices = {
   level: { ol: 'Ordinary Level (O/L)', al: 'Advanced Level (A/L)' },
   medium: { en: 'English', si: 'Sinhala' },
 };
-const groups = {
-  Science: ['chemistry', 'physics', 'biology', 'agriculture'],
-  Maths: ['maths', 'physics'],
-  Technology: ['science', 'engineering', 'it'],
+// Streams reference the same courses, so switching streams keeps purchases and boards intact.
+export const technologyStreams = {
+  'Engineering Technology': { code: 'ET', subject: 'engineering' },
+  'Biosystems Technology': { code: 'BT', subject: 'biosystems' },
 };
-export const categories = ['All subjects', ...Object.keys(groups)];
+const localGroups = {
+  Science: ['chemistry', 'physics', 'biology', 'agriculture'],
+  Maths: ['maths', 'physics', 'chemistry', 'it'],
+  ...Object.fromEntries(
+    Object.entries(technologyStreams).map(([name, { subject }]) => [
+      name,
+      [subject, 'science', 'it', 'agriculture'],
+    ]),
+  ),
+};
+const internationalGroups = {
+  Science: ['chemistry', 'physics', 'biology'],
+  Maths: ['physics', 'maths'],
+  Technology: ['it'],
+};
+const groupsFor = (syllabus) => (syllabus === 'international' ? internationalGroups : localGroups);
+export const categories = ['All subjects', ...Object.keys(localGroups)];
+export function categoriesFor({ syllabus, level }) {
+  if (level === 'ol') return [categories[0]];
+  return syllabus === 'international'
+    ? [categories[0], ...Object.keys(internationalGroups)]
+    : categories;
+}
 // Keep existing local A/L links and purchases intact. Practical access covers both languages.
 const intlNames = {
   chemistry: 'Chemistry',
@@ -298,12 +323,11 @@ export function preferences(learner) {
   };
 }
 export function subjectsFor({ syllabus, level }, category = 'All subjects') {
-  return courses.filter(
-    (s) =>
-      s.syllabus === syllabus &&
-      s.level === level &&
-      (category === 'All subjects' || groups[category]?.includes(s.source)),
-  );
+  const list = courses.filter((s) => s.syllabus === syllabus && s.level === level);
+  if (category === 'All subjects') return list;
+  const groups = groupsFor(syllabus);
+  if (level !== 'al' || !Object.hasOwn(groups, category)) return [];
+  return groups[category].map((id) => list.find((s) => s.source === id));
 }
 export function hasAccess(learner, product, subject, now = Date.now()) {
   return (

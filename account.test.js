@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { currentProfile, requiresSignIn, addProfile } from './src/account.js';
+import { currentProfile, requiresSignIn, addProfile, headerAccount } from './src/account.js';
 import { settings } from './src/faculty.js';
 import { learningPreferences } from './src/learning.js';
 import { balance } from './src/credits.js';
@@ -9,6 +9,16 @@ const local = { clientId: null, user: null };
 const signedOut = { clientId: 'configured', user: null };
 const google = { ...signedOut, user: { id: '123', name: 'Learner' } };
 const other = { ...signedOut, user: { id: '456', name: 'Learner' } };
+test('public sign-in is available even with a preview learner, while internal profiles stay accessible', () => {
+  const learner = { name: 'Demo' };
+  assert.equal(headerAccount(local, learner, true), 'account');
+  assert.equal(headerAccount(local, learner, false), 'profile');
+  assert.equal(headerAccount(google, learner, true), 'profile');
+  assert.equal(headerAccount(google, null, true), 'account');
+  assert.equal(headerAccount(signedOut, null, true), 'account');
+  assert.equal(headerAccount(local, null, false, true), 'hidden');
+  assert.equal(headerAccount(local, null, false, false, true), 'profile');
+});
 const draft = {
   name: 'Learner',
   catalog: { level: 'al', syllabus: 'local', medium: 'si' },
