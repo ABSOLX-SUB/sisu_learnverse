@@ -21,13 +21,13 @@ import {
 } from './studio.js';
 const cream = 0xffe8c4,
   gold = 0xc88e44,
-  trim = 0xa4815f,
-  walnut = 0x614635,
-  metal = 0x302e28;
+  trim = 0xb67740,
+  walnut = 0x70422b,
+  metal = 0x283235;
 const jacket = [
-  0x343a3c, 0xb65c35, 0x697272, 0x74442d, 0xc79257, 0x93836b, 0xefe1ce, 0xe5b895, 0x424741,
+  0x384b6a, 0xc85539, 0x33746b, 0x773744, 0xd7a347, 0x626c48, 0xeee0c8, 0x8468a6, 0x245766,
 ];
-const bronze = material(0xc89c68, { metalness: 0.4, roughness: 0.34 });
+const bronze = material(0xe59a46, { metalness: 0.4, roughness: 0.34 });
 function volume(p, x, y, z, w, h, d, m) {
   const g = group(p, x, y, z);
   box(g, m, 0, 0, 0, w, h, d, 0.012);
@@ -58,7 +58,7 @@ function plant(p, x, y, z, k) {
       r = (0.24 + rand() * 0.42) * (1.5 - b);
     const X = Math.sin(a) * r,
       Z = Math.cos(a) * r;
-    const c = pick([0x394331, 0x545c3b, 0x283628, 0x7d8056, 0x626d4b]);
+    const c = pick([0x325733, 0x577932, 0x284b32, 0x79963d, 0x638740]);
     rod(g, 0x446631, [0, 0.48, 0], [X, h, Z], 0.014);
     const leaf = group(g, X, h, Z);
     leaf.rotation.order = 'YXZ';
@@ -72,15 +72,12 @@ function plant(p, x, y, z, k) {
 function shelf(p, x, z, w, rows, s) {
   const g = group(p, x, 0, z);
   const h = rows * 0.81 + 0.19;
-  box(g, 0x402f24, 0, h / 2, -0.34, w, h, 0.08);
+  box(g, walnut, 0, h / 2, -0.34, w, h, 0.08);
   for (const sign of [-1, 1]) box(g, s.wood, (sign * (w - 0.08)) / 2, h / 2, 0, 0.09, h, 0.79);
   for (let i = 0; i <= rows; i++) {
     const y = 0.14 + i * 0.81;
     box(g, s.wood, 0, y, 0, w + 0.05, 0.105, 0.8, 0.016);
     if (i === rows) break;
-    // The lip of the shelf shades the recessed books underneath it.
-    const recess = shade(g, 0, y + 0.755, 0.35, w - 0.09, 0.68, 0.66);
-    recess.rotation.x = 0;
     let t = -w / 2 + 0.1;
     while (t < w / 2 - 0.27) {
       const bw = 0.082 + rand() * 0.109,
@@ -173,10 +170,10 @@ function windows(p, side) {
   box(g, trim, start, 0.144, 0.2, 22, 0.26, 0.14);
   const view = texture(1024, 512, (c, w, h) => {
     const grad = c.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#d6d3c9');
-    grad.addColorStop(0.52, '#fffdf7');
-    grad.addColorStop(0.72, '#fff8eb');
-    grad.addColorStop(1, '#dad4c4');
+    grad.addColorStop(0, '#82c2e7');
+    grad.addColorStop(0.52, '#deeff7');
+    grad.addColorStop(0.72, '#fff7d9');
+    grad.addColorStop(1, '#c1ceac');
     c.fillStyle = grad;
     c.fillRect(0, 0, w, h);
     for (let i = 0; i < 240; i++) {
@@ -189,7 +186,7 @@ function windows(p, side) {
       const x = rand() * w,
         y = 265 + rand() * 140,
         r = 24 + rand() * 58;
-      c.fillStyle = pick(['#bfbfac', '#e5e1d8', '#a1a18f', '#dcd7c9', '#929483']);
+      c.fillStyle = pick(['#aabf85', '#dce6b0', '#89a980', '#c1d69b', '#6f956b']);
       c.beginPath();
       c.arc(x, y, r, 0, 7);
       c.fill();
@@ -211,10 +208,10 @@ export function buildRoom(scene, editable = false) {
     p = group(scene);
   box(p, s.wall, 0, 3.35, -0.112, 12.9, 6.7, 0.22);
   box(p, s.floor, 0, -0.115, 11, 13, 0.23, 22.5);
-  box(p, 0xac8e71, 0, 6.66, 11, 13, 0.11, 22.4);
+  box(p, 0xfff6dc, 0, 6.66, 11, 13, 0.11, 22.4);
   windows(p, -1);
   const courtyardBackdrop = windows(p, 1);
-  for (const y of [0.135, 1.02, 6.48]) box(p, trim, 0, y, 0.045, 12.7, 0.18, 0.16);
+  for (const y of [0.135, 1.02, 6.48]) box(p, y > 6 ? cream : trim, 0, y, 0.045, 12.7, 0.18, 0.16);
   box(p, 0xac8462, 0, 0.545, 0.025, 12.65, 0.87, 0.05);
   for (let i = -18; i < 19; i++) box(p, 0x8b6848, i * 0.346, 0.56, 0.06, 0.022, 0.84, 0.023);
   // Timber frame, green board, chalk rail and eraser.
@@ -275,7 +272,7 @@ export function buildRoom(scene, editable = false) {
       const z = 2.25 + row * 4.58;
       cyl(p, metal, x, 6.18, z, 0.016, 0.96);
       cyl(p, metal, x, 5.75, z, 0.108, 0.292);
-      cyl(p, 0x46443b, x, 5.508, z, 0.128, 0.308, 0.546);
+      cyl(p, 0x34524d, x, 5.508, z, 0.128, 0.308, 0.546);
       cyl(p, 0xffcd77, x, 5.348, z, 0.547, 0.025);
       ball(p, new T.MeshBasicMaterial({ color: 0xfff1ca }), x, 5.31, z, 0.108);
     }
@@ -289,14 +286,14 @@ export function buildRoom(scene, editable = false) {
   const cut = mesh(
     crystal,
     new T.OctahedronGeometry(0.39),
-    material(0xe09b58, { metalness: 0.35, roughness: 0.17, flatShading: true, emissive: 0x733414 }),
+    material(0x8263ff, { metalness: 0.35, roughness: 0.17, flatShading: true, emissive: 0x351771 }),
   );
   cut.scale.y = 1.24;
   const orbit = ring(crystal, bronze, 0, 0, 0, 0.517, 0.021);
   orbit.rotation.y = 0.38;
   orbit.rotation.x = -0.26;
   ring(crystal, bronze, 0, 0, 0, 0.55, 0.014).rotation.x = 1.91;
-  const light = new T.PointLight(0xffcf91, 0.98, 1.18);
+  const light = new T.PointLight(0x8255ff, 1.24, 1.18);
   light.position.set(0, 0.315, 0);
   display.add(light);
   if (!editable) consolidate(p);
