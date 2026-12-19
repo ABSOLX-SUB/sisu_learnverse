@@ -1,6 +1,8 @@
 import { bank, best, earned, attempt, nextJob, canPlay } from './workshop.js';
 import { builds as construction } from './construction.js';
 import * as site from './yard-model.js';
+import { dcJobs } from './dc.js';
+import * as bench from './dc-model.js';
 import { autoJobs } from './automobile.js';
 import * as garage from './auto-model.js';
 import { drawer, project } from './projection.js';
@@ -14,6 +16,8 @@ import { reader } from './lessons.js';
 const hardhat = `<svg width="29" height="26" viewBox="0 0 32 26" aria-hidden="true"><path fill="#ffbd37" d="M3 19V16a13 13 0 0 1 26 0v3H3Z"/><rect x="12" y="1" width="8" height="16" rx="2" fill="#ffda73"/><path stroke="#d48621" stroke-width="2" d="M7 14v5m18-5v5"/><rect x="1" y="18" width="30" height="5" rx="2" fill="#ffcf55"/></svg>`;
 const car =
   '<svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true"><path fill="#ff805e" d="M2 18v-6l4-2 5-6h10l5 6 4 2v6z"/><path fill="#ffecc9" d="M9 10l3-4h3v4zm8 0V6h3l3 4z"/><path stroke="#ffbe76" stroke-width="2" d="M2 14h4m20 0h4"/><g fill="#172940" stroke="#c7dbea" stroke-width="2"><circle cx="8" cy="18" r="3.5"/><circle cx="24" cy="18" r="3.5"/></g></svg>';
+const battery =
+  '<svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><rect x="1" y="5" width="25" height="17" rx="4" fill="#62e8ce"/><path fill="#62e8ce" d="M27 10h3v7h-3z"/><path fill="#132a44" d="M15 6l-8 9h6l-2 6 9-10h-6z"/></svg>';
 const padlock =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v3"/></svg>';
 const num = (x) => String(x).padStart(2, '0');
@@ -30,15 +34,57 @@ export function yard(
     const [en, s] = str.split(' / ');
     return t(en, s || en);
   };
-  const auto = slug === 'automobile';
-  const builds = auto ? autoJobs : construction;
-  const { model, sockets } = auto ? garage : site;
-  const icon = auto ? car : hardhat;
-  const label = auto ? t('Auto Workshop', 'මෝටර් රථ වැඩපළ') : t('Construction Yard', 'ඉදිකිරීම් වැඩබිම');
-  const jobs = auto ? t('Workshop jobs', 'වැඩ ලැයිස්තුව') : t('Site jobs', 'වැඩ ලැයිස්තුව');
-  const complete = auto
-    ? t('Workshop complete!', 'වැඩපළ සම්පූර්ණයි!')
-    : t('Site complete!', 'වැඩබිම සම්පූර්ණයි!');
+  const { builds, model, sockets, icon, label, play, subject, headline, intro, overviewText } = {
+    construction: {
+      builds: construction,
+      ...site,
+      icon: hardhat,
+      label: t('Construction Yard', 'ඉදිකිරීම් වැඩබිම'),
+      play: t('Play Construction', 'ඉදිකිරීම් ක්‍රීඩාව'),
+      subject: t('Construction', 'ඉදිකිරීම්'),
+      headline: t('Build from the ground up.', 'අත්තිවාරමේ සිට ගොඩනගමු.'),
+      intro: t(
+        'Test materials, build a brick corner and fit the roof. Earn three stars by finishing a job without mistakes.',
+        'ද්‍රව්‍ය පරීක්ෂා කර බිත්ති මුල්ලක් බැඳ වහලය සවි කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.',
+      ),
+      overviewText: t('Explore construction lessons', 'ඉදිකිරීම් පාඩම් බලන්න'),
+    },
+    automobile: {
+      builds: autoJobs,
+      ...garage,
+      icon: car,
+      label: t('Auto Workshop', 'මෝටර් රථ වැඩපළ'),
+      play: t('Play Auto Workshop', 'මෝටර් රථ ක්‍රීඩාව'),
+      subject: t('Automobile Systems', 'මෝටර් රථ පද්ධති'),
+      headline: t('Bring the engine to life.', 'එන්ජිමට පණ දෙමු.'),
+      intro: t(
+        'Fit a piston pin, test the brakes and light up a relay circuit. Earn three stars for a faultless job.',
+        'පිස්ටන් ඇණය සවි කර තිරිංග හා පිළියවන පරිපථය පරීක්ෂා කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.',
+      ),
+      overviewText: t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න'),
+    },
+    dc: {
+      builds: dcJobs,
+      ...bench,
+      icon: battery,
+      label: t('DC Circuit Lab', 'සරල ධාරා පරිපථ විද්‍යාගාරය'),
+      play: t('Play DC Circuits', 'සරල ධාරා ක්‍රීඩාව'),
+      subject: t('DC circuits', 'සරල ධාරා පරිපථ'),
+      headline: t('Follow the current.', 'ධාරාව ගලන අයුරු බලමු.'),
+      intro: t(
+        'Reverse a motor, light an LED and track down a hidden fault. Earn three stars for each job you finish without a mistake.',
+        'මෝටරය ආපසු කරකවන්න. LED එක දල්වා සැඟවුණු දෝෂයක් සොයන්න. වැරදි නැතිව නිම කරන සෑම වැඩකටම තරු තුනක් ලබාගන්න.',
+      ),
+      overviewText: t('Explore circuit lessons', 'පරිපථ පාඩම් බලන්න'),
+    },
+  }[slug];
+  const building = slug === 'construction';
+  const jobs = building ? t('Site jobs', 'වැඩ ලැයිස්තුව') : t('Workshop jobs', 'වැඩ ලැයිස්තුව');
+  const complete = building
+    ? t('Site complete!', 'වැඩබිම සම්පූර්ණයි!')
+    : slug === 'dc'
+      ? t('Lab complete!', 'පුහුණුව සම්පූර්ණයි!')
+      : t('Workshop complete!', 'වැඩපළ සම්පූර්ණයි!');
   const launcher = document.createElement('button');
   launcher.className = 'cyLaunch';
   host.querySelector('.cyLaunchers').append(launcher);
@@ -47,13 +93,13 @@ export function yard(
   const count = () => builds.filter(points).length;
   const next = () => nextJob(learner, builds);
   const kinds = {
-    core: auto ? t('Practical', 'ප්‍රායෝගික') : t('Build', 'ඉදිකිරීම'),
+    core: !building ? t('Practical', 'ප්‍රායෝගික') : t('Build', 'ඉදිකිරීම'),
     skill: t('Extra skill', 'අමතර පුහුණුව'),
     exam: t('Mock exam', 'ආදර්ශ විභාගය'),
   };
   let scene, teacher, index, item, step, action, value, done, errors, paint;
   const title = () => {
-    launcher.innerHTML = `${icon} ${auto ? t('Play Auto Workshop', 'මෝටර් රථ ක්‍රීඩාව') : t('Play Construction', 'ඉදිකිරීම් ක්‍රීඩාව')} <span>★ ${sum()}/${builds.length * 3}</span>`;
+    launcher.innerHTML = `${icon} ${play} <span>★ ${sum()}/${builds.length * 3}</span>`;
   };
   const progress = () => {
     find('.cyScore').innerHTML =
@@ -90,7 +136,7 @@ export function yard(
       origin?.focus({ preventScroll: true });
     };
     dismiss = reader(dialog, {
-      auto,
+      slug,
       item: builds[i],
       model,
       t,
@@ -129,12 +175,12 @@ export function yard(
     dialog.scrollTop = 0;
     const first = next();
     find('.cyMain').innerHTML =
-      `<div class="cyWelcome"><div class="cyEyebrow">${num(zone + 1)} &nbsp; / &nbsp; ${auto ? t('Automobile Systems', 'මෝටර් රථ පද්ධති') : t('Construction', 'ඉදිකිරීම්')}</div>
- <h2>${first < 0 ? complete : auto ? t('Bring the engine to life.', 'එන්ජිමට පණ දෙමු.') : t('Build from the ground up.', 'අත්තිවාරමේ සිට ගොඩනගමු.')}</h2>
- <p>${auto ? t('Fit a piston pin, test the brakes and light up a relay circuit. Earn three stars for a faultless job.', 'පිස්ටන් ඇණය සවි කර තිරිංග හා පිළියවන පරිපථය පරීක්ෂා කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.') : t('Test materials, build a brick corner and fit the roof. Earn three stars by finishing a job without mistakes.', 'ද්‍රව්‍ය පරීක්ෂා කර බිත්ති මුල්ලක් බැඳ වහලය සවි කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.')}</p>
- <button class="thOverview" data-overview>${auto ? t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න') : t('Explore construction lessons', 'ඉදිකිරීම් පාඩම් බලන්න')} ↗</button>
+      `<div class="cyWelcome"><div class="cyEyebrow">${num(zone + 1)} &nbsp; / &nbsp; ${subject}</div>
+ <h2>${first < 0 ? complete : headline}</h2>
+ <p>${intro}</p>
+ <button class="thOverview" data-overview>${overviewText} ↗</button>
  <img src="et/zone${zone}.webp?v=studio3" alt="">
- <button class="cyAction" data-build="${first < 0 ? 0 : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : auto ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
+ <button class="cyAction" data-build="${first < 0 ? 0 : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : !building ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
  <div class="cyList"><div class="cyListTitle"><div><b>${jobs}</b><small>${first < 0 ? t('Replay any job to improve your stars.', 'වැඩි තරු සඳහා යළි ක්‍රීඩා කරන්න.') : t('Finish each job to unlock the next.', 'ඊළඟ වැඩය විවෘත කිරීමට වත්මන් වැඩය නිම කරන්න.')}</small></div><span>${count()}/${builds.length}</span></div>${builds
    .map((j, i) => {
      const locked = !canPlay(learner, builds, i);
@@ -245,6 +291,14 @@ export function yard(
         : action?.count > 1
           ? done.length + ' / ' + action.count
           : name(item);
+    if (slug === 'dc') {
+      const readout = find('.etCaption');
+      readout.textContent = bench.caption(item.id, step, value, t);
+      if (item.id === 16) {
+        const volts = bench.reading(item.id, step, value).volts;
+        readout.dataset.spin = !volts || still() ? 'off' : volts > 0 ? 'forward' : 'reverse';
+      } else delete readout.dataset.spin;
+    }
     if (action?.kind === 'switches') {
       for (const b of dialog.querySelectorAll('[data-switch]')) {
         const on = Boolean(value & Number(b.dataset.switch));
@@ -293,7 +347,7 @@ export function yard(
     teacher.clear();
     done = [];
     action = item.actions[step];
-    value = action?.min ?? 0;
+    value = action?.start ?? action?.min ?? 0;
     find('.cyTrack').innerHTML =
       `<div>${item.actions.map((_, i) => `<b class="${i < step ? 'built' : i === step ? 'current' : ''}"></b>`).join('')}</div>${rating(earned(errors))}`;
     const task = find('.cyTask');

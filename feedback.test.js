@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { autoJobs } from './src/et/automobile.js';
 import { builds } from './src/et/construction.js';
+import { dcJobs } from './src/et/dc.js';
 import { missions } from './src/et/course.js';
 import { attempt } from './src/et/workshop.js';
 import { instrument } from './src/et/models.js';
@@ -9,7 +10,7 @@ import { workshopCorrection, planCorrection, instrumentCorrection } from './src/
 
 const en = (english) => english;
 const si = (_, sinhala) => sinhala;
-const jobs = [...autoJobs, ...builds];
+const jobs = [...autoJobs, ...builds, ...dcJobs];
 
 test('each workshop action explains the accepted retry in both languages', () => {
   for (const job of jobs) {
@@ -24,7 +25,7 @@ test('each workshop action explains the accepted retry in both languages', () =>
         assert.notEqual(f.given, f.answer);
         assert.ok(f.reason && f.retry && f.answer);
         assert.match(f.reason, t === si ? /[඀-෿]/ : /[a-z]/);
-        if (kind === 'tool') assert.equal(f.answer, t(...options[0].split(' / ')));
+        if (kind === 'tool') assert.equal(f.answer, t(...options[0].split(' / ')) ?? options[0]);
         if (kind === 'dial') assert.equal(parseFloat(f.answer), target);
         if (kind === 'place') assert.equal(Number(f.answer) - 1, right);
         assert.doesNotMatch(JSON.stringify(f), /NaN|undefined|Infinity/);

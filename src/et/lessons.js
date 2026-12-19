@@ -1,3 +1,4 @@
+import { circuits, circuitDrawing } from './dc-lessons.js';
 import { foundations, check } from './theory.js';
 import { diagram, position, turn } from './theory-art.js';
 import { example } from './examples.js';
@@ -7,9 +8,10 @@ import './lessons.css';
 
 export function reader(
   host,
-  { auto, item, model, t, learner, si, still, review, overview, close, start },
+  { slug, item, model, t, learner, si, still, review, overview, close, start },
 ) {
-  const pages = foundations(auto, t);
+  const dc = slug === 'dc';
+  const pages = dc ? circuits(t) : foundations(slug === 'automobile', t);
   const concept = t(
     item.why ||
       'A bill of quantities lists the amounts of work or materials in a project. Work out the gross area first, then remove the openings.',
@@ -21,7 +23,7 @@ export function reader(
     views: [t('Before', 'පෙර'), t('After', 'පසු')].map((label) => ({
       label,
       body: concept,
-      example: example(item, t),
+      example: item.example ? t(...item.example.split(' / ')) : example(item, t),
     })),
   };
   if (overview) pages.push(job);
@@ -51,8 +53,8 @@ export function reader(
     return {
       repair: {
         description: [page.title, v.label, v.body].join(' · '),
-        why: check(page.kind, t)?.[1] ?? v.example,
-        hint: check(page.kind, t)?.[0] ?? v.body,
+        why: (page.quiz ?? check(page.kind, t))?.[1] ?? v.example,
+        hint: (page.quiz ?? check(page.kind, t))?.[0] ?? v.body,
       },
     };
   });
@@ -94,10 +96,10 @@ export function reader(
       visual.innerHTML = '<canvas width="1008" height="768"></canvas>';
       const a = item.actions[0];
       const stage = i ? item.actions.length : 0;
-      const value = i ? 0 : (a.min ?? 0);
+      const value = i ? 0 : (a.start ?? a.min ?? 0);
       drawer(find('canvas'))(model(item.id, stage, [], value));
     } else {
-      visual.innerHTML = `<svg viewBox="0 0 640 414" aria-hidden="true">${diagram(page.kind, i, t)}</svg>`;
+      visual.innerHTML = `<svg viewBox="0 0 640 414" aria-hidden="true">${dc ? circuitDrawing(page.kind, i) : diagram(page.kind, i, t)}</svg>`;
       if (page.kind === 'cycle') scrub(90 + i * 180);
       if (page.kind === 'ignition') turn(visual, 358);
     }
@@ -106,7 +108,7 @@ export function reader(
     stop();
     n = index;
     page = pages[n];
-    const quiz = check(page.kind, t);
+    const quiz = page.quiz ?? check(page.kind, t);
     find('.thQuiz').innerHTML = quiz
       ? `<details><summary>${quiz[0]}</summary><p>${quiz[1]}</p></details>`
       : '';
@@ -127,7 +129,7 @@ export function reader(
       (page.kind === 'cycle'
         ? `<div class="thCycle"><button data-play></button><input aria-label="${t('Crank angle', 'දඟර කෝණය')}" type="range" min="0" max="720" step="1"><output></output></div>`
         : '');
-    if (['drive', 'types'].includes(page.kind)) {
+    if (['drive', 'types', 'motor', 'loop'].includes(page.kind)) {
       controls
         .querySelector('.thViews')
         .insertAdjacentHTML(

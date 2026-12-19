@@ -6,6 +6,50 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+.cyGame.dc .cyWelcome,
+.cyGame.dc .cyWork {
+  background: radial-gradient(circle at 48% 53%, #16585f, #10283d 78%);
+}
+.cyGame.dc .cyWelcome:before {
+  background: repeating-linear-gradient(90deg, #62e8ce 0 18px, transparent 18px 24px);
+}
+.cyGame.dc .cyScene .etViewport .etCaption {
+  background: #10283d;
+  color: #90ffe2;
+  font-variant-numeric: tabular-nums;
+  max-width: calc(100% - 28px);
+  font-size: clamp(12px, 2.3cqw, 16px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.dc .etCaption[data-spin]::before {
+  content: '';
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 50%;
+  background: conic-gradient(
+    #ffcd55 60deg,
+    transparent 60deg 120deg,
+    #62e8ce 120deg 180deg,
+    transparent 180deg 240deg,
+    #62e8ce 240deg 300deg,
+    transparent 300deg
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dc .etCaption[data-spin='forward']::before {
+    animation: dcTurn 1.8s linear infinite;
+  }
+  .dc .etCaption[data-spin='reverse']::before {
+    animation: dcTurn 1.8s linear infinite reverse;
+  }
+}
+@keyframes dcTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .cyGame.automobile .cyWelcome,
 .cyGame.automobile .cyWork {
   background: radial-gradient(circle at 60% 45%, #24545e, #112735 76%);

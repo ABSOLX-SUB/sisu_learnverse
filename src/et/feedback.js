@@ -1,6 +1,9 @@
 // Corrections are based on the current simulation state, never the shuffled button order.
 export function workshopCorrection(action, choice, done, t) {
-  const local = (s) => t(...s.split(' / '));
+  const local = (s) => {
+    const [en, si = en] = s.split(' / ');
+    return t(en, si);
+  };
   const reason = local(action.reason);
   if (action.kind === 'tool') {
     return {
@@ -12,7 +15,7 @@ export function workshopCorrection(action, choice, done, t) {
   }
   if (action.kind === 'dial') {
     const unit = action.unit === '×' ? t('strokes', 'වරක්') : action.unit;
-    const display = (v) => `${v} ${unit}`;
+    const display = (v) => (unit ? `${v} ${unit}` : String(v));
     const difference = display(Number(Math.abs(action.target - choice).toFixed(2)));
     return {
       given: display(choice),
