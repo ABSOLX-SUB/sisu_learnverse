@@ -12,7 +12,8 @@ export function coach(host, learner, si, still, current) {
   let player,
     request,
     previous = [],
-    lastText = '';
+    lastText = '',
+    correction = '';
   host.innerHTML = `<div class="etFace"><img src="${who.portrait}" alt=""></div>
     <div class="etChat"><div class="etBy"><b>${who.name}</b><span>${t('AI teacher', 'AI ගුරුවරයා')}</span>
     <button data-help="read" hidden>${t('Listen', 'අසන්න')}</button></div>
@@ -28,16 +29,18 @@ export function coach(host, learner, si, still, current) {
     reply.textContent = text;
     read.hidden = !text;
   }
-  function clear() {
+  function clear(resetStep = true) {
+    if (resetStep) correction = '';
     request?.abort();
     request = null;
     player?.stop();
     previous = [];
     say('');
-    find('input').value = '';
+    if (resetStep) find('input').value = '';
     find('form button').disabled = false;
   }
   function hint(type) {
+    if (correction && type === 'why') return correction;
     const { m, a, stage, cursor, repair } = current();
     if (repair) return type === 'why' ? repair.why : repair.hint;
     if (!m)
@@ -60,8 +63,9 @@ export function coach(host, learner, si, still, current) {
       player.read(lastText, /[\u0d80-\u0dff]/.test(lastText));
       return;
     }
-    clear();
-    say(hint(type));
+    const explanation = hint(type);
+    clear(false);
+    say(explanation);
   };
   find('form').onsubmit = async (e) => {
     e.preventDefault();
@@ -84,15 +88,17 @@ export function coach(host, learner, si, still, current) {
       focus: 'examples',
       history: previous,
     };
-    const task = repair
-      ? repair.description
-      : stage === 0
-        ? 'Next simulated step: ' + m.steps[cursor]
-        : stage === 1
-          ? `${a.input} = ${a.values[position]}, ${a.output} = ${a.read(a.values[position])}. Target: ${a.target}`
-          : stage === 2
-            ? `Guide the student to predict ${a.output} for ${a.input} = ${a.probe} without giving the final answer`
-            : `Explain why ${a.input} = ${a.probe} gives ${a.output} = ${a.correct}`;
+    const task =
+      correction ||
+      (repair
+        ? repair.description
+        : stage === 0
+          ? 'Next simulated step: ' + m.steps[cursor]
+          : stage === 1
+            ? `${a.input} = ${a.values[position]}, ${a.output} = ${a.read(a.values[position])}. Target: ${a.target}`
+            : stage === 2
+              ? `Guide the student to predict ${a.output} for ${a.input} = ${a.probe} without giving the final answer`
+              : `Explain why ${a.input} = ${a.probe} gives ${a.output} = ${a.correct}`);
     const context = `Virtual school model only. Keep the discussion inside the simulation. ${repair ? repair.why : [m.title, m.why, a.rule].join(' ')} ${task}. Student asks: ${question}`;
     read.hidden = true;
     find('form button').disabled = true;
@@ -133,6 +139,10 @@ export function coach(host, learner, si, still, current) {
   };
   return {
     clear,
+    correct({ answer, reason, working }) {
+      clear(false);
+      correction = [answer, reason, working].filter(Boolean).join(' · ');
+    },
     dispose() {
       clear();
       player?.dispose();

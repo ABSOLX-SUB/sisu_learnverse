@@ -4,6 +4,7 @@ import * as site from './yard-model.js';
 import { autoJobs } from './automobile.js';
 import * as garage from './auto-model.js';
 import { drawer, project } from './projection.js';
+import { showCorrection, workshopCorrection } from './feedback.js';
 import { island } from './island.js';
 import { coach } from './tutor.js';
 import { shuffled } from './course.js';
@@ -259,11 +260,17 @@ export function yard(
       find('[data-adjust="-1"]').disabled = value <= action.min;
       find('[data-adjust="1"]').disabled = value >= action.max;
     }
+    if (action?.kind === 'dial' || action?.kind === 'switches') {
+      const guide = find('.cyFeedback .etCorrection b');
+      if (guide) {
+        const { retry } = workshopCorrection(action, value, done, t);
+        if (guide.textContent !== retry) guide.textContent = retry;
+      }
+    }
   }
   function adjust(delta) {
     if (action?.kind !== 'dial') return;
     value = Math.max(action.min, Math.min(action.max, +(value + delta * action.step).toFixed(2)));
-    find('.cyFeedback').textContent = '';
     draw();
   }
   function controls(a) {
@@ -293,12 +300,11 @@ export function yard(
     if (action) {
       task.innerHTML = `<div class="cyEyebrow">${num(index + 1)} / ${builds.length} &nbsp; · &nbsp; ${kinds[item.kind]} ${item.code} &nbsp; · &nbsp; p. ${item.page}</div>
  <h2>${name(item)}</h2><div class="cyStep">${t('Step', 'පියවර')} ${step + 1} / ${item.actions.length}</div>
- <p>${text(action.prompt)}</p>${controls(action)}<div class="cyFeedback" role="status"></div>`;
+ <p>${text(action.prompt)}</p>${controls(action)}<div class="cyFeedback" role="status" aria-atomic="false"></div>`;
       const range = find('.cyRange');
       if (range)
         range.oninput = () => {
           value = Number(range.value);
-          find('.cyFeedback').textContent = '';
           draw();
         };
     } else {
@@ -322,13 +328,23 @@ export function yard(
     if (!attempt(action, done, choice)) {
       errors++;
       find('.cyTrack .cyStars').outerHTML = rating(earned(errors));
-      find('.cyFeedback').textContent = t('Try again. ', 'යළි උත්සාහ කරන්න. ') + text(action.hint);
-      if (action.kind === 'tool') find('[data-choice="' + choice + '"]').disabled = true;
+      const feedback = workshopCorrection(action, choice, done, t);
+      let correct;
+      if (action.kind === 'tool') {
+        const wrong = find('[data-choice="' + choice + '"]');
+        wrong.disabled = true;
+        wrong.querySelector('span').textContent = '×';
+        correct = find('[data-choice="0"]');
+        correct.querySelector('span').textContent = '✓';
+      }
+      teacher.correct(feedback);
+      showCorrection(find('.cyFeedback'), feedback, t, correct);
       return;
     }
     done.push(choice);
     tone(1);
     if (done.length < (action.count || 1)) {
+      teacher.clear();
       if (action.kind === 'place') {
         const b = find('.cyPlace [data-choice="' + choice + '"]');
         b.disabled = true;
@@ -353,7 +369,6 @@ export function yard(
     else if ('restart' in d) begin(index);
     else if ('switch' in d && action?.kind === 'switches') {
       value ^= Number(d.switch);
-      find('.cyFeedback').textContent = '';
       draw();
     } else if ('check' in d) tryStep(value);
     else if ('choice' in d) tryStep(+d.choice);

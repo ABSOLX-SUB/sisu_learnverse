@@ -505,7 +505,11 @@ body:has(.cyGame[open]) {
   font-size: 19px;
   color: var(--teal);
 }
-.cyOptions button:enabled:hover,
+.cyOptions button[data-choice]:not(.etCorrectChoice):enabled:hover {
+  background: #edf3f9;
+  border-color: #91aabb;
+}
+.cyOptions button[data-switch]:enabled:hover,
 .cyPlace button:hover,
 .cyDial button:enabled:hover {
   background: #def7ef;
@@ -524,7 +528,7 @@ body:has(.cyGame[open]) {
   background: #087968;
   color: white;
 }
-.cyFeedback:not(:empty) {
+.cyFeedback:not(:empty):not(:has(.etCorrection)) {
   font-size: 14px;
   background: #fff3d4;
   color: #734211;

@@ -4,6 +4,7 @@ import { island } from './island.js';
 import { coach } from './tutor.js';
 import './game.css';
 import { yard } from './yard.js';
+import { instrumentCorrection, planCorrection, showCorrection } from './feedback.js';
 
 export function engineering(page, { learner, medium, persist, tone, safe, still, storage }) {
   const si = medium === 'si',
@@ -145,6 +146,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     render();
   }
   function render() {
+    teacher.clear();
     menu.innerHTML = `<button class="etBack" data-list>← ${district(zone)}</button>
       <h2>${safe(label(m))}</h2><p>${modeName[m.kind]} ${m.code} · ${t('Handbook p.', 'පිටුව')} ${m.page} · ${points(m)} / 100 XP</p>
       <div class="etSteps">${[t('Plan', 'සැලැස්ම'), t('Test', 'පරීක්ෂාව'), t('Predict', 'අනුමානය')].map((s, i) => `<span class="${i <= stage ? 'lit' : ''}">${i < stage ? '✓' : i + 1} ${s}</span>`).join('')}</div>`;
@@ -177,7 +179,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
         <button class="etMain" data-next>${t('Next station', 'ඊළඟ ක්‍රියාකාරකම')} →</button>
         <button class="etBack" data-replay>↻ ${t('Practise again', 'නැවත පුහුණු වන්න')}</button>`;
     }
-    deck.innerHTML = `<div class="etTask">${content}<p role="status" class="etMessage"></p></div>`;
+    deck.innerHTML = `<div class="etTask">${content}<div role="status" aria-atomic="true" class="etMessage"></div></div>`;
     if (stage === 1) {
       find('#etDial').oninput = (e) => adjust(Number(e.target.value));
       adjust(position);
@@ -199,7 +201,6 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     find('.etMeter i').style.width = ((y - lo) * 100) / (hi - lo) + '%';
     find('.etMeter').style.setProperty('--goal', ((a.target - lo) * 100) / (hi - lo) + '%');
     find('.etBench').classList.toggle('matched', y === a.target);
-    find('.etMessage').textContent = '';
     view();
   }
   function next() {
@@ -211,13 +212,13 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
       find('.et').scrollIntoView({ block: 'start' });
     }
   }
-  function message(text) {
-    const el = find('.etMessage');
-    el.textContent = text;
+  function explain(feedback, correct) {
+    teacher.correct(feedback);
+    showCorrection(find('.etMessage'), feedback, t, correct);
   }
   find('.etPanel').onclick = (e) => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || b.disabled) return;
     const d = b.dataset;
     if ('filter' in d) {
       filter = d.filter;
@@ -231,15 +232,16 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     else if ('step' in d) {
       if (+d.step !== cursor) {
         b.classList.add('miss');
-        message(t('Check what must happen first. Try again.', 'ඊට පෙර කළ යුතු දේ බලන්න.'));
+        explain(planCorrection(m, cursor, +d.step, t), find('[data-step="' + cursor + '"]'));
         return;
       }
       b.disabled = true;
-      b.classList.remove('miss');
+      b.classList.remove('etCorrectChoice');
+      for (const option of deck.querySelectorAll('.miss')) option.classList.remove('miss');
       b.querySelector('i').textContent = ++cursor;
       find('.etOrder').insertBefore(b, find('.etOrder button:not(:disabled)'));
-      for (const x of deck.querySelectorAll('.miss')) x.classList.remove('miss');
-      message(cursor + ' / 4');
+      teacher.clear();
+      find('.etMessage').textContent = cursor + ' / 4';
       if (cursor === 4) {
         score(30);
         stage = 1;
@@ -248,12 +250,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     } else if ('inc' in d) adjust(position + Number(d.inc));
     else if ('measure' in d) {
       if (a.read(a.values[position]) !== a.target)
-        return message(
-          t(
-            'Adjust the input until the reading matches the target.',
-            'ඉලක්කයට ගැළපෙන තෙක් ආදානය වෙනස් කරන්න.',
-          ),
-        );
+        return explain(instrumentCorrection(a, position, null, t));
       score(70);
       stage = 2;
       render();
@@ -261,7 +258,10 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
       if (+d.answer !== a.correct) {
         b.disabled = true;
         b.classList.add('miss');
-        return message(t('Try again. ', 'යළි උත්සාහ කරන්න. ') + a.rule);
+        return explain(
+          instrumentCorrection(a, position, +d.answer, t),
+          find('[data-answer="' + a.correct + '"]'),
+        );
       }
       score(100);
       stage = 3;

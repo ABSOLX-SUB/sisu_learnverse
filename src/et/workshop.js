@@ -1,5 +1,5 @@
 // All dimensions are exercise values. Each checkpoint describes an action on the virtual bench.
-export const dial = (prompt, min, max, step, target, unit, hint) => ({
+export const dial = (prompt, min, max, step, target, unit, hint, reason) => ({
   prompt,
   min,
   max,
@@ -7,16 +7,18 @@ export const dial = (prompt, min, max, step, target, unit, hint) => ({
   target,
   unit,
   hint,
+  reason,
   kind: 'dial',
 });
-export const tool = (prompt, options, hint, count = 1) => ({
+export const tool = (prompt, options, hint, reason, count = 1) => ({
   prompt,
   options: options.split('|'),
   hint,
+  reason,
   count,
   kind: 'tool',
 });
-export const place = (prompt, count, hint) => ({ prompt, count, hint, kind: 'place' });
+export const place = (prompt, count, hint, reason) => ({ prompt, count, hint, reason, kind: 'place' });
 export function attempt(action, state, value) {
   if (action.kind === 'dial' || action.kind === 'switches') return value === action.target;
   if (action.kind === 'place')

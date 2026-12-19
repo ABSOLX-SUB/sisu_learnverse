@@ -407,12 +407,51 @@
   color: white;
 }
 .et button.miss,
-.et .etTask .etMessage:not(:empty) {
+.et .etTask .etMessage:not(:empty):not(:has(.etCorrection)) {
   color: #a44422;
   border-color: #e8a58d;
 }
 .et .etTask .etMessage {
   font-size: 13px;
+}
+.et .etCorrection {
+  margin-top: 14px;
+  border: 1px solid #b7ded6;
+  border-left: 4px solid #098272;
+  border-radius: 12px;
+  background: #f2fbf8;
+  padding: 14px 16px;
+  display: grid;
+  gap: 7px;
+  color: #203953;
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 16px;
+}
+.et .etCorrection span {
+  color: #954220;
+  font-size: 13px;
+}
+.et .etCorrection strong {
+  color: #006252;
+  font-size: 16px;
+}
+.et .etCorrection code {
+  font: inherit;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+.et .etCorrection b {
+  color: #07675b;
+  font-weight: 600;
+}
+.et :is(.cyOptions, .etAnswers, .etOrder) button.etCorrectChoice:enabled {
+  color: #075e51;
+  background: #e4f8ef;
+  border-color: #13816c;
+  box-shadow: inset 0 0 0 1px #13816c;
 }
 .et .etBench {
   border: 1px solid #e4e8f1;
