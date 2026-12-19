@@ -269,7 +269,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     } else if ('replay' in d) begin(m, true);
     else if ('next' in d) next();
   };
-  const sites = ['construction', 'automobile', 'dc'].map((slug, index) =>
+  const sites = ['construction', 'automobile', 'dc', 'ac'].map((slug, index) =>
     yard(find('.et'), {
       slug,
       zone: index,

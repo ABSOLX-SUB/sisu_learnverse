@@ -3,6 +3,9 @@ import { builds as construction } from './construction.js';
 import * as site from './yard-model.js';
 import { dcJobs } from './dc.js';
 import * as bench from './dc-model.js';
+import { acJobs } from './ac.js';
+import * as scope from './ac-model.js';
+import { experiment, screen, describe, pick } from './ac-display.js';
 import { autoJobs } from './automobile.js';
 import * as garage from './auto-model.js';
 import { drawer, project } from './projection.js';
@@ -63,6 +66,20 @@ export function yard(
       ),
       overviewText: t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න'),
     },
+    ac: {
+      builds: acJobs,
+      ...scope,
+      icon: '<svg width="31" height="26" viewBox="0 0 32 26" aria-hidden="true"><rect x="1" y="2" width="30" height="22" rx="4" fill="#183655" stroke="#83baff" stroke-width="2"/><path d="M4 13Q10 0 16 13T28 13" fill="none" stroke="#5ef2cc" stroke-width="2.8"/></svg>',
+      label: t('AC Measurements', 'ප්‍රත්‍යාවර්ත ධාරා මිනුම්'),
+      play: t('Play AC Measurements', 'ප්‍රත්‍යාවර්ත ධාරා ක්‍රීඩාව'),
+      subject: t('AC Measurements', 'ප්‍රත්‍යාවර්ත ධාරා මිනුම්'),
+      headline: t('Read the waves.', 'තරංග කියවමු.'),
+      intro: t(
+        'Measure a signal on the oscilloscope, compare voltage and current, then build a voltage triangle. Earn up to three stars in each of seven experiments.',
+        'දෝලනේක්ෂයෙන් සංඥාවක් මනින්න. වෝල්ටීයතාව හා ධාරාව සසඳා වෝල්ටීයතා ත්‍රිකෝණයක් සාදන්න. පරීක්ෂණ හතේදී එකකට තරු තුන බැගින් දිනාගන්න.',
+      ),
+      overviewText: t('Explore AC lessons', 'ප්‍රත්‍යාවර්ත ධාරා පාඩම් බලන්න'),
+    },
     dc: {
       builds: dcJobs,
       ...bench,
@@ -82,7 +99,7 @@ export function yard(
   const jobs = building ? t('Site jobs', 'වැඩ ලැයිස්තුව') : t('Workshop jobs', 'වැඩ ලැයිස්තුව');
   const complete = building
     ? t('Site complete!', 'වැඩබිම සම්පූර්ණයි!')
-    : slug === 'dc'
+    : slug === 'dc' || slug === 'ac'
       ? t('Lab complete!', 'පුහුණුව සම්පූර්ණයි!')
       : t('Workshop complete!', 'වැඩපළ සම්පූර්ණයි!');
   const launcher = document.createElement('button');
@@ -238,6 +255,27 @@ export function yard(
       },
     });
     scene.update(zone, null, 0, '');
+    if (slug === 'ac') {
+      find('.cyScene').insertAdjacentHTML(
+        'afterend',
+        '<div class="acDisplay"><svg role="img" viewBox="0 0 640 264"></svg></div>',
+      );
+      const plot = find('.acDisplay svg');
+      const drag = (e) => {
+        if (!plot.hasPointerCapture(e.pointerId) || action?.kind !== 'dial') return;
+        const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(plot.getScreenCTM().inverse());
+        const reading = pick(experiment(item.id, step, value), p.x, p.y);
+        if (reading == null) return;
+        const delta = Math.round((reading - value) / action.step);
+        if (delta) adjust(delta);
+      };
+      plot.onpointerdown = (e) => {
+        if (!plot.classList.contains('acMeasure')) return;
+        plot.setPointerCapture(e.pointerId);
+        drag(e);
+      };
+      plot.onpointermove = drag;
+    }
     find('.cyScene .etDrawing').insertAdjacentHTML(
       'beforeend',
       '<div class="cyLite"><canvas width="1008" height="768"></canvas></div>',
@@ -298,6 +336,15 @@ export function yard(
         const volts = bench.reading(item.id, step, value).volts;
         readout.dataset.spin = !volts || still() ? 'off' : volts > 0 ? 'forward' : 'reverse';
       } else delete readout.dataset.spin;
+    }
+    if (slug === 'ac') {
+      const state = experiment(item.id, step, value);
+      const label = describe(state, t);
+      const plot = find('.acDisplay svg');
+      plot.classList.toggle('acMeasure', pick(state, 0, 0) != null);
+      plot.innerHTML = screen(state);
+      plot.setAttribute('aria-label', label + ' · ' + (action ? text(action.prompt) : name(item)));
+      find('.etCaption').textContent = label;
     }
     if (action?.kind === 'switches') {
       for (const b of dialog.querySelectorAll('[data-switch]')) {

@@ -6,6 +6,58 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+.cyGame.ac .cyWelcome,
+.cyGame.ac .cyWork {
+  background: radial-gradient(ellipse at 54% 48%, #225078, #10253d 80%);
+}
+.cyGame.ac .cyWelcome:before {
+  background: repeating-linear-gradient(115deg, #76d8ff 0 5px, transparent 5px 11px);
+}
+.cyGame.ac .cyScene .etViewport {
+  width: 100%;
+  aspect-ratio: 2.15;
+  min-height: 205px;
+  max-height: 39dvh;
+}
+.cyGame.ac .cyLite {
+  inset: 0;
+}
+.cyGame.ac .cyScene .etViewport .etCaption {
+  max-width: 92%;
+  font-variant-numeric: tabular-nums;
+}
+.acDisplay {
+  background: #0a2035;
+  border-block: 1px solid #355471;
+}
+.acDisplay svg {
+  display: block;
+  margin: auto;
+  width: 100%;
+  max-height: 35dvh;
+  font-variant-numeric: tabular-nums;
+}
+.acDisplay svg.acMeasure {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.acDisplay svg * {
+  pointer-events: none;
+}
+@media (max-width: 850px) {
+  .cyGame.ac .cyScene .etViewport {
+    min-height: 182px;
+    max-height: 30dvh;
+  }
+  .cyGame.ac .cyScene .etViewport .etCaption {
+    bottom: 4px;
+    left: 4px;
+  }
+  .acDisplay svg {
+    max-height: none;
+  }
+}
 .cyGame.dc .cyWelcome,
 .cyGame.dc .cyWork {
   background: radial-gradient(circle at 48% 53%, #16585f, #10283d 78%);
