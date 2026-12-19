@@ -27,24 +27,54 @@ var ink := Color("24395a")
 var sea := Color("04a8b3")
 var car := Node3D.new()
 var clock := 0.0
+var grain := NoiseTexture2D.new()
 
 func _ready():
     Engine.max_fps = 35
     add_child(camera)
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+    # All cameras orbit at 32 units. Keep the shadow frustum tight in WebGL.
+    camera.near = 12
+    camera.far = 52
     var sky := Environment.new()
     sky.background_mode = Environment.BG_COLOR
     sky.background_color = Color("eaf6fa")
     sky.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    sky.ambient_light_color = Color("f8fbff")
-    sky.ambient_light_energy = 0.54
+    sky.ambient_light_color = Color("deedff")
+    sky.ambient_light_energy = 0.39
+    # The metal reflects a bright sky and a darker floor, even on a solid background.
+    sky.sky = Sky.new()
+    var studio := ProceduralSkyMaterial.new()
+    studio.sky_top_color = Color("7095b5")
+    studio.sky_horizon_color = Color("c1d4e1")
+    studio.ground_horizon_color = Color("adbcc9")
+    studio.ground_bottom_color = Color("233449")
+    sky.sky.sky_material = studio
+    sky.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+    var noise := FastNoiseLite.new()
+    noise.frequency = .14
+    grain.width = 128
+    grain.height = 128
+    grain.seamless = true
+    grain.noise = noise
+    grain.color_ramp = Gradient.new()
+    grain.color_ramp.colors = PackedColorArray([Color("c8b6a7"),Color.WHITE])
     camera.environment = sky
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-52,-38,0)
-    sun.light_energy = 0.66
+    sun.light_color = Color("fff1dd")
+    sun.light_energy = 0.72
     sun.shadow_enabled = true
-    sun.directional_shadow_max_distance = 58
+    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+    sun.directional_shadow_max_distance = 50
+    sun.shadow_normal_bias = .7
+    sun.shadow_blur = 1.7
     add_child(sun)
+    var rim := DirectionalLight3D.new()
+    rim.rotation_degrees = Vector3(-27,132,0)
+    rim.light_color = Color("c0e2ff")
+    rim.light_energy = .21
+    add_child(rim)
     var campus = preload("res://campus.glb").instantiate()
     add_child(campus)
     for i in 12:
@@ -60,9 +90,36 @@ func _ready():
         island.add_child(region)
     add_child(bench)
     add_child(yard)
+    # Soft contact under the base of the equipment, also on mobile GPUs.
+    var shade := GradientTexture2D.new()
+    shade.gradient = Gradient.new()
+    shade.gradient.colors = PackedColorArray([Color("132b44aa"),Color("132b4400")])
+    shade.fill = GradientTexture2D.FILL_SQUARE
+    shade.fill_from = Vector2(.5,.5)
+    shade.fill_to = Vector2(1,1)
+    var contact := MeshInstance3D.new()
+    var plate := PlaneMesh.new()
+    plate.size = Vector2(8.3,6.25)
+    contact.mesh = plate
+    var fade := StandardMaterial3D.new()
+    fade.albedo_texture = shade
+    fade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    fade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    contact.material_override = fade
+    contact.position = Vector3(.1,-.56,-.06)
+    contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    add_child(contact)
+    contact.name = "WorktopShade"
+    contact.visible = false
     add_child(car)
     block(car,Vector3.ZERO,Vector3(.85,.29,.44),Color("f56247"))
     block(car,Vector3(0,.21,0),Vector3(.49,.19,.41),ink)
+    block(car,Vector3(0,.32,0),Vector3(.53,.05,.44),Color("f56247"))
+    for side in [-1,1]:
+        block(car,Vector3(.43,.02,side*.14),Vector3(.025,.062,.09),Color.WHITE)
+        for pair in [[.24,.49,Color("181e25")],[.12,.51,Color("91a9ba")]]:
+            var wheel = block(car,Vector3(side*.26,-.065,0),Vector3(pair[0],pair[1],pair[0]),pair[2],true)
+            wheel.rotation.x = PI/2
     configure(-1,"")
     if OS.has_feature("web"):
         bridge = JavaScriptBridge.get_interface("window")
@@ -90,6 +147,7 @@ func _update_state(args):
     direction = s.direction
     configure(int(s.zone),s.mode)
     yard.visible = s.has("parts")
+    $WorktopShade.visible = yard.visible
     if yard.visible:
         zones[current].visible = false
         anchors = s.anchors
@@ -107,6 +165,13 @@ func draw_yard():
         var item = block(yard,Vector3(p[0],p[1],p[2]),Vector3(p[3],p[4],p[5]),Color(p[6]),p[7]>=0)
         if p[7]>=0:
             item.mesh.top_radius=p[3]*p[7]/2
+        if p.size() > 10:
+            item.mesh.cap_top = false
+            item.mesh.cap_bottom = false
+            item.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+            item.material_override.albedo_color.a = p[10]
+            item.material_override.roughness = .12
+            item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         item.rotation.y=p[8]
         if p.size() > 9:
             item.rotation.z=p[9]
@@ -115,7 +180,7 @@ func block(host, pos, size3, color, cylinder=false):
     var item := MeshInstance3D.new()
     if cylinder:
         var drum := CylinderMesh.new()
-        drum.radial_segments = 24
+        drum.radial_segments = 48
         drum.top_radius = size3.x/2
         drum.bottom_radius = size3.x/2
         drum.height = size3.y
@@ -126,6 +191,22 @@ func block(host, pos, size3, color, cylinder=false):
         item.mesh = box
     var mat := StandardMaterial3D.new()
     mat.albedo_color = color
+    mat.roughness = .56
+    match color.to_html(false):
+        "91a9ba","c7d7df","8da8b6","9fbfc9","b9d6d7","cc692e":
+            mat.metallic = .58
+            mat.roughness = .3
+        "1c3048","213554","38556c","24395a":
+            mat.metallic = .23
+            mat.roughness = .43
+        "4bc9ee","ecf8f6","15be94","258ae4":
+            mat.roughness = .21
+        "d08442","efa45b","a86030","cf7a36","d68741","f3b559","c45131","de683c","e66c37","e78a49","eca852","8c4f35","8999a4","8395a5","a6bbc5","becdd5":
+            mat.roughness = .94
+            mat.albedo_texture = grain
+            mat.uv1_triplanar = true
+            var wood = color.to_html(false) in ["d08442","efa45b","a86030","cf7a36","d68741","f3b559"]
+            mat.uv1_scale = Vector3(1,6,1) if wood else Vector3.ONE*2
     item.material_override = mat
     item.position = pos
     host.add_child(item)
@@ -147,6 +228,10 @@ func configure(id: int, kind: String):
     bench.position = Vector3(0,0,2.72)
     block(bench,Vector3(0,-.37,0),Vector3(5.98,.88,3.7),ink)
     block(bench,Vector3(0,.09,0),Vector3(6,.16,3.75),Color("fdebc6"))
+    block(bench,Vector3(0,-.045,0),Vector3(6.04,.09,3.79),Color("91a9ba"))
+    for x in [-2.77,2.77]:
+        for z in [-1.65,1.65]:
+            block(bench,Vector3(x,.18,z),Vector3(.16,.04,.16),Color("91a9ba"),true)
     movable = Node3D.new()
     bench.add_child(movable)
     match mode:
@@ -170,6 +255,9 @@ func configure(id: int, kind: String):
                 drum.rotation.x = PI/2
             block(movable,Vector3(0,.64,.37),Vector3(.17,.73,.08),Color.WHITE)
         "wave","meter","logic":
+            block(bench,Vector3(0,1.49,-.065),Vector3(5.34,2.86,.51),Color("91a9ba"))
+            for side in [-1,1]:
+                block(bench,Vector3(side*1.87,.24,0),Vector3(.56,.15,1.12),ink)
             block(bench,Vector3(0,1.5,0),Vector3(5.1,2.66,.44),ink)
             for i in 11:
                 block(bench,Vector3(-2.2+i*.44,1.5,.23),Vector3(.018,2.12,.02),Color("536789"))

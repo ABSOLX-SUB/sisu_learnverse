@@ -26,9 +26,22 @@ const label = (x, y, str, color = ice) =>
 const flow = (d, c) => line(d, c, 5, 'none', 'thFlow');
 const down = (x, y, c = gold) => line(`M${x} ${y}v46m-10 -11 10 11 10 -11`, c, 5);
 const repeat = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+// Keep the moving cutaways legible while giving metal, paint and glazing depth.
+const finish = (id, colors, vertical = false) =>
+  `<linearGradient id="et-${id}" x2="${vertical ? 0 : 1}" y2="${vertical ? 1 : 0}">${colors.map((color, i) => `<stop offset="${i / (colors.length - 1)}" stop-color="#${color}"/>`).join('')}</linearGradient>`;
+const finishes =
+  '<defs>' +
+  finish('steel', ['718ba2', 'f1fbff', 'bccfd9', '9cb5c6', '5b748d']) +
+  finish('body', ['6aa3c8', '416b89', '31516a', '172f49'], true) +
+  finish('glass', ['19354c', '4681a0', '24435b', '112c44']) +
+  finish('rim', ['f4fbff', 'a7c2d5', '52718d'], true) +
+  finish('tyre', ['253342', '06131e', '101920'], true) +
+  finish('roof', ['ce6953', '8c403a'], true) +
+  '</defs>';
 function engine(t, diesel) {
   return (
-    rect(221, 58, 198, 210, '#617e94', 13) +
+    rect(221, 58, 198, 210, 'url(#et-steel)', 13) +
+    repeat(9, (k) => rect(215, 90 + k * 17, 210, 7, 'url(#et-rim)', 2)) +
     rect(240, 74, 160, 208, dark) +
     '<rect data-gas x="240" y="74" width="160" opacity=".48"/>' +
     line('M173 40H269V68', blue, 17) +
@@ -42,12 +55,12 @@ function engine(t, diesel) {
     rect(303, 44, 34, 13, gold) +
     rect(315, 62, 10, 15, ice) +
     `<g data-fire>${diesel ? repeat(5, (i) => line(`M320 79l${(i - 2) * 13} 18`, gold, 3)) : line('M320 79l-9 10h15l-8 12', gold, 5)}</g>` +
-    dot(320, 325, 72, '#4d6a81') +
+    dot(320, 325, 72, 'url(#et-rim)') +
     dot(320, 325, 61, dark) +
     dot(320, 325, 16, ice) +
     '<line data-crank x1="320" y1="325" stroke="#77aec5" stroke-width="26" stroke-linecap="round"/>' +
     '<line data-link x1="320" stroke="#ffbd4e" stroke-width="20" stroke-linecap="round"/>' +
-    `<g data-piston>${rect(243, -24, 154, 56, ice, 6)}${rect(243, -18, 154, 6, dark, 0)}${rect(243, -8, 154, 4, dark, 0)}${dot(320, 6, 15, dark)}${dot(320, 6, 8, gold)}</g>
+    `<g data-piston>${rect(243, -24, 154, 56, 'url(#et-steel)', 6)}${rect(243, -18, 154, 6, dark, 0)}${rect(243, -8, 154, 4, dark, 0)}${dot(320, 6, 15, dark)}${dot(320, 6, 8, gold)}</g>
  <g data-joint>${dot(0, 0, 17, gold)}${dot(0, 0, 10, dark)}${dot(0, 0, 5, ice)}</g>
  <path data-pointer fill="none" stroke="${ice}" stroke-width="2"/>
  <path data-pointer fill="none" stroke="${gold}" stroke-width="2"/>` +
@@ -79,8 +92,8 @@ export function turn(svg, deg) {
 }
 function wheel(x) {
   return (
-    dot(x, 283, 53, '#071928') +
-    dot(x, 283, 38, '#7e9db5') +
+    dot(x, 283, 53, 'url(#et-tyre)') +
+    dot(x, 283, 38, 'url(#et-rim)') +
     dot(x, 283, 30, dark) +
     `<g class="thSpin" style="transform-origin:${x}px 283px">${repeat(5, (i) => `<path d="M${x} 283v-24" stroke="${ice}" stroke-width="7" transform="rotate(${i * 72} ${x} 283)"/>`)}</g>` +
     dot(x, 283, 11, gold)
@@ -89,12 +102,16 @@ function wheel(x) {
 function vehicle(t, type, i) {
   const bus = type && i === 1,
     truck = type && i === 2;
-  let art = line('M32 339H608', '#7fa6bf') + line('M52 356H185M276 356H407M468 356H588', '#537591', 5);
+  const road =
+    '<ellipse cx="320" cy="334" rx="264" ry="12" fill="#081928" opacity=".68"/>' +
+    line('M32 339H608', '#7fa6bf') +
+    line('M52 356H185M276 356H407M468 356H588', '#537591', 5);
+  let art;
   if (bus)
     art =
       rect(42, 80, 551, 201, red, 22) +
       rect(42, 192, 550, 56, ice, 0) +
-      repeat(7, (k) => rect(55 + k * 76, 97, 67, 76, dark)) +
+      repeat(7, (k) => rect(55 + k * 76, 97, 67, 76, 'url(#et-glass)')) +
       rect(383, 94, 68, 187, dark) +
       rect(390, 101, 25, 126, blue) +
       rect(420, 101, 25, 126, blue);
@@ -104,19 +121,20 @@ function vehicle(t, type, i) {
       repeat(12, (k) => rect(60 + 28 * k, 86, 10, 148, '#96b5c8')) +
       rect(52, 249, 536, 30, dark) +
       line('M425 250V99H527L579 180V258H425Z', gold, 9, gold) +
-      line('M445 117H515L554 176H445Z', dark, 6, dark);
+      line('M445 117H515L554 176H445Z', dark, 6, 'url(#et-glass)');
   else
     art =
       line(
         'M45 265V196L143 171L212 102Q221 93 245 93H356Q378 93 392 105L476 174L554 190Q594 199 594 239V270H45Z',
         ice,
         6,
-        '#315a78',
+        'url(#et-body)',
       ) +
-      line('M178 170L234 112H297V170ZM317 112H361L440 170H317Z', '#83bcdd', 4, dark) +
+      line('M178 170L234 112H297V170ZM317 112H361L440 170H317Z', '#83bcdd', 4, 'url(#et-glass)') +
+      line('M68 182H477L550 197M190 261H447', '#688ca2', 2) +
       rect(564, 204, 30, 17, gold) +
       rect(45, 204, 21, 24, red);
-  art += wheel(145) + wheel(498) + (truck ? wheel(258) : '');
+  art = road + art + wheel(145) + wheel(498) + (truck ? wheel(258) : '');
   if (type)
     return (
       art +
@@ -161,7 +179,7 @@ function building(t, tech, i) {
   if (tech && i === 1) {
     const unit = (x, y) =>
       rect(x, y, 209, 103, ice, 5) +
-      rect(x + 15, y + 24, 80, 53, blue) +
+      rect(x + 15, y + 24, 80, 53, 'url(#et-glass)') +
       rect(x + 114, y + 20, 65, 83, '#4d7291') +
       rect(x, y, 209, 9, red);
     return (
@@ -191,14 +209,14 @@ function building(t, tech, i) {
     base +
     rect(178, 161, 281, 142, '#305570') +
     rect(111, 126, 418, 31, tech || i === 0 ? gold : ice) +
-    line('M92 127L320 32L548 127Z', red, 12, '#a14e41') +
-    rect(246, 189, 148, 112, dark) +
+    line('M92 127L320 32L548 127Z', red, 12, 'url(#et-roof)') +
+    rect(246, 189, 148, 112, 'url(#et-glass)') +
     rect(317, 244, 6, 57, ice) +
     rect(246, 241, 148, 6, ice);
   for (const x of [160, 480]) {
     art +=
-      rect(x - 21, 157, 42, 151, i === 1 ? gold : ice) +
-      rect(x - 67, 307, 134, 29, i === 2 ? gold : '#90afc7');
+      rect(x - 21, 157, 42, 151, i === 1 ? gold : 'url(#et-steel)') +
+      rect(x - 67, 307, 134, 29, i === 2 ? gold : 'url(#et-rim)');
     if (!tech) art += down(x, i === 0 ? 64 : i === 1 ? 201 : 321, i === 2 ? teal : gold);
   }
   if (tech)
@@ -214,7 +232,8 @@ function building(t, tech, i) {
   return art;
 }
 export function diagram(kind, i, t) {
-  if (kind === 'cycle' || kind === 'ignition') return engine(t, kind === 'ignition' && i === 1);
-  if (kind === 'drive' || kind === 'types') return vehicle(t, kind === 'types', i);
-  return building(t, kind === 'tech', i);
+  if (kind === 'cycle' || kind === 'ignition')
+    return finishes + engine(t, kind === 'ignition' && i === 1);
+  if (kind === 'drive' || kind === 'types') return finishes + vehicle(t, kind === 'types', i);
+  return finishes + building(t, kind === 'tech', i);
 }

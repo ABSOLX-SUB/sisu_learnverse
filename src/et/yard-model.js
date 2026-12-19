@@ -1,3 +1,5 @@
+import { worktop } from './worktop.js';
+
 // A single parts list drives the software and Godot renderers.
 // Each part stores centre XYZ, size XYZ, colour, top radius ratio (-1 for boxes) and yaw.
 const ink = '213554',
@@ -9,7 +11,7 @@ const ink = '213554',
   green = '12af94',
   water = '4bc9ee';
 export function model(id, s, done, value) {
-  const parts = [];
+  const parts = worktop(ink, 'b9d6d7');
   const box = (x, y, z, w, h, d, color, top = -1, angle = 0) =>
     parts.push([x, y, z, w, h, d, color, top, angle]);
   const rod = (x, y, z, w, h, c, top = 1) => box(x, y, z, w, h, w, c, top);
@@ -20,9 +22,6 @@ export function model(id, s, done, value) {
   };
   const stage = (n) => s > n;
   const inserted = (n, i) => stage(n) || (s === n && done.includes(i));
-  box(0, -0.25, 0, 6, 0.45, 4.15, ink);
-  box(0, -0.035, 0, 6.08, 0.12, 4.23, 'b9d6d7');
-  for (const x of [-2.75, 2.75]) for (const z of [-1.87, 1.87]) rod(x, 0.04, z, 0.14, 0.05, steel);
   if ([0, 1, 78].includes(id)) {
     const silt = id === 1,
       damp = id === 78 ? 150 : 120,
@@ -43,8 +42,14 @@ export function model(id, s, done, value) {
           : 160;
     const cylinder = (x, amount, liquid, deposit) => {
       rod(x, 0.13, 0, 1.67, 0.2, ink);
-      rod(x, 3.4, 0, 1.38, 0.065, steel);
-      for (const e of [-1, 1]) box(x + 0.62 * e, 1.83, 0, 0.04, 3.17, 0.05, steel);
+      rod(x, 0.198, 0, 1.69, 0.05, steel);
+      // Leave the mouth open for the sample and stirring rod.
+      for (let j = 0; j < 32; j++) {
+        const a = (2 * Math.PI * j) / 32;
+        box(x + 0.634 * Math.cos(a), 3.4, 0.634 * Math.sin(a), 0.09, 0.066, 0.134, steel, -1, -a);
+      }
+      // Optional final opacity marks an open glass sleeve in both renderers.
+      parts.push([x, 1.815, 0, 1.26, 3.17, 1.26, '6bb0c9', 1, 0, 0, 0.18]);
       const depth = amount * 0.018;
       if (amount) rod(x, 0.23 + depth / 2, 0, 1.19, depth, 'eca852');
       if (deposit) rod(x, 0.26 + depth, 0, 1.2, 0.07, '8c4f35');
@@ -74,7 +79,10 @@ export function model(id, s, done, value) {
     const depth = (s === 0 ? value : 400) / 100;
     box(-0.4, 0.08, -1.84, 3, 0.08, 0.08, gold);
     box(-1.9, 0.08, depth / 2 - 1.88, 0.08, 0.08, depth, gold);
-    const brick = (x, y, z, w, d, c = red) => box(x, y, z, w, 0.46, d, c);
+    const brick = (x, y, z, w, d, c = red) => {
+      box(x, y - 0.244, z, w + 0.021, 0.04, d + 0.021, 'becdd5');
+      box(x, y, z, w, 0.46, d, c);
+    };
     if (s > 1) brick(-1.59, 0.29, -1.21, 0.6, 1.23);
     if (s > 2) brick(-1.1, 0.29, -1.21, 0.29, 1.23, 'e78a49');
     for (let i = 0; i < 4; i++)

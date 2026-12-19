@@ -132,7 +132,7 @@ export function yard(
  <h2>${first < 0 ? complete : auto ? t('Bring the engine to life.', 'එන්ජිමට පණ දෙමු.') : t('Build from the ground up.', 'අත්තිවාරමේ සිට ගොඩනගමු.')}</h2>
  <p>${auto ? t('Fit a piston pin, test the brakes and light up a relay circuit. Earn three stars for a faultless job.', 'පිස්ටන් ඇණය සවි කර තිරිංග හා පිළියවන පරිපථය පරීක්ෂා කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.') : t('Test materials, build a brick corner and fit the roof. Earn three stars by finishing a job without mistakes.', 'ද්‍රව්‍ය පරීක්ෂා කර බිත්ති මුල්ලක් බැඳ වහලය සවි කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.')}</p>
  <button class="thOverview" data-overview>${auto ? t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න') : t('Explore construction lessons', 'ඉදිකිරීම් පාඩම් බලන්න')} ↗</button>
- <img src="et/zone${zone}.webp" alt="">
+ <img src="et/zone${zone}.webp?v=studio3" alt="">
  <button class="cyAction" data-build="${first < 0 ? 0 : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : auto ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
  <div class="cyList"><div class="cyListTitle"><div><b>${jobs}</b><small>${first < 0 ? t('Replay any job to improve your stars.', 'වැඩි තරු සඳහා යළි ක්‍රීඩා කරන්න.') : t('Finish each job to unlock the next.', 'ඊළඟ වැඩය විවෘත කිරීමට වත්මන් වැඩය නිම කරන්න.')}</small></div><span>${count()}/${builds.length}</span></div>${builds
    .map((j, i) => {
@@ -198,7 +198,14 @@ export function yard(
     const canvas = find('.cyLite canvas');
     find('.cyLite').insertAdjacentHTML('beforeend', '<div class="cyLiteTargets"></div>');
     find('.cyScene .etViewport').insertAdjacentHTML('beforeend', '<div class="cyLiveTargets"></div>');
-    paint = drawer(canvas);
+    const drawBench = drawer(canvas);
+    let frame;
+    paint = (parts) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (canvas.isConnected) drawBench(parts);
+      });
+    };
     canvas.onpointerdown = (e) => {
       if (action?.kind !== 'dial') return;
       canvas.setPointerCapture(e.pointerId);

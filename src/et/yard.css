@@ -336,7 +336,7 @@ body:has(.cyGame[open]) {
   padding: 14px 18px;
 }
 .cyScene {
-  background: #eaf6fa;
+  background: radial-gradient(ellipse at 45% 31%, #fbfdff, #deedf3);
   position: relative;
 }
 .cyScene .etViewport {
@@ -357,13 +357,13 @@ body:has(.cyGame[open]) {
 .cyLite {
   position: absolute;
   inset: 10% 0;
-  background: radial-gradient(ellipse at 50% 71%, #59819640, transparent 58%);
+  background: radial-gradient(ellipse 46% 23% at 52% 75%, #18384f42, transparent);
 }
 .cyLite canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 14px 8px #133b5822);
+  filter: drop-shadow(3px 5px 3px #102f4829) drop-shadow(9px 17px 12px #15374c24);
 }
 .cyLite.draggable canvas {
   cursor: ew-resize;

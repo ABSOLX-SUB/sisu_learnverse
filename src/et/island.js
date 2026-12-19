@@ -56,7 +56,7 @@ export function island(host, t, still, actions) {
     if (frame) return stop();
     frame = document.createElement('iframe');
     frame.title = t('3D campus', 'ත්‍රිමාණ පරිසරය');
-    frame.src = 'et/island.html?v=yard2';
+    frame.src = 'et/island.html?v=studio3';
     frame.onerror = failed;
     find('.etRender').append(frame);
     timer = setTimeout(failed, 90000);
@@ -70,7 +70,7 @@ export function island(host, t, still, actions) {
       zone = index;
       const map = zone < 0;
       host.classList.toggle('etMap', map);
-      find('img').src = 'et/' + (map ? 'map' : 'zone' + zone) + '.webp';
+      find('img').src = 'et/' + (map ? 'map' : 'zone' + zone) + '.webp?v=studio3';
       find('img').alt = map ? t('Engineering campus', 'ඉංජිනේරු පරිශ්‍රය') : t(...districts[zone]);
       pins.replaceChildren();
       if (map)

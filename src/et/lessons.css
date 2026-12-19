@@ -43,7 +43,11 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .thVisual.thBench {
-  background: #eaf6fa;
+  background: radial-gradient(ellipse at 45% 31%, #fbfdff, #deedf3);
+  overflow: hidden;
+}
+.thBench canvas {
+  filter: drop-shadow(3px 6px 3px #18394a25) drop-shadow(7px 14px 12px #29445526);
 }
 .thVisual svg,
 .thVisual canvas {

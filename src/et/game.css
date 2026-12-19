@@ -141,7 +141,7 @@
   height: auto;
   aspect-ratio: 1.25;
   margin: auto;
-  filter: drop-shadow(0px 14px 10px #2855642b);
+  filter: drop-shadow(1px 4px 3px #18384428) drop-shadow(8px 15px 12px #22435629);
 }
 .etMap .etDrawing {
   width: min(98cqw, 135cqh);

@@ -1,3 +1,5 @@
+import { worktop } from './worktop.js';
+
 // Deliberately enlarged travel and gaps for the cutaway trainers.
 // The final two angles are yaw and local Z rotation (radians).
 const ink = '1c3048',
@@ -30,7 +32,7 @@ export function sockets(id) {
   return [];
 }
 export function model(id, s, done, value) {
-  const parts = [];
+  const parts = worktop(ink, '9fbfc9', dark);
   const box = (x, y, z, w, h, d, c, angle = 0, tilt = 0) =>
     parts.push([x, y, z, w, h, d, c, -1, angle, tilt]);
   const disk = (x, y, z, w, h, c, top = 1, tilt = 0, yaw = 0) =>
@@ -54,15 +56,15 @@ export function model(id, s, done, value) {
       box(x + r * Math.cos(a), y, z + r * Math.sin(a), w, h, 2 * (r + w / 2) * Math.tan(pi / n), c, -a);
     }
   };
-  box(0, -0.25, 0, 6, 0.45, 4.15, ink);
-  box(0, -0.035, 0, 6.08, 0.12, 4.23, '9fbfc9');
-  box(0, 0.035, 0, 5.34, 0.04, 3.6, dark);
-  for (const x of [-2.78, 2.78]) for (const z of [-1.88, 1.88]) disk(x, 0.04, z, 0.14, 0.05, silver);
   if (id === 10) {
     // Raised crown, open skirt and rod. Retainers are shown in an exploded view.
     disk(0, 2.88, 0, 2.6, 0.62, silver);
-    for (const y of [2.72, 2.88, 3.04]) disk(0, y, 0, 2.63, 0.07, ink);
-    disk(0, 3.2, 0, 2.22, 0.04, steel);
+    for (const y of [2.72, 2.88, 3.04]) {
+      disk(0, y, 0, 2.63, 0.076, ink);
+      disk(0, y, 0, 2.65, 0.042, steel);
+    }
+    disk(0, 3.198, 0, 2.59, 0.035, silver, 0.95);
+    disk(0, 3.22, 0, 2.22, 0.04, steel);
     disk(0, 3.24, 0, 0.46, 0.06, dark);
     for (const side of [-1, 1]) {
       box(side * 0.84, 2.19, 0, 0.45, 0.94, 1.26, silver);
@@ -92,6 +94,13 @@ export function model(id, s, done, value) {
     const gap = s === 2 ? value : s > 2 ? 0.8 : mock ? 0.95 : 0.65;
     disk(-1.41, 0.23, 0, 2.28, 0.36, steel);
     disk(-1.41, 0.44, 0, 2.14, 0.12, ink);
+    for (let i = 0; i < 4; i++) {
+      const angle = pi * (0.25 + i * 0.5);
+      const x = -1.41 + 0.94 * Math.cos(angle),
+        z = 0.94 * Math.sin(angle);
+      disk(x, 0.52, z, 0.16, 0.06, steel, 0.83);
+      box(x, 0.55, z, 0.11, 0.012, 0.019, ink, angle);
+    }
     box(-1.41, 0.75, 0, 1, 0.48, 1, gold, s ? pi / 4 : 0);
     disk(-1.41, 1.03, 0, 0.37, 0.17, steel);
     for (const side of [-1, 1]) {
@@ -103,10 +112,16 @@ export function model(id, s, done, value) {
     disk(x, 0.27, 0, 0.44, 0.44, steel);
     disk(x, 0.84, 0, 0.76, 0.88, white, 0.8);
     for (let i = 0; i < 4; i++) disk(x, 0.61 + i * 0.14, 0, 0.86, 0.075, white);
-    for (let i = 0; i < 3; i++) box(x, 1.31, 0, 1.13, 0.38, 0.69, steel, (pi * i) / 3);
+    disk(x, 1.115, 0, 0.99, 0.09, silver, 0.94);
+    // Three overlapping flats form a hexagonal wrench seat.
+    for (let i = 0; i < 3; i++) box(x, 1.32, 0, 1.13, 0.35, 1.13 / Math.sqrt(3), steel, (pi * i) / 3);
+    disk(x, 1.505, 0, 1.07, 0.047, dark);
     disk(x, 1.58, 0, 1.17, 0.11, silver);
     disk(x, 1.96, 0, 0.81, 0.72, dark);
-    for (let i = 0; i < 7; i++) disk(x, 1.68 + i * 0.1, 0, 0.92, 0.056, silver);
+    for (let i = 0; i < 7; i++) {
+      disk(x, 1.665 + i * 0.1, 0, 0.815, 0.043, steel, 1.14);
+      disk(x, 1.707 + i * 0.1, 0, 0.93, 0.043, silver, 0.88);
+    }
     disk(x, 2.39, 0, 0.45, 0.24, white, 0.59);
     disk(x, 2.56, 0, 0.19, 0.18, copper);
     const h = 0.05 + (gap - 0.6) * 1.38;
