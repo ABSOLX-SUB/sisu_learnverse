@@ -56,7 +56,10 @@ export function blueprint(parts, pixels, depth, width) {
       }
     }
   }
-  for (const [x, y, z, w, h, d, c, top, r] of parts) {
+  for (const [x, y, z, w, h, d, c, top, r, tilt = 0] of parts) {
+    // Match the Godot bench's local Z rotation followed by Y rotation.
+    const ct = Math.cos(tilt),
+      st = Math.sin(tilt);
     const n = top < 0 ? 4 : 24;
     const ring = (sign) =>
       Array.from({ length: n }, (_, i) => {
@@ -64,14 +67,30 @@ export function blueprint(parts, pixels, depth, width) {
         const k = top < 0 ? Math.SQRT1_2 : sign > 0 ? top / 2 : 0.5;
         const a = k * w * Math.cos(theta),
           b = k * d * Math.sin(theta);
+        const u = a * ct - sign * h * 0.5 * st;
         return [
-          x + a * Math.cos(r) + b * Math.sin(r),
-          y + sign * h * 0.5,
-          z - a * Math.sin(r) + b * Math.cos(r),
+          x + u * Math.cos(r) + b * Math.sin(r),
+          y + a * st + sign * h * 0.5 * ct,
+          z - u * Math.sin(r) + b * Math.cos(r),
         ];
       });
     const up = ring(1),
       down = ring(-1);
+    if (tilt) {
+      // A horizontal shaft exposes the end cap and the upper half of the barrel.
+      polygon(up, c, 0.88);
+      polygon(down, c, 0.74);
+      down.forEach((v, i) => {
+        const j = (i + 1) % n;
+        const theta = ((i + 1) * 2 * Math.PI) / n;
+        polygon(
+          [v, down[j], up[j], up[i]],
+          c,
+          0.84 + 0.27 * st * Math.cos(theta) + 0.08 * Math.sin(theta),
+        );
+      });
+      continue;
+    }
     polygon(up, c, 1.11);
     down.forEach(([a, _, b], i) => {
       const j = (i + 1) % n;

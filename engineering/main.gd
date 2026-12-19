@@ -91,7 +91,7 @@ func _update_state(args):
     configure(int(s.zone),s.mode)
     yard.visible = s.has("parts")
     if yard.visible:
-        zones[0].visible = false
+        zones[current].visible = false
         anchors = s.anchors
         last_projection = []
         if parts != s.parts:
@@ -108,6 +108,8 @@ func draw_yard():
         if p[7]>=0:
             item.mesh.top_radius=p[3]*p[7]/2
         item.rotation.y=p[8]
+        if p.size() > 9:
+            item.rotation.z=p[9]
 
 func block(host, pos, size3, color, cylinder=false):
     var item := MeshInstance3D.new()

@@ -56,7 +56,7 @@ export function island(host, t, still, actions) {
     if (frame) return stop();
     frame = document.createElement('iframe');
     frame.title = t('3D campus', 'ත්‍රිමාණ පරිසරය');
-    frame.src = 'et/island.html?v=yard1';
+    frame.src = 'et/island.html?v=yard2';
     frame.onerror = failed;
     find('.etRender').append(frame);
     timer = setTimeout(failed, 90000);

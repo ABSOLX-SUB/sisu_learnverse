@@ -1,6 +1,19 @@
 .etHead .etStats {
   margin-left: auto;
 }
+.cyLaunchers {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cyGame.automobile .cyWelcome,
+.cyGame.automobile .cyWork {
+  background: radial-gradient(circle at 60% 45%, #24545e, #112735 76%);
+}
+.cyGame.automobile .cyWelcome:before {
+  background: repeating-conic-gradient(#ff875f 0 25%, transparent 0 50%) 0 0/14px 14px;
+  height: 14px;
+}
 .et .cyLaunch,
 .cyBar,
 .cyScore,
@@ -211,6 +224,7 @@ body:has(.cyGame[open]) {
   border: 1px solid #dce6ed;
 }
 .cyList {
+  position: relative;
   max-height: max(460px, calc(100dvh - 165px));
   overflow-y: auto;
   scrollbar-width: thin;
@@ -238,7 +252,53 @@ body:has(.cyGame[open]) {
 .cyList button + button {
   border-top: 1px solid #edf1f5;
 }
-.cyList button:hover {
+.cyListTitle small {
+  display: block;
+  color: #52657d;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.cyList button:disabled {
+  background: #f8fafc;
+  color: #596b82;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.cyList button:disabled i {
+  background: #e9eef4;
+  color: #53667e;
+}
+.cyLock,
+.cyReady {
+  margin-left: auto;
+  flex: none;
+  display: flex;
+}
+.cyLock {
+  color: #78899d;
+  padding: 0 7px;
+}
+.cyReady {
+  color: #006358;
+  font-size: 13px;
+  font-weight: 700;
+}
+.cyList button[aria-current] {
+  box-shadow: inset 4px 0 var(--teal);
+  background: #ecfaf6;
+}
+.cyList button[aria-current] i {
+  background: var(--teal);
+  color: white;
+}
+.cyGame p.cyUnlock {
+  color: #006659;
+  border-radius: 10px;
+  background: #e8f9f5;
+  padding: 10px;
+  font-size: 14px;
+}
+.cyList button:enabled:hover {
   background: #effaf8;
 }
 .cyList button i {
@@ -432,6 +492,15 @@ body:has(.cyGame[open]) {
 .cyOptions button + button {
   margin-top: 8px;
 }
+.cyOptions button[aria-pressed='true'] {
+  color: #006659;
+  background: #e8f9f5;
+  border-color: var(--teal);
+}
+.cyLamp {
+  text-align: center;
+  font-weight: 700;
+}
 .cyOptions button span {
   font-size: 19px;
   color: var(--teal);
@@ -593,6 +662,9 @@ body:has(.cyGame[open]) {
   }
 }
 @media (max-width: 625px) {
+  .cyLaunchers {
+    width: 100%;
+  }
   .etHead .etStats {
     margin-left: 0;
   }

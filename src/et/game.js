@@ -30,7 +30,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   const pad = (n) => String(n).padStart(2, '0');
   page.innerHTML = `<section class="shelf et" lang="${medium}">
     <a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
-    <div class="etHead"><h1>${t('Engineering Technology', 'ඉංජිනේරු තාක්ෂණවේදය')}</h1><div class="etStats"></div><button class="cyLaunch"></button></div>
+    <div class="etHead"><h1>${t('Engineering Technology', 'ඉංජිනේරු තාක්ෂණවේදය')}</h1><div class="etStats"></div><div class="cyLaunchers"></div></div>
     <div class="etLayout"><div class="etLeft"><div class="etScene"></div><div class="etCoach"></div></div>
     <section class="etPanel"><div class="etMenu"></div><div class="etDeck"></div></section></div>
     <footer>${t('ET practical handbook · Grades 12 & 13. Virtual models only. Use real equipment only under qualified supervision.', 'උසස් පෙළ ඉංජිනේරු තාක්ෂණවේදය • සැබෑ උපකරණ භාවිතයේදී ගුරු අධීක්ෂණය අවශ්‍යයි.')}
@@ -121,7 +121,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   }
   function openDistrict(i) {
     visit(i);
-    if (i === 0) site.open();
+    sites[i]?.open();
   }
   function visit(i) {
     reset();
@@ -269,27 +269,32 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     } else if ('replay' in d) begin(m, true);
     else if ('next' in d) next();
   };
-  const site = yard(find('.et'), {
-    learner,
-    t,
-    si,
-    persist,
-    still,
-    storage,
-    tone,
-    onOpen() {
-      teacher.clear();
-      scene.stop();
-    },
-    practice(item) {
-      filter = 'all';
-      begin(item);
-    },
-  });
+  const sites = ['construction', 'automobile'].map((slug, index) =>
+    yard(find('.et'), {
+      slug,
+      zone: index,
+      learner,
+      t,
+      si,
+      persist,
+      still,
+      storage,
+      tone,
+      onOpen() {
+        teacher.clear();
+        scene.stop();
+      },
+      practice(item) {
+        filter = 'all';
+        begin(missions[item.id]);
+      },
+    }),
+  );
   home();
-  if (new URLSearchParams(location.search).get('play') === 'construction') site.open();
+  const play = new URLSearchParams(location.search).get('play');
+  sites.find((site) => site.slug === play)?.open();
   return () => {
-    site.dispose();
+    sites.forEach((site) => site.dispose());
     scene.dispose();
     teacher.dispose();
   };

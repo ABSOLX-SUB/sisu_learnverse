@@ -14,9 +14,16 @@ Open the classroom in a current browser with WebGL 2 enabled. The local server p
 
 ## Engineering Technology campus
 
-[Play Construction Yard](https://absolx-sub.github.io/sisu_learnverse/?play=construction#game/engineering) or choose district 01 on the campus. Construction is the first district with a dedicated game. Its 14 jobs cover ten practicals, the bill of quantities and three mock tasks. English and Sinhala are available for the game instructions, hints and explanations. Choose an operation, adjust a measurement or press a placement marker on the model. The numbered buttons provide an alternative to the markers. Drag the Lite bench horizontally to adjust a value. In Godot, drag to rotate and tap either side to adjust.
+Choose a district on the campus or use a direct game link.
 
-Each job awards three stars with no mistakes, two with one or two mistakes, and one on completion after further attempts. You can retry without losing your best result. The 42 stars are separate from handbook XP. These are simplified virtual models for practice under teacher guidance. Run `node --test construction.test.js` to check the jobs and models.
+- [01 · Construction Yard](https://absolx-sub.github.io/sisu_learnverse/?play=construction#game/engineering) has 14 jobs worth 42 stars. Practise ten core activities, a bill of quantities and three mock tasks.
+- [02 · Auto Workshop](https://absolx-sub.github.io/sisu_learnverse/?play=automobile#game/engineering) has nine jobs worth 27 stars. Fit a piston pin, compare ignition gaps, check a belt and cap, inspect a pump, assemble a tandem cylinder and switch a relay. Two extra skills and an ignition mock exam follow.
+
+Start with job 01 in either game. Complete a job with any star rating to unlock the next. Continue opens the first unfinished job. Completed jobs remain playable, including earlier scores earned out of order. Each district progresses independently on your local learner profile.
+
+English and Sinhala are available for the game instructions, hints and explanations. Choose an operation, adjust a measurement or press a placement marker on the model. The numbered buttons provide an alternative to the markers. Drag the Lite bench horizontally to adjust a value. In Godot, drag to rotate and tap either side to adjust.
+
+Each job awards three stars with no mistakes, two with one or two mistakes, and one on completion after further attempts. You can retry without losing your best result. Stars are separate from handbook XP. These simplified virtual models use exercise values and exaggerated gaps for visibility. Run `node --test construction.test.js automobile.test.js` to check the jobs, progression and models.
 
 In [Practical World](https://absolx-sub.github.io/sisu_learnverse/#game), choose Engineering Technology and select a numbered district or its name. Lite view runs all the activities. **Enter 3D** loads the Godot player on demand (about 32 MB). Select a building, drag to rotate a district, and tap the left or right half of a bench to adjust the input. The slider and buttons also work with the keyboard.
 

@@ -1,5 +1,8 @@
-import { builds, bank, best, earned, attempt } from './construction.js';
-import { model, sockets } from './yard-model.js';
+import { bank, best, earned, attempt, nextJob, canPlay } from './workshop.js';
+import { builds as construction } from './construction.js';
+import * as site from './yard-model.js';
+import { autoJobs } from './automobile.js';
+import * as garage from './auto-model.js';
 import { drawer, project } from './projection.js';
 import { island } from './island.js';
 import { coach } from './tutor.js';
@@ -7,10 +10,17 @@ import { shuffled } from './course.js';
 import './yard.css';
 
 const hardhat = `<svg width="29" height="26" viewBox="0 0 32 26" aria-hidden="true"><path fill="#ffbd37" d="M3 19V16a13 13 0 0 1 26 0v3H3Z"/><rect x="12" y="1" width="8" height="16" rx="2" fill="#ffda73"/><path stroke="#d48621" stroke-width="2" d="M7 14v5m18-5v5"/><rect x="1" y="18" width="30" height="5" rx="2" fill="#ffcf55"/></svg>`;
+const car =
+  '<svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true"><path fill="#ff805e" d="M2 18v-6l4-2 5-6h10l5 6 4 2v6z"/><path fill="#ffecc9" d="M9 10l3-4h3v4zm8 0V6h3l3 4z"/><path stroke="#ffbe76" stroke-width="2" d="M2 14h4m20 0h4"/><g fill="#172940" stroke="#c7dbea" stroke-width="2"><circle cx="8" cy="18" r="3.5"/><circle cx="24" cy="18" r="3.5"/></g></svg>';
+const padlock =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v3"/></svg>';
 const num = (x) => String(x).padStart(2, '0');
 const rating = (n) =>
   `<span class="cyStars" aria-label="${n}/3">${'★'.repeat(n)}<span>${'★'.repeat(3 - n)}</span></span>`;
-export function yard(host, { learner, t, si, persist, still, storage, tone, onOpen, practice }) {
+export function yard(
+  host,
+  { slug, zone, learner, t, si, persist, still, storage, tone, onOpen, practice },
+) {
   const dialog = document.createElement('dialog');
   const find = (s) => dialog.querySelector(s);
   const name = (item) => t(item.title, item.si);
@@ -18,32 +28,42 @@ export function yard(host, { learner, t, si, persist, still, storage, tone, onOp
     const [en, s] = str.split(' / ');
     return t(en, s || en);
   };
-  const label = t('Construction Yard', 'ඉදිකිරීම් වැඩබිම');
-  const launcher = host.querySelector('.cyLaunch');
+  const auto = slug === 'automobile';
+  const builds = auto ? autoJobs : construction;
+  const { model, sockets } = auto ? garage : site;
+  const icon = auto ? car : hardhat;
+  const label = auto ? t('Auto Workshop', 'මෝටර් රථ වැඩපළ') : t('Construction Yard', 'ඉදිකිරීම් වැඩබිම');
+  const jobs = auto ? t('Workshop jobs', 'වැඩ ලැයිස්තුව') : t('Site jobs', 'වැඩ ලැයිස්තුව');
+  const complete = auto
+    ? t('Workshop complete!', 'වැඩපළ සම්පූර්ණයි!')
+    : t('Site complete!', 'වැඩබිම සම්පූර්ණයි!');
+  const launcher = document.createElement('button');
+  launcher.className = 'cyLaunch';
+  host.querySelector('.cyLaunchers').append(launcher);
   const points = (item) => best(learner, item);
   const sum = () => builds.reduce((total, item) => total + points(item), 0);
   const count = () => builds.filter(points).length;
-  const next = () => builds.findIndex((item) => !points(item));
+  const next = () => nextJob(learner, builds);
   const kinds = {
-    core: t('Build', 'ඉදිකිරීම'),
+    core: auto ? t('Practical', 'ප්‍රායෝගික') : t('Build', 'ඉදිකිරීම'),
     skill: t('Extra skill', 'අමතර පුහුණුව'),
     exam: t('Mock exam', 'ආදර්ශ විභාගය'),
   };
   let scene, teacher, index, item, step, action, value, done, errors, paint;
   const title = () => {
-    launcher.innerHTML = `${hardhat} ${t('Play Construction', 'ඉදිකිරීම් ක්‍රීඩාව')} <span>★ ${sum()}/42</span>`;
+    launcher.innerHTML = `${icon} ${auto ? t('Play Auto Workshop', 'මෝටර් රථ ක්‍රීඩාව') : t('Play Construction', 'ඉදිකිරීම් ක්‍රීඩාව')} <span>★ ${sum()}/${builds.length * 3}</span>`;
   };
   const progress = () => {
     find('.cyScore').innerHTML =
-      `<span>${count()}/14</span><b>★ ${sum()}/42</b>${storage() ? '' : '<small>' + t('Session only', 'මෙම සැසියට පමණි') + '</small>'}`;
+      `<span>${count()}/${builds.length}</span><b>★ ${sum()}/${builds.length * 3}</b>${storage() ? '' : '<small>' + t('Session only', 'මෙම සැසියට පමණි') + '</small>'}`;
   };
-  dialog.className = 'cyGame';
+  dialog.className = 'cyGame ' + slug;
   dialog.setAttribute('aria-label', label);
   host.append(dialog);
   title();
   function open() {
     onOpen();
-    dialog.innerHTML = `<div class="cyBar"><button data-leave aria-label="${t('Exit game', 'ඉවත් වන්න')}">←</button>${hardhat}<b>${label}</b><div class="cyScore"></div></div><div class="cyMain"></div>`;
+    dialog.innerHTML = `<div class="cyBar"><button data-leave aria-label="${t('Exit game', 'ඉවත් වන්න')}">←</button>${icon}<b>${label}</b><div class="cyScore"></div></div><div class="cyMain"></div>`;
     dialog.showModal();
     progress();
     menu();
@@ -68,12 +88,22 @@ export function yard(host, { learner, t, si, persist, still, storage, tone, onOp
     dialog.scrollTop = 0;
     const first = next();
     find('.cyMain').innerHTML =
-      `<div class="cyWelcome"><div class="cyEyebrow">01 &nbsp; / &nbsp; ${t('Construction', 'ඉදිකිරීම්')}</div>
- <h2>${first < 0 ? t('Site complete!', 'වැඩබිම සම්පූර්ණයි!') : t('Build from the ground up.', 'අත්තිවාරමේ සිට ගොඩනගමු.')}</h2>
- <p>${t('Test materials, build a brick corner and fit the roof. Earn three stars by finishing a job without mistakes.', 'ද්‍රව්‍ය පරීක්ෂා කර බිත්ති මුල්ලක් බැඳ වහලය සවි කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.')}</p>
- <img src="et/zone0.webp" alt="">
- <button class="cyAction" data-build="${first < 0 ? 0 : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
- <div class="cyList"><div class="cyListTitle"><b>${t('Site jobs', 'වැඩ ලැයිස්තුව')}</b><span>${count()}/14</span></div>${builds.map((j, i) => `<button data-build="${i}"><i>${num(i + 1)}</i><span><small>${kinds[j.kind]} · ${j.code}</small>${name(j)}</span>${rating(points(j))}</button>`).join('')}</div>`;
+      `<div class="cyWelcome"><div class="cyEyebrow">${num(zone + 1)} &nbsp; / &nbsp; ${auto ? t('Automobile Systems', 'මෝටර් රථ පද්ධති') : t('Construction', 'ඉදිකිරීම්')}</div>
+ <h2>${first < 0 ? complete : auto ? t('Bring the engine to life.', 'එන්ජිමට පණ දෙමු.') : t('Build from the ground up.', 'අත්තිවාරමේ සිට ගොඩනගමු.')}</h2>
+ <p>${auto ? t('Fit a piston pin, test the brakes and light up a relay circuit. Earn three stars for a faultless job.', 'පිස්ටන් ඇණය සවි කර තිරිංග හා පිළියවන පරිපථය පරීක්ෂා කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.') : t('Test materials, build a brick corner and fit the roof. Earn three stars by finishing a job without mistakes.', 'ද්‍රව්‍ය පරීක්ෂා කර බිත්ති මුල්ලක් බැඳ වහලය සවි කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.')}</p>
+ <img src="et/zone${zone}.webp" alt="">
+ <button class="cyAction" data-build="${first < 0 ? 0 : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : auto ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
+ <div class="cyList"><div class="cyListTitle"><div><b>${jobs}</b><small>${first < 0 ? t('Replay any job to improve your stars.', 'වැඩි තරු සඳහා යළි ක්‍රීඩා කරන්න.') : t('Finish each job to unlock the next.', 'ඊළඟ වැඩය විවෘත කිරීමට වත්මන් වැඩය නිම කරන්න.')}</small></div><span>${count()}/${builds.length}</span></div>${builds
+   .map((j, i) => {
+     const locked = !canPlay(learner, builds, i);
+     return `<button data-build="${i}" ${locked ? 'disabled' : i === first ? 'aria-current="step"' : ''}><i>${num(i + 1)}</i><span><small>${kinds[j.kind]} · ${j.code}</small>${name(j)}</span>${locked ? `<span class="cyLock" aria-label="${t('Locked', 'අගුළු දමා ඇත')}">${padlock}</span>` : i === first ? `<span class="cyReady">${t('Play', 'අරඹන්න')} →</span>` : rating(points(j))}</button>`;
+   })
+   .join('')}</div>`;
+    const active = find('[aria-current="step"]');
+    // Keep the previous result in view when the next row is below the fold.
+    const list = find('.cyList');
+    if (active && active.offsetTop + active.offsetHeight > list.clientHeight)
+      list.scrollTop = active.offsetTop - list.clientHeight / 2;
     find('[data-build]').focus({ preventScroll: true });
   }
   function context() {
@@ -84,19 +114,24 @@ export function yard(host, { learner, t, si, persist, still, storage, tone, onOp
       ? [
           item.title,
           text(action.prompt),
-          action.kind === 'dial' ? value + ' ' + action.unit : done.length + ' actions completed',
+          action.kind === 'switches'
+            ? 'Coil ' + (value & 1) + ', load ' + (value >> 1)
+            : action.kind === 'dial'
+              ? value + ' ' + action.unit
+              : done.length + ' actions completed',
           hint,
         ].join(' · ')
       : item.title;
     return { repair: { description, hint, why: si ? item.theorySi : item.why || item.steps.at(-1) } };
   }
   function begin(i) {
+    if (!canPlay(learner, builds, i)) return;
     index = i;
     item = builds[i];
     step = errors = 0;
     if (scene) return render();
     find('.cyMain').innerHTML =
-      `<div class="cyWork"><div class="cyTools"><button data-menu>← ${t('Site jobs', 'වැඩ ලැයිස්තුව')}</button><button data-restart>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>
+      `<div class="cyWork"><div class="cyTools"><button data-menu>← ${jobs}</button><button data-restart>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>
  <div class="cyScene"></div><div class="cyTrack"></div></div>
  <div class="cyDesk"><div class="cyTask"></div><div class="etCoach"></div></div>`;
     scene = island(find('.cyScene'), t, still, {
@@ -114,7 +149,7 @@ export function yard(host, { learner, t, si, persist, still, storage, tone, onOp
         });
       },
     });
-    scene.update(0, null, 0, '');
+    scene.update(zone, null, 0, '');
     find('.cyScene .etDrawing').insertAdjacentHTML(
       'beforeend',
       '<div class="cyLite"><canvas width="1008" height="768"></canvas></div>',
@@ -161,6 +196,15 @@ export function yard(host, { learner, t, si, persist, still, storage, tone, onOp
         : action?.count > 1
           ? done.length + ' / ' + action.count
           : name(item);
+    if (action?.kind === 'switches') {
+      for (const b of dialog.querySelectorAll('[data-switch]')) {
+        const on = Boolean(value & Number(b.dataset.switch));
+        b.setAttribute('aria-pressed', on);
+        b.querySelector('span').textContent = on ? t('Closed', 'වසා ඇත') : t('Open', 'විවෘතයි');
+      }
+      find('.etCaption').textContent = find('.cyLamp').textContent =
+        value === 3 ? t('Lamp on', 'ලාම්පුව දැල්වේ') : t('Lamp off', 'ලාම්පුව නිවී ඇත');
+    }
     if (action?.kind === 'dial') {
       find('.cyRead').textContent = value + ' ' + action.unit;
       find('.cyRange').value = value;
@@ -175,6 +219,11 @@ export function yard(host, { learner, t, si, persist, still, storage, tone, onOp
     draw();
   }
   function controls(a) {
+    if (a.kind === 'switches')
+      return `<div class="cyOptions">
+    <button data-switch="1">${t('Coil button', 'දඟර බොත්තම')}<span></span></button>
+    <button data-switch="2">${t('Load path', 'භාර පථය')}<span></span></button>
+    <p class="cyLamp" role="status"></p></div><button class="cyAction" data-check>${t('Check circuit', 'පරිපථය පරීක්ෂා කරන්න')} →</button>`;
     if (a.kind === 'dial')
       return `<div class="cyDial"><button data-adjust="-1" aria-label="${t('Decrease', 'අඩු කරන්න')}">−</button><output class="cyRead"></output><button data-adjust="1" aria-label="${t('Increase', 'වැඩි කරන්න')}">+</button></div>
  <input class="cyRange" aria-label="${text(a.prompt)}" type="range" min="${a.min}" max="${a.max}" step="${a.step}">
@@ -194,7 +243,7 @@ export function yard(host, { learner, t, si, persist, still, storage, tone, onOp
       `<div>${item.actions.map((_, i) => `<b class="${i < step ? 'built' : i === step ? 'current' : ''}"></b>`).join('')}</div>${rating(earned(errors))}`;
     const task = find('.cyTask');
     if (action) {
-      task.innerHTML = `<div class="cyEyebrow">${num(index + 1)} / 14 &nbsp; · &nbsp; ${kinds[item.kind]} ${item.code} &nbsp; · &nbsp; p. ${item.page}</div>
+      task.innerHTML = `<div class="cyEyebrow">${num(index + 1)} / ${builds.length} &nbsp; · &nbsp; ${kinds[item.kind]} ${item.code} &nbsp; · &nbsp; p. ${item.page}</div>
  <h2>${name(item)}</h2><div class="cyStep">${t('Step', 'පියවර')} ${step + 1} / ${item.actions.length}</div>
  <p>${text(action.prompt)}</p>${controls(action)}<div class="cyFeedback" role="status"></div>`;
       const range = find('.cyRange');
@@ -206,19 +255,19 @@ export function yard(host, { learner, t, si, persist, still, storage, tone, onOp
         };
     } else {
       const score = earned(errors);
+      const newWin = !points(item);
       bank(learner, item, score);
       persist();
       progress();
       tone(2);
-      const remaining = builds.findIndex((j, i) => i > index && !points(j));
-      const dest = remaining < 0 ? next() : remaining;
-      task.innerHTML = `<div class="cyWin" role="status">${rating(score)}<h2>${dest < 0 ? t('Site complete!', 'වැඩබිම සම්පූර්ණයි!') : t('Job complete!', 'කාර්යය සම්පූර්ණයි!')}</h2><p>${name(item)} · ${t('Best', 'හොඳම')} ${points(item)}/3</p></div>
- <button class="cyAction" ${dest < 0 ? 'data-menu' : 'data-build="' + dest + '"'}>${dest < 0 ? t('Site jobs', 'වැඩ ලැයිස්තුව') : t('Next job', 'ඊළඟ වැඩය')} →</button>
+      const dest = next();
+      task.innerHTML = `<div class="cyWin" role="status">${rating(score)}<h2>${dest < 0 ? complete : t('Job complete!', 'කාර්යය සම්පූර්ණයි!')}</h2><p>${name(item)} · ${t('Best', 'හොඳම')} ${points(item)}/3</p>${dest < 0 ? '' : `<p class="cyUnlock">${newWin ? t('Unlocked', 'විවෘත විය') : t('Up next', 'ඊළඟ වැඩය')} · ${num(dest + 1)} — ${name(builds[dest])}</p>`}</div>
+ <button class="cyAction" ${dest < 0 ? 'data-menu' : 'data-build="' + dest + '"'}>${dest < 0 ? jobs : t('Next job', 'ඊළඟ වැඩය')} →</button>
  <button class="cyExtra" data-practice>${t('Open handbook practical', 'අදාළ ක්‍රියාකාරකම විවෘත කරන්න')} ↗</button>`;
     }
     draw();
     dialog.scrollTop = 0;
-    task.querySelector('input, [data-choice], .cyAction')?.focus({ preventScroll: true });
+    task.querySelector('input, [data-choice], [data-switch], .cyAction')?.focus({ preventScroll: true });
   }
   function tryStep(choice) {
     if (!action) return;
@@ -252,7 +301,11 @@ export function yard(host, { learner, t, si, persist, still, storage, tone, onOp
     else if ('menu' in d) menu();
     else if ('build' in d) begin(+d.build);
     else if ('restart' in d) begin(index);
-    else if ('check' in d) tryStep(value);
+    else if ('switch' in d && action?.kind === 'switches') {
+      value ^= Number(d.switch);
+      find('.cyFeedback').textContent = '';
+      draw();
+    } else if ('check' in d) tryStep(value);
     else if ('choice' in d) tryStep(+d.choice);
     else if ('adjust' in d) adjust(+d.adjust);
     else if ('practice' in d) {
@@ -268,6 +321,7 @@ export function yard(host, { learner, t, si, persist, still, storage, tone, onOp
   };
   return {
     open,
+    slug,
     dispose() {
       close();
       dialog.remove();

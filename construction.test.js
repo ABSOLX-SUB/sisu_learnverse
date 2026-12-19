@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { builds, attempt, earned, bank, best } from './src/et/construction.js';
+import { builds } from './src/et/construction.js';
+import { attempt, earned, bank, best } from './src/et/workshop.js';
 import { model, sockets } from './src/et/yard-model.js';
 import { blueprint, project } from './src/et/projection.js';
 test('Construction includes all ten core jobs, S9 and mock A, B and D', () => {
