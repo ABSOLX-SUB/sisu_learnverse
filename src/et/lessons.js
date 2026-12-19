@@ -1,5 +1,6 @@
 import { circuits, circuitDrawing } from './dc-lessons.js';
 import { acLessons, lessonDisplay, sweep } from './ac-lessons.js';
+import { installationLessons, installationDrawing } from './installation-lessons.js';
 import { foundations, check } from './theory.js';
 import { diagram, position, turn } from './theory-art.js';
 import { example } from './examples.js';
@@ -13,7 +14,14 @@ export function reader(
 ) {
   const dc = slug === 'dc';
   const ac = slug === 'ac';
-  const pages = ac ? acLessons(t) : dc ? circuits(t) : foundations(slug === 'automobile', t);
+  const installation = slug === 'installation';
+  const pages = installation
+    ? installationLessons(t)
+    : ac
+      ? acLessons(t)
+      : dc
+        ? circuits(t)
+        : foundations(slug === 'automobile', t);
   const concept = t(
     item.why ||
       'A bill of quantities lists the amounts of work or materials in a project. Work out the gross area first, then remove the openings.',
@@ -104,15 +112,18 @@ export function reader(
     if (page.kind === 'job') {
       visual.innerHTML = '<canvas width="1008" height="768"></canvas>';
       const a = item.actions[0];
-      const stage = i ? item.actions.length : 0;
-      const value = i ? 0 : (a.start ?? a.min ?? 0);
+      // For lighting jobs compare the first switch action with its starting state.
+      const stage = i && !a.labels ? item.actions.length : 0;
+      const value = i ? (a.labels ? a.target : 0) : (a.start ?? a.min ?? 0);
       drawer(find('canvas'))(model(item.id, stage, [], value));
     } else {
-      const drawing = ac
-        ? lessonDisplay(page.views[i], t)
-        : dc
-          ? circuitDrawing(page.kind, i)
-          : diagram(page.kind, i, t);
+      const drawing = installation
+        ? installationDrawing(page.kind, i, t)
+        : ac
+          ? lessonDisplay(page.views[i], t)
+          : dc
+            ? circuitDrawing(page.kind, i)
+            : diagram(page.kind, i, t);
       visual.innerHTML = `<svg viewBox="0 0 640 414" aria-hidden="true">${drawing}</svg>`;
       if (page.kind === 'cycle') scrub(90 + i * 180);
       if (page.kind === 'phase') scrub(90);
@@ -146,7 +157,7 @@ export function reader(
         : page.kind === 'cycle'
           ? `<div class="thCycle"><button data-play></button><input aria-label="${t('Crank angle', 'දඟර කෝණය')}" type="range" min="0" max="720" step="1"><output></output></div>`
           : '');
-    if (['drive', 'types', 'motor', 'loop'].includes(page.kind)) {
+    if (['drive', 'types', 'motor', 'loop', 'rooms', 'stairs'].includes(page.kind)) {
       controls
         .querySelector('.thViews')
         .insertAdjacentHTML(

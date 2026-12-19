@@ -4,6 +4,7 @@ import { autoJobs } from './src/et/automobile.js';
 import { builds } from './src/et/construction.js';
 import { dcJobs } from './src/et/dc.js';
 import { acJobs } from './src/et/ac.js';
+import { installationJobs } from './src/et/installation.js';
 import { missions } from './src/et/course.js';
 import { attempt } from './src/et/workshop.js';
 import { instrument } from './src/et/models.js';
@@ -11,14 +12,23 @@ import { workshopCorrection, planCorrection, instrumentCorrection } from './src/
 
 const en = (english) => english;
 const si = (_, sinhala) => sinhala;
-const jobs = [...autoJobs, ...builds, ...dcJobs, ...acJobs];
+const jobs = [...autoJobs, ...builds, ...dcJobs, ...acJobs, ...installationJobs];
 
 test('each workshop action explains the accepted retry in both languages', () => {
   for (const job of jobs) {
     for (const action of job.actions) {
       const { kind, target, options, min, max } = action;
       const done = kind === 'place' ? [0] : [];
-      const wrong = kind === 'tool' ? 2 : kind === 'place' ? 0 : min === target ? max : min;
+      const wrong =
+        kind === 'tool'
+          ? 2
+          : kind === 'place'
+            ? 0
+            : kind === 'switches'
+              ? target ^ 1
+              : min === target
+                ? max
+                : min;
       const right = kind === 'tool' ? 0 : kind === 'place' ? 1 : target;
       assert.equal(attempt(action, done, wrong), false);
       for (const t of [en, si]) {

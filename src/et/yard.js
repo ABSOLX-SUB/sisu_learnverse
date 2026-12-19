@@ -3,6 +3,9 @@ import { builds as construction } from './construction.js';
 import * as site from './yard-model.js';
 import { dcJobs } from './dc.js';
 import * as bench from './dc-model.js';
+import { installationJobs } from './installation.js';
+import * as house from './installation-model.js';
+import { caption, status, switchNames } from './installation-display.js';
 import { acJobs } from './ac.js';
 import * as scope from './ac-model.js';
 import { experiment, screen, describe, pick } from './ac-display.js';
@@ -66,6 +69,20 @@ export function yard(
       ),
       overviewText: t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න'),
     },
+    installation: {
+      builds: installationJobs,
+      ...house,
+      icon: '<svg width="30" height="26" viewBox="0 0 32 28" aria-hidden="true"><path fill="#ffc94d" d="M2 14 16 2l14 12h-4v12H6V14Z"/><path fill="#193755" d="m18 8-8 10h5l-1 6 8-11h-5z"/></svg>',
+      label: t('Electrical Installations', 'විදුලි ස්ථාපන'),
+      play: t('Play Electrical Installations', 'විදුලි ස්ථාපන ක්‍රීඩාව'),
+      subject: t('Electrical Installations', 'විදුලි ස්ථාපන'),
+      headline: t('Light up the house.', 'නිවස ආලෝකවත් කරමු.'),
+      intro: t(
+        'Control the room lights, test the stair switches, find a labelling error and compare energy use. Work only in the simulator.',
+        'කාමරවල පහන් පාලනය කර පඩිපෙළේ ස්විච පරීක්ෂා කරන්න. ලේබල දෝෂයක් සොයා ශක්ති පරිභෝජනය සසඳන්න. අනුකරණය තුළ පමණක් වැඩ කරන්න.',
+      ),
+      overviewText: t('Explore lighting lessons', 'ආලෝකකරණ පාඩම් බලන්න'),
+    },
     ac: {
       builds: acJobs,
       ...scope,
@@ -99,7 +116,7 @@ export function yard(
   const jobs = building ? t('Site jobs', 'වැඩ ලැයිස්තුව') : t('Workshop jobs', 'වැඩ ලැයිස්තුව');
   const complete = building
     ? t('Site complete!', 'වැඩබිම සම්පූර්ණයි!')
-    : slug === 'dc' || slug === 'ac'
+    : slug === 'dc' || slug === 'ac' || slug === 'installation'
       ? t('Lab complete!', 'පුහුණුව සම්පූර්ණයි!')
       : t('Workshop complete!', 'වැඩපළ සම්පූර්ණයි!');
   const launcher = document.createElement('button');
@@ -220,7 +237,9 @@ export function yard(
           item.title,
           text(action.prompt),
           action.kind === 'switches'
-            ? 'Coil ' + (value & 1) + ', load ' + (value >> 1)
+            ? action.labels
+              ? 'A = ' + (value & 1) + ', B = ' + (value >> 1) + ' · ' + caption(item.id, value, t)
+              : 'Coil ' + (value & 1) + ', load ' + (value >> 1)
             : action.kind === 'dial'
               ? value + ' ' + action.unit
               : done.length + ' actions completed',
@@ -237,16 +256,18 @@ export function yard(
     if (scene) return render();
     find('.cyMain').innerHTML =
       `<div class="cyWork"><div class="cyTools"><button data-menu>← ${jobs}</button><button data-learn>${t('Lesson', 'පාඩම')}</button><button data-restart>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>
- <div class="cyScene"></div><div class="cyTrack"></div></div>
+ <div class="cyScene"></div>${slug === 'installation' ? '<div class="inStatus"></div>' : ''}<div class="cyTrack"></div></div>
  <div class="cyDesk"><div class="cyTask"></div><div class="etCoach"></div></div>`;
     scene = island(find('.cyScene'), t, still, {
       visit() {},
       start() {},
       adjust: (delta) => adjust(delta),
       markers: (positions) => {
-        if (!action || action.kind !== 'place') return;
+        if (!action || (action.kind !== 'place' && !action.labels)) return;
         positions.forEach(([x, y], i) => {
-          const b = find('.cyLiveTargets [data-choice="' + i + '"]');
+          const b = action.labels
+            ? find('.cyLiveTargets [data-toggle="' + (1 << i) + '"]')
+            : find('.cyLiveTargets [data-choice="' + i + '"]');
           if (b) {
             b.style.left = x * 100 + '%';
             b.style.top = y * 100 + '%';
@@ -310,12 +331,20 @@ export function yard(
     const parts = model(item.id, step, done, value);
     paint(parts);
     find('.cyLite').classList.toggle('draggable', action?.kind === 'dial');
-    const anchors = action?.kind === 'place' ? sockets(item.id) : [];
+    const labels = action?.labels;
+    const anchors = labels || action?.kind === 'place' ? sockets(item.id) : [];
     for (const live of [false, true]) {
       const layer = find(live ? '.cyLiveTargets' : '.cyLiteTargets');
+      if (labels && layer.querySelector('[data-toggle]')) {
+        for (const b of layer.children)
+          b.setAttribute('aria-pressed', Boolean(value & Number(b.dataset.toggle)));
+        continue;
+      }
       layer.innerHTML = anchors
         .map((v, i) => {
           const [x, y] = project(v);
+          if (labels)
+            return `<button data-toggle="${1 << i}" aria-pressed="${Boolean(value & (1 << i))}" style="left:${x / 8.4}%;top:${y / 6.4}%">${labels[i]}</button>`;
           return done.includes(i)
             ? ''
             : `<button data-choice="${i}" aria-label="${t('Place part', 'කොටස තබන්න')} ${i + 1}" style="left:${x / 8.4}%;top:${y / 6.4}%">+</button>`;
@@ -346,14 +375,25 @@ export function yard(
       plot.setAttribute('aria-label', label + ' · ' + (action ? text(action.prompt) : name(item)));
       find('.etCaption').textContent = label;
     }
+    if (slug === 'installation') {
+      find('.inStatus').innerHTML = status(item.id, step, value, t);
+      find('.etCaption').hidden = Boolean(labels);
+    }
     if (action?.kind === 'switches') {
       for (const b of dialog.querySelectorAll('[data-switch]')) {
         const on = Boolean(value & Number(b.dataset.switch));
         b.setAttribute('aria-pressed', on);
-        b.querySelector('span').textContent = on ? t('Closed', 'වසා ඇත') : t('Open', 'විවෘතයි');
+        b.querySelector('span').textContent = labels
+          ? Number(on)
+          : on
+            ? t('Closed', 'වසා ඇත')
+            : t('Open', 'විවෘතයි');
       }
-      find('.etCaption').textContent = find('.cyLamp').textContent =
-        value === 3 ? t('Lamp on', 'ලාම්පුව දැල්වේ') : t('Lamp off', 'ලාම්පුව නිවී ඇත');
+      find('.etCaption').textContent = find('.cyLamp').textContent = labels
+        ? caption(item.id, value, t)
+        : value === 3
+          ? t('Lamp on', 'ලාම්පුව දැල්වේ')
+          : t('Lamp off', 'ලාම්පුව නිවී ඇත');
     }
     if (action?.kind === 'dial') {
       find('.cyRead').textContent = value + ' ' + action.unit;
@@ -375,6 +415,10 @@ export function yard(
     draw();
   }
   function controls(a) {
+    if (a.labels) {
+      const names = switchNames(item.id, t);
+      return `<div class="cyOptions">${a.labels.map((label, i) => `<button data-switch="${1 << i}">${label} · ${names[i]}<span></span></button>`).join('')}<p class="cyLamp" role="status"></p></div><button class="cyAction" data-check>${t('Check circuit', 'පරිපථය පරීක්ෂා කරන්න')} →</button>`;
+    }
     if (a.kind === 'switches')
       return `<div class="cyOptions">
     <button data-switch="1">${t('Coil button', 'දඟර බොත්තම')}<span></span></button>
@@ -468,8 +512,8 @@ export function yard(
     else if ('overview' in d) learn(Math.max(next(), 0), false, true);
     else if ('learn' in d) learn(index, true);
     else if ('restart' in d) begin(index);
-    else if ('switch' in d && action?.kind === 'switches') {
-      value ^= Number(d.switch);
+    else if (('switch' in d || 'toggle' in d) && action?.kind === 'switches') {
+      value ^= Number(d.switch ?? d.toggle);
       draw();
     } else if ('check' in d) tryStep(value);
     else if ('choice' in d) tryStep(+d.choice);

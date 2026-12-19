@@ -37,10 +37,12 @@ export function workshopCorrection(action, choice, done, t) {
   }
   if (action.kind === 'switches') {
     const state = (v) =>
-      [
-        v & 1 ? t('Coil closed', 'දඟර පථය වසා ඇත') : t('Coil open', 'දඟර පථය විවෘතයි'),
-        v & 2 ? t('load closed', 'භාර පථය වසා ඇත') : t('load open', 'භාර පථය විවෘතයි'),
-      ].join(' · ');
+      action.labels
+        ? action.labels.map((label, i) => label + ' = ' + ((v >> i) & 1)).join(' · ')
+        : [
+            v & 1 ? t('Coil closed', 'දඟර පථය වසා ඇත') : t('Coil open', 'දඟර පථය විවෘතයි'),
+            v & 2 ? t('load closed', 'භාර පථය වසා ඇත') : t('load open', 'භාර පථය විවෘතයි'),
+          ].join(' · ');
     const change = choice ^ action.target;
     return {
       given: state(choice),
@@ -51,15 +53,20 @@ export function workshopCorrection(action, choice, done, t) {
           ? t('The paths match. Check the circuit.', 'පථ නිවැරදියි. පරිපථය පරීක්ෂා කරන්න.')
           : change === 3
             ? t('Toggle both switches and check again.', 'ස්විච දෙකම මාරු කර නැවත පරීක්ෂා කරන්න.')
-            : change === 1
+            : action.labels
               ? t(
-                  'Toggle just the coil button and check again.',
-                  'දඟර බොත්තම පමණක් මාරු කර නැවත පරීක්ෂා කරන්න.',
+                  `Toggle only ${action.labels[change - 1]} and check again.`,
+                  `${action.labels[change - 1]} පමණක් මාරු කර නැවත පරීක්ෂා කරන්න.`,
                 )
-              : t(
-                  'Toggle just the load path and check again.',
-                  'භාර පථය පමණක් මාරු කර නැවත පරීක්ෂා කරන්න.',
-                ),
+              : change === 1
+                ? t(
+                    'Toggle just the coil button and check again.',
+                    'දඟර බොත්තම පමණක් මාරු කර නැවත පරීක්ෂා කරන්න.',
+                  )
+                : t(
+                    'Toggle just the load path and check again.',
+                    'භාර පථය පමණක් මාරු කර නැවත පරීක්ෂා කරන්න.',
+                  ),
     };
   }
   const empty = Array.from({ length: action.count }, (_, i) => i).find((i) => !done.includes(i));
