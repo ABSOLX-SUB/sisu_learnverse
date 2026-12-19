@@ -34,7 +34,12 @@ jobs:
           cp node_modules/@wllama/wllama/esm/wasm/wllama.wasm _site/assets/
           cp node_modules/@wllama/wllama/LICENCE _site/assets/wllama-license.txt
           sed 's/<html lang="en">/<html lang="en" data-hosting="pages">/' public/index.html > _site/index.html
+          # Keep browsers from mixing a new page with a cached scene or stylesheet.
+          sed -i -E 's/"(sisu\.js|sisu\.css|style\.css)"/"\1?v='"$GITHUB_SHA"'"/g' _site/index.html
           grep -q 'data-hosting="pages"' _site/index.html
+          for asset in sisu.js sisu.css style.css; do
+            grep -Fq "$asset?v=$GITHUB_SHA" _site/index.html
+          done
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
