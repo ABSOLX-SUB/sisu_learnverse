@@ -11,6 +11,7 @@ import { localized } from './medium.js';
 import { balanceButton } from './membership.js';
 import { teachers, settings, levels } from './faculty.js';
 import { notebook, writeAnswer } from './board.js';
+import { browserTeacher } from './browserTeacher.js';
 import { presenter } from './presenter.js';
 
 const sound =
@@ -131,6 +132,7 @@ export function classroom(page, subject, ui) {
     t = teachers[teacher];
   const preferencesForBoard = learningPreferences(learner);
   const book = notebook(learner, subject.id, medium);
+  const device = hostedPreview ? browserTeacher() : null;
   const text = (en, sinhala) => (si ? sinhala : en);
   const safe = ui.safe;
   const tools = document.createElement('div');
@@ -157,6 +159,7 @@ export function classroom(page, subject, ui) {
           <label>Teacher voice<input type="checkbox" class="autoRead"></label>
           <label>Show transcript<input type="checkbox" class="showTranscript"></label>
           <label>Idle animation<input type="checkbox" class="idleMotion"></label>
+          ${device ? '<button hidden type="button" class="removeDownload">Remove AI download (397 MB)</button>' : ''}
         </div>
       </div>
       <div class="boardSurface">
@@ -179,8 +182,8 @@ export function classroom(page, subject, ui) {
       <input hidden type="file" class="studyFile" aria-label="Attach file">
       <div class="studyChip" hidden></div>
       <div class="classTools" id="classTools" hidden></div>
-      <form class="askTeacher" ${hostedPreview ? 'hidden' : ''}>
-        <button type="button" class="newTool" title="Attach file" aria-label="Attach file" aria-controls="classTools" aria-expanded="false">${ui.icon('plus')}</button>
+      <form class="askTeacher">
+        <button type="button" class="newTool" ${hostedPreview ? 'hidden' : ''} title="Attach file" aria-label="Attach file" aria-controls="classTools" aria-expanded="false">${ui.icon('plus')}</button>
         <textarea maxlength="1400" rows="1" aria-label="Ask your teacher" placeholder="${text('Ask ' + t.name.split(' ')[0] + ' about ' + subject.name.toLowerCase() + '…', 'ප්‍රශ්නයක් අසන්න…')}"></textarea>
         <button type="button" class="dictate" aria-label="Speak a question">${mic}</button>
         <button class="sendAnswer" aria-label="Send question">${mark('send')}</button>
@@ -210,9 +213,39 @@ export function classroom(page, subject, ui) {
   expand.onclick = () => focusBoard(!document.body.classList.contains('focusBoard'));
   const settingsBtn = find('#boardSettings'),
     prefs = find('.boardPrefs');
+  const removeDownload = find('.removeDownload');
+  if (device) {
+    removeDownload.onclick = async () => {
+      if (pending) return;
+      removeDownload.disabled = true;
+      try {
+        await device.removeDownload();
+        removeDownload.hidden = true;
+        status.textContent = text(
+          'AI download removed. Your lessons are saved.',
+          'AI බාගත කිරීම ඉවත් කළා. පාඩම් සුරැකී ඇත.',
+        );
+      } catch {
+        status.textContent = text(
+          'Close other lessons and try again.',
+          'අනෙක් පාඩම් වසා නැවත උත්සාහ කරන්න.',
+        );
+      } finally {
+        removeDownload.disabled = false;
+      }
+    };
+  }
   function togglePrefs(visible) {
     prefs.hidden = !visible;
     settingsBtn.setAttribute('aria-expanded', visible);
+    if (visible && device) {
+      device
+        .cached()
+        .catch(() => false)
+        .then((cached) => {
+          removeDownload.hidden = !cached;
+        });
+    }
   }
   settingsBtn.onclick = () => togglePrefs(prefs.hidden);
   const life = new AbortController();
@@ -252,8 +285,8 @@ export function classroom(page, subject, ui) {
     if (!ui.storage()) return 'Storage unavailable. Your work will only last until you reload.';
     if (hostedPreview)
       return text(
-        'Guided lesson · Live questions require the local app.',
-        'ප්‍රශ්න ඇසීමට පරිගණකයේ Sisu යෙදුම විවෘත කරන්න.',
+        'Try “Explain this” or “Give me an example”.',
+        '“මේක පැහැදිලි කරන්න” හෝ “උදාහරණයක් දෙන්න” අසන්න.',
       );
     return si
       ? 'Sinhala is experimental. Check important details.'
@@ -329,6 +362,7 @@ export function classroom(page, subject, ui) {
     send.innerHTML = value ? '<i></i>' : mark('send');
     input.readOnly = value;
     find('.newTool').disabled = value;
+    if (removeDownload) removeDownload.disabled = value;
     const remove = find('.studyChip button');
     if (remove) remove.disabled = value;
     updateDownload(value);
@@ -368,7 +402,6 @@ export function classroom(page, subject, ui) {
       })
     : null;
   if (hostedPreview) {
-    find('.sceneNav').hidden = true;
     find('.readScript').onclick = () => find('.showTranscript').click();
   }
   find('#downloadNotes').onclick = () => download();
@@ -395,7 +428,7 @@ export function classroom(page, subject, ui) {
       }
       <h3>Recent boards</h3>
       ${list.map((item, i) => `<div><button data-board="${i}"><b>${safe(item.turns[0]?.source || item.turns[0]?.q || item.canvas?.model?.title || subject.name + ' board')}</b><small>${time(item)} · ${item.turns.length ? item.turns.length + (item.turns.length === 1 ? ' question' : ' questions') : 'Guided lesson'}</small></button><button data-export="${i}" aria-label="Download notes" title="Download lesson (.txt)">${ui.icon('download')}</button><button data-del="${i}">Delete</button></div>`).join('') || '<p>Your recent lessons will appear here.</p>'}
-      ${hostedPreview ? '' : '<button class="primary" id="freshBoard">New board</button>'}</div>`);
+      <button class="primary" id="freshBoard">New board</button></div>`);
     ui.panel.querySelector('.notebook').onclick = (e) => {
       const button = e.target.closest('button');
       if (!button) return;
@@ -435,9 +468,34 @@ export function classroom(page, subject, ui) {
       if (!pending) find('form').requestSubmit();
     }
   };
+  function confirmModel(signal) {
+    return new Promise((resolve) => {
+      let accepted = false;
+      ui.show(`<div class="deviceTeacher" lang="${medium}">
+        <h2>${text('Ask beyond this lesson', 'පාඩමෙන් ඔබ්බට ප්‍රශ්න අසන්න')}</h2>
+        <p>${text('This question needs the optional AI teacher. Download about 407 MB from Hugging Face and Sisu to run it in this browser. Your typed questions stay on this device.', 'මේ ප්‍රශ්නයට පිළිතුරු දීමට AI ගුරුවරයා අවශ්‍යයි. මේ බ්‍රවුසරයේ භාවිතයට Hugging Face සහ Sisu වෙතින් 407 MB පමණ බාගන්න. ඔබ ටයිප් කරන ප්‍රශ්න මේ උපාංගයේම රැඳේ.')}</p>
+        <p>${text('Answers may be slow or inaccurate, especially in Sinhala. For instant help without a download, try “Give me an example”.', 'පිළිතුරු ලැබීමට කාලයක් ගත විය හැකි අතර, විශේෂයෙන් සිංහලෙන් වැරදි විය හැකියි. බාගත නොකර “උදාහරණයක් දෙන්න” යැයි අසන්න.')}</p>
+        <div><button class="primary" id="enableTeacher">${text('Download and answer', 'බාගත කර පිළිතුර ලබාගන්න')}</button>
+        <button class="studentButton" id="keepTyping">${text('Keep typing', 'නැවත ටයිප් කරන්න')}</button></div></div>`);
+      const close = () => ui.panel.close();
+      ui.panel.querySelector('#enableTeacher').onclick = () => {
+        accepted = true;
+        close();
+      };
+      ui.panel.querySelector('#keepTyping').onclick = close;
+      signal.addEventListener('abort', close, { once: true });
+      ui.panel.addEventListener(
+        'close',
+        () => {
+          signal.removeEventListener('abort', close);
+          resolve(accepted && !signal.aborted);
+        },
+        { once: true },
+      );
+    });
+  }
   find('form').onsubmit = async (e) => {
     e.preventDefault();
-    if (hostedPreview) return;
     if (pending) {
       cancel();
       lesson.returnToStep();
@@ -445,7 +503,7 @@ export function classroom(page, subject, ui) {
       input.focus();
       return;
     }
-    const q = files.question();
+    const q = files ? files.question() : input.value.trim();
     if (!q) return input.focus();
     if (location.protocol === 'file:') {
       status.innerHTML =
@@ -458,42 +516,65 @@ export function classroom(page, subject, ui) {
     if (matchMedia('(pointer:coarse)').matches) input.blur();
     const req = (pending = new AbortController());
     busy(true);
-    status.textContent = 'Preparing your explanation…';
+    const report = (message) => {
+      if (req === pending) status.textContent = message;
+    };
+    report(text('Preparing your explanation…', 'පැහැදිලි කිරීම සකසමින්…'));
     try {
-      const { material, label } = await files.prepare(q, req.signal);
+      const { material, label } = files ? await files.prepare(q, req.signal) : {};
       if (req !== pending) return;
-      status.textContent = 'Preparing your explanation…';
-
       lesson.stream(q, text('Thinking…', 'සිතමින්…'));
-      const steps = await writeAnswer(
-        q,
-        {
-          ...options(),
-          material,
-          history: lesson
-            .context()
-            .slice(-4)
-            .map(({ q, a }) => ({ q: q.slice(0, 480), a: a.slice(0, 900) })),
-        },
-        req.signal,
-        (partial) => {
-          if (req !== pending) return;
-          status.textContent = t.name.split(' ')[0] + ' is writing…';
-          lesson.stream(q, partial);
-        },
-      );
+      const history = lesson
+        .context()
+        .slice(-4)
+        .map(({ q, a }) => ({ q: q.slice(0, 480), a: a.slice(0, 900) }));
+      const stream = (partial) => {
+        if (req !== pending) return;
+        report(text(t.name.split(' ')[0] + ' is writing…', 'පිළිතුර ලියමින්…'));
+        lesson.stream(q, partial);
+      };
+      const steps = device
+        ? await device.answer(
+            q,
+            {
+              ...options(),
+              subject,
+              si,
+              frames: lesson.guided,
+              history,
+              afterGenerated: book.turns[lesson.parent() - 1]?.steps?.[0]?.generated,
+            },
+            { signal: req.signal, stream, report, confirmModel },
+          )
+        : await writeAnswer(q, { ...options(), material, history }, req.signal, stream);
       if (req !== pending || learner !== ui.student()) return;
+      if (!steps) {
+        lesson.returnToStep();
+        report(defaultStatus());
+        return;
+      }
       book.append(q, steps.map((s) => s.note).join('\n\n'), label, lesson.parent(), steps);
       lesson.done();
       ui.persist();
       input.value = '';
       input.oninput();
-      status.textContent = defaultStatus();
+      report(
+        hostedPreview
+          ? text(
+              'Check important details. Answers can contain mistakes.',
+              'පිළිතුරේ වැරදි තිබිය හැකියි. කරුණු පරීක්ෂා කරන්න.',
+            )
+          : defaultStatus(),
+      );
     } catch (error) {
       if (req !== pending) return;
       lesson.returnToStep();
-      status.textContent =
-        error instanceof TypeError
+      status.textContent = hostedPreview
+        ? text(
+            'On-device AI unavailable. Retry or ask “Explain this”.',
+            'AI ගුරුවරයා ලබා ගත නොහැකියි. “මේක පැහැදිලි කරන්න” යැයි අසන්න.',
+          )
+        : error instanceof TypeError
           ? 'Cannot reach the local teacher. Check the server and retry.'
           : error.message;
     } finally {
@@ -514,7 +595,10 @@ export function classroom(page, subject, ui) {
     }
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const fail = () => {
-      status.textContent = 'Voice input is unavailable. Type your answer instead.';
+      status.textContent = text(
+        'Voice input is unavailable. Type your question instead.',
+        'හඬ භාවිත කළ නොහැකියි. ඔබේ ප්‍රශ්නය ටයිප් කරන්න.',
+      );
       input.focus();
     };
     if (!Recognition) return fail();
@@ -551,6 +635,7 @@ export function classroom(page, subject, ui) {
     cancel();
     document.body.classList.remove('focusBoard');
     files?.dispose();
+    device?.dispose();
     life.abort();
     lesson.dispose();
     tools.remove();

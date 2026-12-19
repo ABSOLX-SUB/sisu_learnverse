@@ -30,6 +30,9 @@ jobs:
         run: |
           mkdir _site
           cp -R public/assets public/style.css public/sisu.css public/sisu.js _site/
+          cp node_modules/@wllama/wllama/esm/index.min.js _site/assets/wllama.js
+          cp node_modules/@wllama/wllama/esm/wasm/wllama.wasm _site/assets/
+          cp node_modules/@wllama/wllama/LICENCE _site/assets/wllama-license.txt
           sed 's/<html lang="en">/<html lang="en" data-hosting="pages">/' public/index.html > _site/index.html
           grep -q 'data-hosting="pages"' _site/index.html
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

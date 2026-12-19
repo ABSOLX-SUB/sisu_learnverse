@@ -2,11 +2,15 @@
 
 [Open the live site](https://absolx-sub.github.io/sisu_learnverse/) · [Virtual Classroom](https://absolx-sub.github.io/sisu_learnverse/#lesson) · [Practical World](https://absolx-sub.github.io/sisu_learnverse/#game)
 
-The GitHub Pages preview includes guided lessons, teacher transcripts, browser speech where available, downloads and interactive labs. Profiles and progress stay in your browser. Run the local version below for live AI questions, file and YouTube explanations, and optional Google sign-in.
+On GitHub Pages, type a question below the board and press Enter or the up arrow. Try “Explain this”, “Give me an example” or “Why is the second gear slower?” for instant lesson help in English or Sinhala. Revisit answers in Topics or My Work. Profiles and progress stay in your browser.
+
+Questions beyond the built-in lessons offer an optional on-device AI teacher. The first use asks before downloading [Qwen3 0.6B](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF) and the WebAssembly runtime (about 407 MB combined). It uses browser storage and runs locally via Wllama. Typed questions are kept on the device. Browser dictation and speech depend on your system. Small models can be slow or give incorrect answers, especially in Sinhala.
+
+Remove the downloaded teacher from Class settings on the board to free browser storage. Saved lessons stay available.
 
 The Pages workflow tests and builds every push to `main`. Only the static app and its assets are published. The Node server, model files and temporary preview settings stay out of the deployment.
 
-Open the classroom in a current browser with WebGL 2 enabled. The whiteboard needs the included local server for AI answers and timed English speech. The HTML export previews the interface and recorded introductions.
+Open the classroom in a current browser with WebGL 2 enabled. The local server provides the full AI teacher, file and YouTube explanations, timed English speech and optional Google sign-in. The HTML export previews the interface and recorded introductions.
 
 ## Local development
 

@@ -306,6 +306,7 @@ export function lessonBoard({
     syncControls();
   }
   return {
+    guided,
     restore(topic) {
       loading(false);
       const i = topic ?? book.current?.canvas?.active ?? 0;

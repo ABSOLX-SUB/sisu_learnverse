@@ -9,6 +9,7 @@
     "model": "node model/download.mjs"
   },
   "dependencies": {
+    "@wllama/wllama": "4.1.0",
     "fflate": "^0.8.4",
     "google-auth-library": "^11.4.1",
     "node-llama-cpp": "^3.22.4",
