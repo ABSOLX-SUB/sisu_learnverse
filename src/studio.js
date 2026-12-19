@@ -85,22 +85,22 @@ function painted(c, w, h, bg, n, strokes) {
 }
 export function surfaces() {
   const top = texture(768, 256, (c, w, h) => {
-    painted(c, w, h, '#cb8951', 1600, 1.3);
+    painted(c, w, h, '#bf9b75', 1600, 1.3);
     grain(c, w, h, 14);
   });
   const wall = texture(1024, 512, (c, w, h) => {
-    painted(c, w, h, '#fff1dc', 70, 6);
+    painted(c, w, h, '#ddc3a5', 70, 6);
     grain(c, w, h, 15);
     const g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#67361626');
-    g.addColorStop(0.15, '#FFF0');
+    g.addColorStop(0, '#352316b3');
+    g.addColorStop(0.24, '#52352200');
     g.addColorStop(0.55, '#fffae500');
     g.addColorStop(1, '#63310755');
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
   });
   const green = texture(1600, 800, (c, w, h) => {
-    painted(c, w, h, '#103b37', 410, 3);
+    painted(c, w, h, '#2a342e', 410, 3);
     for (let i = 0; i < 330; i++) {
       c.save();
       c.translate(rand() * w, rand() * h);
@@ -115,7 +115,7 @@ export function surfaces() {
     }
     const v = c.createRadialGradient(580, 350, 100, 760, 390, 900);
     v.addColorStop(0, '#fff0');
-    v.addColorStop(1, '#001413a1');
+    v.addColorStop(1, '#18160fa1');
     c.fillStyle = v;
     c.fillRect(0, 0, w, h);
     grain(c, w, h, 13);
@@ -126,7 +126,7 @@ export function surfaces() {
         c.save();
         c.translate(j * 256 + (i % 3) * 85, i * 29);
         const k = rand();
-        painted(c, 256, 29, 'hsl(' + (24 + k * 7) + ',40%,' + (40 + k * 16) + '%)', 65, 1);
+        painted(c, 256, 29, 'hsl(' + (26 + k * 7) + ',27%,' + (40 + k * 16) + '%)', 65, 1);
         c.strokeStyle = '#6938189e';
         c.lineWidth = 1.4;
         c.strokeRect(0, 0, 256, 29);
@@ -137,13 +137,13 @@ export function surfaces() {
   floor.wrapS = floor.wrapT = T.RepeatWrapping;
   floor.repeat.set(1.8, 2);
   const earth = texture(1536, 768, (c, w, h) => {
-    c.fillStyle = '#5687a1';
+    c.fillStyle = '#627678';
     c.fillRect(0, 0, w, h);
     for (const shape of continents) {
       c.beginPath();
       for (const [lng, lat] of shape) c.lineTo(((lng + 180) / 360) * w, ((90 - lat) / 180) * h);
       c.closePath();
-      c.fillStyle = pick(['#fcd599', '#ecd289', '#c3cc90']);
+      c.fillStyle = pick(['#e4c49c', '#dabb90', '#c6bb98']);
       c.strokeStyle = '#85684a';
       c.lineWidth = 1.4;
       c.stroke();

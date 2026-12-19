@@ -4,9 +4,9 @@ import { walkway } from './walkway.js';
 import * as T from 'three';
 import { box, group, mesh, ball, cyl, rod, material, texture, consolidate, pi } from './studio.js';
 
-const cream = 0xffefce,
-  teal = 0x32665c,
-  trim = 0x99502c;
+const cream = 0xf2dfc9,
+  teal = 0x455047,
+  trim = 0x825638;
 function finish(base, strength, scale = 0) {
   const map = texture(512, 256, (c, w, h) => {
     c.fillStyle = base;
@@ -52,7 +52,7 @@ function garden(p, side) {
     for (let i = 0; i < 25; i++) {
       const a = i * 2.4,
         r = Math.sqrt(i) * 0.42;
-      const m = [0x4a843d, 0x73a74b, 0xa1bb51, 0x67944a][i % 4];
+      const m = [0x475337, 0x737f55, 0xa2a277, 0x67724e][i % 4];
       const o = mesh(
         p,
         new T.DodecahedronGeometry(0.48 + 0.3 * Math.random(), 1),
@@ -67,7 +67,7 @@ function garden(p, side) {
   for (let j = 0; j < 10; j++) {
     ball(
       p,
-      j % 2 ? 0x74a34f : 0x548545,
+      j % 2 ? 0x79855d : 0x59674a,
       side * (2 + j * 0.8),
       -2.64,
       -3.2,
@@ -110,7 +110,7 @@ function garden(p, side) {
     const x = Math.cos(a) * r,
       z = Math.sin(a) * r;
     rod(pot, 0x578445, [0, 1, 0], [x, h, z], 0.013);
-    const blade = ball(pot, [0x215f42, 0x78ab43, 0x477936][i % 3], x, h, z, 0.16, 0.44, 0.044, 10);
+    const blade = ball(pot, [0x334334, 0x77804b, 0x515f3f][i % 3], x, h, z, 0.16, 0.44, 0.044, 10);
     blade.rotation.order = 'YXZ';
     blade.rotation.y = pi / 2 - a;
     blade.rotation.x = 0.4 + r * 0.93;
@@ -122,10 +122,10 @@ export function campus(invalidate) {
   const camera = new T.PerspectiveCamera(36, 1, 0.06, 65);
   const depth = 9,
     height = 2 * depth * Math.tan(pi / 10);
-  scene.background = new T.Color(0xbde6f4);
-  scene.fog = new T.Fog(0xffefd8, 10.6, 25);
-  scene.add(new T.HemisphereLight(0xfff7ea, 0xf1d1bb, 2.02));
-  const sun = new T.DirectionalLight(0xffe0a4, 2.08);
+  scene.background = new T.Color(0xfffaf0);
+  scene.fog = new T.Fog(0xfff3e4, 10.6, 25);
+  scene.add(new T.HemisphereLight(0xfff7ea, 0xe1c7ae, 1.17));
+  const sun = new T.DirectionalLight(0xffebd4, 2.45);
   sun.position.set(-6, 8, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1536, 1536);
@@ -134,13 +134,13 @@ export function campus(invalidate) {
   sun.shadow.bias = -0.00026;
   sun.shadow.radius = 3;
   scene.add(sun);
-  const rim = new T.DirectionalLight(0xffecba, 2.3);
+  const rim = new T.DirectionalLight(0xffefd8, 2.05);
   rim.position.set(5, 3, -5);
   scene.add(rim);
-  const wood = finish('#b4794c', 38, 1.6);
+  const wood = finish('#a78463', 38, 1.6);
   const environment = group(scene);
   const school = group(scene);
-  const plaster = finish('#ffefd1', 15);
+  const plaster = finish('#d7be9f', 15);
   box(school, plaster, 0, 0.215, -0.239, 6.78, 7.7, 0.44);
   box(school, teal, 0, -2.1, -0.052, 6.8, 1.39, 0.12);
   box(school, trim, 0, -2.24, 0.017, 6.84, 0.19, 0.17);
@@ -161,14 +161,14 @@ export function campus(invalidate) {
     box(environment, trim, x, -2.23, -10.25, 1.67, 0.083, 0.36);
     box(environment, cream, x + 1.15, -1.6, -9.68, 0.21, 3.7, 0.23);
   }
-  box(environment, 0x90b759, 0, -3.67, -9, 50, 0.14, 25);
+  box(environment, 0x939368, 0, -3.67, -9, 50, 0.14, 25);
   box(environment, cream, 0, 3.41, -0.67, 42, 0.33, 2.64);
   box(environment, wood, 0, 3.187, -0.05, 42, 0.184, 0.35);
   for (let i = -12; i <= 12; i++)
     for (let j = 0; j < 9; j++)
       box(
         environment,
-        (i + j) % 2 ? 0xc78c66 : 0xe5b98d,
+        (i + j) % 2 ? 0xa57f62 : 0xd3b898,
         i * 1.13,
         -2.36,
         j * 1.13 - 1.28,

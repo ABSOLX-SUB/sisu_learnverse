@@ -163,7 +163,7 @@ nav .selected {
   inset: 0;
   overflow: hidden;
   isolation: isolate;
-  background: #e7d9c1;
+  background: #806347;
   touch-action: pinch-zoom;
 }
 #stage,
@@ -191,7 +191,7 @@ nav .selected {
 #room:after {
   bottom: 0;
   height: 23%;
-  background: linear-gradient(transparent, #1b100ec7);
+  background: linear-gradient(transparent, #1d130da8);
 }
 .grain,
 #spots,
@@ -200,8 +200,8 @@ nav .selected {
 }
 .grain {
   z-index: 3;
-  opacity: 0.005;
-  background-size: 130px;
+  opacity: 0.025;
+  background-size: 128px;
 }
 .chalk {
   position: absolute;
@@ -381,8 +381,8 @@ nav .selected {
   transition: opacity 0.55s;
   opacity: 0;
   background:
-    linear-gradient(90deg, #171223fa 0%, #211632db 26%, #241734ad 43%, #21172d00 70%),
-    linear-gradient(#21172e70, transparent 22%);
+    linear-gradient(90deg, #18110cef 0%, #221810cf 26%, #291b109e 43%, transparent 70%),
+    linear-gradient(#21160c73, transparent 22%);
 }
 .inner #scrim {
   opacity: 1;
@@ -395,9 +395,9 @@ nav .selected {
 .inner header .burger {
   display: none;
 }
-.inner:not(.products) .logo img {
+body:not(.pageOpen, .products) .logo img {
   content: url(assets/brand2.webp);
-  filter: drop-shadow(0 2px 4px #13062570);
+  filter: drop-shadow(0 2px 4px #1c110974);
 }
 @media (max-width: 600px) {
   header .profile {
@@ -982,7 +982,7 @@ button:disabled {
   margin: 6px 0 16px;
 }
 .flat #room {
-  background: #194741;
+  background: #302c24;
 }
 .flat .chalk {
   top: 50%;
@@ -1050,7 +1050,7 @@ button:disabled {
     white-space: nowrap;
   }
   .inner #room #scrim {
-    background: linear-gradient(transparent 32%, #20182fc9 48%, #140d21fa 66%);
+    background: linear-gradient(transparent 32%, #291e15c9 48%, #19110cfa 66%);
   }
   #copy article,
   [data-scene='2'] #copy article,

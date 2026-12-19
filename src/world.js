@@ -19,10 +19,11 @@ export function world(canvas, onPick) {
   scene.fog = new T.FogExp2(0xf9e6dd, 0.0045);
   r.shadowMap.enabled = true;
   r.shadowMap.type = T.PCFShadowMap;
-  const hemi = new T.HemisphereLight(0xfff5e6, 0xe2c4bb, 1.54);
+  // A low window key and soft bounce from the timber floor.
+  const hemi = new T.HemisphereLight(0xfff6e9, 0xd8b9a0, 0.83);
   scene.add(hemi);
-  const sun = new T.DirectionalLight(0xffd994, 5.45);
-  sun.position.set(-11, 6.94, 9.4);
+  const sun = new T.DirectionalLight(0xffebd4, 5.9);
+  sun.position.set(-11, 5.5, 9.4);
   sun.target.position.set(0, 1, 3);
   scene.add(sun, sun.target);
   sun.castShadow = true;
@@ -31,13 +32,17 @@ export function world(canvas, onPick) {
   sun.shadow.normalBias = 0.012;
   sun.shadow.bias = -0.00028;
   sun.shadow.radius = 4;
-  const fill = new T.DirectionalLight(0xd5deff, 1.11);
+  const fill = new T.DirectionalLight(0xfff4e8, 0.57);
   fill.position.set(5, 6, 6);
   scene.add(fill);
   const { globe, crystal, display, hands, courtyardBackdrop, wall, wood } = buildRoom(scene),
     teacher = tutor(scene, () => {
       dirty = true;
     });
+  // Reflected window light keeps the teacher's face readable in the shade.
+  const bounce = new T.PointLight(0xffefdd, 2.4, 2.9);
+  bounce.position.set(-0.83, 2.95, 1.75);
+  teacher.g.add(bounce);
   const updateClass = classmates(scene, () => {
     dirty = true;
   });
@@ -61,6 +66,9 @@ export function world(canvas, onPick) {
   scene.add(motes);
   // Trace the light back to the actual window openings through fine layers of air.
   const haze = new T.ShaderMaterial({
+    uniforms: {
+      sunRay: { value: sun.position.clone().sub(sun.target.position).normalize() },
+    },
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
@@ -68,17 +76,19 @@ export function world(canvas, onPick) {
       void main(){vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);
         point=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader: `varying vec3 point;
+      uniform vec3 sunRay;
       void main(){
         float run=point.x+6.18;
-        float h=point.y+run*(5.94/11.);
-        float pane=mod(point.z+run*(6.4/11.),3.18);
+        vec2 windowPoint=point.yz-run*sunRay.yz/sunRay.x;
+        float h=windowPoint.x;
+        float pane=mod(windowPoint.y,3.18);
         float edge=min(min(h-1.08,5.62-h),min(pane-.23,2.95-pane));
         edge=min(edge,min(abs(h-2.45),abs(h-4.36))-.055);
         edge=min(edge,abs(pane-1.59)-.058);
         float penumbra=.025+run*.034;
         float light=smoothstep(-penumbra,penumbra,edge);
         light*=smoothstep(0.,.55,run)*(1.-smoothstep(.5,7.6,run));
-        gl_FragColor=vec4(1.,.76,.40,.0025*light);
+        gl_FragColor=vec4(1.,.86,.70,.003*light);
       }`,
   });
   const air = new T.InstancedMesh(new T.PlaneGeometry(8, 5.7), haze, 18);
