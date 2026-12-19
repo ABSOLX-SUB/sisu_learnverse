@@ -1,5 +1,11 @@
 # Sisu Learnverse
 
+[Open the live site](https://absolx-sub.github.io/sisu_learnverse/) · [Virtual Classroom](https://absolx-sub.github.io/sisu_learnverse/#lesson) · [Practical World](https://absolx-sub.github.io/sisu_learnverse/#game)
+
+The GitHub Pages preview includes guided lessons, teacher transcripts, browser speech where available, downloads and interactive labs. Profiles and progress stay in your browser. Run the local version below for live AI questions, file and YouTube explanations, and optional Google sign-in.
+
+The Pages workflow tests and builds every push to `main`. Only the static app and its assets are published. The Node server, model files and temporary preview settings stay out of the deployment.
+
 Open the classroom in a current browser with WebGL 2 enabled. The whiteboard needs the included local server for AI answers and timed English speech. The HTML export previews the interface and recorded introductions.
 
 ## Local development

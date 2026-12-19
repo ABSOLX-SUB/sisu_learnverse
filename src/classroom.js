@@ -1,4 +1,5 @@
 import { mark, button, studioTools } from './boardTools.js';
+import { hostedPreview } from './hosting.js';
 import { lessonBoard } from './lessonMap.js';
 import { attachments } from './attachments.js';
 import { downloadBoard } from './material.js';
@@ -174,13 +175,15 @@ export function classroom(page, subject, ui) {
       <input hidden type="file" class="studyFile" aria-label="Attach file">
       <div class="studyChip" hidden></div>
       <div class="classTools" id="classTools" hidden></div>
-      <form class="askTeacher">
+      <form class="askTeacher" ${hostedPreview ? 'hidden' : ''}>
         <button type="button" class="newTool" title="Attach file" aria-label="Attach file" aria-controls="classTools" aria-expanded="false">${ui.icon('plus')}</button>
         <textarea maxlength="1400" rows="1" aria-label="Ask your teacher" placeholder="${text('Ask ' + t.name.split(' ')[0] + ' about ' + subject.name.toLowerCase() + '…', 'ප්‍රශ්නයක් අසන්න…')}"></textarea>
         <button type="button" class="dictate" aria-label="Speak a question">${mic}</button>
         <button class="sendAnswer" aria-label="Send question">${mark('send')}</button>
       </form>
-      <div class="boardFoot"><small class="classStatus" role="status"></small></div>
+      <div class="boardFoot"><small class="classStatus" role="status"></small>
+        ${hostedPreview ? `<button type="button" class="readScript">${text('Transcript', 'පැහැදිලි කිරීම')}</button>` : ''}
+      </div>
     </div></section>`;
   const find = (q) => page.querySelector(q),
     input = find('.askTeacher textarea'),
@@ -241,12 +244,17 @@ export function classroom(page, subject, ui) {
     ui.persist();
   };
   applySize();
-  const defaultStatus = () =>
-    ui.storage()
-      ? si
-        ? 'Sinhala is experimental. Check important details.'
-        : 'AI explanations can contain mistakes.'
-      : 'Storage unavailable. Your work will only last until you reload.';
+  const defaultStatus = () => {
+    if (!ui.storage()) return 'Storage unavailable. Your work will only last until you reload.';
+    if (hostedPreview)
+      return text(
+        'Guided lesson · Live questions require the local app.',
+        'ප්‍රශ්න ඇසීමට පරිගණකයේ Sisu යෙදුම විවෘත කරන්න.',
+      );
+    return si
+      ? 'Sinhala is experimental. Check important details.'
+      : 'AI explanations can contain mistakes.';
+  };
   let pending,
     recognition,
     disposed = false;
@@ -334,7 +342,7 @@ export function classroom(page, subject, ui) {
   function open(board, topic) {
     cancel();
     book.open(board);
-    files.clear();
+    files?.clear();
     input.value = '';
     input.style.height = '';
     ui.panel.close();
@@ -345,14 +353,20 @@ export function classroom(page, subject, ui) {
   function download(board = lesson.exportBoard()) {
     if (board) downloadBoard(board, subject.name, choices.medium[medium]);
   }
-  const files = attachments({
-    find,
-    ui,
-    input,
-    medium,
-    status,
-    defaultStatus,
-  });
+  const files = !hostedPreview
+    ? attachments({
+        find,
+        ui,
+        input,
+        medium,
+        status,
+        defaultStatus,
+      })
+    : null;
+  if (hostedPreview) {
+    find('.sceneNav').hidden = true;
+    find('.readScript').onclick = () => find('.showTranscript').click();
+  }
   find('#downloadNotes').onclick = () => download();
   function updateDownload(waiting) {
     find('#downloadNotes').disabled = waiting;
@@ -377,7 +391,7 @@ export function classroom(page, subject, ui) {
       }
       <h3>Recent boards</h3>
       ${list.map((item, i) => `<div><button data-board="${i}"><b>${safe(item.turns[0]?.source || item.turns[0]?.q || item.canvas?.model?.title || subject.name + ' board')}</b><small>${time(item)} · ${item.turns.length ? item.turns.length + (item.turns.length === 1 ? ' question' : ' questions') : 'Guided lesson'}</small></button><button data-export="${i}" aria-label="Download notes" title="Download lesson (.txt)">${ui.icon('download')}</button><button data-del="${i}">Delete</button></div>`).join('') || '<p>Your recent lessons will appear here.</p>'}
-      <button class="primary" id="freshBoard">New board</button></div>`);
+      ${hostedPreview ? '' : '<button class="primary" id="freshBoard">New board</button>'}</div>`);
     ui.panel.querySelector('.notebook').onclick = (e) => {
       const button = e.target.closest('button');
       if (!button) return;
@@ -419,6 +433,7 @@ export function classroom(page, subject, ui) {
   };
   find('form').onsubmit = async (e) => {
     e.preventDefault();
+    if (hostedPreview) return;
     if (pending) {
       cancel();
       lesson.returnToStep();
@@ -531,7 +546,7 @@ export function classroom(page, subject, ui) {
     disposed = true;
     cancel();
     document.body.classList.remove('focusBoard');
-    files.dispose();
+    files?.dispose();
     life.abort();
     lesson.dispose();
     tools.remove();

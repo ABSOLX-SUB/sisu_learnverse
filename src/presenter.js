@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { hostedPreview } from './hosting.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import clips from './voices.json';
 
@@ -217,6 +218,7 @@ export function presenter(host, still, onPlay) {
     start(typeof key === 'string' ? clips[key] : key, text, voice);
   }
   async function prepare(text, signal) {
+    if (hostedPreview || location.protocol === 'file:') return;
     try {
       const res = await fetch('/api/say', {
         method: 'POST',

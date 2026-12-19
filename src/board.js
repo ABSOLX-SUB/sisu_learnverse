@@ -1,10 +1,12 @@
+import { hostedPreview } from './hosting.js';
+
 // Only send recent context to the local tutor. Boards are stored per learner.
 export function repetition(text) {
   // Detect the same word or short phrase four times in succession.
   return /(?:^|\s)([^\s]{2,40}(?:\s+\S{1,40}){0,6})(?:\s+\1){3}(?=\s|$)/iu.test(text.slice(-550));
 }
 export async function writeAnswer(question, options, signal, paint) {
-  if (location.protocol === 'file:')
+  if (hostedPreview || location.protocol === 'file:')
     throw Error('Open the local Sisu website to use the AI teacher.');
   const response = await fetch('/api/teach', {
     method: 'POST',

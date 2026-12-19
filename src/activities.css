@@ -1,3 +1,15 @@
+.studio .readScript {
+  flex: none;
+  color: var(--accent, #6034be);
+  margin-left: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-weight: 600;
+}
+.studio .readScript:is(:hover, [aria-pressed='true']) {
+  background: #efe9ff;
+}
+
 /* Pricing, balances and the confirmation shared by both learning modes. */
 :is(.workspace, .inLesson) .balanceButton {
   color: var(--accent, #6034be);

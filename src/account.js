@@ -1,3 +1,5 @@
+import { hostedPreview } from './hosting.js';
+
 // The server supplies the identity. Only device profiles use a selectable index.
 // Keep Google-linked learners outside that list, including after a sign-out.
 export function currentProfile(data, session) {
@@ -47,7 +49,7 @@ async function request(action, body) {
 }
 
 export async function getSession() {
-  if (location.protocol === 'file:') return { clientId: null, user: null };
+  if (hostedPreview || location.protocol === 'file:') return { clientId: null, user: null };
   try {
     return await request('session');
   } catch {
@@ -107,8 +109,8 @@ export function signInDialog({
   show(`<section class="signIn">
     <div class="signInBody">
       <img src="assets/brand1.webp" width="94" alt="Sisu">
-      <h2 id="signInTitle">Log in or sign up</h2>
-      <p>Continue learning or set up a new student profile.</p>
+      <h2 id="signInTitle">${hostedPreview ? 'Student profiles' : 'Log in or sign up'}</h2>
+      <p>${hostedPreview ? 'Use a profile on this device to explore guided lessons and labs.' : 'Continue learning or set up a new student profile.'}</p>
       <div class="signInOptions" aria-live="polite"></div>
     </div>
   </section>`);
@@ -123,9 +125,12 @@ export function signInDialog({
   }
   function localPreview() {
     const saved = profiles.slice(1);
-    options.innerHTML = `<button class="googlePreview" disabled>${googleLogo} Continue with Google</button>
+    const googleOption = hostedPreview
+      ? ''
+      : `<button class="googlePreview" disabled>${googleLogo} Continue with Google</button>
       <small>Google sign-in isn’t configured for this preview.</small>
-      <div class="localDivider">On this device</div>
+      <div class="localDivider">On this device</div>`;
+    options.innerHTML = `${googleOption}
       ${
         saved.length
           ? `<select aria-label="Local profile">${saved.map((p, i) => `<option value="${i + 1}" ${activeProfile === i + 1 ? 'selected' : ''}>${safe(p.name)}</option>`).join('')}</select>

@@ -1,4 +1,5 @@
 import { profileWizard, learnerProfile } from './profile.js';
+import { hostedPreview } from './hosting.js';
 import { workspace } from './workspace.js';
 import './workspace.css';
 import './student.css';
@@ -61,7 +62,7 @@ const panel = $('#pop'),
 const pref = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = pref.matches;
 document.body.classList.toggle('still', paused);
-const key = 'sisu.classroom.v2';
+const key = hostedPreview ? 'sisu_learnverse.pages.classroom.v2' : 'sisu.classroom.v2';
 const fresh = (name) => ({ name, solved: [], best: {} });
 const initialSession = Promise.all([getSession(), loadPreview(location)]);
 let session = { unavailable: true };
@@ -103,7 +104,9 @@ function updateHeader() {
         ? 'Sign out'
         : session.user
           ? 'Finish setup'
-          : 'Log in / Sign up';
+          : hostedPreview
+            ? 'Local profile'
+            : 'Log in / Sign up';
   button.hidden = action === 'hidden';
   button.dataset.act = action;
   button.classList.toggle('hasLearner', !!learner);
@@ -128,7 +131,9 @@ window.addEventListener('storage', (event) => {
 });
 // Recheck the server cookie when a Google session changes in another tab.
 const authChanges =
-  typeof BroadcastChannel === 'function' ? new BroadcastChannel('sisu.account') : null;
+  !hostedPreview && typeof BroadcastChannel === 'function'
+    ? new BroadcastChannel('sisu.account')
+    : null;
 async function syncSession() {
   const previous = session;
   const next = await getSession();
@@ -737,7 +742,8 @@ initialSession.then(([initial]) => {
   // Refresh the catalogue at expiry without discarding an open exercise or draft.
   if (previewActive())
     setTimeout(() => {
-      if ((course && !course.subject) || route === 'library' || route === 'pricing') refreshAccess();
+      if ((course && !course.subject) || route === 'library' || route === 'pricing')
+        refreshAccess();
       else updateHeader();
     }, previewUntil - Date.now());
 });
