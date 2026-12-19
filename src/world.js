@@ -6,12 +6,14 @@ import * as T from 'three';
 import { buildRoom } from './room.js';
 import { V, rand, pi } from './studio.js';
 import { tutor } from './tutor.js';
+import { graphicsBudget, renderScale } from './device.js';
 export function world(canvas, onPick) {
+  const budget = graphicsBudget(navigator, matchMedia('(pointer: coarse)').matches);
   const r = new T.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: !budget.limited,
     alpha: true,
-    powerPreference: 'high-performance',
+    powerPreference: budget.limited ? 'low-power' : 'default',
   });
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(42, 1, 0.065, 85);
@@ -27,7 +29,7 @@ export function world(canvas, onPick) {
   scene.add(sun, sun.target);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 8, bottom: -8, near: 0.1, far: 38 });
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(budget.shadow, budget.shadow);
   sun.shadow.normalBias = 0.012;
   sun.shadow.bias = -0.00028;
   sun.shadow.radius = 4;
@@ -60,7 +62,9 @@ export function world(canvas, onPick) {
   motes.material.size = 1.4;
   scene.add(motes);
   // Trace the light back to the actual window openings through fine layers of air.
+  const layers = budget.limited ? 6 : 18;
   const haze = new T.ShaderMaterial({
+    uniforms: { layerWeight: { value: 18 / layers } },
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
@@ -68,6 +72,7 @@ export function world(canvas, onPick) {
       void main(){vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);
         point=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader: `varying vec3 point;
+      uniform float layerWeight;
       void main(){
         float run=point.x+6.18;
         float h=point.y+run*(5.94/11.);
@@ -78,12 +83,12 @@ export function world(canvas, onPick) {
         float penumbra=.025+run*.034;
         float light=smoothstep(-penumbra,penumbra,edge);
         light*=smoothstep(0.,.55,run)*(1.-smoothstep(.5,7.6,run));
-        gl_FragColor=vec4(1.,.76,.40,.0025*light);
+        gl_FragColor=vec4(1.,.76,.40,.0025*light*layerWeight);
       }`,
   });
-  const air = new T.InstancedMesh(new T.PlaneGeometry(8, 5.7), haze, 18);
-  for (let j = 0; j < 18; j++)
-    air.setMatrixAt(j, new T.Matrix4().makeTranslation(-2.18, 2.85, 0.5 + j * 0.36));
+  const air = new T.InstancedMesh(new T.PlaneGeometry(8, 5.7), haze, layers);
+  for (let j = 0; j < layers; j++)
+    air.setMatrixAt(j, new T.Matrix4().makeTranslation(-2.18, 2.85, 0.5 + j * 6.12 / (layers - 1)));
   scene.add(air);
   const cursor = new T.Vector2(),
     ease = new T.Vector2(),
@@ -217,8 +222,7 @@ export function world(canvas, onPick) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.55, 2160 / w));
-    r.setSize(w, h, false);
+    r.setDrawingBufferSize(w, h, renderScale(w, h, devicePixelRatio, budget));
     mobile = w / h < 1.03;
     cam.aspect = w / h;
     storyFov = mobile
@@ -296,7 +300,7 @@ export function world(canvas, onPick) {
     if (i > 0) onPick(i);
   };
   function update(now) {
-    if (now - last < 16 || document.hidden) return;
+    if (now - last < budget.frameInterval || document.hidden) return;
     const dt = Math.min(0.13, (now - last) / 1000);
     last = now;
     if (tickClock()) dirty = true;

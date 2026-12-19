@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { graphicsBudget } from './device.js';
 import { hostedPreview } from './hosting.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import clips from './voices.json';
@@ -10,6 +11,7 @@ export function sinhalaVoice() {
 import { acting, articulation, browserSpeechTrack, speechTrack } from './performance.js';
 import shapes from './visemes.json';
 export function presenter(host, still, onPlay) {
+  const { limited } = graphicsBudget(navigator);
   const scene = new T.Scene(),
     cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 25);
   const light = (hex, power, x, y, z) => {
@@ -54,7 +56,8 @@ export function presenter(host, still, onPlay) {
   function draw(t) {
     if (!alive || !animated) return;
     frame = requestAnimationFrame(draw);
-    if (!ready || document.hidden || t - last < (audio || utterance ? 14 : 30) || !host.clientWidth)
+    const interval = audio || utterance ? (limited ? 30 : 14) : (limited ? 62 : 32);
+    if (!ready || document.hidden || t - last < interval || !host.clientWidth || !host.clientHeight)
       return;
     last = t;
     const w = host.clientWidth,
@@ -98,12 +101,18 @@ export function presenter(host, still, onPlay) {
   }
   function select(p) {
     if (profile !== p) stop();
+    cancelAnimationFrame(frame);
+    ready = false;
+    if (actor) scene.remove(actor);
+    actor = null;
     profile = p;
     fallback.src = p.portrait;
     fallback.hidden = false;
-    if (!rig) return;
-    if (actor) rig.add(actor);
-    actor = rig.getObjectByName('Faculty' + p.id);
+    if (renderer) renderer.domElement.hidden = true;
+    load(p);
+  }
+  function bindTeacher(p) {
+    actor = rig;
     actor.position.x = 0;
     scene.add(actor);
     const part = (name) => actor.getObjectByName(name + p.id);
@@ -250,27 +259,39 @@ export function presenter(host, still, onPlay) {
     pending = null;
     start(spoken, text);
   }
-  async function load() {
+  let requestId = 0;
+  async function load(p) {
+    const id = ++requestId;
     try {
       renderer ??= new T.WebGLRenderer({ alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-      renderer.domElement.hidden = !animated;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, limited ? 1.25 : 1.75));
       host.append(renderer.domElement);
-      if (!rig) {
-        const model = await new GLTFLoader().loadAsync('assets/faculty.glb');
-        if (!alive) return;
-        rig = model.scene;
+      const name = 'Faculty' + p.id;
+      if (rig?.name !== name) {
+        // The single-file export still carries the combined Blender scene.
+        const url = location.protocol === 'file:' ? 'assets/faculty.glb' : p.portrait.replace(/\.png$/, '.glb');
+        const model = await new GLTFLoader().loadAsync(url);
+        if (!alive || requestId !== id) return;
+        const next = model.scene.getObjectByName(name);
+        if (!next) throw Error('Teacher unavailable');
+        // Keep only the selected teacher in GPU memory across lessons.
+        rig?.traverse((m) => {
+          if (!m.isMesh) return;
+          m.geometry.dispose();
+          m.material.dispose();
+        });
+        rig = next;
         rig.traverse((m) => {
           if (m.isMesh) m.frustumCulled = false;
         });
       }
-      if (profile) select(profile);
-      draw(0);
+      bindTeacher(p);
+      renderer.domElement.hidden = !animated;
+      if (animated) frame = requestAnimationFrame(draw);
     } catch (err) {
       console.warn('Using the Blender portrait', err);
     }
   }
-  load();
   return {
     select,
     prepare,
@@ -286,7 +307,7 @@ export function presenter(host, still, onPlay) {
       } else {
         fallback.hidden = false;
       }
-      if (renderer) renderer.domElement.hidden = !enabled;
+      if (renderer) renderer.domElement.hidden = !enabled || !ready;
     },
     thinking(value) {
       thinking = value;
@@ -297,7 +318,7 @@ export function presenter(host, still, onPlay) {
       alive = false;
       stop();
       cancelAnimationFrame(frame);
-      if (actor) rig.add(actor);
+      if (actor) scene.remove(actor);
       renderer?.domElement.remove();
     },
   };

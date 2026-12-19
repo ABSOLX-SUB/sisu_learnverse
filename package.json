@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --loader:.glb=binary --minify --outfile=public/sisu.js",
+    "build": "node model/split-faculty.mjs && esbuild src/main.js --bundle --loader:.glb=file --asset-names=assets/[name] --minify --outfile=public/sisu.js",
     "start": "node preview.cjs",
     "model": "node model/download.mjs"
   },

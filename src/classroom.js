@@ -1,4 +1,5 @@
 import { mark, button, studioTools } from './boardTools.js';
+import { keyboardInset } from './device.js';
 import { hostedPreview } from './hosting.js';
 import { lessonBoard } from './lessonMap.js';
 import { attachments } from './attachments.js';
@@ -249,6 +250,16 @@ export function classroom(page, subject, ui) {
   }
   settingsBtn.onclick = () => togglePrefs(prefs.hidden);
   const life = new AbortController();
+  const studio = find('.studio');
+  const viewport = window.visualViewport;
+  function fitKeyboard() {
+    const inset = document.activeElement === input ? keyboardInset(innerHeight, viewport) : 0;
+    studio.style.setProperty('--keyboard', inset + 'px');
+  }
+  for (const event of ['resize', 'scroll'])
+    viewport?.addEventListener(event, fitKeyboard, { signal: life.signal });
+  input.addEventListener('focus', fitKeyboard, { signal: life.signal });
+  input.addEventListener('blur', fitKeyboard, { signal: life.signal });
   fitPrompt();
   compact.addEventListener('change', fitPrompt, { signal: life.signal });
   document.addEventListener(

@@ -514,7 +514,8 @@ nav .selected {
 .inner header .burger {
   display: none;
 }
-.inner:not(.products) .logo img {
+.inner:not(.products) .logo img,
+.flat:not(.pageOpen, .products) .logo img {
   content: url(assets/brand2.webp);
   filter: drop-shadow(0 2px 4px #13062570);
 }
@@ -5484,11 +5485,6 @@ body.inLesson.focusBoard header {
 @media (max-height: 555px) and (min-width: 590px) {
   .studio .whiteboard:has(.companion:not([hidden])) .lessonStage {
     padding-inline: 136px;
-  }
-}
-@media (max-height: 439px) and (max-width: 589px) {
-  .studio .companionArea {
-    display: none;
   }
 }
 @media (min-width: 761px) and (max-width: 900px) and (min-height: 556px) {

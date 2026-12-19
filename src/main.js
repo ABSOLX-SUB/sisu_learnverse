@@ -4,6 +4,7 @@ import { workspace } from './workspace.js';
 import './workspace.css';
 import './student.css';
 import './activities.css';
+import './devices.css';
 import {
   currentProfile,
   headerAccount,
@@ -211,7 +212,9 @@ function story(n, first) {
   page.hidden = true;
   page.innerHTML = '';
   page.onclick = null;
-  if (off) room?.resize();
+  if (!room && !body.classList.contains('flat')) initRoom();
+  else if (off) room?.resize();
+  if (room && !tourFrame) tourFrame = requestAnimationFrame(tick);
   if (room) room.move(n, first || paused || off, zoomStep);
   else {
     $('#choices').hidden = n !== 5;
@@ -609,6 +612,8 @@ function navigate() {
   all('header nav a').forEach((el) => el.classList.toggle('selected', el.hash === '#' + route));
   window.scrollTo(0, 0);
   if (n < 0) {
+    cancelAnimationFrame(tourFrame);
+    tourFrame = 0;
     body.classList.remove('pullback', 'products');
     $('#room').hidden = true;
     page.hidden = false;
@@ -665,10 +670,14 @@ async function revealPage() {
 let lastWheel = 0,
   sum = 0,
   start;
+function scrollingContent(target) {
+  const region = target.closest?.('#copy article, .flatStart, .flat #choices');
+  return region && region.scrollHeight > region.clientHeight;
+}
 window.addEventListener(
   'wheel',
   (e) => {
-    if (!active() || e.ctrlKey) return;
+    if (!active() || e.ctrlKey || scrollingContent(e.target)) return;
     const t = performance.now();
     if (t - lastWheel > 170) sum = 0;
     lastWheel = t;
@@ -692,7 +701,7 @@ window.addEventListener(
 window.addEventListener(
   'touchstart',
   (e) => {
-    start = active() && e.touches.length === 1 ? e.touches[0] : null;
+    start = active() && e.touches.length === 1 && !scrollingContent(e.target) ? e.touches[0] : null;
   },
   { passive: true },
 );
@@ -714,7 +723,7 @@ window.addEventListener(
   { passive: true },
 );
 window.addEventListener('keydown', (e) => {
-  if (splash.isConnected || e.altKey || e.ctrlKey || e.metaKey || panel.open) return;
+  if (splash.isConnected || e.altKey || e.ctrlKey || e.metaKey || panel.open || scrollingContent(e.target)) return;
   if (
     e.key === 'Escape' &&
     !body.classList.contains('inLesson') &&
@@ -736,25 +745,29 @@ window.addEventListener('keydown', (e) => {
     go(dest);
   }
 });
-try {
-  room = world($('#stage'), (i) => {
-    if (i === scene) {
-      if (i === 2) location.hash = 'game';
-      else if (i === 3 && !course) goCatalog('lesson');
-      else if (i === 4) location.hash = 'about';
-    } else go(i);
-  });
-  room.setStill(paused);
-} catch (err) {
-  body.classList.add('flat');
-  const fit = () =>
-    body.style.setProperty(
-      '--fit',
-      Math.min(innerWidth / (innerWidth / innerHeight < 1.03 ? 680 : 1050), innerHeight / 730),
-    );
-  fit();
-  window.addEventListener('resize', fit);
-  console.warn('3D not available. Showing the accessible chalkboard.', err);
+// Direct links to the dashboard, lab or board never need the tour's models or GPU context.
+let tourFrame = 0;
+function initRoom() {
+  try {
+    room = world($('#stage'), (i) => {
+      if (i === scene) {
+        if (i === 2) location.hash = 'game';
+        else if (i === 3 && !course) goCatalog('lesson');
+        else if (i === 4) location.hash = 'about';
+      } else go(i);
+    });
+    room.setStill(paused);
+  } catch (err) {
+    body.classList.add('flat');
+    const fit = () =>
+      body.style.setProperty(
+        '--fit',
+        Math.min(innerWidth / (innerWidth / innerHeight < 1.03 ? 680 : 1050), innerHeight / 730),
+      );
+    fit();
+    window.addEventListener('resize', fit);
+    console.warn('3D not available. Showing the accessible chalkboard.', err);
+  }
 }
 initialSession.then(([initial]) => {
   session = initial;
@@ -771,6 +784,5 @@ initialSession.then(([initial]) => {
 });
 function tick(t) {
   if (roomVisible()) room?.update(t);
-  requestAnimationFrame(tick);
+  tourFrame = requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);

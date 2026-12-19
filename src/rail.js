@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { V, group, texture, consolidate } from './studio.js';
-import railBytes from '../model/transom.glb';
+import railURL from '../model/transom.glb';
 
 // Use the Blender sheet pivots for the real paper motion and the accessible link targets.
 export function noticeRail(scene, wood, invalidate) {
@@ -13,11 +13,7 @@ export function noticeRail(scene, wood, invalidate) {
   const lit = new T.Color(0x302112);
   const corner = V();
   const end = V();
-  const bytes = railBytes.buffer.slice(
-    railBytes.byteOffset,
-    railBytes.byteOffset + railBytes.byteLength,
-  );
-  Promise.all([new GLTFLoader().parseAsync(bytes, ''), document.fonts.load('700 48px Caveat')])
+  Promise.all([new GLTFLoader().loadAsync(railURL), document.fonts.load('700 48px Caveat')])
     .then(([{ scene: frame }]) => {
       frame.traverse((obj) => {
         if (!obj.isMesh) return;

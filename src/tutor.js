@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import binary from '../model/teacher.glb';
+import modelURL from '../model/teacher.glb';
 
 const smooth = (a, b, t) => T.MathUtils.smoothstep(t, a, b);
 export function tutor(scene, invalidate) {
@@ -17,9 +17,7 @@ export function tutor(scene, invalidate) {
     hand,
     leaf,
     attention = 0;
-  const ready = new GLTFLoader().parseAsync(
-    binary.buffer.slice(binary.byteOffset, binary.byteOffset + binary.byteLength), '',
-  ).then(
+  const ready = new GLTFLoader().loadAsync(modelURL).then(
     ({ scene: model }) => {
       const part = (name) => model.getObjectByName(name);
       head = part('Head');
