@@ -17,6 +17,10 @@ var orbit := 0.0
 var motion := true
 var drag := 0.0
 var bench := Node3D.new()
+var yard := Node3D.new()
+var parts := []
+var anchors := []
+var last_projection := []
 var movable: Node3D
 var accent := Color("ffa731")
 var ink := Color("24395a")
@@ -55,6 +59,7 @@ func _ready():
         region.set_meta("island",i)
         island.add_child(region)
     add_child(bench)
+    add_child(yard)
     add_child(car)
     block(car,Vector3.ZERO,Vector3(.85,.29,.44),Color("f56247"))
     block(car,Vector3(0,.21,0),Vector3(.49,.19,.41),ink)
@@ -84,7 +89,25 @@ func _update_state(args):
     frequency = s.frequency
     direction = s.direction
     configure(int(s.zone),s.mode)
+    yard.visible = s.has("parts")
+    if yard.visible:
+        zones[0].visible = false
+        anchors = s.anchors
+        last_projection = []
+        if parts != s.parts:
+            parts = s.parts
+            draw_yard()
     orbit += float(s.turn)
+
+func draw_yard():
+    for obj in yard.get_children():
+        yard.remove_child(obj)
+        obj.queue_free()
+    for p in parts:
+        var item = block(yard,Vector3(p[0],p[1],p[2]),Vector3(p[3],p[4],p[5]),Color(p[6]),p[7]>=0)
+        if p[7]>=0:
+            item.mesh.top_radius=p[3]*p[7]/2
+        item.rotation.y=p[8]
 
 func block(host, pos, size3, color, cylinder=false):
     var item := MeshInstance3D.new()
@@ -208,9 +231,22 @@ func _process(delta):
                         movable.get_child(j).material_override.albedo_color = accent if roundi(ratio*15)&(8>>j) else sea
                 "survey": movable.rotation.z = deg_to_rad(55*ratio)
                 _: movable.position.x = ratio*1.15
+    if yard.visible:
+        mid=Vector3(0,1.28,0)
+        angle=.48+orbit
+        pitch=.52
+        size=max(6.7,8.4/aspect)
     camera.size = size
     camera.position = mid+Vector3(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch))*32
     camera.look_at(mid)
+    if yard.visible and anchors.size():
+        var projection := []
+        for a in anchors:
+            var p = camera.unproject_position(Vector3(a[0],a[1],a[2]))/get_viewport().get_visible_rect().size
+            projection.append([p.x,p.y])
+        if projection != last_projection:
+            last_projection = projection
+            emit_event("markers",projection)
 
 func _unhandled_input(event):
     if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT and current >= 0:
@@ -225,6 +261,8 @@ func _unhandled_input(event):
                 var ray=PhysicsRayQueryParameters3D.create(pos,pos+camera.project_ray_normal(event.position)*80)
                 var hit=get_world_3d().direct_space_state.intersect_ray(ray)
                 if hit: emit_event("zone",hit.collider.get_meta("island"))
+            elif yard.visible:
+                emit_event("adjust",1 if event.position.x > get_viewport().get_visible_rect().size.x*.5 else -1)
             elif mode:
                 emit_event("adjust",1 if event.position.x > get_viewport().get_visible_rect().size.x*.5 else -1)
             else: emit_event("start")

@@ -14,6 +14,10 @@ Open the classroom in a current browser with WebGL 2 enabled. The local server p
 
 ## Engineering Technology campus
 
+[Play Construction Yard](https://absolx-sub.github.io/sisu_learnverse/?play=construction#game/engineering) or choose district 01 on the campus. Construction is the first district with a dedicated game. Its 14 jobs cover ten practicals, the bill of quantities and three mock tasks. English and Sinhala are available for the game instructions, hints and explanations. Choose an operation, adjust a measurement or press a placement marker on the model. The numbered buttons provide an alternative to the markers. Drag the Lite bench horizontally to adjust a value. In Godot, drag to rotate and tap either side to adjust.
+
+Each job awards three stars with no mistakes, two with one or two mistakes, and one on completion after further attempts. You can retry without losing your best result. The 42 stars are separate from handbook XP. These are simplified virtual models for practice under teacher guidance. Run `node --test construction.test.js` to check the jobs and models.
+
 In [Practical World](https://absolx-sub.github.io/sisu_learnverse/#game), choose Engineering Technology and select a numbered district or its name. Lite view runs all the activities. **Enter 3D** loads the Godot player on demand (about 32 MB). Select a building, drag to rotate a district, and tap the left or right half of a bench to adjust the input. The slider and buttons also work with the keyboard.
 
 The 12 districts cover the ET practical handbook's 36 Grade 12 and 30 Grade 13 activities, plus 12 skills and eight mock stations. Each uses one of seven shared instruments to explore an aspect of the practical. Arrange four steps for 30 XP, reach a target for 40 XP and predict another reading for 30 XP. The profile stores the highest stage per station in this browser, up to 8,600 XP. Replays earn only missing points. These are simulated exercises for revision. They do not assess hands-on competence or award exam marks.

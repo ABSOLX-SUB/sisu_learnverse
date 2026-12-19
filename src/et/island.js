@@ -47,6 +47,7 @@ export function island(host, t, still, actions) {
     else if (et === 'failed') failed();
     else if (et === 'zone' && zone < 0 && Number.isInteger(value) && districts[value])
       actions.visit(value);
+    else if (et === 'markers' && Array.isArray(value)) actions.markers?.(value);
     else if (et === 'start') actions.start();
     else if (et === 'adjust' && Math.abs(value) === 1) actions.adjust(value);
   }
@@ -55,7 +56,7 @@ export function island(host, t, still, actions) {
     if (frame) return stop();
     frame = document.createElement('iframe');
     frame.title = t('3D campus', 'ත්‍රිමාණ පරිසරය');
-    frame.src = 'et/island.html';
+    frame.src = 'et/island.html?v=yard1';
     frame.onerror = failed;
     find('.etRender').append(frame);
     timer = setTimeout(failed, 90000);
@@ -103,6 +104,12 @@ export function island(host, t, still, actions) {
     send();
   }
   return {
+    stop,
+    workbench(parts, anchors) {
+      state.parts = parts;
+      state.anchors = anchors;
+      send();
+    },
     update,
     dispose() {
       window.removeEventListener('message', receive);

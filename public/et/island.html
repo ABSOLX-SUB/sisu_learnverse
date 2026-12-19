@@ -6,7 +6,7 @@
 <script>
 const send = data => parent.postMessage(data,location.origin)
 window.sendET = send
-const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"island","experimentalVK":false,"fileSizes":{"island.pck":462636,"island.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}
+const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"island","experimentalVK":false,"fileSizes":{"island.pck":463612,"island.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}
 const engine = new Engine(config)
 window.addEventListener('message', e => {
  if(e.source === parent && e.origin === location.origin && e.data?.et === 'state')

@@ -3,6 +3,7 @@ import { instrument } from './models.js';
 import { island } from './island.js';
 import { coach } from './tutor.js';
 import './game.css';
+import { yard } from './yard.js';
 
 export function engineering(page, { learner, medium, persist, tone, safe, still, storage }) {
   const si = medium === 'si',
@@ -29,7 +30,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   const pad = (n) => String(n).padStart(2, '0');
   page.innerHTML = `<section class="shelf et" lang="${medium}">
     <a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
-    <div class="etHead"><h1>${t('Engineering Technology', 'ඉංජිනේරු තාක්ෂණවේදය')}</h1><div class="etStats"></div></div>
+    <div class="etHead"><h1>${t('Engineering Technology', 'ඉංජිනේරු තාක්ෂණවේදය')}</h1><div class="etStats"></div><button class="cyLaunch"></button></div>
     <div class="etLayout"><div class="etLeft"><div class="etScene"></div><div class="etCoach"></div></div>
     <section class="etPanel"><div class="etMenu"></div><div class="etDeck"></div></section></div>
     <footer>${t('ET practical handbook · Grades 12 & 13. Virtual models only. Use real equipment only under qualified supervision.', 'උසස් පෙළ ඉංජිනේරු තාක්ෂණවේදය • සැබෑ උපකරණ භාවිතයේදී ගුරු අධීක්ෂණය අවශ්‍යයි.')}
@@ -39,7 +40,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     menu = find('.etMenu');
   const teacher = coach(find('.etCoach'), learner, si, still, current);
   const scene = island(find('.etScene'), t, still, {
-    visit,
+    visit: openDistrict,
     start: () => {
       if (!m && zone >= 0) begin(inZone(zone)[0]);
     },
@@ -117,6 +118,10 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
       <small>${points(x) === 100 ? '✓' : points(x) + ' XP'}</small><span>›</span></button>`,
       )
       .join('');
+  }
+  function openDistrict(i) {
+    visit(i);
+    if (i === 0) site.open();
   }
   function visit(i) {
     reset();
@@ -220,7 +225,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     } else if ('home' in d) {
       home();
       find('.et').scrollIntoView({ block: 'start' });
-    } else if ('zone' in d) visit(+d.zone);
+    } else if ('zone' in d) openDistrict(+d.zone);
     else if ('mission' in d) begin(missions[+d.mission]);
     else if ('list' in d) filter === 'all' ? visit(zone) : home();
     else if ('step' in d) {
@@ -264,8 +269,27 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     } else if ('replay' in d) begin(m, true);
     else if ('next' in d) next();
   };
+  const site = yard(find('.et'), {
+    learner,
+    t,
+    si,
+    persist,
+    still,
+    storage,
+    tone,
+    onOpen() {
+      teacher.clear();
+      scene.stop();
+    },
+    practice(item) {
+      filter = 'all';
+      begin(item);
+    },
+  });
   home();
+  if (new URLSearchParams(location.search).get('play') === 'construction') site.open();
   return () => {
+    site.dispose();
     scene.dispose();
     teacher.dispose();
   };

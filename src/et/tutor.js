@@ -38,7 +38,8 @@ export function coach(host, learner, si, still, current) {
     find('form button').disabled = false;
   }
   function hint(type) {
-    const { m, a, stage, cursor } = current();
+    const { m, a, stage, cursor, repair } = current();
+    if (repair) return type === 'why' ? repair.why : repair.hint;
     if (!m)
       return t(
         'Choose a building, then select a practical. Plan the method, adjust the model and predict a new reading.',
@@ -66,8 +67,8 @@ export function coach(host, learner, si, still, current) {
     e.preventDefault();
     const question = find('input').value.trim();
     if (!question || request) return;
-    const { m, a, stage, position, cursor } = current();
-    if (!m || /^(hint|help|ඉඟියක්)$/i.test(question)) return say(hint('hint'));
+    const { m, a, stage, position, cursor, repair } = current();
+    if ((!m && !repair) || /^(hint|help|ඉඟියක්)$/i.test(question)) return say(hint('hint'));
     if (/^(why|explain( this)?|ඇයි)\??$/i.test(question)) return say(hint('why'));
     player?.stop();
     const owner = (request = new AbortController());
@@ -83,15 +84,16 @@ export function coach(host, learner, si, still, current) {
       focus: 'examples',
       history: previous,
     };
-    const task =
-      stage === 0
+    const task = repair
+      ? repair.description
+      : stage === 0
         ? 'Next simulated step: ' + m.steps[cursor]
         : stage === 1
           ? `${a.input} = ${a.values[position]}, ${a.output} = ${a.read(a.values[position])}. Target: ${a.target}`
           : stage === 2
             ? `Guide the student to predict ${a.output} for ${a.input} = ${a.probe} without giving the final answer`
             : `Explain why ${a.input} = ${a.probe} gives ${a.output} = ${a.correct}`;
-    const context = `Virtual school model only. Keep the discussion inside the simulation. ${m.title}. ${m.why || ''} ${a.rule} ${task}. Student asks: ${question}`;
+    const context = `Virtual school model only. Keep the discussion inside the simulation. ${repair ? repair.why : [m.title, m.why, a.rule].join(' ')} ${task}. Student asks: ${question}`;
     read.hidden = true;
     find('form button').disabled = true;
     report(t('Thinking…', 'සිතමින්…'));
