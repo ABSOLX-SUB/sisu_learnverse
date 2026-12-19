@@ -280,6 +280,10 @@ const internationalGroups = {
   Technology: ['it'],
 };
 const groupsFor = (syllabus) => (syllabus === 'international' ? internationalGroups : localGroups);
+function selectedStream({ level, syllabus, stream }) {
+  if (level === 'al' && typeof stream === 'string' && Object.hasOwn(groupsFor(syllabus), stream))
+    return stream;
+}
 export const categories = ['All subjects', ...Object.keys(localGroups)];
 export function categoriesFor({ syllabus, level }) {
   if (level === 'ol') return [categories[0]];
@@ -316,30 +320,43 @@ export const courses = [...subjects, ...localOL].flatMap((s) => {
 });
 export function preferences(learner) {
   const pref = learner.catalog ?? {};
-  return {
+  const result = {
     syllabus: pref.syllabus === 'international' ? 'international' : 'local',
     level: pref.level === 'ol' ? 'ol' : 'al',
     medium: pref.medium === 'si' ? 'si' : 'en',
   };
+  const stream = selectedStream({ ...result, stream: pref.stream });
+  if (stream) result.stream = stream;
+  return result;
 }
-export function subjectsFor({ syllabus, level }, category = 'All subjects') {
+export function subjectsFor(pref, category = categories[0]) {
+  const { syllabus, level } = pref;
+  const stream = selectedStream(pref);
+  if (stream && category !== categories[0] && category !== stream) return [];
   const list = courses.filter((s) => s.syllabus === syllabus && s.level === level);
-  if (category === 'All subjects') return list;
+  const group = stream ?? category;
+  if (group === categories[0]) return list;
   const groups = groupsFor(syllabus);
-  if (level !== 'al' || !Object.hasOwn(groups, category)) return [];
-  return groups[category].map((id) => list.find((s) => s.source === id));
+  if (level !== 'al' || !Object.hasOwn(groups, group)) return [];
+  return groups[group].map((id) => list.find((s) => s.source === id));
+}
+// A stream limits the courses a learner sees and can open, without changing
+// their saved subjects, purchases or progress when they switch streams.
+export function profileCourses(learner) {
+  const pref = preferences(learner);
+  return pref.stream ? subjectsFor(pref) : courses;
 }
 export function hasAccess(learner, product, subject, now = Date.now()) {
   return (
     Object.hasOwn(products, product) &&
-    courses.includes(subject) &&
+    profileCourses(learner).includes(subject) &&
     available(access(learner, product, subject, now))
   );
 }
 export function confirmStart(learner, product, subject, expected, now = Date.now(), medium) {
   return (
     Object.hasOwn(products, product) &&
-    courses.includes(subject) &&
+    profileCourses(learner).includes(subject) &&
     start(learner, product, subject, expected, now, medium)
   );
 }

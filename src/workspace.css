@@ -508,7 +508,7 @@ body.railOpen {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
-.courseFilter:hover :is(svg, .filterSelection) {
+.courseFilter:has(select):hover :is(svg, .filterSelection) {
   color: var(--accent);
 }
 .courseLine {
@@ -549,7 +549,35 @@ body.railOpen {
   display: none;
   text-decoration: none;
 }
-.subjectTabs .subjectCount {
+.activeStream,
+.activeStream h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.activeStream {
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  min-height: 54px;
+  padding: 8px 0;
+}
+.activeStream h2 {
+  color: var(--ink);
+  font:
+    625 16px/1.5 Inter,
+    Noto,
+    sans-serif;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.activeStream a {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.courseLine .subjectCount {
   display: grid;
   place-items: center;
   min-width: 22px;

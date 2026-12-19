@@ -265,6 +265,7 @@ panel.addEventListener('click', (e) => {
   if (e.target === panel || e.target.closest('a')) panel.close();
 });
 let profileOrigin = 'lesson';
+let editOrigin = 'profile';
 let setupIntent;
 
 function arrive({ destination, resume }) {
@@ -369,6 +370,7 @@ function dashboard() {
 }
 function profilePage() {
   const intent = setupIntent ?? { destination: 'lesson', back: 'teacher' };
+  const editing = route === 'edit-profile';
   const ui = {
     student,
     persist,
@@ -377,7 +379,7 @@ function profilePage() {
     still: () => paused,
     storage: () => stored,
     back: () => {
-      location.hash = route === 'create' ? intent.back : 'profile';
+      location.hash = route === 'create' ? intent.back : editing ? editOrigin : 'profile';
     },
   };
   if (route === 'personalize') {
@@ -385,7 +387,6 @@ function profilePage() {
     return;
   }
   const source = student();
-  const editing = route === 'edit-profile';
   const canMove =
     source === data.profiles[0] &&
     !!(
@@ -408,7 +409,7 @@ function profilePage() {
       if (editing) {
         Object.assign(source, draft);
         persist();
-        location.replace('#profile');
+        location.replace('#' + editOrigin);
         return;
       }
       addProfile(data, session, draft, move);
@@ -575,6 +576,7 @@ function navigate() {
     history.replaceState(null, '', '#profile');
   }
   if (hash !== 'create') setupIntent = null;
+  if (hash === 'edit-profile' && route !== hash) editOrigin = course?.product ?? 'profile';
   course = selection(hash, student());
   // A bookmarked lesson or game must never spend credits on its own.
   if (course) {

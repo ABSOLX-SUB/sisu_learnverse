@@ -6,6 +6,7 @@ import { downloadBoard } from './material.js';
 import { approaches, learningPreferences, sizeSelect, focusOptions } from './learning.js';
 import { companion } from './companion.js';
 import { preferences, choices } from './subjects.js';
+import { streamField, streamPreview, streamPicker } from './streamPicker.js';
 import { localized } from './medium.js';
 import { balanceButton } from './membership.js';
 import { teachers, settings, levels } from './faculty.js';
@@ -45,6 +46,7 @@ export function personalize(page, ui, wizard) {
        <fieldset class="teacherRoster" aria-label="Teacher">
          ${teachers.map((t) => `<label title="${t.style}"><input type="radio" name="teacher" value="${t.id}" ${t.id === who.id ? 'checked' : ''}><span>${t.name}</span></label>`).join('')}
        </fieldset>
+       <div class="studentDetails classStream">${streamField}${streamPreview}</div>
      </section>
      <section class="studentCard studentDetails">
        <h2>Learning preferences</h2>
@@ -74,6 +76,7 @@ export function personalize(page, ui, wizard) {
   const find = (s) => page.querySelector(s),
     form = find('form'),
     sample = find('.sample');
+  const readCatalog = streamPicker(form, pref);
   const player = presenter(find('.teacherStage'), ui.still, (playing, error) => {
     sample.innerHTML = sound + (error ? 'Retry audio' : playing ? 'Stop preview' : 'Preview voice');
     sample.setAttribute('aria-pressed', playing);
@@ -98,6 +101,7 @@ export function personalize(page, ui, wizard) {
   find('.cancelEdit').onclick = find('#backProfile').onclick;
   form.onchange = (e) => (e.target.name === 'teacher' ? change() : update());
   function savePreferences() {
+    learner.catalog = readCatalog();
     learner.classroom = {
       teacher: Number(form.elements.teacher.value),
       difficulty: form.elements.level.value,

@@ -16,6 +16,7 @@ import {
   categoriesFor,
   technologyStreams,
   subjectsFor,
+  profileCourses,
   preferences,
   confirmStart,
 } from './subjects.js';
@@ -50,14 +51,15 @@ export function mySubjects(learner) {
   const savedEntries = [];
   const active = new Map();
   const { syllabus } = preferences(learner);
+  const visible = profileCourses(learner);
   const recent = new Map();
   for (const { id, type } of wallet(learner).history) {
-    const s = courses.find((course) => course.id === id);
+    const s = visible.find((course) => course.id === id);
     if (!s) continue;
     const group = (type === 'lesson' ? 'lesson/' : 'game/') + s.source;
     if (!recent.has(group)) recent.set(group, id);
   }
-  for (const s of courses) {
+  for (const s of visible) {
     for (const product of Object.keys(products)) {
       const key = product + '/' + s.id;
       const saved = !!learner.savedSubjects?.includes(key);
@@ -155,7 +157,12 @@ export function libraryPage(page, ui) {
   };
   render();
 }
-function filter(key, label, value) {
+function filter(key, label, value, fixed = false) {
+  if (fixed)
+    return `<div class="courseFilter">
+      ${symbol(key)}<span>${label}</span>
+      <span class="filterSelection">${choices[key][value]}</span>
+    </div>`;
   return `<label class="courseFilter">
     ${symbol(key)}<span>${label}</span>
     <span class="filterSelection" aria-hidden="true">${choices[key][value]}</span>
@@ -230,7 +237,8 @@ export function catalog(page, product, ui) {
     pref = preferences(learner);
   const { teacher, difficulty } = settings(learner);
   const game = product === 'game';
-  let category = categories[0];
+  const defaultCategory = pref.stream ?? categories[0];
+  let category = defaultCategory;
   let view = learner.catalogView === 'list' ? 'list' : 'grid';
   const views = `<div class="courseViews" role="group" aria-label="Display subjects">
       ${['grid', 'list'].map((mode) => `<button type="button" data-view="${mode}" aria-label="${mode === 'list' ? 'List' : 'Grid'} view" title="${mode === 'list' ? 'List' : 'Grid'} view">${glyph(mode)}</button>`).join('')}</div>`;
@@ -242,12 +250,17 @@ export function catalog(page, product, ui) {
        ${views}
     </div>
     <div class="courseFilters">
-      ${filter('syllabus', 'Syllabus', pref.syllabus)}
-      ${filter('level', 'Level', pref.level)}
+      ${filter('syllabus', 'Syllabus', pref.syllabus, !!pref.stream)}
+      ${filter('level', 'Level', pref.level, !!pref.stream)}
       ${filter('medium', 'Language', pref.medium)}
     </div>
     <div class="courseLine">
-      <div class="subjectTabs" role="group" aria-label="Subject areas"></div>
+      ${
+        pref.stream
+          ? `<div class="activeStream"><h2>${pref.stream} <span class="subjectCount"></span></h2>
+            <a href="#edit-profile">Change stream</a></div>`
+          : '<div class="subjectTabs" role="group" aria-label="Subject areas"></div>'
+      }
       ${views}
     </div>
     <div class="streamGuide"></div>
@@ -265,15 +278,17 @@ export function catalog(page, product, ui) {
   }
   function render() {
     const list = matchingSubjects(pref, category, search.value);
-    tabs.innerHTML = categoriesFor(pref)
-      .map((c) => {
-        const code = technologyStreams[c]?.code;
-        const title = code
-          ? `<span class="streamName">${c}</span><abbr title="${c}">${code}</abbr>`
-          : c;
-        return `<button type="button" data-category="${c}" aria-label="${c}" aria-pressed="${category === c}">${title}${c === category ? `<span class="subjectCount">${list.length}</span>` : ''}</button>`;
-      })
-      .join('');
+    if (!tabs) shelf.querySelector('.subjectCount').textContent = list.length;
+    else
+      tabs.innerHTML = categoriesFor(pref)
+        .map((c) => {
+          const code = technologyStreams[c]?.code;
+          const title = code
+            ? `<span class="streamName">${c}</span><abbr title="${c}">${code}</abbr>`
+            : c;
+          return `<button type="button" data-category="${c}" aria-label="${c}" aria-pressed="${category === c}">${title}${c === category ? `<span class="subjectCount">${list.length}</span>` : ''}</button>`;
+        })
+        .join('');
     shelf.querySelector('.streamGuide').innerHTML = streamGuide(category, pref);
     status.textContent = list.length + (list.length === 1 ? ' subject' : ' subjects');
     grid.innerHTML =
@@ -294,7 +309,7 @@ export function catalog(page, product, ui) {
         </article>`;
         })
         .join('') ||
-      `<div class="emptySubjects">${glyph('search')}<h3>No subjects found</h3><p>Try a different subject or change your filters.</p><button data-clear>Clear search and category</button></div>`;
+      `<div class="emptySubjects">${glyph('search')}<h3>No subjects found</h3><p>${pref.stream ? `Try another subject in ${pref.stream}.` : 'Try a different subject or change your filters.'}</p><button data-clear>${pref.stream ? 'Clear search' : 'Clear search and category'}</button></div>`;
   }
   render();
   layout();
@@ -303,7 +318,7 @@ export function catalog(page, product, ui) {
     if (target.tagName !== 'SELECT') return;
     pref[target.name] = target.value;
     target.previousElementSibling.textContent = target.selectedOptions[0].text;
-    if (target.name !== 'medium') category = categories[0];
+    if (target.name !== 'medium') category = defaultCategory;
     learner.catalog = { ...pref };
     persist();
     render();
@@ -329,7 +344,7 @@ export function catalog(page, product, ui) {
         (saved ? 'Saved to My subjects' : 'Bookmark removed') +
         (ui.storage() ? '' : '. Changes last until you reload.');
     } else if (d.clear !== undefined) {
-      category = categories[0];
+      category = defaultCategory;
       search.value = '';
       render();
       search.focus();
@@ -348,6 +363,7 @@ export function reviewActivity(ui, product, pref, subject, purchase = false) {
   const plan = products[product];
   const review = (s, buy) => reviewActivity(ui, product, pref, s, buy);
   const current = student();
+  if (!profileCourses(current).includes(subject)) return;
   const status = access(current, product, subject, Date.now(), pref.medium);
   const b = balance(current);
   const enter = () => {
@@ -415,7 +431,9 @@ export function reviewActivity(ui, product, pref, subject, purchase = false) {
   if (login)
     login.onclick = () =>
       account(() => {
-        if (game) review(subject, purchase);
+        const next = preferences(student());
+        if (game && next.syllabus === subject.syllabus && next.level === subject.level)
+          reviewActivity(ui, product, next, subject, purchase);
       });
   const choice = panel.querySelector('#purchaseChoice');
   if (choice) choice.onclick = () => review(subject, !purchase);
