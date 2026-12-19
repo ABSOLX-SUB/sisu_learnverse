@@ -5,6 +5,7 @@ import { builds } from './src/et/construction.js';
 import { dcJobs } from './src/et/dc.js';
 import { acJobs } from './src/et/ac.js';
 import { installationJobs } from './src/et/installation.js';
+import { manufacturingJobs } from './src/et/manufacturing.js';
 import { missions } from './src/et/course.js';
 import { attempt } from './src/et/workshop.js';
 import { instrument } from './src/et/models.js';
@@ -12,7 +13,7 @@ import { workshopCorrection, planCorrection, instrumentCorrection } from './src/
 
 const en = (english) => english;
 const si = (_, sinhala) => sinhala;
-const jobs = [...autoJobs, ...builds, ...dcJobs, ...acJobs, ...installationJobs];
+const jobs = [...autoJobs, ...builds, ...dcJobs, ...acJobs, ...installationJobs, ...manufacturingJobs];
 
 test('each workshop action explains the accepted retry in both languages', () => {
   for (const job of jobs) {

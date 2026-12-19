@@ -6,6 +6,55 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+.cyGame.manufacturing .cyWelcome,
+.cyGame.manufacturing .cyWork {
+  background: radial-gradient(ellipse at 60% 43%, #2b5062, #11243c 82%);
+}
+.manufacturing .cyScene .etViewport {
+  width: 100%;
+}
+.manufacturing .cyLite {
+  inset: 3% 0;
+}
+.manufacturing .mfScale .cyScene .etViewport {
+  aspect-ratio: 1.94;
+  min-height: 210px;
+  max-height: 43dvh;
+}
+.manufacturing .cyScene :is(.cyLiteTargets, .cyLiveTargets) button {
+  width: clamp(30px, 6cqw, 40px);
+}
+.mfDetail {
+  background: #112c44;
+}
+.mfDetail svg {
+  display: block;
+  width: 100%;
+  max-height: 22dvh;
+  margin: auto;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 850px) {
+  .manufacturing .mfScale .cyScene .etViewport {
+    min-height: 180px;
+    max-height: 34dvh;
+  }
+  .mfDetail svg {
+    max-height: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mfDetail svg:not(.thStill) .mfWheel {
+    animation-name: mfRotate;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+  }
+}
+@keyframes mfRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .cyGame.installation .cyWelcome,
 .cyGame.installation .cyWork {
   background: radial-gradient(ellipse at 60% 43%, #225463, #10283e 88%);

@@ -6,6 +6,9 @@ import * as bench from './dc-model.js';
 import { installationJobs } from './installation.js';
 import * as house from './installation-model.js';
 import { caption, status, switchNames } from './installation-display.js';
+import { manufacturingJobs } from './manufacturing.js';
+import * as factory from './manufacturing-model.js';
+import { detail } from './manufacturing-display.js';
 import { acJobs } from './ac.js';
 import * as scope from './ac-model.js';
 import { experiment, screen, describe, pick } from './ac-display.js';
@@ -68,6 +71,20 @@ export function yard(
         'පිස්ටන් ඇණය සවි කර තිරිංග හා පිළියවන පරිපථය පරීක්ෂා කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.',
       ),
       overviewText: t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න'),
+    },
+    manufacturing: {
+      builds: manufacturingJobs,
+      ...factory,
+      icon: '<svg width="29" height="26" viewBox="0 0 32 28" aria-hidden="true"><path d="M2 24V11l8 4v-5l9 5V4h7l2 20Z" fill="#ffca56"/><path d="M6 19h4m3 0h4m3 0h4" stroke="#143851" stroke-width="3"/></svg>',
+      label: t('Manufacturing Workshop', 'නිෂ්පාදන වැඩපළ'),
+      play: t('Play Manufacturing', 'නිෂ්පාදන ක්‍රීඩාව'),
+      subject: t('Manufacturing Technology', 'නිෂ්පාදන තාක්ෂණය'),
+      headline: t('Make it fit.', 'නිවැරදිව ගළපමු.'),
+      intro: t(
+        'Shape a bottle opener, assemble a pulley and read precision instruments. Complete five virtual builds and six skills challenges to earn 33 stars.',
+        'මූඩි විවරකයක් සාදා කප්පියක් එකලස් කර සියුම් මිනුම් ගන්න. ආදර්ශ පහක් හා පුහුණු අභියෝග හයක් නිම කර තරු 33 ක් ලබාගන්න.',
+      ),
+      overviewText: t('Explore manufacturing lessons', 'නිෂ්පාදන පාඩම් බලන්න'),
     },
     installation: {
       builds: installationJobs,
@@ -276,6 +293,8 @@ export function yard(
       },
     });
     scene.update(zone, null, 0, '');
+    if (slug === 'manufacturing')
+      find('.cyScene').insertAdjacentHTML('afterend', '<div class="mfDetail"></div>');
     if (slug === 'ac') {
       find('.cyScene').insertAdjacentHTML(
         'afterend',
@@ -374,6 +393,12 @@ export function yard(
       plot.innerHTML = screen(state);
       plot.setAttribute('aria-label', label + ' · ' + (action ? text(action.prompt) : name(item)));
       find('.etCaption').textContent = label;
+    }
+    if (slug === 'manufacturing') {
+      const panel = find('.mfDetail');
+      panel.innerHTML = detail(item.id, step, value, t, still());
+      find('.cyWork').classList.toggle('mfScale', Boolean(panel.firstChild));
+      find('.etCaption').hidden = action?.kind !== 'dial';
     }
     if (slug === 'installation') {
       find('.inStatus').innerHTML = status(item.id, step, value, t);

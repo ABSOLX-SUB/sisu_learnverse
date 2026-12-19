@@ -1,6 +1,7 @@
 import { circuits, circuitDrawing } from './dc-lessons.js';
 import { acLessons, lessonDisplay, sweep } from './ac-lessons.js';
 import { installationLessons, installationDrawing } from './installation-lessons.js';
+import { manufacturingLessons } from './manufacturing-lessons.js';
 import { foundations, check } from './theory.js';
 import { diagram, position, turn } from './theory-art.js';
 import { example } from './examples.js';
@@ -15,13 +16,16 @@ export function reader(
   const dc = slug === 'dc';
   const ac = slug === 'ac';
   const installation = slug === 'installation';
-  const pages = installation
-    ? installationLessons(t)
-    : ac
-      ? acLessons(t)
-      : dc
-        ? circuits(t)
-        : foundations(slug === 'automobile', t);
+  const pages =
+    slug === 'manufacturing'
+      ? manufacturingLessons(t)
+      : installation
+        ? installationLessons(t)
+        : ac
+          ? acLessons(t)
+          : dc
+            ? circuits(t)
+            : foundations(slug === 'automobile', t);
   const concept = t(
     item.why ||
       'A bill of quantities lists the amounts of work or materials in a project. Work out the gross area first, then remove the openings.',
@@ -109,8 +113,10 @@ export function reader(
   function choose(i) {
     stop();
     describe(i);
-    if (page.kind === 'job') {
+    const pose = page.views[i].pose;
+    if (page.kind === 'job' || pose) {
       visual.innerHTML = '<canvas width="1008" height="768"></canvas>';
+      if (pose) return drawer(find('canvas'))(model(...pose));
       const a = item.actions[0];
       // For lighting jobs compare the first switch action with its starting state.
       const stage = i && !a.labels ? item.actions.length : 0;
@@ -149,7 +155,7 @@ export function reader(
       'thPrimary',
       n === pages.length - 1 || review || page.kind === 'job',
     );
-    visual.classList.toggle('thBench', page.kind === 'job');
+    visual.classList.toggle('thBench', page.kind === 'job' || Boolean(page.views[0].pose));
     controls.innerHTML =
       `<div class="thViews">${page.views.map((v, i) => `<button data-view="${i}">${v.label}</button>`).join('')}</div>` +
       (page.kind === 'phase'
