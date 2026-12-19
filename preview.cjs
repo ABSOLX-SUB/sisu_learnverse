@@ -13,6 +13,7 @@ const mime = {
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
   '.glb': 'model/gltf-binary',
+  '.wasm': 'application/wasm',
 };
 const port = Number(process.env.SISU_PORT || 4217);
 const auth = createAuth();

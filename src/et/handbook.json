@@ -1,0 +1,1058 @@
+[
+  {
+    "page": 7,
+    "grade": 12,
+    "code": "4.1.1",
+    "title": "Measure bulking in damp sand",
+    "si": "වැලි පිපුම",
+    "why": "Damp grains sit farther apart. Flooding the sample removes the moisture films that hold the grains apart. A gauge box of damp sand can therefore contain too little solid material.",
+    "kit": "Straight graduated cylinder, representative damp sand, water, rod. Keep dust down and stand the cylinder on a tray.",
+    "steps": [
+      "Loosely pour damp sand into the cylinder without tapping. Read the level D at eye height.",
+      "Add water to cover the sand. Stir gently to release trapped air without losing grains.",
+      "Allow the grains to settle. Read the submerged sand level d on the same scale.",
+      "Repeat with a fresh portion. Calculate 100 × (D − d) / d and correct the batch volume."
+    ],
+    "mistake": "Using D as the denominator gives 16.7%. The reference is the settled volume."
+  },
+  {
+    "page": 8,
+    "grade": 12,
+    "code": "4.1.2",
+    "title": "Estimate silt in sand",
+    "si": "වැලිවල රොන්මඩ ප්‍රතිශතය",
+    "why": "Fine particles settle more slowly than coarse grains. A visible fine layer gives a field estimate by volume. Excess fines can interfere with bonding.",
+    "kit": "Graduated cylinder, salt solution prepared by the teacher, sand, ruler and timer. Use a secure stopper and eye protection.",
+    "steps": [
+      "Add solution to 50 mL. Add the sample to the 100 mL mark and top up with solution to 150 mL.",
+      "Close the cylinder, shake thoroughly and set it upright on a level bench. Note the time.",
+      "Leave undisturbed for three hours. Identify the sand surface and the top of the fines separately.",
+      "Measure sand depth H1 and fine layer thickness H2. Calculate 100 × H2 / H1 and compare with the supplied project limit."
+    ],
+    "mistake": "Reading the height to the top of the water includes liquid in the solids measurement."
+  },
+  {
+    "page": 9,
+    "grade": 12,
+    "code": "4.2.1",
+    "title": "Build an English bond corner",
+    "si": "ඉංග්‍රීසි බැම්මේ බිත්ති මුල්ල",
+    "why": "Alternate header and stretcher courses tie the wall across its thickness. Overlapping the joints prevents a continuous vertical seam.",
+    "kit": "Practice bricks, queen closers, line, square, level, trowel and training mortar. Protect eyes and hands. Build a low practice corner only.",
+    "steps": [
+      "Mark two perpendicular face lines. Dry lay the first course using the drawing for wall thickness.",
+      "Place the quoin header and the queen closer next to it where specified. Check the return face and joint spacing.",
+      "Bed the corner bricks to the line. Reverse the header and stretcher arrangement on the return in the next course.",
+      "Check level along each leg, plumb up both faces and square at the return. Photograph or draw both courses."
+    ],
+    "mistake": "A level top can hide a leaning face. Hold the level vertically as well."
+  },
+  {
+    "page": 10,
+    "grade": 12,
+    "code": "4.3.1",
+    "title": "Cast a reinforced concrete lid model",
+    "si": "වැරගැන්වූ කොන්ක්‍රීට් පියන",
+    "why": "Concrete resists compression and embedded steel carries tensile forces. Cover separates the bars from the exposed surface.",
+    "kit": "Small mould, prepared mesh, cover blocks, training mix, rod and float. Use waterproof gloves, goggles and boots. Keep the model off any real opening.",
+    "steps": [
+      "Draw the plan and section. Mark dimensions, bar directions and cover from the assigned drawing.",
+      "Check mould diagonals. Support and secure the mesh on spacers. Measure bottom and edge cover before pouring.",
+      "Place the approved mix around the mesh. Compact evenly without moving the bars and strike the surface level.",
+      "Label the casting, protect it and follow the teacher’s curing schedule. Inspect edges and visible voids after authorised stripping."
+    ],
+    "mistake": "Steel touching the mould will be exposed. Correct the spacers before placing concrete."
+  },
+  {
+    "page": 11,
+    "grade": 12,
+    "code": "4.3.2",
+    "title": "Set out and bend a column stirrup",
+    "si": "කණුවක උඩහැල්ල නැවීම",
+    "why": "The cutting length follows the path of the bar centre. Cover, bar thickness, hooks and bend deductions all affect the flat length.",
+    "kit": "Bar schedule, tape, chalk, prepared rod and supervised bending jig. Use eye protection and keep clear of pinch points and the swinging end.",
+    "steps": [
+      "Sketch the column, mark outside cover and identify the centre line of each leg.",
+      "Calculate the four straight lengths and hook allowances. Apply the deductions listed in the bending schedule.",
+      "Transfer marks from one end. With the instructor, form the bends in order around the specified former.",
+      "Place the loop on the template. Measure width, depth, diagonals and hook positions. Record the largest error."
+    ],
+    "mistake": "Repeated measuring from the last bend accumulates error. Lay out all stations from one datum."
+  },
+  {
+    "page": 12,
+    "grade": 12,
+    "code": "4.3.3",
+    "title": "Prepare concrete test cubes",
+    "si": "කොන්ක්‍රීට් පරීක්ෂණ කුට්ටි",
+    "why": "A cube represents its batch only when sampling, compaction and curing are consistent. Voids can lower the measured crushing strength.",
+    "kit": "150 mm cube mould, scoop, rod, float, label and curing tank. Protect eyes and skin against wet cement. Ask for help with heavy moulds.",
+    "steps": [
+      "Check internal size, fasten the clean mould on a rigid level base and mark a batch identifier.",
+      "Take a representative sample. For the NIE classroom method fill in three equal layers and distribute 35 rod strokes per layer.",
+      "Strike off level. Record the time, batch and intended test age. Protect the top from drying and vibration.",
+      "Under supervision demould after the specified initial period, typically 24 hours in this exercise. Transfer the ID and begin water curing."
+    ],
+    "mistake": "An unlabelled cube cannot be traced back to its batch. Mark the mould and curing record together."
+  },
+  {
+    "page": 13,
+    "grade": 12,
+    "code": "4.3.4",
+    "title": "Measure concrete slump",
+    "si": "කොන්ක්‍රීට් බැහුම් පරීක්ෂණය",
+    "why": "Fresh concrete deforms under its own weight when the mould is lifted. The vertical drop indicates consistency under this test method.",
+    "kit": "Slump cone, level plate, scoop, tamping rod, rule and straightedge. Wear waterproof gloves, eye protection and boots.",
+    "steps": [
+      "Dampen the plate and cone, remove standing water and hold the cone firmly on the level base.",
+      "Fill in three layers following the class method. Give each 25 distributed strokes, reaching just into the preceding layer.",
+      "Strike off and clear the base. Raise the cone steadily and vertically without twisting or pushing sideways.",
+      "Bridge from the cone top and measure the drop to the displaced centre. Classify the shape and repeat a shear result with a fresh portion."
+    ],
+    "mistake": "A collapsed pile gives no useful true slump. Record collapse and consult the teacher about the mix and method."
+  },
+  {
+    "page": 14,
+    "grade": 12,
+    "code": "4.5.1",
+    "title": "Cut a timber cross halving joint",
+    "si": "දැව පලු මූට්ටුව",
+    "why": "Two crossing pieces finish flush when the two recess depths add to one member thickness, assuming equal stock.",
+    "kit": "Equal timber strips, try square, marking gauge, fine saw, chisel and vice. Clamp the work and keep both hands behind the cutting edge.",
+    "steps": [
+      "Mark the face and edge on both pieces. Use each mating piece to transfer its actual width to the other.",
+      "Square the shoulder lines around the edges. Gauge half thickness from opposite mating faces and mark waste.",
+      "With the work held, saw inside the waste to the depth marks. Remove the centre in shallow cuts from both edges.",
+      "Dry fit by hand. Check the top with a straightedge and the crossing with a square. Pare only identified high spots."
+    ],
+    "mistake": "Cutting both recesses from the wrong faces can reverse the intended alignment. Mark orientation first."
+  },
+  {
+    "page": 15,
+    "grade": 12,
+    "code": "4.5.2",
+    "title": "Join two roof battens over a rafter",
+    "si": "පරාලය මත රීප්ප මූට්ටුව",
+    "why": "A sloping splice gives a longer contact face than a square end. The support below the meeting point carries the joint.",
+    "kit": "Two battens, model rafter, square, bevel gauge, saw, clamps and approved fixings. Work on a bench at ground level with eye protection.",
+    "steps": [
+      "Mark the rafter centre and draw a perpendicular batten line. Place the two ends over the support.",
+      "Set the bevel to 45° for this model. Mark matching sloping faces and identify the waste on each piece.",
+      "Clamp and cut on the waste side. Bring the faces together on the support and inspect the joint against light.",
+      "Secure the model as directed, keeping the joint supported. Check the top line and angle to the rafter."
+    ],
+    "mistake": "Two opposing slopes can leave a V-shaped gap. Align both marks in their installed position before sawing."
+  },
+  {
+    "page": 16,
+    "grade": 12,
+    "code": "4.8.1",
+    "title": "Lay and check a tile panel",
+    "si": "ගෙබිමක උළු ඇල්ලීම",
+    "why": "A straight datum controls alignment. Joint widths accumulate across a run, while an uneven bed leaves adjacent edges at different heights.",
+    "kit": "Level practice board, tiles, spacers, straightedge, square, notched trowel, adhesive and grout. Wear eye and skin protection. Use prepared edge pieces.",
+    "steps": [
+      "Check the base and snap perpendicular lines. Dry lay a row with spacers and balance the border cuts.",
+      "Mix the specified adhesive as directed. Comb a small area in one direction within its working time.",
+      "Bed each tile with a short movement across the ridges. Lift an early tile to check transfer, then reset and insert spacers.",
+      "Check level, lines and adjoining edges. Clean joints and allow the specified cure before grouting and cleaning."
+    ],
+    "mistake": "If the third tile drifts, check the first line and all spacer widths before moving only the last tile."
+  },
+  {
+    "page": 17,
+    "grade": 12,
+    "code": "6.2.1",
+    "title": "Fit a piston pin and connecting rod",
+    "si": "පිස්ටනය හා සබැඳුම් දණ්ඩ",
+    "why": "The piston transfers force through the pin to the small end of the rod. The pin permits relative rotation as the crank turns.",
+    "kit": "Clean full-floating training assembly, trays, diagram, specified lubricant and clip tool. Use goggles and teacher supervision. Use a loose training unit only.",
+    "steps": [
+      "Identify the crown mark, bosses, small end, pin and retainers. Compare the orientation marks with the assembly drawing.",
+      "Check the bore and pin for scoring. Confirm the correct parts and lubricate as the model specifies.",
+      "Align the small end between the bosses. Insert the free-fitting pin without impact and fit the specified retainers under supervision.",
+      "Inspect both grooves for full seating. Move the rod gently through its travel and check for binding."
+    ],
+    "mistake": "A pin that stops part way may indicate misalignment or a different type of fit. Stop before applying force."
+  },
+  {
+    "page": 18,
+    "grade": 12,
+    "code": "6.5.1",
+    "title": "Check ignition points and a spark plug",
+    "si": "විස්පර්ශක තුඩු හා පුලිඟු පේනුව",
+    "why": "Breaker gap affects the angle for which the points stay closed. Spark plug gap changes the voltage required for a spark.",
+    "kit": "Detached distributor, serviceable conventional plug, feeler and wire gauges, adjustment tool and model data. Keep all ignition supplies disconnected.",
+    "steps": [
+      "Identify the two separate gap specifications. Inspect the contacts and electrode for pitting, wear and deposits.",
+      "Turn the detached distributor cam to maximum opening. Check the gap for light drag and adjust on the model as instructed.",
+      "Clean the approved reusable plug as directed. Gauge the electrode gap and adjust only the ground electrode if the type permits.",
+      "Tighten the point fixing and repeat both readings. Record the specified ranges and actual gaps separately."
+    ],
+    "mistake": "Measuring on the side of the cam lobe gives a false point gap. Inspect the cam position again."
+  },
+  {
+    "page": 19,
+    "grade": 12,
+    "code": "6.7.1",
+    "title": "Check a fan belt and radiator cap",
+    "si": "පංකා පටිය හා විකිරක මූඩිය",
+    "why": "Belt tension influences slip and bearing load. The cap holds pressure up to its rated opening value and allows return flow during cooling.",
+    "kit": "Isolated cold belt rig, specified gauge, removed cap and shielded cap tester. Never open a hot cooling system. The instructor operates the pressure tester.",
+    "steps": [
+      "Find the prescribed span and test force. Inspect the belt for splitting, glazing or contamination.",
+      "Measure deflection at the stated point. On the trainer adjust the manual tensioner as directed, secure it and repeat.",
+      "Read the cap rating and check its seals and spring visually. Match the instructor’s tester adaptor to the cap.",
+      "Record the demonstrated opening and holding behaviour against the service data. Wait for complete pressure release."
+    ],
+    "mistake": "Using an unspecified thumb force makes two readings hard to compare."
+  },
+  {
+    "page": 20,
+    "grade": 12,
+    "code": "6.8.1",
+    "title": "Inspect a removed oil pump",
+    "si": "ස්නේහන තෙල් පොම්පය",
+    "why": "A positive displacement pump transports oil in spaces between moving parts and the casing. Wear allows more internal leakage.",
+    "kit": "Detached training pump, straightedge, feeler gauges, tray and wear limits. Protect eyes and skin. Leave spring-loaded parts to the teacher.",
+    "steps": [
+      "Identify the inlet, delivery side, drive and relief passage. Sketch the route around the casing.",
+      "Mark cover orientation. Inspect the exposed rotor or gears, end plate and housing for wear.",
+      "Measure the specified tip or body clearance, then use the straightedge to check end clearance at several positions.",
+      "Compare the largest repeatable reading with the model limit. Restore the teaching unit and check smooth hand movement."
+    ],
+    "mistake": "A burr under the straightedge makes the apparent end clearance larger. Clean both contact faces."
+  },
+  {
+    "page": 21,
+    "grade": 12,
+    "code": "6.9.1",
+    "title": "Assemble a tandem master cylinder model",
+    "si": "ටැන්ඩම් ප්‍රධාන සිලින්ඩරය",
+    "why": "Two pistons form separate pressure chambers. Each must return far enough to reopen its compensation passage.",
+    "kit": "Transparent cutaway or dry training kit, exploded view and parts tray. Use goggles and a captive spring trainer. No vehicle installation or road test.",
+    "steps": [
+      "Trace each reservoir port to its chamber and outlet. Identify the primary piston nearest the pushrod.",
+      "Place the two piston and spring groups beside the exploded view. Mark the direction of seal lips on your sketch.",
+      "Assemble the training pieces in the illustrated order under supervision. Have the instructor secure the retainer.",
+      "Move the model slowly. Observe port closure, movement of the second piston and full return. Label both hydraulic paths."
+    ],
+    "mistake": "A model can appear complete while one seal faces the wrong way. Check before closing the transparent section."
+  },
+  {
+    "page": 22,
+    "grade": 12,
+    "code": "6.11.1",
+    "title": "Build a relay controlled horn circuit",
+    "si": "පිළියවනය සහිත නළා පරිපථය",
+    "why": "The pushbutton carries coil current. A separate contact pair switches the load current, allowing a small switch to control a larger load.",
+    "kit": "Fused current-limited DC board, matched relay, momentary switch, indicator and low-power buzzer. Keep the sound brief and check coil polarity.",
+    "steps": [
+      "Use the case diagram to identify the coil, common contact and normally open contact. Draw two paths.",
+      "With power off, connect the button in series with the coil. Route the protected load through the normally open contacts.",
+      "Ask for inspection. Test first with an indicator, then briefly with the rated buzzer. Release the switch between tests.",
+      "Record coil voltage and load response in both states. Isolate before tracing any fault."
+    ],
+    "mistake": "Using the normally closed contact can make the horn sound when the button is released."
+  },
+  {
+    "page": 23,
+    "grade": 12,
+    "code": "7.1.1",
+    "title": "Reverse a small DC motor",
+    "si": "සරල ධාරා මෝටරයේ භ්‍රමණ දිශාව",
+    "why": "In a permanent magnet motor the magnetic field stays fixed. Reversing the current through the armature reverses torque.",
+    "kit": "Small guarded motor, matched current-limited supply, centre-off double-pole double-throw switch and continuity meter. Secure the motor first.",
+    "steps": [
+      "Identify the common pair and both throws with the supply disconnected. Label motor terminals M1 and M2.",
+      "On the trainer take the two common contacts to the motor. Use opposite supply polarities on the two throw pairs.",
+      "Check that neither position shorts the supply. After teacher approval run briefly and note direction from the shaft end.",
+      "Select centre off, wait for a full stop and select the other position. Record M1 relative to M2 and direction."
+    ],
+    "mistake": "Changing your viewing end can make unchanged rotation look reversed."
+  },
+  {
+    "page": 24,
+    "grade": 12,
+    "code": "7.1.2",
+    "title": "Read an analogue ohmmeter",
+    "si": "ප්‍රතිසම මීටරයෙන් ප්‍රතිරෝධය මැනීම",
+    "why": "The meter’s battery sends current through the resistor. The ohms scale is reversed and nonlinear. Its reading needs the selected multiplier.",
+    "kit": "Analogue meter, loose resistors and colour chart. Remove all external power and use isolated components.",
+    "steps": [
+      "Read each colour code, tolerance and expected interval. Check the pointer’s mechanical zero as instructed.",
+      "Select an ohms range, touch the probes together and adjust to zero ohms. Separate them and check infinity.",
+      "Measure the resistor without touching both bare leads. Choose a range near midscale and re- zero after any change.",
+      "Read squarely, multiply by the range factor and compare with the expected interval."
+    ],
+    "mistake": "If shorted probes cannot reach zero, check the leads and internal battery with the instructor."
+  },
+  {
+    "page": 25,
+    "grade": 12,
+    "code": "7.2.1",
+    "title": "Choose an LED series resistor",
+    "si": "ආලෝක විමෝචක ඩයෝඩයට ප්‍රතිරෝධයක්",
+    "why": "A forward biased LED has a characteristic voltage drop. The resistor limits current by taking the remaining supply voltage.",
+    "kit": "5 V current-limited trainer, red LED, resistors, breadboard and voltmeter. Check polarity and the LED data before applying power.",
+    "steps": [
+      "Find the design current I and estimated forward drop Vf. Convert milliamps to amps.",
+      "Calculate R = (Vs − Vf) / I. Choose a suitable standard value and check the resistor power rating.",
+      "Connect the resistor and LED in series with power off. Ask for inspection, then measure the resistor and LED drops.",
+      "Find actual current from the resistor voltage divided by its resistance. Check the two drops against the supply."
+    ],
+    "mistake": "A dark LED may be reversed or in two connected breadboard holes. Isolate before inspecting."
+  },
+  {
+    "page": 26,
+    "grade": 12,
+    "code": "7.2.2",
+    "title": "Find a faulty series resistor",
+    "si": "ශ්‍රේණිගත පරිපථයක දෝෂ සෙවීම",
+    "why": "Series components carry the same current. With an open circuit, nearly all the supply voltage can appear across the break.",
+    "kit": "Four labelled resistors on a fault trainer, 6 V limited supply and digital meter. Use a voltage range across powered parts and ohms only when isolated.",
+    "steps": [
+      "Draw R1 to R4 in order. Calculate expected current and individual drops from the labelled values.",
+      "Check the supply first. Measure across each element in turn with the same probe orientation.",
+      "Compare the sum with the source and circle the abnormal reading. Predict an open, short or changed value.",
+      "Switch off, isolate the suspect part and measure its resistance. Correct the training fault and repeat all drops."
+    ],
+    "mistake": "A zero drop alone cannot prove a short. Zero current also makes good resistors show zero volts."
+  },
+  {
+    "page": 27,
+    "grade": 12,
+    "code": "7.3.1",
+    "title": "Run unequal lamps at rated voltage",
+    "si": "වෙනස් ජව ඇති පහන් දෙකක්",
+    "why": "Two lamps rated at the same voltage but different powers need different currents. A parallel resistor can bypass the excess current around the smaller lamp.",
+    "kit": "Circuit simulator with 12 V source, 6 V lamps rated 6 W and 3 W, resistor and meters. Use simulation because the resistor becomes hot.",
+    "steps": [
+      "Calculate each lamp’s rated current using I = P / V. Identify the lamp needing the larger current.",
+      "Put the two lamps in series in the simulator. Add a shunt across the lower-power lamp.",
+      "Calculate shunt current from the difference and resistance from rated lamp voltage divided by shunt current.",
+      "Simulate the circuit. Check both lamp voltages, the branch currents, supply power and shunt dissipation."
+    ],
+    "mistake": "Equal rated voltage does not mean equal hot resistance. Simple series wiring gives the wrong division."
+  },
+  {
+    "page": 28,
+    "grade": 12,
+    "code": "7.4.1",
+    "title": "Read amplitude and frequency",
+    "si": "දෝලනේක්ෂයෙන් සංඛ්‍යාාතය හා විස්තාරය",
+    "why": "Oscilloscope divisions represent voltage vertically and time horizontally. Frequency counts complete cycles per second.",
+    "kit": "Signal generator, isolated low-voltage teaching output and scope. Use the approved reference point only. Never probe the mains.",
+    "steps": [
+      "Select a sine wave and verify the channel probe factor. Set zero and obtain a steady triggered trace.",
+      "Count divisions from trough to crest. Multiply by volts per division to obtain Vpp.",
+      "Measure two or more complete cycles between matching rising crossings. Divide the elapsed time by the cycle count.",
+      "Calculate f = 1 / T with T in seconds. For a centred sine, amplitude = Vpp / 2. Draw labelled axes."
+    ],
+    "mistake": "Opposite slopes at zero are only half a cycle apart for a sine wave."
+  },
+  {
+    "page": 29,
+    "grade": 12,
+    "code": "7.4.2",
+    "title": "Compare RMS and peak voltage",
+    "si": "ප්‍රත්‍යාාවර්ත වෝල්ටීයතාවේ වර්ග මධ්‍යන්‍ය මූලය",
+    "why": "RMS gives the DC voltage that produces the same average heating in a resistor. For a zero-centred sine, Vrms = Vpeak / √2.",
+    "kit": "Low-voltage sine generator, scope and suitable AC voltmeter. Check the meter frequency range and use only the trainer output.",
+    "steps": [
+      "Set a steady low-frequency sine with no DC offset. Record its frequency and check the waveform.",
+      "Read peak-to-peak voltage on the scope. Divide by two for the peak, then by √2 for predicted RMS.",
+      "Read the AC meter across the same two points. Repeat at a second amplitude without changing frequency.",
+      "Calculate the percentage difference relative to the predicted value. Record the instrument type and range."
+    ],
+    "mistake": "Dividing Vpp directly by √2 doubles the predicted RMS."
+  },
+  {
+    "page": 30,
+    "grade": 12,
+    "code": "7.5.1",
+    "title": "Compare current and voltage in a resistor",
+    "si": "ප්‍රතිරෝධකයේ කලා වෙනස",
+    "why": "In an ideal resistor, current follows voltage instantly. A small series sensing resistor produces a voltage proportional to the current.",
+    "kit": "Two-channel circuit simulator or teacher-prepared isolated phase trainer. Use the labelled current monitor. Keep scope ground connections at one approved reference.",
+    "steps": [
+      "Select the resistor circuit and a sine wave. Display component voltage and the in-phase current monitor together.",
+      "Set a common time scale and confirm the polarity of both traces. Label the voltage and current channels.",
+      "Measure period T and the time separation Δt between like upward zero crossings.",
+      "Calculate phase magnitude 360° × Δt / T. Record which signal comes first and repeat at another frequency."
+    ],
+    "mistake": "Inverting one channel produces an apparent 180° difference. Check both probe signs."
+  },
+  {
+    "page": 31,
+    "grade": 12,
+    "code": "7.5.2",
+    "title": "Show current leading in a capacitor",
+    "si": "ධාරිත්‍රකයේ ධාරාව පෙරට යාම",
+    "why": "Capacitor current depends on how quickly its voltage changes. On a sine wave the greatest positive current occurs as voltage rises through zero.",
+    "kit": "Phase simulator or isolated teaching board with a rated non-polar capacitor and current monitor. Isolate and have stored charge removed before changes.",
+    "steps": [
+      "Display the voltage across the capacitor and its current on a common time axis. Identify both zero lines.",
+      "Mark an upward current crossing and the corresponding later upward voltage crossing within the same cycle.",
+      "Measure Δt and T. Calculate 360° × Δt / T and state which trace leads.",
+      "Repeat at another frequency. Compare the measured angle with the ideal quarter-cycle lead."
+    ],
+    "mistake": "Comparing the source voltage of an RC network with current gives the phase of the whole circuit."
+  },
+  {
+    "page": 32,
+    "grade": 12,
+    "code": "7.5.3",
+    "title": "Show current lagging in a coil",
+    "si": "ප්‍රේරකයේ ධාරාව පසුපසට යාම",
+    "why": "An inductor develops voltage when its current changes. In an ideal coil under sinusoidal excitation, current lags voltage by a quarter cycle.",
+    "kit": "Two-channel phase simulator with ideal and resistive coil models. Use the current display with the same positive direction in both tests.",
+    "steps": [
+      "Display coil voltage and current. Mark corresponding rising crossings, starting with the voltage trace.",
+      "Measure the cycle time and delay to the current crossing. Calculate phase in degrees.",
+      "Add the model winding resistance and repeat at the same frequency. Record the change in lag.",
+      "Compare the two plots. Identify the contribution of the in-phase resistive voltage."
+    ],
+    "mistake": "Using the next crossing regardless of slope can turn a lag into an apparent lead."
+  },
+  {
+    "page": 33,
+    "grade": 12,
+    "code": "7.6.1",
+    "title": "Measure R, L and C and find reactance",
+    "si": "ප්‍රතිරෝධය, ප්‍රේරණතාව හා ධාරිතාව මැනීම",
+    "why": "Resistance dissipates energy. Inductive reactance increases with frequency while capacitive reactance decreases.",
+    "kit": "LCR meter, isolated resistor, inductor and discharged capacitor. Have the teacher verify discharge and the test settings.",
+    "steps": [
+      "Read markings and tolerances. Select the appropriate measurement mode and compensate leads as the meter requires.",
+      "Measure each loose component at the stated test frequency. Record the prefix as well as the digits.",
+      "Convert millihenries to henries and microfarads to farads. Calculate XL = 2πfL and XC = 1 / (2πfC).",
+      "Double the working frequency on paper and predict both new reactances. Compare with a simulator."
+    ],
+    "mistake": "Entering 10 mH as 10 H gives a thousandfold error."
+  },
+  {
+    "page": 34,
+    "grade": 12,
+    "code": "7.6.2",
+    "title": "Check voltage addition in a series RC circuit",
+    "si": "ශ්‍රේණිගත ආර් සී පරිපථයේ වෝල්ටීයතා",
+    "why": "The resistor and ideal capacitor voltages are a quarter cycle apart. Their RMS magnitudes form perpendicular sides of a right triangle.",
+    "kit": "1 kHz sine simulator or isolated trainer, resistor, non-polar capacitor and meter rated for 1 kHz. Make connections with supply off.",
+    "steps": [
+      "Connect the two components in series. Record their values and the sine frequency.",
+      "Measure RMS voltage across the pair, then separately across R and C using the same measurement convention.",
+      "Compare VR + VC with the source. Draw VR horizontally and VC vertically downwards.",
+      "Calculate √(VR² + VC²) and compare with the measured source. Explain any difference using component losses and meter limits."
+    ],
+    "mistake": "A peak reading and an RMS reading cannot be combined in the same triangle."
+  },
+  {
+    "page": 35,
+    "grade": 12,
+    "code": "7.7.1",
+    "title": "Plan two lights and a socket outlet",
+    "si": "විදුලි පහන් දෙකක් හා කෙවෙනියක්",
+    "why": "Parallel branches allow independent operation. A lighting switch controls its branch, while a socket load has a separate demand.",
+    "kit": "Dead model board, symbols, dummy outlet, two switches, continuity tester and layout drawing. Use no mains plug, kettle or live supply.",
+    "steps": [
+      "Mark two rooms, lamp positions, switches and a separate outlet. Draw the layout and the circuit diagram.",
+      "On the disconnected board trace each simulated line through its own switch to the correct lamp. Identify returns and protective paths.",
+      "With the tutor, check continuity against the drawing. Try all four switch combinations using a simulator.",
+      "Record lamp states and calculate the demand of the example kettle separately. Label circuits and return the board isolated."
+    ],
+    "mistake": "If both lights follow one switch, trace the common feed and locate where the branches separate."
+  },
+  {
+    "page": 36,
+    "grade": 12,
+    "code": "7.7.2",
+    "title": "Control one lamp from two places",
+    "si": "දෙතැනකින් පහනක් පාලනය",
+    "why": "Each two-way switch connects its common to one of two travellers. Operating either switch changes whether the complete path exists.",
+    "kit": "Two changeover switches, leads, continuity meter and a disconnected model board. Use only a simulator or approved battery lamp module.",
+    "steps": [
+      "Identify each common terminal with a continuity test in both positions. Label the two travellers separately.",
+      "Join like travellers between switches. Use the two common ends as the entry and exit of the switch network.",
+      "Test continuity for 00, 01, 10 and 11. Draw the conducting route for one closed state.",
+      "Toggle one switch at a time from every state. Verify that each operation reverses the output."
+    ],
+    "mistake": "If one switch works only when the other is set one way, check whether a common was used as a traveller."
+  },
+  {
+    "page": 37,
+    "grade": 12,
+    "code": "7.7.3",
+    "title": "Trace a consumer unit model",
+    "si": "පාරිභෝගික ඒකකය",
+    "why": "Isolation, overcurrent protection and residual-current protection serve different purposes. A circuit schedule links each outgoing branch to its protective device.",
+    "kit": "Non-connectable mock consumer unit, removable labels, circuit cards and diagram. No live panel access or connection to building wiring.",
+    "steps": [
+      "Identify the main isolator, protective devices and neutral and protective earth bars on the mock-up.",
+      "Place the lighting, two-way lamp and socket cards against their intended outgoing ways. Label all simulated conductors.",
+      "Trace each branch on the drawing through its assigned protection and matched return. Have the teacher plant one labelling error.",
+      "Compare the diagram, physical labels and schedule. Record the discrepancy and leave the model disconnected."
+    ],
+    "mistake": "An attractive layout cannot establish safe operation. A visual trace does not verify protective device performance."
+  },
+  {
+    "page": 38,
+    "grade": 12,
+    "code": "8.3.1",
+    "title": "Make a sheet metal bottle opener",
+    "si": "තහඩු මූඩි විවෘතකරණය",
+    "why": "Accurate marking from a datum controls the profile and hole positions. The opening works as a lever about the cap contact.",
+    "kit": "Mild steel blank, rule, square, scriber, punch, vice, hacksaw and handled files. Wear goggles. The instructor supervises clamped drilling.",
+    "steps": [
+      "Read the linked drawing and choose two perpendicular datum edges. Mark the centreline, outline, radii and waste.",
+      "Check critical distances before punching centres. Ask the instructor to demonstrate the secured drilling operation.",
+      "Remove excess stock on the waste side and file gradually to the outline. Use a suitable file for curves and the aperture.",
+      "Deburr every edge. Compare with the template, measure the opening and test fit on a loose dummy cap."
+    ],
+    "mistake": "Filing to final size before checking symmetry can leave one side too thin. Measure from the centreline."
+  },
+  {
+    "page": 39,
+    "grade": 12,
+    "code": "8.4.1",
+    "title": "Form and inspect a screwdriver model",
+    "si": "ඉස්කුරුප්පු නියන් ආකෘතිය",
+    "why": "Bending changes the rod profile. Tip geometry controls contact with the slot. Surface hardness and core toughness depend on material and treatment.",
+    "kit": "6 mm practice rod, template, bending jig, vice, files and sample tips. The teacher handles all hot work and surface treatment. Wear goggles.",
+    "steps": [
+      "Read the 320 mm blank drawing and mark the handle bends from one end. Check the remaining shaft length.",
+      "Form the loop on the approved jig with supervision. Compare the handle against the drawing before finishing.",
+      "Inspect the teacher-formed tip. Finish the cold sample to the supplied width and thickness with parallel contact faces.",
+      "Compare prepared untreated and surface-hardened samples using the teacher’s test evidence. Record fit on a dummy screw."
+    ],
+    "mistake": "Simply cooling mild steel rapidly cannot be assumed to give a durable hard tip. Check the steel and treatment evidence."
+  },
+  {
+    "page": 40,
+    "grade": 12,
+    "code": "8.5.1",
+    "title": "Make a model kitchen wall rack",
+    "si": "කෝණ යකඩ බිත්ති රාක්කය",
+    "why": "Two matching angle brackets support parallel rods. A small error between the two hole patterns can twist the entire rack.",
+    "kit": "Drawing, angle sections, rod, square, clamps and trial jig. Use eye protection. Teacher controls cutting machinery, welding and fume extraction.",
+    "steps": [
+      "Prepare a cutting list. On the linked pattern mark the bend position and rod centres on a common datum.",
+      "Clamp matching pieces together to compare hole centres. Have the prepared sections drilled and formed under workshop controls.",
+      "Dry assemble both brackets and rods. Check 90° corners and frame diagonals before supervised joining.",
+      "After cooling, inspect alignment and the mounting plane. Record any distortion. Keep the rack as an unloaded model."
+    ],
+    "mistake": "Joining before trial assembly locks in misaligned holes and makes correction harder."
+  },
+  {
+    "page": 41,
+    "grade": 12,
+    "code": "8.5.2",
+    "title": "Assemble a small pulley",
+    "si": "කප්පි එකලස",
+    "why": "The wheel turns around an axle between side plates. Enough clearance allows rotation, while excessive play lets the wheel tilt.",
+    "kit": "Prepared grooved wheel, side plates, axle, spacers, washers, hooks and calliper. Use a bench model with no suspended loads.",
+    "steps": [
+      "Read the exploded drawing. Identify the wheel bore, axle, side plates, washers and their order.",
+      "Measure the wheel width and clear distance between plates. Account for any washers inside the plates.",
+      "Align the bore, insert the axle through the stack and secure its ends as indicated on the teaching jig.",
+      "Turn the wheel by hand. Check rubbing, side play and groove alignment using a loose cord."
+    ],
+    "mistake": "Tightening the side plates onto the wheel can stop it rotating. Check spacer length and plate alignment."
+  },
+  {
+    "page": 42,
+    "grade": 12,
+    "code": "8.5.3",
+    "title": "Fold and join a sheet metal dustpan",
+    "si": "තුනී තහඩු දූවිලි තැටිය",
+    "why": "A flat development includes the base, walls and joining allowances. Folding a rim stiffens a thin edge and helps cover sharp metal.",
+    "kit": "Card pattern, thin sheet, snips, folding bars, mallet and riveter. Protect eyes and use cut-resistant gloves when handling sheet away from machines.",
+    "steps": [
+      "Draw the full flat pattern with separate bend, cut and overlap lines. Fold a card trial and inspect the corners.",
+      "Transfer the corrected pattern. Cut under supervision, keep the joining tabs and remove burrs.",
+      "Form safe hems and folds in the planned order. Hold overlapping corners in the jig and align the handle.",
+      "Use the approved fasteners. Check that the front lip lies flat, the handle is secure and no sharp edge is exposed."
+    ],
+    "mistake": "Removing the overlap tabs with the waste leaves nothing to join. Shade waste before cutting."
+  },
+  {
+    "page": 43,
+    "grade": 13,
+    "code": "2.4.1",
+    "title": "Identify single phase motor windings",
+    "si": "එකලා මෝටරයේ එතුම් හඳුනාගැනීම",
+    "why": "A capacitor changes the phase of current in the auxiliary winding. Together with the main winding it creates starting torque.",
+    "kit": "Four-lead teaching winding board, resistance meter, motor data and simulator. Use disconnected coils with no capacitor attached. Instructor verifies isolation.",
+    "steps": [
+      "Label the four loose terminals A to D and make a list of the six possible pairs.",
+      "Measure each resistance. Group the two continuous pairs and record which combinations read open.",
+      "Use the motor drawing to confirm the winding names. In the example design the higher resistance belongs to the auxiliary winding.",
+      "Place the capacitor symbol in the auxiliary branch in the simulator. Observe the demonstration start and label the rotation."
+    ],
+    "mistake": "Guessing by wire colour or resistance alone can misidentify another design."
+  },
+  {
+    "page": 44,
+    "grade": 13,
+    "code": "2.4.2",
+    "title": "Reverse a capacitor motor model",
+    "si": "එකලා මෝටරයේ දිශාව මාරු කිරීම",
+    "why": "The direction depends on the relative polarity of the main and auxiliary windings. Reversing both preserves that relationship.",
+    "kit": "Motor simulator with labelled main and auxiliary leads and a fixed viewing arrow. Use virtual switching only.",
+    "steps": [
+      "Mark M1, M2, A1 and A2 on the diagram. Mark the capacitor branch and viewing direction.",
+      "Run the original model. Record the starting direction and stop the simulation completely.",
+      "Interchange the two auxiliary connections in the model while holding the main pair fixed. Restart and compare.",
+      "Reset the model, reverse both pairs and test the prediction. Draw the three arrangements."
+    ],
+    "mistake": "A drawing turned around between trials changes the apparent viewing end. Keep the reference arrow fixed."
+  },
+  {
+    "page": 45,
+    "grade": 13,
+    "code": "2.4.3",
+    "title": "Relate phase sequence to rotation",
+    "si": "තෙකලා මෝටරයේ කලාවල අනුපිළිවෙළ",
+    "why": "A three-phase stator produces a rotating magnetic field. The order of the phase peaks sets its direction.",
+    "kit": "Three-phase motor simulation, phase traces and rotation marker. No physical three-phase connections.",
+    "steps": [
+      "Identify the three traces and mark their positive peaks in time order. Record the initial direction.",
+      "Stop the model and exchange two phase labels. Predict the new order, run and record the result.",
+      "Return to the initial state. Make a cyclic permutation of all three phases and compare.",
+      "Explain the difference between exchanging one pair and changing the starting point of the same sequence."
+    ],
+    "mistake": "A cyclic shift can look like a reversal if you read the letters from different starting points."
+  },
+  {
+    "page": 46,
+    "grade": 13,
+    "code": "2.5.1",
+    "title": "Plot motor speed against armature current",
+    "si": "ආමේචර ධාරාව හා මෝටර් වේගය",
+    "why": "For a permanent magnet motor, torque depends on armature current. Speed also depends on terminal voltage, back EMF and mechanical load.",
+    "kit": "Guarded small DC trainer with adjustable limited supply, current display and optical speed sensor. Do not touch or stall the shaft.",
+    "steps": [
+      "Set a fixed light mechanical load. Choose three permitted supply settings and prepare columns for V, I and rpm.",
+      "After approval, increase one setting at a time. Wait for steady operation and record all three readings.",
+      "Plot rpm vertically against armature current horizontally and write the control condition next to the graph.",
+      "Compare with a simulated test at fixed voltage and increasing load. Explain why the trends may differ."
+    ],
+    "mistake": "An unlabeled graph can suggest current alone sets speed. Record what was varied."
+  },
+  {
+    "page": 47,
+    "grade": 13,
+    "code": "2.5.2",
+    "title": "Use a DC motor as a generator",
+    "si": "මෝටරයක් ජනකයක් ලෙස භාවිතය",
+    "why": "Rotation in a magnetic field induces a voltage. With constant speed a smaller load resistance usually draws more current and can lower terminal voltage.",
+    "kit": "Guarded coupled miniature motor pair, load bank, voltmeter and speed display. Use approved loads only. Never short the generator.",
+    "steps": [
+      "Identify the drive motor and generator terminals. Set a stable speed within the trainer limit.",
+      "Measure open-circuit voltage, then stop before connecting the first load. Restart at the same measured speed.",
+      "Read terminal voltage across the known load. Calculate I = V / R and P = VI. Repeat with another approved load.",
+      "Tabulate resistance, voltage and current. Compare drive effort or drive current for each setting."
+    ],
+    "mistake": "If the drive slows, a voltage change cannot be attributed to resistance alone."
+  },
+  {
+    "page": 48,
+    "grade": 13,
+    "code": "2.5.3",
+    "title": "Reverse a DC shunt motor model",
+    "si": "උපපථ ක්ෂේත්‍ර මෝටරයේ දිශාව",
+    "why": "Torque direction depends on both armature current and field flux. Changing one sign reverses the torque.",
+    "kit": "Shunt motor simulator with independent armature and field labels. Use only a virtual machine. Never demonstrate loss of field on real equipment.",
+    "steps": [
+      "Trace the parallel field and armature branches. Mark both current arrows and predict the torque sign.",
+      "Run the baseline simulation and record rotation. Stop it before every change.",
+      "Keep the field connections fixed and reverse the armature pair. Run and observe. Restore baseline.",
+      "Reverse both branch polarities together in the stopped model. Compare all cases in a sign table."
+    ],
+    "mistake": "Reversing both leads of the entire supply changes both signs. It leaves the torque direction unchanged."
+  },
+  {
+    "page": 49,
+    "grade": 13,
+    "code": "2.6.1",
+    "title": "Investigate two transformers and their losses",
+    "si": "පරිණාමක අනුපාතය හා ජව හානි",
+    "why": "Voltage ratio follows turns ratio approximately. Two opposite ratios can restore the nominal voltage, but energy losses remain.",
+    "kit": "Circuit simulator with two non-ideal step-down transformer models, AC source, load and real-power meters. Never reverse-feed a physical transformer.",
+    "steps": [
+      "Record both winding ratios. Predict intermediate and final voltages with no losses.",
+      "In simulation connect the first model in the reducing direction and the second in the increasing direction. Check the unloaded ratio.",
+      "Apply a resistive load. Measure real input power before the pair and real output power at the load.",
+      "Calculate total loss and efficiency. Compare loaded and no-load voltages and explain the difference."
+    ],
+    "mistake": "Voltage recovery alone cannot demonstrate efficiency. AC volts times amps can represent apparent power."
+  },
+  {
+    "page": 50,
+    "grade": 13,
+    "code": "3.2.1",
+    "title": "Identify diode terminals with a meter",
+    "si": "ඩයෝඩ අග්‍ර හඳුනාගැනීම",
+    "why": "A diode conducts much more readily in forward bias than in reverse bias. The ohms test polarity on an analogue meter can differ from its lead colours.",
+    "kit": "Analogue meter, known reference diode, loose silicon and other approved diodes. Use an appropriate test range and disconnected components.",
+    "steps": [
+      "Check the reference diode band and identify its cathode. Use it to establish the actual positive test probe.",
+      "Measure an unknown diode in both directions. Record low and high indications without changing the range.",
+      "In the conducting direction the positive test probe is on the anode. Mark both ends and compare with the package data.",
+      "Repeat for the other samples. Flag low readings both ways or unexpectedly high readings for further checking."
+    ],
+    "mistake": "An LED may need more forward voltage than the meter supplies. Two high readings alone are inconclusive."
+  },
+  {
+    "page": 51,
+    "grade": 13,
+    "code": "3.3.1",
+    "title": "Rectify and smooth an AC supply",
+    "si": "ප්‍රත්‍යාාවර්ත ධාරාව සෘජුකරණය",
+    "why": "A bridge makes current through the load flow in one direction on both half cycles. A capacitor stores charge near peaks and supplies the load between them.",
+    "kit": "Simulator or isolated low-voltage AC module, four diodes, load, rated capacitor and scope display. The teacher checks polarity and discharge. No primary-side wiring.",
+    "steps": [
+      "Label the bridge AC terminals and its positive and negative outputs. Trace the conducting pair for each half cycle.",
+      "Build the bridge on the simulator or isolated board. Observe the waveform across the load without a capacitor.",
+      "With the supply off add the correctly polarised reservoir capacitor across the load. Recheck before powering.",
+      "Record average DC and peak-to-peak ripple before and after smoothing. Repeat with an approved heavier load."
+    ],
+    "mistake": "One reversed diode can block a path or create a short. Trace both half cycles before energising."
+  },
+  {
+    "page": 52,
+    "grade": 13,
+    "code": "3.3.2",
+    "title": "Test a regulated DC supply",
+    "si": "වෝල්ටීයතා යාමකය පරීක්ෂා කිරීම",
+    "why": "A linear regulator adjusts its voltage drop to hold output near a chosen value. It needs sufficient input headroom and dissipates heat.",
+    "kit": "Protected DC trainer, 7809 model or module, specified bypass capacitors, load bank and meter. Use the part data sheet and respect thermal limits.",
+    "steps": [
+      "Identify input, common and output from the exact device drawing. Record allowable input and required headroom.",
+      "With power off attach the module to the trainer as shown on its data sheet. Confirm common return and capacitor polarity.",
+      "After inspection measure input and output without load and with two small permitted loads.",
+      "Calculate dissipation and compare output variation with input variation. Use a simulator to explore dropout."
+    ],
+    "mistake": "An average input above 9 V may hide ripple troughs below the required headroom."
+  },
+  {
+    "page": 53,
+    "grade": 13,
+    "code": "3.4.1",
+    "title": "Identify transistor type and leads",
+    "si": "ට්‍රාාන්සිස්ටරයේ අග්‍ර හඳුනාගැනීම",
+    "why": "A simple bipolar transistor has two junctions sharing its base. Their forward polarity distinguishes an NPN device from a PNP device.",
+    "kit": "Loose standard silicon BJTs, digital diode-test meter and manufacturer diagrams. Remove all circuit power and avoid touching bare test points.",
+    "steps": [
+      "Number the leads from a recorded viewing side. Test all six ordered probe combinations.",
+      "Find the lead common to two forward readings. On a conventional digital diode test, red on that base suggests NPN and black suggests PNP.",
+      "Look up the exact package and viewing direction to distinguish collector from emitter. Label the sketch.",
+      "Repeat the reverse readings and check collector to emitter with the base open. Flag contradictions before use."
+    ],
+    "mistake": "Two similar junction drops cannot reliably identify emitter and collector. Confirm the pinout."
+  },
+  {
+    "page": 54,
+    "grade": 13,
+    "code": "3.4.2",
+    "title": "Switch an LED with an NPN transistor",
+    "si": "ට්‍රාාන්සිස්ටර ස්විචය",
+    "why": "A small base current controls a larger collector current. In saturation the collector- emitter voltage is small and the load receives most of the supply.",
+    "kit": "5 V limited board, known NPN, 330 Ω LED resistor, 4.7 kΩ base resistor, LED and switch. Keep both current-limiting resistors in circuit.",
+    "steps": [
+      "Check the lead order. Connect emitter to common and the LED with its series resistor from positive to collector, anode toward positive.",
+      "Use the base resistor to select 0 V or 5 V through a changeover switch. Inspect the circuit with power off.",
+      "Apply the low input, then the high input. Measure VBE and VCE and note the light in each state.",
+      "Measure the LED resistor drop to estimate current. Explain the relation between the collector voltage and the light."
+    ],
+    "mistake": "A lit LED with a high VCE may mean weak base drive or incorrect lead order. Isolate and inspect."
+  },
+  {
+    "page": 55,
+    "grade": 13,
+    "code": "3.5.1",
+    "title": "Measure common emitter amplifier gain",
+    "si": "පොදු විමෝචක වර්ධකයේ ලාභය",
+    "why": "Bias sets a resting point for both halves of a signal. More collector current increases the resistor drop and lowers collector voltage, producing inversion.",
+    "kit": "NPN amplifier trainer or simulator, small sine generator and two- channel display. Check capacitor polarity and supply limits before use.",
+    "steps": [
+      "Use the linked common-emitter circuit. Identify bias divider, collector load and coupling capacitors. Verify transistor leads.",
+      "Measure the DC collector voltage without a signal. Check that it has room to move in both directions.",
+      "Apply a small sine and measure actual input and output Vpp at the same frequency. Note relative polarity.",
+      "Calculate gain magnitude and record inversion. Increase input in simulation until clipping appears, then return to a clean sine."
+    ],
+    "mistake": "Using generator dial amplitude instead of the measured amplifier input can give a false gain."
+  },
+  {
+    "page": 56,
+    "grade": 13,
+    "code": "3.6.1",
+    "title": "Set a light sensor threshold",
+    "si": "ආලෝක සංවේදකයේ සංසන්දකය",
+    "why": "A comparator changes output when its two input voltages cross. With an LDR below a fixed resistor, its node voltage rises in darkness.",
+    "kit": "LDR divider, adjustable resistor, comparator trainer, reference and buffered LED. Check the input range and use the trainer supply.",
+    "steps": [
+      "Place the LDR towards common in the divider. Connect the sensing node to the non-inverting input and the reference to the inverting input.",
+      "Measure both inputs in bright and shaded conditions. Predict the output before looking at the indicator.",
+      "Adjust the divider gradually for switching at the target shade. Record the input voltages at changeover.",
+      "Repeat while increasing light. Note any flicker and compare the two transition readings."
+    ],
+    "mistake": "If the response reverses, check which input receives the sensor and which divider arm contains the LDR."
+  },
+  {
+    "page": 57,
+    "grade": 13,
+    "code": "3.6.2",
+    "title": "Set the gain of an inverting amplifier",
+    "si": "අපවර්තක වර්ධකය",
+    "why": "Negative feedback holds the inverting input close to the reference voltage during linear operation. The resistor ratio determines the signed gain.",
+    "kit": "Split-supply op-amp simulator, 10 kΩ, 47 kΩ and 100 kΩ resistors, sine source and virtual scope. Verify the device pinout on a physical trainer.",
+    "steps": [
+      "Use a zero reference at the non-inverting input. Connect Rin from signal to the inverting node and Rf from output back to that node.",
+      "Predict gain using −Rf / Rin. Select a small signal that keeps output inside the available swing.",
+      "Measure both waveforms, note inversion and calculate the ratio using consistent amplitudes.",
+      "Exchange the resistor values and repeat. Tabulate calculated and measured results, identifying any clipping."
+    ],
+    "mistake": "Feedback to the positive input can drive the output to a limit. Check the input signs first."
+  },
+  {
+    "page": 58,
+    "grade": 13,
+    "code": "3.8.1",
+    "title": "Indicate an open door with OR gates",
+    "si": "දොරවල් තුනක තත්ත්වය දැක්වීම",
+    "why": "An OR output becomes high when at least one input is high. Assigning a physical meaning to each logic level comes before selecting the gate.",
+    "kit": "Logic simulator or regulated logic trainer, three defined switches, two OR gates and buffered indicator. Use a compatible supply and avoid floating inputs.",
+    "steps": [
+      "Assign 1 to an open model door and 0 to a closed one. Predict the output for all eight combinations.",
+      "Send A and B to the first OR gate. Send its output and C to the second. Label the output Y.",
+      "Work from 000 to 111 in binary order. Record predicted and actual values, including two doors open at once.",
+      "Return to 000, then test each input alone. If one fails, trace its switch and the relevant intermediate output."
+    ],
+    "mistake": "Testing only one active input at a time can hide the use of the wrong gate."
+  },
+  {
+    "page": 59,
+    "grade": 13,
+    "code": "3.8.2",
+    "title": "Build a self holding logic circuit",
+    "si": "ස්වයං රැඳවුම් පරිපථය",
+    "why": "Feedback allows the previous output to affect the next state. An enable input can break that feedback and clear the output.",
+    "kit": "Digital trainer or logic simulator with OR, AND, momentary start, normally closed stop and indicator. Use a logic demonstration only.",
+    "steps": [
+      "Define S as start and E as enable. Write next Q = (S OR Q) AND E. Draw the feedback path.",
+      "Connect the OR result to the AND gate with E. Feed Q back to the unused OR input. Initialise with E low.",
+      "Restore E high, press start briefly and release it. Observe Q after release.",
+      "Set E low, then restore it while S is low. Test simultaneous start and stop. Record each previous state."
+    ],
+    "mistake": "If the output drops as soon as start is released, check the feedback path and the enable state."
+  },
+  {
+    "page": 60,
+    "grade": 13,
+    "code": "3.8.3",
+    "title": "Control a lamp from three inputs",
+    "si": "ස්ථාන තුනකින් පහන් පාලනය",
+    "why": "Exclusive OR gives a high result for an odd number of high inputs. Flipping one switch changes the parity of the set.",
+    "kit": "Logic simulator or XOR trainer, three toggle switches and buffered lamp indicator. Use defined high and low switch levels.",
+    "steps": [
+      "List the eight input combinations and count the ones in each. Predict the lamp state.",
+      "Connect A and B to an XOR gate. Combine its output with C in a second XOR gate.",
+      "Test all combinations in order, recording the intermediate bit and the lamp state.",
+      "Starting at 101, change each switch separately and return to 101 after each trial. Check that each change toggles the lamp."
+    ],
+    "mistake": "An OR gate also lights for 001, but it fails the 011 test. Include a two-high row."
+  },
+  {
+    "page": 61,
+    "grade": 13,
+    "code": "3.8.4",
+    "title": "Compare two NE555 timer modes",
+    "si": "අස්ථායී හා ඒකස්ථායී බහුකම්පක",
+    "why": "The timing capacitor charges and discharges through resistors. An astable repeats automatically. A monostable produces one timed pulse after a trigger.",
+    "kit": "NE555 simulator or prewired timer trainer, timing components, pushbutton and scope. Check pin orientation and electrolytic polarity.",
+    "steps": [
+      "Select the linked astable circuit. Identify RA, RB and C. Measure high and low intervals on the output.",
+      "Find the period and frequency. Double C and repeat without changing the resistors.",
+      "Select the monostable model and apply one short trigger. Measure pulse duration and compare with 1.1RC.",
+      "Tabulate free-running period and triggered width separately. Check whether doubling C approximately doubles each time."
+    ],
+    "mistake": "Entering microfarads as farads produces an enormous interval. Convert 10 µF to 0.000010 F."
+  },
+  {
+    "page": 62,
+    "grade": 13,
+    "code": "3.8.5",
+    "title": "Build and read an up counter",
+    "si": "ඉහළට ගණින ගණකය",
+    "why": "Each valid clock edge advances the stored count. A four-bit binary counter has 16 states. A decimal stage has ten.",
+    "kit": "Counter simulator or trainer with 7493, 74192 or 4518 model, clean clock and four buffered bit indicators. Check the specific reset logic.",
+    "steps": [
+      "Identify the counter type, active clock edge, reset condition and output weights from its diagram.",
+      "Configure one counter for upward counting. Reset and verify 0000, then release reset.",
+      "Apply one clean clock event at a time. Record outputs in 8, 4, 2, 1 order through rollover.",
+      "Convert each row to decimal. Repeat with a decimal model and locate the first differing state."
+    ],
+    "mistake": "A mechanical switch may bounce and create several counts. Try a conditioned pulse before blaming the chip."
+  },
+  {
+    "page": 63,
+    "grade": 13,
+    "code": "3.8.6",
+    "title": "Divide a 50 Hz signal down to 1 Hz",
+    "si": "හර්ට්ස් පනහෙන් හර්ට්ස් එකක් ලබාගැනීම",
+    "why": "Counter division ratios multiply. A stage producing one event per ten input cycles followed by one per five gives one event per fifty.",
+    "kit": "Logic simulator, 50 Hz logic pulse generator, two configurable counters and scope. Never derive the classroom signal directly from mains terminals.",
+    "steps": [
+      "Set a clean 50 Hz logic clock. Confirm a 20 ms period and reset both stages.",
+      "Configure the first stage for a ten-count cycle. Verify one selected output event every 0.20 s.",
+      "Feed that event into a five-count stage as shown for the chosen trainer. Check the reset decoding.",
+      "Measure time between like output edges over several cycles. Record frequency and duty cycle separately."
+    ],
+    "mistake": "A divide-by-50 pulse train may have very short high pulses. Count edges instead of judging brightness."
+  },
+  {
+    "page": 64,
+    "grade": 13,
+    "code": "4.2.1",
+    "title": "Strip and reassemble a pump model",
+    "si": "කේන්ද්‍රාාපසාරී පොම්පය ගලවා එකලස් කිරීම",
+    "why": "Water enters near the impeller eye. The rotating vanes transfer energy to it and the casing helps turn velocity into pressure.",
+    "kit": "Drained, disconnected centrifugal pump trainer, matching tools, drawing and parts tray. The teacher confirms zero pressure, isolation and safe support.",
+    "steps": [
+      "Mark casing orientation and identify suction and discharge. Sketch the water path and photograph the starting order.",
+      "Follow the model drawing to release the casing. Lay out gasket, impeller and other removable parts in order. Check thread direction first.",
+      "Inspect vanes, sealing surfaces and shaft for damage. Identify the function of each part before refitting.",
+      "Reassemble to the trainer instructions and tighten evenly to the specified values. Check free hand rotation while isolated. Do not dry-run."
+    ],
+    "mistake": "Forcing a stuck impeller can damage the shaft or seal. Stop and verify the retaining method."
+  },
+  {
+    "page": 65,
+    "grade": 13,
+    "code": "5.1.1",
+    "title": "Sketch a site before measuring",
+    "si": "භූමියේ දළ සටහන",
+    "why": "A reconnaissance sketch records the arrangement of objects and shows what must be measured. It protects against missing or reversing features later.",
+    "kit": "Clipboard, pencil, compass or known north reference and a safe school plot. Stay inside the agreed area and clear of traffic.",
+    "steps": [
+      "Walk the boundary. Choose a clear viewpoint and identify the boundary, building corners, paths and trees.",
+      "Draw a north arrow and approximate outline. Add features in their correct relative positions using simple symbols.",
+      "Propose a visible baseline and mark its ends A and B. Identify obstacles and a possible independent check line.",
+      "Have a partner walk the route from the sketch. Correct any missing feature and label the drawing as unscaled."
+    ],
+    "mistake": "A sketch with no baseline direction can be accidentally mirrored when transferred to a plan."
+  },
+  {
+    "page": 66,
+    "grade": 13,
+    "code": "5.1.2",
+    "title": "Locate objects by offsets",
+    "si": "සාපේක්ෂ පිහිටීම හා ලම්බ දුර",
+    "why": "A distance along a baseline and a signed perpendicular distance from it locate a point. An independent tie can check the plotted position.",
+    "kit": "Long tape, offset tape, ranging rods, cross-staff or square, and field book. Keep the survey line clear of passers-by.",
+    "steps": [
+      "Mark A and B and range a straight line between them. Draw a double line in the field book with A at the bottom.",
+      "From each object find the perpendicular foot on AB. Use a square or the shortest horizontal tape distance.",
+      "Record chainage from A and the left or right offset looking towards B. Give each object an unambiguous name.",
+      "Plot to scale and check one object with a direct tie to A or B. Label the plan orientation."
+    ],
+    "mistake": "An oblique tape reading is longer than the perpendicular. Swing the tape to find the shortest distance."
+  },
+  {
+    "page": 67,
+    "grade": 13,
+    "code": "5.2.1",
+    "title": "Find tree height without climbing",
+    "si": "ගසක උස ගණනය කිරීම",
+    "why": "On level ground a right triangle connects horizontal distance d, angle of elevation θ and height above the instrument. Add instrument height to reach the ground.",
+    "kit": "Clinometer or angle instrument, tape and vertical target on a level school field. Avoid traffic, overhead lines and direct sightings of the sun.",
+    "steps": [
+      "Choose a point with a clear sight to the top and base. Check that the ground is level for this method.",
+      "Measure horizontal distance to the foot and instrument height above the ground. Check the horizontal zero.",
+      "Sight the top and read the angle of elevation. Take a second reading from a different measured distance.",
+      "Use H = d tan θ + instrument height. Compare estimates and account for slope, target selection and angle reading."
+    ],
+    "mistake": "Using a slope distance as horizontal distance inflates the result. Check the calculator is in degrees."
+  },
+  {
+    "page": 68,
+    "grade": 13,
+    "code": "5.2.2",
+    "title": "Measure an inaccessible width",
+    "si": "ගඟක පළල වක්‍රව මැනීම",
+    "why": "An accessible baseline perpendicular to the unknown width forms a right triangle. A measured angle at its other end determines the opposite side.",
+    "kit": "Tape, three markers and theodolite or angle board. Model a river with chalk on dry ground. Keep students away from actual water edges.",
+    "steps": [
+      "Identify A on the near line and target B opposite it. Draw the unknown width AB and choose a clear baseline area.",
+      "At A sight B, turn 90° and mark C on that line. Measure horizontal distance AC.",
+      "At C measure the angle ACB from CA to CB. Check the angle label on your sketch before calculating.",
+      "Compute AB = AC tan(angle ACB). Repeat with a second point C and compare estimates."
+    ],
+    "mistake": "Using the complementary angle with the same formula exchanges the adjacent and opposite sides."
+  },
+  {
+    "page": 69,
+    "grade": 13,
+    "code": "5.3.1",
+    "title": "Survey a plot with a chain or tape",
+    "si": "දම්වැල් මැනුමෙන් බිම් සැලැස්ම ඇඳීම",
+    "why": "Three side lengths fix the shape of a triangle. Joined triangles locate the boundary while an extra measured line checks the result.",
+    "kit": "Tapes or chain, ranging rods, arrows, drawing instruments and field book. Choose an unobstructed plot and keep tapes off walkways.",
+    "steps": [
+      "Mark stations on the reconnaissance sketch. Choose a long baseline, well-shaped triangles and a separate check line.",
+      "Range each line. Measure horizontal lengths and offsets, recording station order, units and sides in the field book.",
+      "Plot the baseline at a declared scale. Use intersecting arcs for the third vertex of each triangle, checking the correct side.",
+      "Plot details and compare the independent check line on the plan with its field length. Add north, scale and title."
+    ],
+    "mistake": "Using a triangle side already used for construction as the only check cannot reveal every plotting error."
+  },
+  {
+    "page": 70,
+    "grade": 13,
+    "code": "5.5.1",
+    "title": "Level and draw a route profile",
+    "si": "මට්ටම් ගැනීම හා මාර්ග දික්කඩ",
+    "why": "A horizontal sight line allows staff readings to be converted into reduced levels. A larger staff reading from one setup indicates lower ground.",
+    "kit": "Level, tripod, staff, tape, pegs and level book. Work on a closed practice route. Keep the staff away from overhead power lines.",
+    "steps": [
+      "Mark regular chainages. Set the tripod firmly, level the instrument and remove parallax. Read a backsight on the known benchmark.",
+      "Add backsight to benchmark RL for height of instrument. Subtract each staff reading to find the corresponding RL.",
+      "Before moving, read a foresight on a firm change point. After moving, take a new backsight on the same point. Close on a known mark.",
+      "Check ΣBS − ΣFS = last RL − first RL. Compare closure with the known value. Plot chainage horizontally and RL vertically and label both scales."
+    ],
+    "mistake": "Including intermediate sights in the arithmetic closure check gives a false mismatch."
+  },
+  {
+    "page": 71,
+    "grade": 13,
+    "code": "5.7.1",
+    "title": "Plot a site by theodolite radiation",
+    "si": "තියඩොලයිට්ටුවෙන් බිම් මැනීම",
+    "why": "An angle from a fixed reference and a horizontal distance define a ray and a point. All observations must share the same occupied centre.",
+    "kit": "Theodolite, tripod, tape, poles and plotting kit. Secure the legs, guard the tripod and never sight the sun.",
+    "steps": [
+      "Select a central station O with clear views. Centre over the mark, level, focus and check for parallax. Recheck centring.",
+      "Sight reference A and set or record the initial horizontal circle. Observe corners in a declared direction.",
+      "Record the angle and horizontal distance from O to each corner. Return to A and check the closing direction.",
+      "Plot rays at the observed angles and scale the lengths. Join boundary points in order and check a side directly."
+    ],
+    "mistake": "Resetting zero on each corner destroys the shared reference unless each included angle is separately booked."
+  },
+  {
+    "page": 72,
+    "grade": 13,
+    "code": "6.3.1",
+    "title": "Assemble a tap valve and shower branch",
+    "si": "කරාමය කපාටය හා ජල මල සවි කිරීම",
+    "why": "Pipe cut lengths depend on fitting dimensions and socket engagement. A valve isolates flow and a branch supplies a second outlet.",
+    "kit": "Practice board, PVC pipe, tee, elbows, reducers, valve, tap, shower head, tape and deburring tools. Use dry fits or reusable fittings. Instructor controls solvent work and water testing.",
+    "steps": [
+      "Trace the linked drawing from inlet to each outlet. Mark the centre lines and list sizes, including the 25 mm to 20 mm change.",
+      "Measure fitting take-offs and socket depths. Prepare a cut list, making clear whether each dimension is centre-to-centre or a clear gap.",
+      "Cut square under supervision, deburr and mark insertion depths. Dry assemble, align valve and outlets and support the pipework.",
+      "Have the teacher complete any permanent joint and observe the manufacturer’s cure time. Test with low-head water on the approved rig. Inspect joints and operate each outlet."
+    ],
+    "mistake": "A pipe cut to the clear gap alone will be too short to seat in both sockets."
+  }
+]

@@ -125,7 +125,7 @@ const advanced = [
     explain:
       'Three turns of the small gear move 36 teeth past the contact point. That’s one turn of the large gear.',
     lab: {
-      name: 'Gear train',
+      name: 'Engineering campus · 86 stations',
       prompt: 'Size the driven gear to reduce the output speed to 40 rpm.',
       control: 'Driven gear',
       unit: 'teeth',

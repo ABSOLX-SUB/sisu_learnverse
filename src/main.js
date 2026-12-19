@@ -25,6 +25,7 @@ import { ambience } from './ambience.js';
 import { productMarkup } from './products.js';
 import { world } from './world.js';
 import { play } from './light.js';
+import { engineering } from './et/game.js';
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const icons = {
@@ -549,6 +550,12 @@ function practical() {
   const { medium } = preferences(student());
   if (course.subject.source === 'physics')
     return play(page, student(), persist, tone, icon, medium);
+  if (course.subject.source === 'engineering' && location.protocol !== 'file:') {
+    disposeClass = engineering(page, {
+      learner: student(), medium, persist, tone, safe, still: () => paused, storage: () => stored,
+    });
+    return;
+  }
   activity(page, localized(course.subject, medium), icon, tone, medium);
 }
 const pages = {

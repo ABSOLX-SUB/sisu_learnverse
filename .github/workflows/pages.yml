@@ -29,7 +29,7 @@ jobs:
       - name: Package the browser app only
         run: |
           mkdir _site
-          cp -R public/assets public/style.css public/sisu.css public/sisu.js _site/
+          cp -R public/assets public/et public/style.css public/sisu.css public/sisu.js _site/
           cp node_modules/@wllama/wllama/esm/index.min.js _site/assets/wllama.js
           cp node_modules/@wllama/wllama/esm/wasm/wllama.wasm _site/assets/
           cp node_modules/@wllama/wllama/LICENCE _site/assets/wllama-license.txt

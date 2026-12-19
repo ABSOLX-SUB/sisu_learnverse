@@ -12,6 +12,22 @@ The Pages workflow tests and builds every push to `main`. Only the static app an
 
 Open the classroom in a current browser with WebGL 2 enabled. The local server provides the full AI teacher, file and YouTube explanations, timed English speech and optional Google sign-in. The HTML export previews the interface and recorded introductions.
 
+## Engineering Technology campus
+
+In [Practical World](https://absolx-sub.github.io/sisu_learnverse/#game), choose Engineering Technology and select a numbered district or its name. Lite view runs all the activities. **Enter 3D** loads the Godot player on demand (about 32 MB). Select a building, drag to rotate a district, and tap the left or right half of a bench to adjust the input. The slider and buttons also work with the keyboard.
+
+The 12 districts cover the ET practical handbook's 36 Grade 12 and 30 Grade 13 activities, plus 12 skills and eight mock stations. Each uses one of seven shared instruments to explore an aspect of the practical. Arrange four steps for 30 XP, reach a target for 40 XP and predict another reading for 30 XP. The profile stores the highest stage per station in this browser, up to 8,600 XP. Replays earn only missing points. These are simulated exercises for revision. They do not assess hands-on competence or award exam marks.
+
+Navigation and station names support English and Sinhala. Detailed methods and formulas are in English. **Explain this** and **Hint** use local station content. After choosing a station you can type a question about the current experiment. GitHub Pages uses the optional browser model described above.
+
+The web export is checked in. Run `npm run build` for JavaScript or CSS changes and `node --test engineering.test.js` for the station checks. The standalone file version keeps the gear exercise. To regenerate the 3D world from the project root, use Blender 5.3 and Godot 4.8 stable. Put the official single-threaded `web_nothreads_release.zip` template at `.local/et/web.zip` first.
+
+```sh
+blender -b --factory-startup --python model/et-campus.py
+godot --headless --path engineering --import
+godot --headless --path engineering --export-release Web
+```
+
 ## Local development
 
 Use Node.js 22.12 or newer. Tested with Node 24 on Windows. The preview server listens only on this computer.

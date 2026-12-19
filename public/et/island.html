@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}canvas{width:100%;height:100%;display:block;touch-action:none;outline:none}</style></head>
+<body><canvas id="canvas" tabindex="0" aria-label="Engineering campus"></canvas>
+<script src="island.js"></script>
+<script>
+const send = data => parent.postMessage(data,location.origin)
+window.sendET = send
+const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"island","experimentalVK":false,"fileSizes":{"island.pck":462636,"island.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}
+const engine = new Engine(config)
+window.addEventListener('message', e => {
+ if(e.source === parent && e.origin === location.origin && e.data?.et === 'state')
+    window.moveLab?.(JSON.stringify(e.data))
+})
+engine.startGame({canvas: document.getElementById('canvas'),onProgress: (n,total) => {
+ if(total) send({et:'load',percent:Math.round(100*n/total)})
+},onExit:()=>send({et:'failed'})}).catch(()=>send({et:'failed'}))
+</script></body></html>
