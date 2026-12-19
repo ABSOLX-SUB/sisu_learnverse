@@ -38,7 +38,7 @@ export function world(canvas, onPick) {
     teacher = tutor(scene, () => {
       dirty = true;
     });
-  const updateClass = classmates(scene, wall, () => {
+  const updateClass = classmates(scene, () => {
     dirty = true;
   });
   const tickClock = localClock(hands, document.querySelector('#today'));

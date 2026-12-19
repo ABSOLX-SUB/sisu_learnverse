@@ -163,30 +163,30 @@ const stories = [
   null,
   [
     'Why Sisu',
-    'Spend less time <em>stuck.</em>',
-    'How does a driver see behind them in a mirror? Ask your virtual teacher how reflection works, then turn a mirror yourself in Practical World. Watch the light move and find the angle that works.',
-    '<button class="primary" data-act="why">Why it works ' +
+    'A new way to <em>learn.</em>',
+    'Sisu Learnverse brings an AI teacher and virtual labs together in one place. We built it for the moment when you remember the formula but still wonder why it works. Ask your question, then test the idea yourself.',
+    '<button class="primary" data-act="why">How it works ' +
       icon('plus') +
-      '</button><a class="minor" href="#experiment">Try it ' +
+      '</button><a class="minor" href="#experiment">Explore the labs ' +
       icon('right') +
       '</a>',
   ],
   [
     'Practical World',
-    'Try it <em>yourself.</em>',
-    'Practise real-world skills in a virtual space where you can change one thing, see what happens and try again. Choose a subject to explore its first activity.',
-    link('game', 'Choose a subject'),
+    'A lab of <em>your own.</em>',
+    'Lab time is often short. In Practical World, you can run experiments in your browser without special equipment. Predict what will happen, change one thing and watch the result. Try again as many times as you need.',
+    link('game', 'Explore virtual labs'),
   ],
   [
     'Virtual Classroom',
-    'Step into <em>class.</em>',
-    'Learn at your own pace with a virtual teacher. Explore how everyday things work, from the reflection in a car mirror to the way light travels through a camera.',
+    'Learn at <em>your pace.</em>',
+    'Sometimes the class moves on while you’re still working through a step. Here, you can choose an AI teacher, ask questions in Sinhala or English and follow the explanation on the board. Ask for another example or save the lesson for later.',
     '<button class="primary" data-act="joinLesson">Join the classroom</button>',
   ],
   [
     'Beyond the classroom',
-    'Out in the <em>world.</em>',
-    'Once you’ve steered light around a corner, look at a bicycle reflector. How does it send light back towards a headlamp? That’s the kind of question we want you to take home.',
+    'Use what <em>you learn.</em>',
+    'How do the gears on your bicycle make a steep hill easier to climb? We want you to recognise the science in things you use every day. Bring a question from your life into class, explore it in the lab and explain it in your own words.',
     link('products', 'Explore both experiences') +
       '<a class="minor" href="#about">About us ' +
       icon('right') +
@@ -478,14 +478,14 @@ function pricing() {
   planPage(page, student(), icon);
 }
 function why() {
-  show(`${tag('Why Sisu')}<h2>One question, <em>two ways in.</em></h2>
- <p>You’re studying reflection. You know the rule, but the beam still misses the target. Where do you start?</p>
- <h3>Ask at the point of confusion.</h3>
- <p>Virtual Classroom is designed for short, focused questions. Ask which angle to measure and hear a worked example without replaying an entire lesson.</p>
- <h3>Try the answer yourself.</h3>
- <p>In Practical World, turn a mirror and watch the light change direction. Reset instantly, test another idea and ask for a hint only when you need one.</p>
- <h3>Know when to move on.</h3>
- <p>The next puzzle changes the layout. Solving it shows you can use the rule in a new situation. You can spend your study time on the parts that still need work.</p>
+  show(`${tag('Why Sisu')}<h2>What makes Sisu <em>different?</em></h2>
+ <p>You might have a question long after class ends, or an idea you didn’t get time to try in the lab. Sisu gives you a place to do both, whenever you study.</p>
+ <h3>Start where you need help</h3>
+ <p>Choose your stream, language and teacher. In the Virtual Classroom, ask about the exact step that lost you. You can start with the basics, work through examples or focus on revision.</p>
+ <h3>Find out by doing</h3>
+ <p>In Practical World, you control the experiment. Make a prediction and compare it with what happens on screen. If the result surprises you, you have a new question to take back to your teacher.</p>
+ <h3>See how far you’ve come</h3>
+ <p>Return to a saved lesson and try explaining the idea without looking at the board. Can you use it to solve a different problem? That’s the goal behind Sisu.</p>
  <div class="inline">${link('game', 'Practical World')}${link('lesson', 'Virtual Classroom')}</div>`);
 }
 function about() {

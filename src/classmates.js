@@ -9,59 +9,55 @@ export const rows = [
   { z: 9.51, seats: [-4.05, -1.545, 1.545, 4.05], models: [2, 3, 0, 1] },
 ];
 
-// Reuse only the front contours of the Blender type as a flat coat of paint.
-function paintWordmark(model, wall) {
-  const find = (prefix) => model.children.find((o) => o.name.startsWith(prefix));
-  const face = find('SignFace');
-  const back = find('SignBack');
-  const geometry = face.geometry.clone().applyQuaternion(face.quaternion);
-  const { position, normal, uv } = geometry.attributes;
-  const triangles = [];
-  for (let i = 0; i < geometry.index.count; i += 3) {
-    const a = geometry.index.getX(i);
-    const b = geometry.index.getX(i + 1);
-    const c = geometry.index.getX(i + 2);
-    if (Math.min(normal.getZ(a), normal.getZ(b), normal.getZ(c)) > 0.9)
-      triangles.push(a, b, c);
+// Draw the same title as the HTML fallback, anchored to the wall as the camera moves.
+function paintWordmark(model, invalidate) {
+  for (const prefix of ['SignFace', 'SignBack']) {
+    const mesh = model.children.find((o) => o.name.startsWith(prefix));
+    if (!mesh) continue;
+    model.remove(mesh);
+    mesh.geometry.dispose();
   }
-  geometry.setIndex(triangles);
-  geometry.center();
-  for (let i = 0; i < position.count; i++) {
-    position.setZ(i, 0);
-    normal.setXYZ(i, 0, 0, 1);
-  }
-  model.remove(back, face);
-  back.geometry.dispose();
-  face.geometry.dispose();
-
-  const paint = new T.MeshStandardMaterial({
-    color: 0x633887,
-    map: wall.map,
-    roughness: 1,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
-  });
-  const lettering = new T.Mesh(geometry, paint);
+  const title = document.querySelector('.caption');
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const texture = new T.CanvasTexture(canvas);
+  texture.colorSpace = T.SRGBColorSpace;
+  const lettering = new T.Mesh(
+    new T.PlaneGeometry(6.4, 0.8),
+    new T.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
+  );
   lettering.name = 'PaintedWordmark';
-  lettering.receiveShadow = true;
   model.add(lettering);
 
-  // Match the plaster UVs at both layouts so the wall grain continues through the ink.
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.font = '850 208px Inter, sans-serif';
+    ctx.letterSpacing = '6px';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(55, 30, 19, 0.46)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 6;
+    const text = title.textContent.trim();
+    const metrics = ctx.measureText(text);
+    const baseline =
+      (canvas.height + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+    ctx.fillText(text, canvas.width / 2, baseline, canvas.width - 80);
+    texture.needsUpdate = true;
+    invalidate();
+  }
+  draw();
+  if (!document.fonts.check(ctx.font)) document.fonts.load(ctx.font).then(draw, () => {});
+  title.classList.add('mounted');
   return (mobile) => {
-    const scale = mobile ? 0.565 : 1;
-    const x = mobile ? 1.315 : 0;
-    const y = mobile ? 5.49 : 5.86;
-    lettering.scale.setScalar(scale);
-    lettering.position.set(x, y, -0.002);
-    for (let i = 0; i < position.count; i++) {
-      uv.setXY(i, 0.5 + (x + scale * position.getX(i)) / 12.9, (y + scale * position.getY(i)) / 6.7);
-    }
-    uv.needsUpdate = true;
+    lettering.scale.setScalar(mobile ? 0.5 : 1);
+    lettering.position.set(mobile ? 1.315 : 0, mobile ? 5.49 : 5.86, 0);
   };
 }
 
-export function classmates(scene, wall, invalidate) {
+export function classmates(scene, invalidate) {
   const photo = new T.TextureLoader().load(portraitURL, invalidate);
   photo.colorSpace = T.SRGBColorSpace;
   photo.flipY = false;
@@ -132,8 +128,7 @@ export function classmates(scene, wall, invalidate) {
           o.castShadow = false;
         }
       });
-      placeWordmark = paintWordmark(model, wall);
-      document.querySelector('.caption').classList.add('mounted');
+      placeWordmark = paintWordmark(model, invalidate);
       scene.add(model);
       invalidate();
     },
