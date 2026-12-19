@@ -642,7 +642,26 @@ function navigate() {
 }
 $('#go').onclick = () => go(scene + 1);
 
-const active = () => !panel.open && !$('#room').hidden;
+const splash = $('#splash');
+const roomVisible = () => !panel.open && !$('#room').hidden;
+const active = () => roomVisible() && !splash.isConnected;
+
+async function revealPage() {
+  if (route === 'home' && room) {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    // Count network and startup time towards the intro, even on a slow connection.
+    await Promise.all([
+      Promise.race([room.ready, wait(5000)]),
+      wait(paused ? 0 : Math.max(0, 1250 - performance.now())),
+    ]);
+  }
+  // Let the render loop draw the loaded models before revealing the canvas.
+  requestAnimationFrame(() => {
+    if (paused || route !== 'home') return splash.remove();
+    splash.classList.add('leaving');
+    setTimeout(() => splash.remove(), 450);
+  });
+}
 let lastWheel = 0,
   sum = 0,
   start;
@@ -695,7 +714,7 @@ window.addEventListener(
   { passive: true },
 );
 window.addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey || panel.open) return;
+  if (splash.isConnected || e.altKey || e.ctrlKey || e.metaKey || panel.open) return;
   if (
     e.key === 'Escape' &&
     !body.classList.contains('inLesson') &&
@@ -741,6 +760,7 @@ initialSession.then(([initial]) => {
   session = initial;
   window.onhashchange = navigate;
   navigate();
+  revealPage();
   // Refresh the catalogue at expiry without discarding an open exercise or draft.
   if (previewActive())
     setTimeout(() => {
@@ -750,7 +770,7 @@ initialSession.then(([initial]) => {
     }, previewUntil - Date.now());
 });
 function tick(t) {
-  if (active()) room?.update(t);
+  if (roomVisible()) room?.update(t);
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);

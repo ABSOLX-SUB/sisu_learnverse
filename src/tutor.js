@@ -17,9 +17,9 @@ export function tutor(scene, invalidate) {
     hand,
     leaf,
     attention = 0;
-  new GLTFLoader().parse(
-    binary.buffer.slice(binary.byteOffset, binary.byteOffset + binary.byteLength),
-    '',
+  const ready = new GLTFLoader().parseAsync(
+    binary.buffer.slice(binary.byteOffset, binary.byteOffset + binary.byteLength), '',
+  ).then(
     ({ scene: model }) => {
       const part = (name) => model.getObjectByName(name);
       head = part('Head');
@@ -74,5 +74,5 @@ export function tutor(scene, invalidate) {
       typing * 0.052 * Math.sin(14 * time),
     );
   }
-  return { g, anchor, update };
+  return { g, anchor, update, ready };
 }

@@ -9,54 +9,6 @@ export const rows = [
   { z: 9.51, seats: [-4.05, -1.545, 1.545, 4.05], models: [2, 3, 0, 1] },
 ];
 
-// Draw the same title as the HTML fallback, anchored to the wall as the camera moves.
-function paintWordmark(model, invalidate) {
-  for (const prefix of ['SignFace', 'SignBack']) {
-    const mesh = model.children.find((o) => o.name.startsWith(prefix));
-    if (!mesh) continue;
-    model.remove(mesh);
-    mesh.geometry.dispose();
-  }
-  const title = document.querySelector('.caption');
-  const canvas = document.createElement('canvas');
-  canvas.width = 2048;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  const texture = new T.CanvasTexture(canvas);
-  texture.colorSpace = T.SRGBColorSpace;
-  const lettering = new T.Mesh(
-    new T.PlaneGeometry(6.4, 0.8),
-    new T.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
-  );
-  lettering.name = 'PaintedWordmark';
-  model.add(lettering);
-
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = '850 208px Inter, sans-serif';
-    ctx.letterSpacing = '6px';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#fff';
-    ctx.shadowColor = 'rgba(55, 30, 19, 0.46)';
-    ctx.shadowBlur = 12;
-    ctx.shadowOffsetY = 6;
-    const text = title.textContent.trim();
-    const metrics = ctx.measureText(text);
-    const baseline =
-      (canvas.height + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
-    ctx.fillText(text, canvas.width / 2, baseline, canvas.width - 80);
-    texture.needsUpdate = true;
-    invalidate();
-  }
-  draw();
-  if (!document.fonts.check(ctx.font)) document.fonts.load(ctx.font).then(draw, () => {});
-  title.classList.add('mounted');
-  return (mobile) => {
-    lettering.scale.setScalar(mobile ? 0.5 : 1);
-    lettering.position.set(mobile ? 1.315 : 0, mobile ? 5.49 : 5.86, 0);
-  };
-}
-
 export function classmates(scene, invalidate) {
   const photo = new T.TextureLoader().load(portraitURL, invalidate);
   photo.colorSpace = T.SRGBColorSpace;
@@ -69,14 +21,19 @@ export function classmates(scene, invalidate) {
     Waves: [1.945, 0.73, 0.8],
     FortyFive: [0.084, 0.665, 0.83],
   };
-  let placeWordmark;
   const pupils = [],
     boardDetails = [];
-  new GLTFLoader().parse(
-    binary.buffer.slice(binary.byteOffset, binary.byteOffset + binary.byteLength),
-    '',
+  const ready = new GLTFLoader().parseAsync(
+    binary.buffer.slice(binary.byteOffset, binary.byteOffset + binary.byteLength), '',
+  ).then(
     ({ scene: model }) => {
       const part = (name) => model.getObjectByName(name);
+      // The title belongs to the loading screen. Discard the baked-in wall sign.
+      for (const mesh of [...model.children]) {
+        if (!mesh.name.startsWith('Sign')) continue;
+        model.remove(mesh);
+        mesh.geometry.dispose();
+      }
       // Share the mesh data, keeping a separate hierarchy for each pupil's gestures.
       rows.forEach(({ z, seats, models }, row) =>
         models.forEach((i, column) => {
@@ -110,7 +67,6 @@ export function classmates(scene, invalidate) {
       });
 
       for (const child of model.children) {
-        if (child.name.startsWith('Sign')) continue;
         if (child.name.startsWith('Student') || child.name === 'PortraitFrame') continue;
         const key = Object.keys(compact).find((key) => child.name.startsWith(key));
         boardDetails.push({
@@ -128,7 +84,6 @@ export function classmates(scene, invalidate) {
           o.castShadow = false;
         }
       });
-      placeWordmark = paintWordmark(model, invalidate);
       scene.add(model);
       invalidate();
     },
@@ -138,7 +93,6 @@ export function classmates(scene, invalidate) {
   function update(time, mobile, camera) {
     if (layout !== mobile && boardDetails.length) {
       layout = mobile;
-      placeWordmark(mobile);
       for (const { child, position, scale, fit } of boardDetails) {
         child.visible = !mobile || !!fit;
         child.position.copy(position);
@@ -169,5 +123,5 @@ export function classmates(scene, invalidate) {
       );
     });
   }
-  return update;
+  return { update, ready };
 }

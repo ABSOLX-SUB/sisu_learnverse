@@ -3,6 +3,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f9f2e7"><meta name="description" content="Study in Sinhala or English with an AI teacher and explore virtual labs in Sisu Learnverse. Ask questions, try experiments and connect lessons to everyday life.">
 <title>Sisu Learnverse — Step into the classroom</title>
+<link rel="preload" as="image" href="assets/brand1.webp">
 <link rel="icon" href="assets/icon.png"><link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="sisu.css">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/jakarta.woff2">
@@ -10,6 +11,41 @@
 <link rel="preload" as="font" type="font/ttf" crossorigin href="assets/inter.ttf">
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading Sisu Learnverse">
+  <div class="splashArt">
+    <svg viewBox="0 0 640 396" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g transform="translate(104 100) rotate(-18)">
+        <ellipse rx="46" ry="16"/>
+        <ellipse rx="46" ry="16" transform="rotate(60)"/>
+        <ellipse rx="46" ry="16" transform="rotate(-60)"/>
+        <circle r="6" fill="#ffca53" stroke="none"/>
+        <circle cx="46" r="5" fill="currentColor" stroke="none"/>
+      </g>
+      <path d="M374 86c42-10 68 36 95 2 20-26-16-39-19-15-3 29 37 39 67 6" stroke-dasharray="6 9" stroke-width="2.5"/>
+      <g class="paperPlane">
+        <path fill="#ffdb75" d="M513 61l76-27-32 74-10-29z"/>
+        <path d="M589 34l-42 45-2 18 9-8"/>
+      </g>
+      <g transform="translate(119 320) rotate(13)">
+        <path d="M-44-20v50q22-6 44 3 22-9 44-3v-50"/>
+        <path d="M0-21q-16-12-36-9v50q21-3 36 7 15-10 36-7v-50q-20-3-36 9v48" fill="#f7f2ff"/>
+        <path d="M-26-16l14 3m-14 10 14 3m24-12 14-4m-14 17 14-4"/>
+      </g>
+      <g transform="translate(552 304) rotate(-16)">
+        <path d="M-32-39v68h77zM-18-8v23h26z" fill="#eee6ff"/>
+        <path d="M-32-23h6m-6 15h6m-6 15h6"/>
+      </g>
+      <path d="M199 76q12 0 14-18 2 18 14 18-12 0-14 17-2-17-14-17M453 316q14 0 17-21 3 21 17 21-14 0-17 21-3-21-17-21" fill="#ffca53" stroke="none"/>
+      <path d="M47 211h16m-8-8v16m527-36h16m-8-8v16m-379 150h12m-6-6v12"/>
+    </svg>
+    <div class="splashBrand" aria-hidden="true">
+      <img src="assets/brand1.webp" alt="Sisu">
+      <strong>Learnverse</strong>
+      <div class="splashTrack"></div>
+    </div>
+  </div>
+  <a href="" class="splashRetry">Taking longer than expected? Reload</a>
+</div>
 <div id="room">
 <canvas id="stage" aria-label="Interactive classroom. Select the teacher, globe or crystal to explore."></canvas>
 <div class="grain"></div>
@@ -18,7 +54,7 @@
  <text id="today" x="974" y="45" fill="#fcf1d1" stroke="none" text-anchor="end" style="font:600 26px Caveat"></text>
  <path d="M849 55l126 -1" opacity=".55" stroke-width="1.6"/>
  </svg>
- <h1 class="caption">SISU LEARNVERSE</h1>
+ <h1 class="roomTitle">Sisu Learnverse</h1>
  <p class="mathFallback">a² + b² = c²<br>sin 2x = 2 sin x cos x<br>sin² x + cos² x = 1</p>
 </div>
 <div id="choices" hidden></div>
@@ -35,11 +71,7 @@
  <a class="logo" href="#home" aria-label="Sisu Learnverse home"><img src="assets/brand1.webp" alt="Sisu"></a>
  <nav><a href="#why">Why Sisu</a><a href="#teacher">Virtual Classroom</a><a href="#experiment">Practical World</a><a href="#pricing">Pricing</a><a href="#about">About us</a></nav>
  <div class="right"><button class="profile" data-act="account"><i data-icon="user"></i><span id="who">Log in / Sign up</span>
-   <svg class="profileGlow" aria-hidden="true" focusable="false" fill="none" stroke-linecap="round">
-     <rect width="100%" height="100%" ry="50%" pathLength="100" stroke="#ac7bff" stroke-width="3" stroke-dasharray="0 74 26 0"/>
-     <rect width="100%" height="100%" ry="50%" pathLength="100" stroke="#dfccff" stroke-width="2.5" stroke-dasharray="0 82 18 0"/>
-     <rect width="100%" height="100%" ry="50%" pathLength="100" stroke="white" stroke-width="2" stroke-dasharray="0 91 9 0"/>
-   </svg>
+   <span class="profileGlow" aria-hidden="true"><span></span></span>
  </button>
  <button class="burger" aria-label="Menu" aria-haspopup="dialog" aria-controls="pop" data-act="menu"><span></span><span></span></button></div>
 </header>
@@ -55,7 +87,7 @@
 </template>
 <dialog id="pop"><div id="inside"></div></dialog>
 <div role="status" id="notice"></div>
-<script src="sisu.js"></script>
+<script defer src="sisu.js"></script>
 </body></html>
 
 

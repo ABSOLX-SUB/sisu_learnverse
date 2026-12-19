@@ -38,7 +38,7 @@ export function world(canvas, onPick) {
     teacher = tutor(scene, () => {
       dirty = true;
     });
-  const updateClass = classmates(scene, () => {
+  const students = classmates(scene, () => {
     dirty = true;
   });
   const tickClock = localClock(hands, document.querySelector('#today'));
@@ -373,7 +373,7 @@ export function world(canvas, onPick) {
     const reveal = mobile && n === 5 ? T.MathUtils.smoothstep(cam.position.z, 6, 12) : 0;
     teacher.g.position.x = mobile ? 1.62 + reveal * 0.77 : 2.39;
     motes.material.opacity = n === 5 ? 0.1 : 0.22;
-    updateClass(t, mobile && n !== 5, cam.position);
+    students.update(t, mobile && n !== 5, cam.position);
     teacher.update(t, ease.x, ease.y, n === 3, dt, still);
     crystal.rotation.y = t * 0.68 + spin[2];
     crystal.position.y = 0.745 + 0.04 * Math.sin(t * 2);
@@ -416,6 +416,7 @@ export function world(canvas, onPick) {
     dirty = false;
   }
   return {
+    ready: Promise.allSettled([students.ready, teacher.ready]),
     move,
     scrub,
     update,
