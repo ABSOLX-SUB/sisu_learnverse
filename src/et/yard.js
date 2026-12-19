@@ -8,6 +8,7 @@ import { island } from './island.js';
 import { coach } from './tutor.js';
 import { shuffled } from './course.js';
 import './yard.css';
+import { reader } from './lessons.js';
 
 const hardhat = `<svg width="29" height="26" viewBox="0 0 32 26" aria-hidden="true"><path fill="#ffbd37" d="M3 19V16a13 13 0 0 1 26 0v3H3Z"/><rect x="12" y="1" width="8" height="16" rx="2" fill="#ffda73"/><path stroke="#d48621" stroke-width="2" d="M7 14v5m18-5v5"/><rect x="1" y="18" width="30" height="5" rx="2" fill="#ffcf55"/></svg>`;
 const car =
@@ -69,7 +70,46 @@ export function yard(
     menu();
   }
   launcher.onclick = () => open();
+  let dismiss;
+  function hideLesson() {
+    if (!dismiss) return;
+    dismiss();
+    dismiss = null;
+    find('.cyMain').hidden = false;
+  }
+  function learn(i, review = false, overview = i === 0 && !review) {
+    if (!canPlay(learner, builds, i) || dismiss) return;
+    const origin = document.activeElement;
+    const scroll = dialog.scrollTop;
+    teacher?.clear();
+    find('.cyMain').hidden = true;
+    const resume = () => {
+      hideLesson();
+      dialog.scrollTop = scroll;
+      origin?.focus({ preventScroll: true });
+    };
+    dismiss = reader(dialog, {
+      auto,
+      item: builds[i],
+      model,
+      t,
+      learner,
+      si,
+      still,
+      review,
+      overview,
+      close: review ? resume : menu,
+      start: review
+        ? resume
+        : () => {
+            hideLesson();
+            begin(i);
+          },
+    });
+    dismiss.resume = review ? resume : menu;
+  }
   function clean() {
+    hideLesson();
     scene?.dispose();
     scene = null;
     teacher?.dispose();
@@ -91,6 +131,7 @@ export function yard(
       `<div class="cyWelcome"><div class="cyEyebrow">${num(zone + 1)} &nbsp; / &nbsp; ${auto ? t('Automobile Systems', 'මෝටර් රථ පද්ධති') : t('Construction', 'ඉදිකිරීම්')}</div>
  <h2>${first < 0 ? complete : auto ? t('Bring the engine to life.', 'එන්ජිමට පණ දෙමු.') : t('Build from the ground up.', 'අත්තිවාරමේ සිට ගොඩනගමු.')}</h2>
  <p>${auto ? t('Fit a piston pin, test the brakes and light up a relay circuit. Earn three stars for a faultless job.', 'පිස්ටන් ඇණය සවි කර තිරිංග හා පිළියවන පරිපථය පරීක්ෂා කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.') : t('Test materials, build a brick corner and fit the roof. Earn three stars by finishing a job without mistakes.', 'ද්‍රව්‍ය පරීක්ෂා කර බිත්ති මුල්ලක් බැඳ වහලය සවි කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.')}</p>
+ <button class="thOverview" data-overview>${auto ? t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න') : t('Explore construction lessons', 'ඉදිකිරීම් පාඩම් බලන්න')} ↗</button>
  <img src="et/zone${zone}.webp" alt="">
  <button class="cyAction" data-build="${first < 0 ? 0 : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : auto ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
  <div class="cyList"><div class="cyListTitle"><div><b>${jobs}</b><small>${first < 0 ? t('Replay any job to improve your stars.', 'වැඩි තරු සඳහා යළි ක්‍රීඩා කරන්න.') : t('Finish each job to unlock the next.', 'ඊළඟ වැඩය විවෘත කිරීමට වත්මන් වැඩය නිම කරන්න.')}</small></div><span>${count()}/${builds.length}</span></div>${builds
@@ -131,7 +172,7 @@ export function yard(
     step = errors = 0;
     if (scene) return render();
     find('.cyMain').innerHTML =
-      `<div class="cyWork"><div class="cyTools"><button data-menu>← ${jobs}</button><button data-restart>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>
+      `<div class="cyWork"><div class="cyTools"><button data-menu>← ${jobs}</button><button data-learn>${t('Lesson', 'පාඩම')}</button><button data-restart>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>
  <div class="cyScene"></div><div class="cyTrack"></div></div>
  <div class="cyDesk"><div class="cyTask"></div><div class="etCoach"></div></div>`;
     scene = island(find('.cyScene'), t, still, {
@@ -299,7 +340,9 @@ export function yard(
     const d = b.dataset;
     if ('leave' in d) close();
     else if ('menu' in d) menu();
-    else if ('build' in d) begin(+d.build);
+    else if ('build' in d) learn(+d.build);
+    else if ('overview' in d) learn(Math.max(next(), 0), false, true);
+    else if ('learn' in d) learn(index, true);
     else if ('restart' in d) begin(index);
     else if ('switch' in d && action?.kind === 'switches') {
       value ^= Number(d.switch);
@@ -316,7 +359,8 @@ export function yard(
   dialog.onkeydown = (e) => e.stopPropagation();
   dialog.oncancel = (e) => {
     e.preventDefault();
-    if (item) menu();
+    if (dismiss) dismiss.resume();
+    else if (item) menu();
     else close();
   };
   return {

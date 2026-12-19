@@ -1,0 +1,179 @@
+import { foundations, check } from './theory.js';
+import { diagram, position, turn } from './theory-art.js';
+import { example } from './examples.js';
+import { drawer } from './projection.js';
+import { coach } from './tutor.js';
+import './lessons.css';
+
+export function reader(
+  host,
+  { auto, item, model, t, learner, si, still, review, overview, close, start },
+) {
+  const pages = foundations(auto, t);
+  const concept = t(
+    item.why ||
+      'A bill of quantities lists the amounts of work or materials in a project. Work out the gross area first, then remove the openings.',
+    item.theorySi,
+  );
+  const job = {
+    kind: 'job',
+    title: t(item.title, item.si),
+    views: [t('Before', 'පෙර'), t('After', 'පසු')].map((label) => ({
+      label,
+      body: concept,
+      example: example(item, t),
+    })),
+  };
+  if (overview) pages.push(job);
+  else pages.unshift(job);
+  const el = document.createElement('section');
+  el.className = 'cyMain thReader';
+  host.append(el);
+  const find = (s) => el.querySelector(s);
+  const title = t('Lesson', 'පාඩම');
+  const back = review ? t('Back to practical', 'යළි පුහුණුවට') : t('Jobs', 'වැඩ ලැයිස්තුව');
+  const go = review ? t('Resume practical', 'පුහුණුවට යමු') : t('Start practical', 'පුහුණුව අරඹන්න');
+  el.innerHTML = `<div class="cyWork"><div class="cyTools"><button data-back>← ${back}</button>
+ <select aria-label="${t('Choose lesson', 'පාඩම තෝරන්න')}">${pages.map((p, i) => `<option value="${i}">${i + 1}. ${p.title}</option>`).join('')}</select></div>
+ <div class="thVisual"></div><div class="thControls"></div></div>
+ <div class="cyDesk"><div class="cyTask"><div class="cyEyebrow"></div><h2 tabindex="-1"></h2>
+ <p class="thExplanation"></p><div class="thExample"><b>${t('Example', 'උදාහරණය')}</b><p></p></div>
+ <div class="thQuiz"></div><div class="thNav"><button data-prev aria-label="${t('Previous lesson', 'පෙර පාඩම')}">←</button><button data-next></button><button data-go>${go} →</button></div>
+ </div><div class="etCoach"></div></div>`;
+  let n = 0,
+    page,
+    selected,
+    angle,
+    frame,
+    last;
+  const teacher = coach(find('.etCoach'), learner, si, still, () => {
+    const v = page.views[selected];
+    return {
+      repair: {
+        description: [page.title, v.label, v.body].join(' · '),
+        why: check(page.kind, t)?.[1] ?? v.example,
+        hint: check(page.kind, t)?.[0] ?? v.body,
+      },
+    };
+  });
+  const visual = find('.thVisual'),
+    controls = find('.thControls');
+  const reduced = still() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.classList.toggle('thStill', reduced);
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = last = null;
+    if (find('[data-play]')) find('[data-play]').textContent = '▶ ' + t('Play', 'ධාවනය');
+  }
+  function tick(now) {
+    if (last != null) angle = (angle + Math.min(80, now - last) * 0.055) % 720;
+    last = now;
+    scrub(angle);
+    frame = requestAnimationFrame(tick);
+  }
+  function scrub(deg) {
+    angle = deg;
+    const { stage } = position(angle);
+    if (stage !== selected) describe(stage);
+    turn(visual, angle);
+    find('input[type=range]').value = Math.round(angle);
+    find('output').textContent = Math.round(angle) + '°';
+  }
+  function describe(i) {
+    if (selected !== undefined && !frame) teacher.clear();
+    selected = i;
+    const v = page.views[i];
+    find('.thExplanation').textContent = v.body;
+    find('.thExample p').textContent = v.example;
+    controls.querySelectorAll('[data-view]').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+  }
+  function choose(i) {
+    stop();
+    describe(i);
+    if (page.kind === 'job') {
+      visual.innerHTML = '<canvas width="1008" height="768"></canvas>';
+      const a = item.actions[0];
+      const stage = i ? item.actions.length : 0;
+      const value = i ? 0 : (a.min ?? 0);
+      drawer(find('canvas'))(model(item.id, stage, [], value));
+    } else {
+      visual.innerHTML = `<svg viewBox="0 0 640 414" aria-hidden="true">${diagram(page.kind, i, t)}</svg>`;
+      if (page.kind === 'cycle') scrub(90 + i * 180);
+      if (page.kind === 'ignition') turn(visual, 358);
+    }
+  }
+  function show(index) {
+    stop();
+    n = index;
+    page = pages[n];
+    const quiz = check(page.kind, t);
+    find('.thQuiz').innerHTML = quiz
+      ? `<details><summary>${quiz[0]}</summary><p>${quiz[1]}</p></details>`
+      : '';
+    if (quiz) find('summary').onclick = stop;
+    find('select').value = n;
+    find('.cyEyebrow').textContent = `${title} ${n + 1} / ${pages.length}`;
+    find('h2').textContent = page.title;
+    find('[data-prev]').disabled = !n;
+    find('[data-next]').hidden = n === pages.length - 1;
+    find('[data-next]').textContent = t('Next lesson', 'ඊළඟ පාඩම') + ' →';
+    find('[data-go]').classList.toggle(
+      'thPrimary',
+      n === pages.length - 1 || review || page.kind === 'job',
+    );
+    visual.classList.toggle('thBench', page.kind === 'job');
+    controls.innerHTML =
+      `<div class="thViews">${page.views.map((v, i) => `<button data-view="${i}">${v.label}</button>`).join('')}</div>` +
+      (page.kind === 'cycle'
+        ? `<div class="thCycle"><button data-play></button><input aria-label="${t('Crank angle', 'දඟර කෝණය')}" type="range" min="0" max="720" step="1"><output></output></div>`
+        : '');
+    if (['drive', 'types'].includes(page.kind)) {
+      controls
+        .querySelector('.thViews')
+        .insertAdjacentHTML(
+          'beforeend',
+          `<button data-motion aria-pressed="${!el.classList.contains('thStill')}">${t('Motion', 'චලනය')}</button>`,
+        );
+    }
+    choose(0);
+    host.scrollTop = 0;
+    find('h2').focus({ preventScroll: true });
+    if (page.kind === 'cycle') {
+      find('[type=range]').oninput = (e) => {
+        stop();
+        scrub(+e.target.value);
+      };
+    }
+  }
+  find('select').onchange = (e) => show(+e.target.value);
+  el.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const d = b.dataset;
+    if ('go' in d) start();
+    else if ('back' in d) close();
+    else if ('view' in d) choose(+d.view);
+    else if ('next' in d) show(n + 1);
+    else if ('prev' in d) show(n - 1);
+    else if ('motion' in d) {
+      const paused = el.classList.toggle('thStill');
+      b.setAttribute('aria-pressed', String(!paused));
+    } else if ('play' in d) {
+      if (frame) stop();
+      else {
+        b.textContent = 'Ⅱ ' + t('Pause', 'නවතන්න');
+        teacher.clear();
+        frame = requestAnimationFrame(tick);
+      }
+    }
+  };
+  // Pause the changing explanation while a student talks to the teacher.
+  find('.etCoach').addEventListener('focusin', stop);
+  find('.etCoach').addEventListener('click', stop);
+  show(0);
+  return () => {
+    stop();
+    teacher.dispose();
+    el.remove();
+  };
+}
