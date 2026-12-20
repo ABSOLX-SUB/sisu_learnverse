@@ -38,7 +38,9 @@ export function workshopCorrection(action, choice, done, t) {
   if (action.kind === 'switches') {
     const state = (v) =>
       action.labels
-        ? action.labels.map((label, i) => label + ' = ' + ((v >> i) & 1)).join(' · ')
+        ? action.labels
+            .map((label, i) => label + ' = ' + (action.states?.[(v >> i) & 1] ?? (v >> i) & 1))
+            .join(' · ')
         : [
             v & 1 ? t('Coil closed', 'දඟර පථය වසා ඇත') : t('Coil open', 'දඟර පථය විවෘතයි'),
             v & 2 ? t('load closed', 'භාර පථය වසා ඇත') : t('load open', 'භාර පථය විවෘතයි'),
@@ -70,7 +72,12 @@ export function workshopCorrection(action, choice, done, t) {
     };
   }
   const empty = Array.from({ length: action.count }, (_, i) => i).find((i) => !done.includes(i));
-  return { given: String(choice + 1), answer: String(empty + 1), reason, retry: local(action.hint) };
+  return {
+    given: action.pads?.[choice] ?? String(choice + 1),
+    answer: action.pads?.[empty] ?? String(empty + 1),
+    reason,
+    retry: local(action.hint),
+  };
 }
 
 export function planCorrection(m, cursor, choice, t) {

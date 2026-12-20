@@ -6,6 +6,7 @@ import { dcJobs } from './src/et/dc.js';
 import { acJobs } from './src/et/ac.js';
 import { installationJobs } from './src/et/installation.js';
 import { manufacturingJobs } from './src/et/manufacturing.js';
+import { machineJobs } from './src/et/machines.js';
 import { missions } from './src/et/course.js';
 import { attempt } from './src/et/workshop.js';
 import { instrument } from './src/et/models.js';
@@ -13,7 +14,15 @@ import { workshopCorrection, planCorrection, instrumentCorrection } from './src/
 
 const en = (english) => english;
 const si = (_, sinhala) => sinhala;
-const jobs = [...autoJobs, ...builds, ...dcJobs, ...acJobs, ...installationJobs, ...manufacturingJobs];
+const jobs = [
+  ...autoJobs,
+  ...builds,
+  ...dcJobs,
+  ...acJobs,
+  ...installationJobs,
+  ...manufacturingJobs,
+  ...machineJobs,
+];
 
 test('each workshop action explains the accepted retry in both languages', () => {
   for (const job of jobs) {
@@ -39,7 +48,7 @@ test('each workshop action explains the accepted retry in both languages', () =>
         assert.match(f.reason, t === si ? /[඀-෿]/ : /[a-z]/);
         if (kind === 'tool') assert.equal(f.answer, t(...options[0].split(' / ')) ?? options[0]);
         if (kind === 'dial') assert.equal(parseFloat(f.answer), target);
-        if (kind === 'place') assert.equal(Number(f.answer) - 1, right);
+        if (kind === 'place') assert.equal(f.answer, action.pads?.[right] ?? String(right + 1));
         assert.doesNotMatch(JSON.stringify(f), /NaN|undefined|Infinity/);
       }
       assert.equal(attempt(action, done, right), true);

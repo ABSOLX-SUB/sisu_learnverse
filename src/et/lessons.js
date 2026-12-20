@@ -2,6 +2,7 @@ import { circuits, circuitDrawing } from './dc-lessons.js';
 import { acLessons, lessonDisplay, sweep } from './ac-lessons.js';
 import { installationLessons, installationDrawing } from './installation-lessons.js';
 import { manufacturingLessons } from './manufacturing-lessons.js';
+import { machineLessons } from './machines-lessons.js';
 import { foundations, check } from './theory.js';
 import { diagram, position, turn } from './theory-art.js';
 import { example } from './examples.js';
@@ -17,15 +18,17 @@ export function reader(
   const ac = slug === 'ac';
   const installation = slug === 'installation';
   const pages =
-    slug === 'manufacturing'
-      ? manufacturingLessons(t)
-      : installation
-        ? installationLessons(t)
-        : ac
-          ? acLessons(t)
-          : dc
-            ? circuits(t)
-            : foundations(slug === 'automobile', t);
+    slug === 'machines'
+      ? machineLessons(t)
+      : slug === 'manufacturing'
+        ? manufacturingLessons(t)
+        : installation
+          ? installationLessons(t)
+          : ac
+            ? acLessons(t)
+            : dc
+              ? circuits(t)
+              : foundations(slug === 'automobile', t);
   const concept = t(
     item.why ||
       'A bill of quantities lists the amounts of work or materials in a project. Work out the gross area first, then remove the openings.',

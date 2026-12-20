@@ -6,27 +6,51 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+.cyGame.machines .cyWelcome,
+.cyGame.machines .cyWork,
 .cyGame.manufacturing .cyWelcome,
 .cyGame.manufacturing .cyWork {
   background: radial-gradient(ellipse at 60% 43%, #2b5062, #11243c 82%);
 }
+.machines .cyScene .etViewport,
 .manufacturing .cyScene .etViewport {
   width: 100%;
 }
+.machines .cyLite,
 .manufacturing .cyLite {
   inset: 3% 0;
 }
+.machines .cyScene .etViewport,
 .manufacturing .mfScale .cyScene .etViewport {
   aspect-ratio: 1.94;
   min-height: 210px;
   max-height: 43dvh;
 }
+.machines .cyScene :is(.cyLiteTargets, .cyLiveTargets) button {
+  width: clamp(24px, min(11.5cqh, 8.5cqw), 42px);
+  padding: 0;
+  box-shadow: 0 0 0 2px #ffc7508c;
+  font-size: clamp(12px, 2.5cqw, 16px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .emSpin {
+    animation: emRotate 2s linear infinite;
+    transform-origin: 0 0;
+  }
+}
+@keyframes emRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .manufacturing .cyScene :is(.cyLiteTargets, .cyLiveTargets) button {
   width: clamp(30px, 6cqw, 40px);
 }
+.emPanel,
 .mfDetail {
   background: #112c44;
 }
+.emPanel svg,
 .mfDetail svg {
   display: block;
   width: 100%;
@@ -35,10 +59,16 @@
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 850px) {
+  .machines .cyScene .etViewport {
+    aspect-ratio: 1.34;
+    min-height: 220px;
+    max-height: 36dvh;
+  }
   .manufacturing .mfScale .cyScene .etViewport {
     min-height: 180px;
     max-height: 34dvh;
   }
+  .emPanel svg,
   .mfDetail svg {
     max-height: none;
   }

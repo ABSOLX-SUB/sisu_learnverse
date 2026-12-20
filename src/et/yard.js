@@ -6,6 +6,9 @@ import * as bench from './dc-model.js';
 import { installationJobs } from './installation.js';
 import * as house from './installation-model.js';
 import { caption, status, switchNames } from './installation-display.js';
+import { machineJobs } from './machines.js';
+import * as machineBench from './machines-model.js';
+import { machinePanel, direction } from './machines-display.js';
 import { manufacturingJobs } from './manufacturing.js';
 import * as factory from './manufacturing-model.js';
 import { detail } from './manufacturing-display.js';
@@ -71,6 +74,20 @@ export function yard(
         'පිස්ටන් ඇණය සවි කර තිරිංග හා පිළියවන පරිපථය පරීක්ෂා කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.',
       ),
       overviewText: t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න'),
+    },
+    machines: {
+      builds: machineJobs,
+      ...machineBench,
+      icon: '<svg width="30" height="26" viewBox="0 0 32 28" aria-hidden="true"><rect x="1" y="5" width="24" height="18" rx="6" fill="#67e7cc"/><path stroke="#e3fbff" stroke-width="5" d="M25 14h6"/><path d="M15 6L7 15h5l-1 7 8-10h-5z" fill="#15334c"/></svg>',
+      label: t('Electrical Machines', 'විදුලි යන්ත්‍ර'),
+      play: t('Play Electrical Machines', 'විදුලි යන්ත්‍ර ක්‍රීඩාව'),
+      subject: t('Electrical Machines', 'විදුලි යන්ත්‍ර'),
+      headline: t('What makes a motor turn?', 'මෝටරය කැරකෙන්නේ කොහොමද?'),
+      intro: t(
+        'Test windings, reverse a motor and follow energy from a spinning shaft to a lamp. Earn up to 21 stars in seven simulations. Use the virtual equipment only.',
+        'එතුම් පරීක්ෂා කර මෝටරයේ දිශාව හරවන්න. භ්‍රමණය වන අක්ෂයේ සිට පහන දක්වා ශක්තිය ගමන් කරන අයුරු බලන්න. අනුකරණ හතෙන් තරු 21 ක් ලබාගන්න. අතථ්‍ය උපකරණ පමණක් භාවිත කරන්න.',
+      ),
+      overviewText: t('Explore machine lessons', 'විදුලි යන්ත්‍ර පාඩම් බලන්න'),
     },
     manufacturing: {
       builds: manufacturingJobs,
@@ -255,7 +272,11 @@ export function yard(
           text(action.prompt),
           action.kind === 'switches'
             ? action.labels
-              ? 'A = ' + (value & 1) + ', B = ' + (value >> 1) + ' · ' + caption(item.id, value, t)
+              ? action.states
+                ? action.labels.map((l, i) => l + ' = ' + action.states[(value >> i) & 1]).join(' · ') +
+                  ' · ' +
+                  direction(value, t)
+                : 'A = ' + (value & 1) + ', B = ' + (value >> 1) + ' · ' + caption(item.id, value, t)
               : 'Coil ' + (value & 1) + ', load ' + (value >> 1)
             : action.kind === 'dial'
               ? value + ' ' + action.unit
@@ -293,6 +314,8 @@ export function yard(
       },
     });
     scene.update(zone, null, 0, '');
+    if (slug === 'machines')
+      find('.cyScene').insertAdjacentHTML('afterend', '<div class="emPanel"></div>');
     if (slug === 'manufacturing')
       find('.cyScene').insertAdjacentHTML('afterend', '<div class="mfDetail"></div>');
     if (slug === 'ac') {
@@ -366,7 +389,7 @@ export function yard(
             return `<button data-toggle="${1 << i}" aria-pressed="${Boolean(value & (1 << i))}" style="left:${x / 8.4}%;top:${y / 6.4}%">${labels[i]}</button>`;
           return done.includes(i)
             ? ''
-            : `<button data-choice="${i}" aria-label="${t('Place part', 'කොටස තබන්න')} ${i + 1}" style="left:${x / 8.4}%;top:${y / 6.4}%">+</button>`;
+            : `<button data-choice="${i}" aria-label="${action.pads?.[i] ?? t('Place part', 'කොටස තබන්න') + ' ' + (i + 1)}" style="left:${x / 8.4}%;top:${y / 6.4}%">${action.pads?.[i] ?? '+'}</button>`;
         })
         .join('');
     }
@@ -394,6 +417,10 @@ export function yard(
       plot.setAttribute('aria-label', label + ' · ' + (action ? text(action.prompt) : name(item)));
       find('.etCaption').textContent = label;
     }
+    if (slug === 'machines') {
+      find('.emPanel').innerHTML = machinePanel(item.id, step, value, done, t, still());
+      find('.etCaption').hidden = action?.kind !== 'dial';
+    }
     if (slug === 'manufacturing') {
       const panel = find('.mfDetail');
       panel.innerHTML = detail(item.id, step, value, t, still());
@@ -409,13 +436,15 @@ export function yard(
         const on = Boolean(value & Number(b.dataset.switch));
         b.setAttribute('aria-pressed', on);
         b.querySelector('span').textContent = labels
-          ? Number(on)
+          ? (action.states?.[Number(on)] ?? Number(on))
           : on
             ? t('Closed', 'වසා ඇත')
             : t('Open', 'විවෘතයි');
       }
       find('.etCaption').textContent = find('.cyLamp').textContent = labels
-        ? caption(item.id, value, t)
+        ? action.states
+          ? direction(value, t)
+          : caption(item.id, value, t)
         : value === 3
           ? t('Lamp on', 'ලාම්පුව දැල්වේ')
           : t('Lamp off', 'ලාම්පුව නිවී ඇත');
@@ -441,7 +470,11 @@ export function yard(
   }
   function controls(a) {
     if (a.labels) {
-      const names = switchNames(item.id, t);
+      const names = a.states
+        ? item.id === 37
+          ? [t('Main', 'ප්‍රධාන'), t('Auxiliary', 'සහායක')]
+          : [t('Field', 'ක්ෂේත්‍රය'), t('Armature', 'ආමේචරය')]
+        : switchNames(item.id, t);
       return `<div class="cyOptions">${a.labels.map((label, i) => `<button data-switch="${1 << i}">${label} · ${names[i]}<span></span></button>`).join('')}<p class="cyLamp" role="status"></p></div><button class="cyAction" data-check>${t('Check circuit', 'පරිපථය පරීක්ෂා කරන්න')} →</button>`;
     }
     if (a.kind === 'switches')
@@ -454,7 +487,7 @@ export function yard(
  <input class="cyRange" aria-label="${text(a.prompt)}" type="range" min="${a.min}" max="${a.max}" step="${a.step}">
  <button class="cyAction" data-check>${t('Check measurement', 'මිනුම පරීක්ෂා කරන්න')} <span>→</span></button>`;
     if (a.kind === 'place')
-      return `<div class="cyPlace" style="--cols:${a.count === 6 ? 3 : 2}">${Array.from({ length: a.count }, (_, i) => `<button data-choice="${i}">+ ${num(i + 1)}</button>`).join('')}</div>`;
+      return `<div class="cyPlace" style="--cols:${a.count === 6 ? 3 : 2}">${Array.from({ length: a.count }, (_, i) => `<button data-choice="${i}">${a.pads?.[i] ?? '+ ' + num(i + 1)}</button>`).join('')}</div>`;
     return `<div class="cyOptions">${shuffled([0, 1, 2])
       .map((i) => `<button data-choice="${i}">${text(a.options[i])}<span>›</span></button>`)
       .join('')}</div>`;
