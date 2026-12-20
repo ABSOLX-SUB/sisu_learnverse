@@ -6,6 +6,9 @@ import * as bench from './dc-model.js';
 import { installationJobs } from './installation.js';
 import * as house from './installation-model.js';
 import { caption, status, switchNames } from './installation-display.js';
+import { digitalJobs } from './digital.js';
+import * as digitalBench from './digital-model.js';
+import { digitalPanel, logicCaption } from './digital-display.js';
 import { analogueJobs } from './analogue.js';
 import * as analogueBench from './analogue-model.js';
 import { analoguePanel } from './analogue-display.js';
@@ -77,6 +80,21 @@ export function yard(
         'පිස්ටන් ඇණය සවි කර තිරිංග හා පිළියවන පරිපථය පරීක්ෂා කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.',
       ),
       overviewText: t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න'),
+    },
+    digital: {
+      builds: digitalJobs,
+      ...digitalBench,
+      panel: digitalPanel,
+      icon: '<svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true"><path d="M2 9h7M2 17h7m15-4h6" stroke="#ffcd63" stroke-width="3"/><path d="M8 3h7a10 10 0 010 20H8Z" fill="#65efd0"/><path d="M16 7v12" stroke="#13324b" stroke-width="3"/></svg>',
+      label: t('Digital Electronics', 'අංකිත ඉලෙක්ට්‍රොනික විද්‍යාව'),
+      play: t('Play Digital Electronics', 'අංකිත ඉලෙක්ට්‍රොනික ක්‍රීඩාව'),
+      subject: t('Digital Electronics', 'අංකිත ඉලෙක්ට්‍රොනික විද්‍යාව'),
+      headline: t('Can a circuit remember?', 'පරිපථයකට මතක තබාගත හැකිද?'),
+      intro: t(
+        'Build a door alarm, make a lamp remember a button press and count clock pulses. Earn up to 21 stars across six practicals and a mock exam.',
+        'දොරට අනතුරු සංඥාවක් සාදන්න. බොත්තම අතහැරියත් දැල්වෙන පහනක් සකසා ඔරලෝසු ස්පන්දන ගණින්න. ක්‍රියාකාරකම් හයකින් හා ආදර්ශ විභාගයකින් තරු 21 ක් දක්වා ලබාගන්න.',
+      ),
+      overviewText: t('Explore digital logic', 'අංකිත තර්කය ඉගෙන ගන්න'),
     },
     analogue: {
       builds: analogueJobs,
@@ -242,7 +260,13 @@ export function yard(
     });
     dismiss.resume = review ? resume : menu;
   }
+  let pulse;
+  function endPulse() {
+    clearTimeout(pulse);
+    pulse = null;
+  }
   function clean() {
+    endPulse();
     hideLesson();
     scene?.dispose();
     scene = null;
@@ -289,17 +313,21 @@ export function yard(
       ? [
           item.title,
           text(action.prompt),
-          action.kind === 'switches'
-            ? action.labels
-              ? action.states
-                ? action.labels.map((l, i) => l + ' = ' + action.states[(value >> i) & 1]).join(' · ') +
-                  ' · ' +
-                  direction(value, t)
-                : 'A = ' + (value & 1) + ', B = ' + (value >> 1) + ' · ' + caption(item.id, value, t)
-              : 'Coil ' + (value & 1) + ', load ' + (value >> 1)
-            : action.kind === 'dial'
-              ? value + ' ' + action.unit
-              : done.length + ' actions completed',
+          action.describe
+            ? logicCaption(item.id, value, t)
+            : action.kind === 'switches'
+              ? action.labels
+                ? action.states
+                  ? action.labels
+                      .map((l, i) => l + ' = ' + action.states[(value >> i) & 1])
+                      .join(' · ') +
+                    ' · ' +
+                    direction(value, t)
+                  : 'A = ' + (value & 1) + ', B = ' + (value >> 1) + ' · ' + caption(item.id, value, t)
+                : 'Coil ' + (value & 1) + ', load ' + (value >> 1)
+              : action.kind === 'dial'
+                ? value + ' ' + action.unit
+                : done.length + ' actions completed',
           hint,
         ].join(' · ')
       : item.title;
@@ -388,7 +416,7 @@ export function yard(
     render();
   }
   function draw() {
-    const parts = model(item.id, step, done, value);
+    const parts = model(item.id, step, done, value, Boolean(pulse));
     paint(parts);
     find('.cyLite').classList.toggle('draggable', action?.kind === 'dial');
     const labels = action?.labels;
@@ -436,7 +464,7 @@ export function yard(
       find('.etCaption').textContent = label;
     }
     if (panel) {
-      find('.emPanel').innerHTML = panel(item.id, step, value, done, t, still());
+      find('.emPanel').innerHTML = panel(item.id, step, value, done, t, still(), Boolean(pulse));
       find('.etCaption').hidden = action?.kind !== 'dial';
     }
     if (slug === 'manufacturing') {
@@ -459,13 +487,15 @@ export function yard(
             ? t('Closed', 'වසා ඇත')
             : t('Open', 'විවෘතයි');
       }
-      find('.etCaption').textContent = find('.cyLamp').textContent = labels
-        ? action.states
-          ? direction(value, t)
-          : caption(item.id, value, t)
-        : value === 3
-          ? t('Lamp on', 'ලාම්පුව දැල්වේ')
-          : t('Lamp off', 'ලාම්පුව නිවී ඇත');
+      find('.etCaption').textContent = find('.cyLamp').textContent = action.describe
+        ? logicCaption(item.id, value, t)
+        : labels
+          ? action.states
+            ? direction(value, t)
+            : caption(item.id, value, t)
+          : value === 3
+            ? t('Lamp on', 'ලාම්පුව දැල්වේ')
+            : t('Lamp off', 'ලාම්පුව නිවී ඇත');
     }
     if (action?.kind === 'dial') {
       find('.cyRead').textContent = value + ' ' + action.unit;
@@ -488,11 +518,13 @@ export function yard(
   }
   function controls(a) {
     if (a.labels) {
-      const names = a.states
-        ? item.id === 37
-          ? [t('Main', 'ප්‍රධාන'), t('Auxiliary', 'සහායක')]
-          : [t('Field', 'ක්ෂේත්‍රය'), t('Armature', 'ආමේචරය')]
-        : switchNames(item.id, t);
+      const names = a.names
+        ? a.names(t)
+        : a.states
+          ? item.id === 37
+            ? [t('Main', 'ප්‍රධාන'), t('Auxiliary', 'සහායක')]
+            : [t('Field', 'ක්ෂේත්‍රය'), t('Armature', 'ආමේචරය')]
+          : switchNames(item.id, t);
       return `<div class="cyOptions">${a.labels.map((label, i) => `<button data-switch="${1 << i}">${label} · ${names[i]}<span></span></button>`).join('')}<p class="cyLamp" role="status"></p></div><button class="cyAction" data-check>${t('Check circuit', 'පරිපථය පරීක්ෂා කරන්න')} →</button>`;
     }
     if (a.kind === 'switches')
@@ -501,16 +533,17 @@ export function yard(
     <button data-switch="2">${t('Load path', 'භාර පථය')}<span></span></button>
     <p class="cyLamp" role="status"></p></div><button class="cyAction" data-check>${t('Check circuit', 'පරිපථය පරීක්ෂා කරන්න')} →</button>`;
     if (a.kind === 'dial')
-      return `<div class="cyDial"><button data-adjust="-1" aria-label="${t('Decrease', 'අඩු කරන්න')}">−</button><output class="cyRead"></output><button data-adjust="1" aria-label="${t('Increase', 'වැඩි කරන්න')}">+</button></div>
+      return `${a.pulseMs ? `<button class="cyExtra" data-trigger>▶ ${t('Trigger pulse', 'ස්පන්දනය ලබාගන්න')}</button>` : ''}<div class="cyDial"><button data-adjust="-1" aria-label="${t('Decrease', 'අඩු කරන්න')}">−</button><output class="cyRead"></output><button data-adjust="1" aria-label="${t('Increase', 'වැඩි කරන්න')}">+</button></div>
  <input class="cyRange" aria-label="${text(a.prompt)}" type="range" min="${a.min}" max="${a.max}" step="${a.step}">
  <button class="cyAction" data-check>${t('Check measurement', 'මිනුම පරීක්ෂා කරන්න')} <span>→</span></button>`;
     if (a.kind === 'place')
       return `<div class="cyPlace" style="--cols:${a.count === 6 ? 3 : 2}">${Array.from({ length: a.count }, (_, i) => `<button data-choice="${i}">${a.pads?.[i] ?? '+ ' + num(i + 1)}</button>`).join('')}</div>`;
-    return `<div class="cyOptions">${shuffled([0, 1, 2])
+    return `<div class="cyOptions">${shuffled(a.options.keys())
       .map((i) => `<button data-choice="${i}">${text(a.options[i])}<span>›</span></button>`)
       .join('')}</div>`;
   }
   function render() {
+    endPulse();
     teacher.clear();
     done = [];
     action = item.actions[step];
@@ -589,7 +622,16 @@ export function yard(
     else if ('learn' in d) learn(index, true);
     else if ('restart' in d) begin(index);
     else if (('switch' in d || 'toggle' in d) && action?.kind === 'switches') {
-      value ^= Number(d.switch ?? d.toggle);
+      const mask = Number(d.switch ?? d.toggle);
+      value = action.toggle ? action.toggle(value, mask) : value ^ mask;
+      draw();
+    } else if ('trigger' in d && action?.pulseMs && !pulse) {
+      b.disabled = true;
+      pulse = setTimeout(() => {
+        pulse = null;
+        b.disabled = false;
+        draw();
+      }, action.pulseMs);
       draw();
     } else if ('check' in d) tryStep(value);
     else if ('choice' in d) tryStep(+d.choice);

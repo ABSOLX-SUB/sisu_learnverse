@@ -36,6 +36,13 @@ export function workshopCorrection(action, choice, done, t) {
     };
   }
   if (action.kind === 'switches') {
+    if (action.describe)
+      return {
+        given: action.describe(choice),
+        answer: action.describe(action.target),
+        reason,
+        retry: action.retry(choice, action.target, t),
+      };
     const state = (v) =>
       action.labels
         ? action.labels
