@@ -26,6 +26,7 @@ import { productMarkup } from './products.js';
 import { world } from './world.js';
 import { play } from './light.js';
 import { engineering } from './et/game.js';
+import { biosystems } from './bst/game.js';
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const icons = {
@@ -550,8 +551,10 @@ function practical() {
   const { medium } = preferences(student());
   if (course.subject.source === 'physics')
     return play(page, student(), persist, tone, icon, medium);
-  if (course.subject.source === 'engineering' && location.protocol !== 'file:') {
-    disposeClass = engineering(page, {
+  const campus = { engineering, biosystems }[course.subject.source];
+  if (campus && location.protocol !== 'file:') {
+    disposeClass = campus(page, {
+      rain: localized(course.subject, medium).lab,
       learner: student(), medium, persist, tone, safe, still: () => paused, storage: () => stored,
     });
     return;

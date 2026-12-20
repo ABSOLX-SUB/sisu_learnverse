@@ -150,7 +150,7 @@ const advanced = [
     explain:
       'For every 10 litres that fall, the tank collects 8. Ten groups of 8 give us 80 litres.',
     lab: {
-      name: 'Rainwater collection',
+      name: 'Biosystems campus',
       prompt: 'Find the rainfall needed to collect 160 litres for the school garden.',
       rule: 'Each millimetre of rain brings 20 litres to the 20 m² roof. The gutters collect 80% of that water.',
       control: 'Rainfall',
