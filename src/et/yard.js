@@ -39,6 +39,7 @@ import { island } from './island.js';
 import { coach } from './tutor.js';
 import { shuffled } from './course.js';
 import './yard.css';
+import { openDay, openDayMap } from './open-day.js';
 import { reader } from './lessons.js';
 
 const hardhat = `<svg width="29" height="26" viewBox="0 0 32 26" aria-hidden="true"><path fill="#ffbd37" d="M3 19V16a13 13 0 0 1 26 0v3H3Z"/><rect x="12" y="1" width="8" height="16" rx="2" fill="#ffda73"/><path stroke="#d48621" stroke-width="2" d="M7 14v5m18-5v5"/><rect x="1" y="18" width="30" height="5" rx="2" fill="#ffcf55"/></svg>`;
@@ -62,19 +63,7 @@ export function yard(
     const [en, s] = str.split(' / ');
     return t(en, s || en);
   };
-  const {
-    builds,
-    model,
-    sockets,
-    panel,
-    icon,
-    label,
-    play,
-    subject,
-    headline,
-    intro,
-    overviewText,
-  } = {
+  const workshops = {
     construction: {
       builds: construction,
       ...site,
@@ -250,17 +239,32 @@ export function yard(
       ),
       overviewText: t('Explore circuit lessons', 'පරිපථ පාඩම් බලන්න'),
     },
-  }[slug];
+  };
+  const challenge = slug === 'challenge';
+  const config = challenge ? openDay(workshops, t) : workshops[slug];
+  const { builds, icon, label, play, subject, headline, intro, overviewText } = config;
+  let { model, sockets, panel } = config;
+  const pose = () => item.pose ?? step;
   const building = slug === 'construction';
-  const jobs = building ? t('Site jobs', 'වැඩ ලැයිස්තුව') : t('Workshop jobs', 'වැඩ ලැයිස්තුව');
-  const complete = building
-    ? t('Site complete!', 'වැඩබිම සම්පූර්ණයි!')
-    : slug === 'dc' || slug === 'ac' || slug === 'installation'
-      ? t('Lab complete!', 'පුහුණුව සම්පූර්ණයි!')
-      : t('Workshop complete!', 'වැඩපළ සම්පූර්ණයි!');
+  const jobs = challenge
+    ? t('Challenge map', 'අභියෝග සිතියම')
+    : building
+      ? t('Site jobs', 'වැඩ ලැයිස්තුව')
+      : t('Workshop jobs', 'වැඩ ලැයිස්තුව');
+  const complete = challenge
+    ? t('Campus ready!', 'පරිශ්‍රය සූදානම්!')
+    : building
+      ? t('Site complete!', 'වැඩබිම සම්පූර්ණයි!')
+      : slug === 'dc' || slug === 'ac' || slug === 'installation'
+        ? t('Lab complete!', 'පුහුණුව සම්පූර්ණයි!')
+        : t('Workshop complete!', 'වැඩපළ සම්පූර්ණයි!');
   const launcher = document.createElement('button');
   launcher.className = 'cyLaunch';
-  host.querySelector('.cyLaunchers').append(launcher);
+  const launchers = host.querySelector('.cyLaunchers');
+  if (challenge) {
+    launcher.classList.add('odLaunch');
+    launchers.before(launcher);
+  } else launchers.append(launcher);
   const points = (item) => best(learner, item);
   const sum = () => builds.reduce((total, item) => total + points(item), 0);
   const count = () => builds.filter(points).length;
@@ -299,6 +303,7 @@ export function yard(
   }
   function learn(i, review = false, overview = i === 0 && !review) {
     if (!canPlay(learner, builds, i) || dismiss) return;
+    if (challenge && !review) return begin(i);
     const origin = document.activeElement;
     const scroll = dialog.scrollTop;
     teacher?.clear();
@@ -310,7 +315,7 @@ export function yard(
     };
     dismiss = reader(dialog, {
       slug,
-      item: builds[i],
+      item: builds[i].source ?? builds[i],
       model,
       t,
       learner,
@@ -349,29 +354,41 @@ export function yard(
   }
   function menu() {
     clean();
+    if (challenge) dialog.className = 'cyGame challenge';
     paint = null;
     item = null;
     dialog.scrollTop = 0;
     const first = next();
+    const perfect = challenge && sum() === builds.length * 3;
+    const replay = challenge
+      ? Math.max(
+          0,
+          builds.findIndex((j) => points(j) < 3),
+        )
+      : 0;
     find('.cyMain').innerHTML =
-      `<div class="cyWelcome"><div class="cyEyebrow">${num(zone + 1)} &nbsp; / &nbsp; ${subject}</div>
+      `<div class="cyWelcome"><div class="cyEyebrow">${challenge ? subject : num(zone + 1) + ' &nbsp; / &nbsp; ' + subject}</div>
  <h2>${first < 0 ? complete : headline}</h2>
- <p>${intro}</p>
- <button class="thOverview" data-overview>${overviewText} ↗</button>
- <img src="et/zone${zone}.webp?v=studio3" alt="">
- <button class="cyAction" data-build="${first < 0 ? 0 : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : !building ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
- <div class="cyList"><div class="cyListTitle"><div><b>${jobs}</b><small>${first < 0 ? t('Replay any job to improve your stars.', 'වැඩි තරු සඳහා යළි ක්‍රීඩා කරන්න.') : t('Finish each job to unlock the next.', 'ඊළඟ වැඩය විවෘත කිරීමට වත්මන් වැඩය නිම කරන්න.')}</small></div><span>${count()}/${builds.length}</span></div>${builds
+ <p>${challenge && first < 0 ? config.result(sum()) : intro}</p>
+ ${
+   challenge
+     ? openDayMap(builds, learner, t)
+     : `<button class="thOverview" data-overview>${overviewText} ↗</button>
+ <img src="et/zone${zone}.webp?v=studio3" alt="">`
+ }
+ <button class="cyAction" data-build="${first < 0 ? replay : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : !building ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
+ <div class="cyList"><div class="cyListTitle"><div><b>${jobs}</b><small>${perfect ? t('Three stars in every district!', 'සෑම අංශයකම තරු තුනක්!') : first < 0 ? t('Replay any job to improve your stars.', 'වැඩි තරු සඳහා යළි ක්‍රීඩා කරන්න.') : t('Finish each job to unlock the next.', 'ඊළඟ වැඩය විවෘත කිරීමට වත්මන් වැඩය නිම කරන්න.')}</small></div><span>${count()}/${builds.length}</span></div>${builds
    .map((j, i) => {
      const locked = !canPlay(learner, builds, i);
-     return `<button data-build="${i}" ${locked ? 'disabled' : i === first ? 'aria-current="step"' : ''}><i>${num(i + 1)}</i><span><small>${kinds[j.kind]} · ${j.code}</small>${name(j)}</span>${locked ? `<span class="cyLock" aria-label="${t('Locked', 'අගුළු දමා ඇත')}">${padlock}</span>` : i === first ? `<span class="cyReady">${t('Play', 'අරඹන්න')} →</span>` : rating(points(j))}</button>`;
+     return `<button data-build="${i}" ${locked ? 'disabled' : i === first ? 'aria-current="step"' : ''}><i>${num(i + 1)}</i><span><small>${challenge ? workshops[j.slug].subject : kinds[j.kind] + ' · ' + j.code}</small>${name(j)}</span>${locked ? `<span class="cyLock" aria-label="${t('Locked', 'අගුළු දමා ඇත')}">${padlock}</span>` : i === first ? `<span class="cyReady">${t('Play', 'අරඹන්න')} →</span>` : rating(points(j))}</button>`;
    })
    .join('')}</div>`;
-    const active = find('[aria-current="step"]');
+    const active = find('.cyList [aria-current="step"]');
     // Keep the previous result in view when the next row is below the fold.
     const list = find('.cyList');
     if (active && active.offsetTop + active.offsetHeight > list.clientHeight)
       list.scrollTop = active.offsetTop - list.clientHeight / 2;
-    find('[data-build]').focus({ preventScroll: true });
+    find('.cyWelcome .cyAction').focus({ preventScroll: true });
   }
   function context() {
     const hint = action
@@ -382,7 +399,7 @@ export function yard(
         );
     const description = action
       ? [
-          item.title,
+          name(item),
           text(action.prompt),
           action.status
             ? action.describe(value, t) + ' · ' + action.status(value, t)
@@ -412,13 +429,30 @@ export function yard(
         ].join(' · ')
       : item.title;
     return {
-      repair: { description, hint, why: si ? item.theorySi : item.why || item.steps.at(-1) },
+      repair: {
+        description,
+        hint,
+        why:
+          challenge && action
+            ? text(action.reason)
+            : si
+              ? item.theorySi
+              : item.why || item.steps.at(-1),
+      },
     };
   }
   function begin(i) {
     if (!canPlay(learner, builds, i)) return;
     index = i;
     item = builds[i];
+    // Switching districts changes the instrument, its readouts and its 3D scene.
+    if (challenge) {
+      if (slug !== item.slug) clean();
+      slug = item.slug;
+      zone = item.zone;
+      ({ model, sockets, panel } = workshops[slug]);
+      dialog.className = 'cyGame ' + slug;
+    }
     step = errors = 0;
     if (scene) return render();
     find('.cyMain').innerHTML =
@@ -455,7 +489,7 @@ export function yard(
       const drag = (e) => {
         if (!plot.hasPointerCapture(e.pointerId) || action?.kind !== 'dial') return;
         const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(plot.getScreenCTM().inverse());
-        const reading = pick(experiment(item.id, step, value), p.x, p.y);
+        const reading = pick(experiment(item.id, pose(), value), p.x, p.y);
         if (reading == null) return;
         const delta = Math.round((reading - value) / action.step);
         if (delta) adjust(delta);
@@ -501,7 +535,7 @@ export function yard(
     render();
   }
   function draw() {
-    const parts = model(item.id, step, done, value, Boolean(pulse));
+    const parts = model(item.id, pose(), done, value, Boolean(pulse));
     paint(parts);
     find('.cyLite').classList.toggle('draggable', action?.kind === 'dial');
     const labels = action?.labels;
@@ -538,33 +572,33 @@ export function yard(
           : name(item);
     if (slug === 'dc') {
       const readout = find('.etCaption');
-      readout.textContent = bench.caption(item.id, step, value, t);
+      readout.textContent = bench.caption(item.id, pose(), value, t);
       if (item.id === 16) {
-        const volts = bench.reading(item.id, step, value).volts;
+        const volts = bench.reading(item.id, pose(), value).volts;
         readout.dataset.spin = !volts || still() ? 'off' : volts > 0 ? 'forward' : 'reverse';
       } else delete readout.dataset.spin;
     }
     if (slug === 'ac') {
-      const state = experiment(item.id, step, value);
+      const state = experiment(item.id, pose(), value);
       const label = describe(state, t);
       const plot = find('.acDisplay svg');
-      plot.classList.toggle('acMeasure', pick(state, 0, 0) != null);
+      plot.classList.toggle('acMeasure', action?.kind === 'dial' && pick(state, 0, 0) != null);
       plot.innerHTML = screen(state);
       plot.setAttribute('aria-label', label + ' · ' + (action ? text(action.prompt) : name(item)));
       find('.etCaption').textContent = label;
     }
     if (panel) {
-      find('.emPanel').innerHTML = panel(item.id, step, value, done, t, still(), Boolean(pulse));
+      find('.emPanel').innerHTML = panel(item.id, pose(), value, done, t, still(), Boolean(pulse));
       find('.etCaption').hidden = action?.kind !== 'dial';
     }
     if (slug === 'manufacturing') {
       const panel = find('.mfDetail');
-      panel.innerHTML = detail(item.id, step, value, t, still());
+      panel.innerHTML = detail(item.id, pose(), value, t, still());
       find('.cyWork').classList.toggle('mfScale', Boolean(panel.firstChild));
       find('.etCaption').hidden = action?.kind !== 'dial';
     }
     if (slug === 'installation') {
-      find('.inStatus').innerHTML = status(item.id, step, value, t);
+      find('.inStatus').innerHTML = status(item.id, pose(), value, t);
       find('.etCaption').hidden = Boolean(labels);
     }
     if (action?.kind === 'switches') {
@@ -641,12 +675,12 @@ export function yard(
     teacher.clear();
     done = [];
     action = item.actions[step];
-    value = action?.start ?? action?.min ?? 0;
+    value = challenge && step > 0 ? item.actions[0].target : (action?.start ?? action?.min ?? 0);
     find('.cyTrack').innerHTML =
       `<div>${item.actions.map((_, i) => `<b class="${i < step ? 'built' : i === step ? 'current' : ''}"></b>`).join('')}</div>${rating(earned(errors))}`;
     const task = find('.cyTask');
     if (action) {
-      task.innerHTML = `<div class="cyEyebrow">${num(index + 1)} / ${builds.length} &nbsp; · &nbsp; ${kinds[item.kind]} ${item.code} &nbsp; · &nbsp; p. ${item.page}</div>
+      task.innerHTML = `<div class="cyEyebrow">${num(index + 1)} / ${builds.length} &nbsp; · &nbsp; ${challenge ? workshops[slug].subject : `${kinds[item.kind]} ${item.code} &nbsp; · &nbsp; p. ${item.page}`}</div>
  <h2>${name(item)}</h2><div class="cyStep">${t('Step', 'පියවර')} ${step + 1} / ${item.actions.length}</div>
  <p>${text(action.prompt)}</p>${controls(action)}<div class="cyFeedback" role="status" aria-atomic="false"></div>`;
       const form = find('.surveyReading');
@@ -671,7 +705,8 @@ export function yard(
       progress();
       tone(2);
       const dest = next();
-      task.innerHTML = `<div class="cyWin" role="status">${rating(score)}<h2>${dest < 0 ? complete : t('Job complete!', 'කාර්යය සම්පූර්ණයි!')}</h2><p>${name(item)} · ${t('Best', 'හොඳම')} ${points(item)}/3</p>${dest < 0 ? '' : `<p class="cyUnlock">${newWin ? t('Unlocked', 'විවෘත විය') : t('Up next', 'ඊළඟ වැඩය')} · ${num(dest + 1)} — ${name(builds[dest])}</p>`}</div>
+      const victory = challenge && dest < 0 ? `<p>${config.result(sum())}</p>` : '';
+      task.innerHTML = `<div class="cyWin" role="status">${rating(score)}<h2>${dest < 0 ? complete : t('Job complete!', 'කාර්යය සම්පූර්ණයි!')}</h2><p>${name(item)} · ${t('Best', 'හොඳම')} ${points(item)}/3</p>${victory}${dest < 0 ? '' : `<p class="cyUnlock">${newWin ? t('Unlocked', 'විවෘත විය') : t('Up next', 'ඊළඟ වැඩය')} · ${num(dest + 1)} — ${name(builds[dest])}</p>`}</div>
  <button class="cyAction" ${dest < 0 ? 'data-menu' : 'data-build="' + dest + '"'}>${dest < 0 ? jobs : t('Next job', 'ඊළඟ වැඩය')} →</button>
  <button class="cyExtra" data-practice>${t('Open handbook practical', 'අදාළ ක්‍රියාකාරකම විවෘත කරන්න')} ↗</button>`;
     }

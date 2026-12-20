@@ -1018,3 +1018,56 @@ body:has(.cyGame[open]) {
   background: #62edd2;
   color: #112c44;
 }
+
+.et .odLaunch {
+  background: #462989;
+}
+.et .odLaunch:hover {
+  background: #5b38ae;
+}
+.challenge .cyWelcome {
+  background: radial-gradient(ellipse at 62% 54%, #2a5467, #102540 78%);
+}
+.challenge .cyWelcome:before {
+  display: none;
+}
+.odMap {
+  position: relative;
+  width: min(100%, max(320px, 55dvh));
+  margin: 18px auto;
+  container-type: inline-size;
+}
+.cyWelcome .odMap img {
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.odMap button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: clamp(26px, 8cqw, 42px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: clamp(12px, 3cqw, 16px);
+  background: var(--amber);
+  color: var(--dark);
+  box-shadow: 0 0 0 2px white, 0 3px 8px #07172788;
+}
+.odMap button[aria-current] {
+  box-shadow: 0 0 0 2px white, 0 0 0 7px #ffca5555, 0 4px 10px #07172788;
+}
+.odMap button:enabled:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+.odMap button.odDone {
+  background: #83eed3;
+}
+.et .odMap button:disabled {
+  opacity: 1;
+  color: #e4eef8;
+  background: #263b55;
+  box-shadow: 0 0 0 1px #b6ccda;
+}

@@ -1,5 +1,14 @@
 import { districts } from './course.js';
 
+export function campusPosition(i) {
+  const x = ((i % 4) - 1.5) * 6,
+    y = (1 - Math.floor(i / 4)) * 6;
+  return [
+    50 + (100 * (x + y)) / Math.SQRT2 / 32,
+    50 + (100 * (((x - y) * Math.sin((40 * Math.PI) / 180)) / Math.SQRT2 - 0.45)) / 22,
+  ];
+}
+
 export function island(host, t, still, actions) {
   const find = (s) => host.querySelector(s);
   let frame,
@@ -75,12 +84,10 @@ export function island(host, t, still, actions) {
       pins.replaceChildren();
       if (map)
         districts.forEach((d, i) => {
-          const x = ((i % 4) - 1.5) * 6,
-            y = (1 - Math.floor(i / 4)) * 6;
+          const [left, top] = campusPosition(i);
           const b = document.createElement('button');
-          b.style.left = 50 + (100 * (x + y)) / Math.SQRT2 / 32 + '%';
-          b.style.top =
-            50 + (100 * (((x - y) * Math.sin((40 * Math.PI) / 180)) / Math.SQRT2 - 0.45)) / 22 + '%';
+          b.style.left = left + '%';
+          b.style.top = top + '%';
           b.textContent = i + 1;
           b.title = t(...d);
           b.setAttribute('aria-label', t('Explore ', 'බලන්න ') + b.title);
@@ -99,7 +106,13 @@ export function island(host, t, still, actions) {
               'ආදානය වෙනස් කිරීමට වම් හෝ දකුණු පස ඔබන්න. කරකැවීමට අදින්න.',
             )
           : t('Drag to rotate the scene.', 'දසුන කරකැවීමට අදින්න.');
-    const pose = model?.pose(value) ?? { ratio: 0, direction: 1, reference: 1, frequency: 1, phase: 0 };
+    const pose = model?.pose(value) ?? {
+      ratio: 0,
+      direction: 1,
+      reference: 1,
+      frequency: 1,
+      phase: 0,
+    };
     state = { et: 'state', zone, mode: model?.mode || '', ...pose, motion: !still() };
     send();
   }
