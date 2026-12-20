@@ -256,3 +256,32 @@
     margin-top: 2px;
   }
 }
+
+.slStage .etRotate {
+  position: absolute;
+  display: flex;
+  right: 12px;
+  bottom: 12px;
+  background: white;
+  color: #184257;
+  border: 1px solid #cfdee7;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #22486719;
+}
+.slStage .etRotate button:hover {
+  color: #006258;
+  background: #e8f5f1;
+  border-radius: 9px;
+}
+.slLab .btDial button[data-nudge] {
+  color: #006258;
+  background: #e8f5f1;
+  border-color: #b5dcd4;
+  margin: 0;
+  font-size: 19px;
+  padding: 7px;
+}
+.slLab .btDial button[data-nudge]:hover {
+  background: #ffca55;
+  color: #16364d;
+}

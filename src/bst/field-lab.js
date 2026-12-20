@@ -4,10 +4,19 @@ import { drawer } from '../et/projection.js';
 import { shuffled } from '../et/course.js';
 import { showCorrection } from '../et/feedback.js';
 import './soil.css';
+import './survey.css';
+import { surveyCourse } from './survey-course.js';
+import { surveyModel } from './survey-model.js';
+import { surveyView, fieldNotes } from './survey-view.js';
 
-export function soilLab(modal, { job, t, tr, still, quizButton, award, rate, guide }) {
+export function fieldLab(
+  modal,
+  { workshopJobs, job, t, tr, still, quizButton, award, rate, guide },
+) {
   const id = job?.id ?? 0,
-    course = fieldCourse(t)[id];
+    zone = job?.zone ?? 1,
+    survey = zone === 2,
+    course = survey ? surveyCourse(t)[id] : fieldCourse(t)[id];
   const main = modal.querySelector('.cyMain');
   const steps = [...course.steps];
   if (job)
@@ -22,10 +31,11 @@ export function soilLab(modal, { job, t, tr, still, quizButton, award, rate, gui
   const bar = modal.querySelector('.cyScore');
   const back = t('Workshop', 'වැඩමුළුව');
   main.classList.add('slLab');
-  main.innerHTML = `<div class="btStage"><div class="cyTools"><button data-zone="1">← ${back}</button><span>${guide}</span></div>
+  if (survey) main.classList.add('svLab');
+  main.innerHTML = `<div class="btStage"><div class="cyTools"><button data-zone="${zone}">← ${back}</button><span>${guide}</span></div>
  <div class="slStage"><div class="slGlass"><canvas width="840" height="640" role="img" aria-label="${course.name}"></canvas><div class="slPins"></div></div>
  <div class="slReadout"></div><div class="etRotate">${[-1, 1].map((v) => `<button data-turn="${v}" aria-label="${v < 0 ? t('Rotate left', 'වමට') : t('Rotate right', 'දකුණට')}">${v < 0 ? '↶' : '↷'}</button>`).join('')}</div></div>
- <div class="slFooter"></div></div><section class="cyTask"></section>`;
+ ${survey ? '<div class="svStrip"></div>' : ''}<div class="slFooter"></div></div><section class="cyTask"></section>`;
   const paint = drawer($('canvas')),
     task = $('.cyTask');
   let transition, move;
@@ -40,7 +50,7 @@ export function soilLab(modal, { job, t, tr, still, quizButton, award, rate, gui
     clock = 0;
   const scanned = new Set();
   const weather = t('Weather', 'කාලගුණය');
-  const fmt = (v, d) => (d ? `${d.step < 1 ? v.toFixed(1) : v} ${d.unit}` : String(v));
+  const fmt = (v, d) => (d ? `${d.step < 1 ? v.toFixed(survey ? 2 : 1) : v} ${d.unit}` : String(v));
   const current = () => steps[step];
   const pose = () => {
     if (mode === 'demo') return course.demo[step];
@@ -49,7 +59,10 @@ export function soilLab(modal, { job, t, tr, still, quizButton, award, rate, gui
   };
   function draw() {
     const [n, v] = pose();
-    const { parts, pins } = fieldModel(id, n, v, angle, clock, move);
+    const progress = survey && auto && !still() ? Math.min(1, clock / 1.65) : 1;
+    const { parts, pins } = survey
+      ? surveyModel(id, n, v, angle, progress)
+      : fieldModel(id, n, v, angle, clock, move);
     paint(parts);
     if (move) {
       $('.slReadout').textContent = t('Measuring…', 'මනිමින්…');
@@ -65,6 +78,11 @@ export function soilLab(modal, { job, t, tr, still, quizButton, award, rate, gui
       })
       .join('');
     let reading = '';
+    if (survey) {
+      const view = surveyView(id, n, v, t, progress);
+      reading = view.title;
+      $('.svStrip').innerHTML = view.content;
+    }
     if (id === 0)
       reading =
         n === 0
@@ -116,30 +134,41 @@ export function soilLab(modal, { job, t, tr, still, quizButton, award, rate, gui
       move = null;
       draw();
     }
+    const finishFrame = survey && auto && mode === 'demo';
     clearInterval(auto);
     auto = null;
     clearInterval(animation);
     animation = null;
+    if (finishFrame) draw();
     if ($('[data-watch]')) $('[data-watch]').textContent = '▶ ' + t('Watch demo', 'නරඹන්න');
   }
   function motion() {
-    if (still() || animation || !(id === 0 || (id === 4 && pose()[0] === 1))) return;
-    animation = setInterval(() => {
-      if (!document.hidden) {
-        clock += 0.16;
-        draw();
-      }
-    }, 160);
+    if (still() || animation || !(survey || id === 0 || (id === 4 && pose()[0] === 1))) return;
+    animation = setInterval(
+      () => {
+        if (!document.hidden) {
+          if (survey && clock >= 1.65) {
+            clearInterval(animation);
+            animation = null;
+            return;
+          }
+          clock += survey ? 0.09 : 0.16;
+          draw();
+        }
+      },
+      survey ? 90 : 160,
+    );
   }
   const btn = (key, text) => `<button class="cyAction" data-${key}>${text}</button>`;
   const quiz = () => (job ? quizButton() : '');
   const tag = () =>
-    `<div class="slInfo"><span>${id ? '0' + id + ' · ' + t('Grade 12', '12 ශ්‍රේණිය') : weather}</span><button data-reset>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>`;
+    `<div class="slInfo"><span>${id ? job.code + ' · ' + t('Grade 12', '12 ශ්‍රේණිය') : weather}</span><button data-reset>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>`;
   function demo() {
+    clock = 0;
     const d = course.demo[step];
     $('.slFooter').innerHTML =
       `<button data-watch>${auto ? 'Ⅱ ' + t('Pause', 'නවතන්න') : '▶ ' + t('Watch demo', 'නරඹන්න')}</button>${course.demo.map((_, i) => `<button data-slide="${i}" aria-pressed="${step === i}">${i + 1}</button>`).join('')}`;
-    task.innerHTML = `<div class="btKicker">${t('Lesson', 'පාඩම')} · ${step + 1} / 3</div><h2>${course.name}</h2><p>${course.intro}</p><div class="btNote">${d[2]}</div>
+    task.innerHTML = `<div class="btKicker">${t('Lesson', 'පාඩම')} · ${step + 1} / ${course.demo.length}</div><h2>${course.name}</h2><p>${course.intro}</p><div class="btNote">${d[2]}</div>
  ${btn('begin', t('Start practical', 'ප්‍රායෝගිකය අරඹන්න') + ' →')}${quiz()}`;
     draw();
   }
@@ -151,7 +180,7 @@ export function soilLab(modal, { job, t, tr, still, quizButton, award, rate, gui
     if (q.dial) {
       const d = q.dial;
       return `<div class="btDial"><div class="btControls"><button data-nudge="-1" aria-label="${t('Decrease', 'අඩු කරන්න')}">−</button><output>${fmt(value, d)}</output><button data-nudge="1" aria-label="${t('Increase', 'වැඩි කරන්න')}">+</button></div>
- <input type="range" aria-label="${q.prompt}" min="${d.min}" max="${d.max}" step="${d.step}" value="${value}"><div><span>${d.min}</span><span>${d.max}</span></div></div>${btn('record', t('Record reading', 'පාඨාංකය සටහන් කරන්න'))}`;
+ <input type="range" aria-label="${q.prompt}" min="${d.min}" max="${d.max}" step="${d.step}" value="${value}"><div><span>${d.min}</span><span>${d.max}</span></div></div>${btn('record', survey ? t('Check answer', 'පිළිතුර බලන්න') : t('Record reading', 'පාඨාංකය සටහන් කරන්න'))}`;
     }
     if (q.chip != null) {
       const [hue, code] = chips[q.chip][0].split(' ');
@@ -177,7 +206,7 @@ export function soilLab(modal, { job, t, tr, still, quizButton, award, rate, gui
     track();
     task.innerHTML = `${tag()}<h2>${q.check ? t('Knowledge check', 'දැනුම පරීක්ෂාව') : course.name}</h2>
  ${q.scan ? `<div class="slLimit">pH 6.0 – 7.0 &nbsp; · &nbsp; EC &lt; 2 mS/cm</div>` : ''}
- <p>${q.prompt}</p><div class="slControls">${controls(q)}</div>
+ ${id === 7 && step > 0 && !q.check ? fieldNotes(t, step) : ''}<p>${q.prompt}</p><div class="slControls">${controls(q)}</div>
  <div class="btResult" role="status"></div>${quiz()}`;
     if (q.scan) $('[data-record]').disabled = true;
     modal.scrollTop = 0;
@@ -196,13 +225,13 @@ export function soilLab(modal, { job, t, tr, still, quizButton, award, rate, gui
   function finish() {
     mode = 'win';
     const result = job ? award(errors) : null;
-    const next = job && id < 4;
+    const next = job && workshopJobs[workshopJobs.indexOf(job) + 1];
     if (job) bar.textContent = rate(result.stars);
     task.innerHTML = `<div class="btKicker">${t('Complete', 'සම්පූර්ණයි')} · ${course.name}</div>
  <h2>${job ? rate(result.stars) + ' · +' + result.gain + ' XP' : t('Weather log complete', 'කාලගුණ සටහන සම්පූර්ණයි')}</h2>
- <div class="btNote">${job ? t('Best', 'හොඳම') + ' ' + result.best + '/3 · ' + t('Workshop', 'වැඩමුළුව') + ' ' + result.count + '/4' : t('12 tips give 2.4 mm of rain. The bulb readings differ by 6 °C.', 'පෙරළීම් 12 කින් වැසි 2.4 mm යි. බල්බ අගයන් අතර වෙනස 6 °C යි.')}</div>
- ${id === 3 ? colourLog() : ''}
- ${next ? btn('job="' + (id + 1) + '"', t('Next practical', 'ඊළඟ ප්‍රායෝගිකය') + ' →') : btn('zone="1"', back + ' →')}
+ <div class="btNote">${job ? t('Best', 'හොඳම') + ' ' + result.best + '/3 · ' + t('Workshop', 'වැඩමුළුව') + ' ' + result.count + '/' + workshopJobs.length : t('12 tips give 2.4 mm of rain. The bulb readings differ by 6 °C.', 'පෙරළීම් 12 කින් වැසි 2.4 mm යි. බල්බ අගයන් අතර වෙනස 6 °C යි.')}</div>
+ ${id === 3 ? colourLog() : id === 7 ? fieldNotes(t, steps.length) : ''}
+ ${next ? btn('job="' + next.id + '"', t('Next practical', 'ඊළඟ ප්‍රායෝගිකය') + ' →') : btn('zone="' + zone + '"', back + ' →')}
  <button class="btAgain" data-reset>↻ ${t('Replay', 'නැවත කරන්න')}</button>${quiz()}`;
     modal.scrollTop = 0;
     task.querySelector('.cyAction').focus({ preventScroll: true });
@@ -268,7 +297,9 @@ export function soilLab(modal, { job, t, tr, still, quizButton, award, rate, gui
       step = 0;
       auto = setInterval(() => {
         const previous = pose()[1];
-        if (++step === 2) pause();
+        if (step === course.demo.length - 1) return pause();
+        step++;
+        if (!survey && step === course.demo.length - 1) pause();
         demo();
         if (id === 1) moveProbe(previous);
         if (auto) motion();

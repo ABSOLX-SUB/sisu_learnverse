@@ -1,0 +1,117 @@
+.slLab .svStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+  background: #f9fcfc;
+  color: #49647a;
+  border-top: 1px solid #d3e3ee;
+  font-size: 13px;
+  padding: 9px;
+  min-height: 72px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.svStrip b {
+  display: block;
+  font-size: 17px;
+  color: #11394e;
+  margin-top: 3px;
+}
+.svStrip svg {
+  flex: none;
+}
+.svBubble {
+  position: relative;
+  width: 60%;
+  border: 3px solid #26515e;
+  border-radius: 40px;
+  height: 32px;
+  background: linear-gradient(#aced79, #daff9d, #8ed864);
+}
+.svBubble:before {
+  content: '';
+  position: absolute;
+  inset: 0 43%;
+  border-inline: 2px solid #284830;
+}
+.svBubble i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(10%, 26px);
+  height: 85%;
+  border-radius: 50%;
+  background: #fcffda;
+  border: 1px solid #408a46;
+  box-shadow: inset 0 -3px 4px #5bb86966;
+}
+.svBook {
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 14px;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.svBook caption {
+  text-align: left;
+  color: #13695f;
+  font-weight: 650;
+  padding: 6px 0;
+}
+.svBook th,
+.svBook td {
+  padding: 6px;
+  border-bottom: 1px solid #dce9ee;
+}
+.svBook thead {
+  background: #edf5f7;
+}
+.svBook th:first-child {
+  text-align: left;
+}
+.slLab.svLab .slStage {
+  height: clamp(290px, 48dvh, 550px);
+}
+@media (max-width: 700px) {
+  .slLab.svLab .slStage {
+    height: min(71vw, 38dvh);
+  }
+  .slLab .svStrip {
+    font-size: 12px;
+    min-height: 54px;
+    gap: 4px;
+    padding: 6px;
+  }
+  .svStrip b {
+    font-size: 14px;
+  }
+  .svStrip svg {
+    width: 54px;
+    height: 54px;
+  }
+  .svBook {
+    font-size: 12px;
+  }
+  .svBook td,
+  .svBook th {
+    padding: 5px 3px;
+  }
+}
+.svLab .slReadout {
+  top: auto;
+  bottom: 12px;
+}
+.svLab .slPins span {
+  padding: 4px 7px;
+}
+@media (max-width: 700px) {
+  .svLab .slReadout {
+    bottom: 6px;
+    font-size: 11px;
+  }
+  .svLab .slPins span {
+    padding: 2px 5px;
+  }
+}
