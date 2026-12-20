@@ -1,12 +1,14 @@
 import { jobs, inZone, stations, names, local, unlocked, award, xp } from './course.js';
 import { targets } from './targets.js';
-import { scene } from './world.js';
+import { practicalQuiz } from '../et/quiz.js';
+import { btCatalog, stationIndex } from './mcq.js';
+import { scene, landscape } from './world.js';
 import { guide, tourButton } from '../et/tour.js';
 import { showCorrection } from '../et/feedback.js';
 import { shuffled } from '../et/course.js';
 import { lessons, notes } from './lessons.js';
 import './game.css';
-export function biosystems(page, { learner, medium, persist, tone, still, storage, rain }) {
+export function biosystems(page, { learner, medium, persist, tone, still, storage, rain, safe }) {
   const si = medium === 'si',
     t = (en, s) => (si ? s : en),
     tr = (text) => local(text, si),
@@ -29,7 +31,7 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
   const model = `<div class="etViewport"><div class="btArt"><canvas width="1092" height="832"></canvas><div class="etPins"></div></div>${buttons}</div>`;
   const back = t('Back to campus', 'පරිශ්‍රයට යන්න');
   page.innerHTML = `<section class="shelf et bst" lang="${medium}">
-<div class="etTopLine"><a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>${tourButton(t)}</div>
+<div class="etTopLine"><a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a><div class="etQuizLinks"><button class="etMcq" data-quiz-list>${t('Practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න')}</button>${tourButton(t)}</div></div>
 <div class="etHead"><h1>${t('Biosystems Technology', 'ජෛව පද්ධති තාක්ෂණවේදය')}</h1><div class="etStats"></div></div>
 <div class="etLayout"><div class="etScene etMap">${model}</div>
 <section class="etPanel"><div class="etMenu"></div><div class="etDeck"></div></section></div>
@@ -55,6 +57,39 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
     hits,
     wrong,
     question;
+  const quiz = practicalQuiz($('.bst'), {
+    ...btCatalog(t),
+    learner,
+    t,
+    persist,
+    storage,
+    safe,
+    best: (m) => save.mcq?.[m.key],
+    preview: t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
+    model: (m) => landscape(m.entry.zone, 0, 0.55, m.station ? 0 : m.entry.id).parts,
+    linkText: ({ station, entry }) =>
+      station
+        ? t('Open station', 'ස්ථානයට')
+        : entry.id && !unlocked(entry, scores)
+          ? t('View workshop', 'වැඩමුළුවට')
+          : t('Open practical', 'ප්‍රායෝගිකයට'),
+    practice({ station, entry }) {
+      if (station) {
+        tab = 1;
+        grade = entry.grade;
+        panel();
+        review(entry.id);
+      } else if (!entry.id) bonus();
+      else if (unlocked(entry, scores)) lesson(entry);
+      else workshop(entry.zone);
+    },
+  });
+  function quizButton() {
+    // Standalone revision has a quiz link. Exam attempts stay self-contained.
+    if (queue && exam) return '';
+    const id = job ? job.id - 1 : queue ? stationIndex(question.id) : jobs.length;
+    return `<button class="etMcq" data-mcq="${id}">${t('5 practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න 5ක්')} →</button>`;
+  }
   function mapView() {
     const pins = map(angle, 0.6);
     $('.etMap .etPins').innerHTML = pins
@@ -129,14 +164,14 @@ ${!tab ? '' : `<div class="etFilters">${[0, 12, 13].map((g) => `<button data-gra
     e.preventDefault();
     close();
   };
-  function frame(z, content, badge, caption) {
+  function frame(z, content, badge, caption, quizLink = true) {
     stop();
     zone = z;
     yaw = 0;
     phase = 0;
     modal.innerHTML = `<div class="cyBar"><button data-leave aria-label="${back}">←</button><b id="btTitle">${name(z)}</b><span class="cyScore">${badge}</span></div>
 <div class="cyMain"><section class="btStage"><div class="cyTools"><button ${queue || !job ? 'data-leave' : 'data-zone="' + z + '"'}>← ${queue || !job ? t('Campus', 'පරිශ්‍රය') : tabs[0]}</button><span>${caption}</span></div>
-${model}<div class="btDemo"></div></section><section class="cyTask">${content}</section></div>`;
+${model}<div class="btDemo"></div></section><section class="cyTask">${content}${quizLink ? quizButton() : ''}</section></div>`;
     if (!modal.open) modal.showModal();
     modal.scrollTop = 0;
     draw = scene($('.btStage canvas'), z, job?.id);
@@ -157,6 +192,7 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}</
 <div class="btJobs">${list.map((j) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores) ? '' : 'disabled'}><i>${j.code}</i><span><small>${citation(j)}</small><b>${title(j)}</b></span><small>${unlocked(j, scores) ? rating(scores[j.id] || 0) : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`).join('')}</div>`,
       `${done(list)}/${list.length} · ★ ${stars(list)}/${list.length * 3}`,
       t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
+      false,
     );
     demo();
   }
@@ -389,7 +425,7 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}</
     }
     $('.cyTask').innerHTML = `<div class="btKicker">${citation(q)}</div><h2>${message}</h2>
 <p>${title(q)}</p><div class="btNote"><b>${format(i)}</b><p>${tr(q.reason)}</p></div>
-<button class="cyAction" ${action}>${cta} →</button>${job && q === job.check ? `<button class="btAgain" data-job="${job.id}">${t('Replay', 'නැවත කරන්න')}</button>` : ''}`;
+<button class="cyAction" ${action}>${cta} →</button>${job && q === job.check ? `<button class="btAgain" data-job="${job.id}">${t('Replay', 'නැවත කරන්න')}</button>` : ''}${quizButton()}`;
     $('.btGame .cyAction').focus();
   }
   function startTour() {
@@ -436,6 +472,12 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}</
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
     const a = btn.dataset;
+    if ('quizList' in a) quiz.list();
+    if ('mcq' in a) {
+      if (timer) watch();
+      quiz.open(+a.mcq);
+      return;
+    }
     if ('tour' in a) startTour();
     if ('rotate' in a) {
       if (modal.open) {
@@ -479,7 +521,9 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}</
   };
   mapView();
   panel();
+  if (new URLSearchParams(location.search).get('play') === 'mcq') quiz.list();
   return () => {
+    quiz.dispose();
     tour.dispose();
     stop();
     modal.close();
