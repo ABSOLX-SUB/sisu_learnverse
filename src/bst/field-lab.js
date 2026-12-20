@@ -1,3 +1,6 @@
+import { cropCourse } from './crop-course.js';
+import { cropModel } from './crop-model.js';
+import { cropView } from './crop-view.js';
 import { foodCourse } from './food-course.js';
 import { foodModel } from './food-model.js';
 import { foodView } from './food-view.js';
@@ -26,6 +29,7 @@ import { surveyModel } from './survey-model.js';
 import { surveyView, fieldNotes } from './survey-view.js';
 
 const labs = {
+  8: { course: cropCourse, model: cropModel, view: cropView },
   7: { course: foodCourse, model: foodModel, view: foodView },
   6: { course: poultryCourse, model: poultryModel, view: poultryView },
   5: { course: aquaCourse, model: aquaModel, view: aquaView },
@@ -209,7 +213,7 @@ export function fieldLab(
   const btn = (key, text) => `<button class="cyAction" data-${key}>${text}</button>`;
   const quiz = () => (job ? quizButton() : '');
   const tag = () =>
-    `<div class="slInfo"><span>${id ? job.code + ' · ' + t('Grade 12', '12 ශ්‍රේණිය') : weather}</span><button data-reset>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>`;
+    `<div class="slInfo"><span>${id ? job.code + ' · ' + t('Grade ' + job.grade, job.grade + ' ශ්‍රේණිය') : weather}</span><button data-reset>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>`;
   function demo() {
     clock = 0;
     const d = course.demo[step];
@@ -271,7 +275,7 @@ export function fieldLab(
  <div class="btResult" role="status"></div>${quiz()}`;
     if (q.scan || q.tools) $('[data-record]').disabled = true;
     if (
-      ([4, 5, 6, 7].includes(zone) && !q.marked && !q.dial && !q.check) ||
+      ([4, 5, 6, 7, 8].includes(zone) && !q.marked && !q.dial && !q.check) ||
       (id === 10 && (step === 1 || step === 3)) ||
       (id === 9 && step < 3) ||
       (id === 8 && step === 0)

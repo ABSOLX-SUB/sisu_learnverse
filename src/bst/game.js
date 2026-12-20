@@ -1,3 +1,4 @@
+import { cropModel } from './crop-model.js';
 import { foodModel } from './food-model.js';
 import { poultryModel } from './poultry-model.js';
 import { aquaModel } from './aqua-model.js';
@@ -76,6 +77,12 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
     preview: t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
     model: ({ entry, station }) => {
       if (!station) {
+        if (entry.zone === 8)
+          return cropModel(
+            entry.id,
+            entry.id === 31 ? 2 : entry.id === 32 ? 3 : 4,
+            entry.id === 32 ? 12 : -1,
+          ).parts;
         if (entry.zone === 7)
           return foodModel(entry.id, 0, entry.id === 23 ? 2.6 : entry.id === 26 ? 3 : -1).parts;
         if (entry.zone === 6) return poultryModel(entry.id, entry.id === 21 ? 3 : 4, 2).parts;
@@ -290,7 +297,7 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   }
   function lesson(j) {
     if (!j || !unlocked(j, scores)) return;
-    if ([1, 2, 3, 4, 5, 6, 7].includes(j.zone)) return fieldLesson(j);
+    if ([1, 2, 3, 4, 5, 6, 7, 8].includes(j.zone)) return fieldLesson(j);
     job = j;
     errors = 0;
     queue = null;
@@ -588,6 +595,7 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   if (play === 'aqua') workshop(5);
   if (play === 'poultry') workshop(6);
   if (play === 'food') workshop(7);
+  if (play === 'crops') workshop(8);
   return () => {
     quiz.dispose();
     tour.dispose();
