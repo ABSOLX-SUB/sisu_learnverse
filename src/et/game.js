@@ -4,9 +4,10 @@ import { island } from './island.js';
 import { coach } from './tutor.js';
 import './game.css';
 import { yard } from './yard.js';
+import { glyph } from '../glyphs.js';
 import { instrumentCorrection, planCorrection, showCorrection } from './feedback.js';
 
-export function engineering(page, { learner, medium, persist, tone, safe, still, storage }) {
+export function engineering(page, { learner, medium, persist, tone, safe, still, storage, mountTools }) {
   const si = medium === 'si',
     t = (en, s) => (si ? s : en);
   const district = (id) => t(...districts[id]);
@@ -30,13 +31,24 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   };
   const pad = (n) => String(n).padStart(2, '0');
   page.innerHTML = `<section class="shelf et" lang="${medium}">
-    <a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
-    <div class="etHead"><h1>${t('Engineering Technology', 'ඉංජිනේරු තාක්ෂණවේදය')}</h1><div class="etStats"></div><div class="cyLaunchers"></div></div>
+    <div class="etNav">
+      <a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
+      <button class="etShowGames" aria-controls="workRail">${glyph('list')}${t('Workshops', 'වැඩමුළු')}</button>
+    </div>
+    <div class="etHead"><h1>${t('Engineering Technology', 'ඉංජිනේරු තාක්ෂණවේදය')}</h1><div class="etStats"></div></div>
     <div class="etLayout"><div class="etLeft"><div class="etScene"></div><div class="etCoach"></div></div>
     <section class="etPanel"><div class="etMenu"></div><div class="etDeck"></div></section></div>
     <footer>${t('ET practical handbook · Grades 12 & 13. Virtual models only. Use real equipment only under qualified supervision.', 'උසස් පෙළ ඉංජිනේරු තාක්ෂණවේදය • සැබෑ උපකරණ භාවිතයේදී ගුරු අධීක්ෂණය අවශ්‍යයි.')}
       <a href="et/LICENSE.txt" target="_blank" rel="noopener">Godot</a> · <a href="et/COPYRIGHT.txt" target="_blank" rel="noopener">Licences</a></footer>
   </section>`;
+  const games = document.createElement('details');
+  games.className = 'etGames';
+  games.lang = medium;
+  games.open = true;
+  games.innerHTML = `<summary>${t('Workshop games', 'වැඩමුළු ක්‍රීඩා')}${glyph('chevron')}</summary>
+    <div class="cyLaunchers"></div>`;
+  find('.etShowGames').onclick = mountTools(games);
+  const launchers = games.querySelector('.cyLaunchers');
   const deck = find('.etDeck'),
     menu = find('.etMenu');
   const teacher = coach(find('.etCoach'), learner, si, still, current);
@@ -271,6 +283,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   };
   const sites = ['construction', 'automobile', 'dc', 'ac', 'installation', 'manufacturing', 'machines', 'analogue', 'digital', 'fluid', 'survey', 'water', 'challenge'].map((slug, index) =>
     yard(find('.et'), {
+      launchers,
       slug,
       zone: index,
       learner,
@@ -294,6 +307,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   const play = new URLSearchParams(location.search).get('play');
   sites.find((site) => site.slug === play)?.open();
   return () => {
+    games.remove();
     sites.forEach((site) => site.dispose());
     scene.dispose();
     teacher.dispose();

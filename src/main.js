@@ -552,6 +552,7 @@ function practical() {
     return play(page, student(), persist, tone, icon, medium);
   if (course.subject.source === 'engineering' && location.protocol !== 'file:') {
     disposeClass = engineering(page, {
+      mountTools: shell.mountTools,
       learner: student(), medium, persist, tone, safe, still: () => paused, storage: () => stored,
     });
     return;

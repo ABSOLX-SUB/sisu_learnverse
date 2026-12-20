@@ -54,7 +54,7 @@ const rating = (n) =>
   `<span class="cyStars" aria-label="${n}/3">${'★'.repeat(n)}<span>${'★'.repeat(3 - n)}</span></span>`;
 export function yard(
   host,
-  { slug, zone, learner, t, si, persist, still, storage, tone, onOpen, practice },
+  { slug, zone, learner, t, si, persist, still, storage, tone, onOpen, practice, launchers },
 ) {
   const dialog = document.createElement('dialog');
   const find = (s) => dialog.querySelector(s);
@@ -189,7 +189,7 @@ export function yard(
       icon: '<svg width="29" height="26" viewBox="0 0 32 28" aria-hidden="true"><path d="M2 24V11l8 4v-5l9 5V4h7l2 20Z" fill="#ffca56"/><path d="M6 19h4m3 0h4m3 0h4" stroke="#143851" stroke-width="3"/></svg>',
       label: t('Manufacturing Workshop', 'නිෂ්පාදන වැඩපළ'),
       play: t('Play Manufacturing', 'නිෂ්පාදන ක්‍රීඩාව'),
-      subject: t('Manufacturing Technology', 'නිෂ්පාදන තාක්ෂණය'),
+      subject: t('Manufacturing', 'නිෂ්පාදන තාක්ෂණය'),
       headline: t('Make it fit.', 'නිවැරදිව ගළපමු.'),
       intro: t(
         'Shape a bottle opener, assemble a pulley and read precision instruments. Complete five virtual builds and six skills challenges to earn 33 stars.',
@@ -231,7 +231,7 @@ export function yard(
       icon: battery,
       label: t('DC Circuit Lab', 'සරල ධාරා පරිපථ විද්‍යාගාරය'),
       play: t('Play DC Circuits', 'සරල ධාරා ක්‍රීඩාව'),
-      subject: t('DC circuits', 'සරල ධාරා පරිපථ'),
+      subject: t('DC Circuits', 'සරල ධාරා පරිපථ'),
       headline: t('Follow the current.', 'ධාරාව ගලන අයුරු බලමු.'),
       intro: t(
         'Reverse a motor, light an LED and track down a hidden fault. Earn three stars for each job you finish without a mistake.',
@@ -260,11 +260,10 @@ export function yard(
         : t('Workshop complete!', 'වැඩපළ සම්පූර්ණයි!');
   const launcher = document.createElement('button');
   launcher.className = 'cyLaunch';
-  const launchers = host.querySelector('.cyLaunchers');
-  if (challenge) {
-    launcher.classList.add('odLaunch');
-    launchers.before(launcher);
-  } else launchers.append(launcher);
+  launcher.setAttribute('aria-haspopup', 'dialog');
+  launcher.title = play;
+  if (challenge) launcher.classList.add('odLaunch');
+  launchers.append(launcher);
   const points = (item) => best(learner, item);
   const sum = () => builds.reduce((total, item) => total + points(item), 0);
   const count = () => builds.filter(points).length;
@@ -276,7 +275,10 @@ export function yard(
   };
   let scene, teacher, index, item, step, action, value, done, errors, paint;
   const title = () => {
-    launcher.innerHTML = `${icon} ${play} <span>★ ${sum()}/${builds.length * 3}</span>`;
+    const stars = sum();
+    const max = builds.length * 3;
+    launcher.innerHTML = `<span class="cyBadge">${icon}</span><span>${challenge ? label : subject}</span>
+      <span class="cyTotal" aria-label="${t('Stars', 'තරු')} ${stars}/${max}"><span aria-hidden="true">★</span> ${stars}/${max}</span>`;
   };
   const progress = () => {
     find('.cyScore').innerHTML =

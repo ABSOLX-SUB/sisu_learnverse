@@ -34,6 +34,7 @@ export function workspace(icon) {
     <button aria-label="Close navigation">${icon('close')}</button></div>
     <div role="navigation" aria-label="Student workspace">
       ${group('Learning', ['lesson', 'game', 'library'])}
+      <div class="railTools"></div>
       ${group('Account', ['profile', 'personalize', 'pricing'])}
     </div>
     <div class="railBottom"><button class="planMeter" data-act="credits" aria-haspopup="dialog"></button>
@@ -43,6 +44,7 @@ export function workspace(icon) {
   scrim.hidden = true;
   document.body.append(scrim, rail);
   const close = rail.querySelector('.railBrand button');
+  const tools = rail.querySelector('.railTools');
   const trail = document.createElement('div');
   trail.className = 'workTrail';
   trail.innerHTML = `<button aria-controls="workRail" aria-label="Toggle navigation">${glyph('panel')}${glyph('menu')}</button>
@@ -80,13 +82,26 @@ export function workspace(icon) {
       dismiss();
     }
   });
+  // Restore the main content before a tool opens a modal there.
   rail.addEventListener('click', (e) => {
     if (compact.matches && e.target.closest('a,button')) dismiss();
-  });
+  }, true);
   compact.addEventListener('change', () => display());
   return {
+    mountTools(section) {
+      tools.replaceChildren(section);
+      return () => {
+        if (!compact.matches) collapsed = false;
+        display(true);
+        section.open = true;
+        section.querySelector('summary').focus({ preventScroll: true });
+        section.scrollIntoView({ block: 'start' });
+      };
+    },
     navigate(active) {
       enabled = active;
+      tools.replaceChildren();
+      rail.scrollTop = 0;
       document.body.classList.toggle('workspace', enabled);
       display();
     },

@@ -1,10 +1,130 @@
 .etHead .etStats {
   margin-left: auto;
 }
-.cyLaunchers {
+.etNav {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+}
+.et .etShowGames {
+  display: none;
+  background: var(--light);
+  color: var(--purple);
+  padding: 8px 12px;
+  border-radius: 8px;
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.railClosed .etShowGames {
+  display: inline-flex;
+}
+@media (max-width: 960px) {
+  .et .etShowGames {
+    display: inline-flex;
+  }
+}
+@media (min-width: 961px) {
+  .workspace:not(.railClosed):has(.etGames) {
+    --rail: clamp(258px, 23vw, 288px);
+  }
+}
+.etGames {
+  margin: 16px 12px 0;
+  border-block: 1px solid var(--line);
+  padding-block: 6px;
+}
+.etGames summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  min-height: 42px;
+  color: #646d81;
+  font-size: 11px;
+  font-weight: 660;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.etGames summary::-webkit-details-marker {
+  display: none;
+}
+.etGames summary:hover {
+  color: var(--accent);
+}
+.etGames[open] summary .icon {
+  transform: rotate(90deg);
+}
+.cyLaunchers {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 6px;
+}
+.cyLaunch {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 9px;
+  min-height: 42px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  color: #29354b;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: -.01em;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.cyLaunch:hover {
+  background: var(--wash);
+  color: var(--accent);
+}
+.cyBadge {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: #172e48;
+}
+.cyBadge svg {
+  width: 19px;
+  height: 19px;
+}
+.cyTotal {
+  color: #626b7d;
+  font-size: 11.5px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cyTotal span {
+  color: #b86f04;
+}
+.odLaunch {
+  margin-top: 6px;
+  background: #462989;
+  color: white;
+  font-weight: 620;
+}
+.odLaunch:hover {
+  background: #5b38ae;
+  color: white;
+}
+.odLaunch .cyBadge {
+  background: transparent;
+}
+.odLaunch .cyTotal,
+.odLaunch .cyTotal span {
+  color: #ffdf89;
+}
+@media (pointer: coarse) {
+  .cyLaunch {
+    min-height: 46px;
+  }
 }
 .cyGame:is(.water, .survey, .fluid, .digital, .analogue, .machines) .cyWelcome,
 .cyGame:is(.water, .survey, .fluid, .digital, .analogue, .machines) .cyWork,
@@ -305,7 +425,6 @@
   background: repeating-conic-gradient(#ff875f 0 25%, transparent 0 50%) 0 0/14px 14px;
   height: 14px;
 }
-.et .cyLaunch,
 .cyBar,
 .cyScore,
 .cyTools,
@@ -318,22 +437,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-}
-.et .cyLaunch {
-  background: #172c45;
-  color: white;
-  font-size: 14px;
-  font-weight: 650;
-  padding: 10px 15px;
-  border-radius: 12px;
-}
-.cyLaunch span {
-  color: #ffda73;
-  padding-left: 10px;
-  border-left: 1px solid #ffffff33;
-}
-.et .cyLaunch:hover {
-  background: #244164;
 }
 body:has(.cyGame[open]) {
   overflow: hidden;
@@ -957,15 +1060,8 @@ body:has(.cyGame[open]) {
   }
 }
 @media (max-width: 625px) {
-  .cyLaunchers {
-    width: 100%;
-  }
   .etHead .etStats {
     margin-left: 0;
-  }
-  .et .cyLaunch {
-    width: 100%;
-    justify-content: center;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1019,12 +1115,6 @@ body:has(.cyGame[open]) {
   color: #112c44;
 }
 
-.et .odLaunch {
-  background: #462989;
-}
-.et .odLaunch:hover {
-  background: #5b38ae;
-}
 .challenge .cyWelcome {
   background: radial-gradient(ellipse at 62% 54%, #2a5467, #102540 78%);
 }
