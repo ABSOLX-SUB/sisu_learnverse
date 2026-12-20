@@ -3,6 +3,8 @@ import { acLessons, lessonDisplay, sweep } from './ac-lessons.js';
 import { installationLessons, installationDrawing } from './installation-lessons.js';
 import { manufacturingLessons } from './manufacturing-lessons.js';
 import { digitalLessons } from './digital-lessons.js';
+import { fluidLessons } from './fluid-lessons.js';
+import { fluidPanel } from './fluid-display.js';
 import { digitalPanel } from './digital-display.js';
 import { analogueLessons } from './analogue-lessons.js';
 import { analoguePanel } from './analogue-display.js';
@@ -22,21 +24,23 @@ export function reader(
   const ac = slug === 'ac';
   const installation = slug === 'installation';
   const pages =
-    slug === 'digital'
-      ? digitalLessons(t)
-      : slug === 'analogue'
-        ? analogueLessons(t)
-        : slug === 'machines'
-          ? machineLessons(t)
-          : slug === 'manufacturing'
-            ? manufacturingLessons(t)
-            : installation
-              ? installationLessons(t)
-              : ac
-                ? acLessons(t)
-                : dc
-                  ? circuits(t)
-                  : foundations(slug === 'automobile', t);
+    slug === 'fluid'
+      ? fluidLessons(t)
+      : slug === 'digital'
+        ? digitalLessons(t)
+        : slug === 'analogue'
+          ? analogueLessons(t)
+          : slug === 'machines'
+            ? machineLessons(t)
+            : slug === 'manufacturing'
+              ? manufacturingLessons(t)
+              : installation
+                ? installationLessons(t)
+                : ac
+                  ? acLessons(t)
+                  : dc
+                    ? circuits(t)
+                    : foundations(slug === 'automobile', t);
   const concept = t(
     item.why ||
       'A bill of quantities lists the amounts of work or materials in a project. Work out the gross area first, then remove the openings.',
@@ -85,7 +89,14 @@ export function reader(
   });
   const visual = find('.thVisual'),
     controls = find('.thControls');
-  const display = slug === 'digital' ? digitalPanel : slug === 'analogue' ? analoguePanel : null;
+  const display =
+    slug === 'fluid'
+      ? fluidPanel
+      : slug === 'digital'
+        ? digitalPanel
+        : slug === 'analogue'
+          ? analoguePanel
+          : null;
   const meter = display ? document.createElement('div') : null;
   if (meter) {
     meter.className = 'emPanel';

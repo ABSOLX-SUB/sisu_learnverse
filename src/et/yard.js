@@ -7,6 +7,9 @@ import { installationJobs } from './installation.js';
 import * as house from './installation-model.js';
 import { caption, status, switchNames } from './installation-display.js';
 import { digitalJobs } from './digital.js';
+import { fluidJobs } from './fluid.js';
+import { model as fluidModel } from './fluid-model.js';
+import { fluidPanel } from './fluid-display.js';
 import * as digitalBench from './digital-model.js';
 import { digitalPanel, logicCaption } from './digital-display.js';
 import { analogueJobs } from './analogue.js';
@@ -80,6 +83,21 @@ export function yard(
         'පිස්ටන් ඇණය සවි කර තිරිංග හා පිළියවන පරිපථය පරීක්ෂා කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.',
       ),
       overviewText: t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න'),
+    },
+    fluid: {
+      builds: fluidJobs,
+      model: fluidModel,
+      panel: fluidPanel,
+      icon: '<svg width="30" height="28" viewBox="0 0 30 28" aria-hidden="true"><path d="M15 1C11 7 5 12 5 17a10 10 0 0020 0c0-5-6-10-10-16" fill="#61dfed"/><path d="M10 17q0 5 5 5" fill="none" stroke="white" stroke-linecap="round" stroke-width="2.6"/></svg>',
+      label: t('Fluid Machinery', 'තරල යන්ත්‍ර'),
+      subject: t('Fluid Machinery', 'තරල යන්ත්‍ර'),
+      play: t('Play Fluid Machinery', 'තරල යන්ත්‍ර ක්‍රීඩාව'),
+      headline: t('Can water lift a load?', 'ජලයෙන් බරක් ඔසවමුද?'),
+      intro: t(
+        'Open a centrifugal pump and find the damaged vane. Then use two pistons to lift a load. Earn up to six stars on the virtual bench.',
+        'කේන්ද්‍රාපසාරී පොම්පය විවෘත කර හානි වූ පෙත්ත සොයන්න. ඉන්පසු පිස්ටන දෙකකින් භාරයක් ඔසවන්න. අතථ්‍ය වැඩපළේ තරු හයක් දක්වා දිනාගන්න.',
+      ),
+      overviewText: t('Explore fluid power', 'තරල බලය ගැන ඉගෙන ගන්න'),
     },
     digital: {
       builds: digitalJobs,
@@ -348,7 +366,7 @@ export function yard(
       start() {},
       adjust: (delta) => adjust(delta),
       markers: (positions) => {
-        if (!action || (action.kind !== 'place' && !action.labels)) return;
+        if (!action || (action.kind !== 'place' && !action.labels && !action.pins)) return;
         positions.forEach(([x, y], i) => {
           const b = action.labels
             ? find('.cyLiveTargets [data-toggle="' + (1 << i) + '"]')
@@ -420,7 +438,9 @@ export function yard(
     paint(parts);
     find('.cyLite').classList.toggle('draggable', action?.kind === 'dial');
     const labels = action?.labels;
-    const anchors = labels || action?.kind === 'place' ? sockets(item.id) : [];
+    const anchors =
+      action?.pins?.map(([, ...position]) => position) ??
+      (labels || action?.kind === 'place' ? sockets(item.id) : []);
     for (const live of [false, true]) {
       const layer = find(live ? '.cyLiveTargets' : '.cyLiteTargets');
       if (labels && layer.querySelector('[data-toggle]')) {
@@ -431,6 +451,8 @@ export function yard(
       layer.innerHTML = anchors
         .map((v, i) => {
           const [x, y] = project(v);
+          if (action.pins)
+            return `<button data-choice="${i}" aria-label="${text(action.options[i])}" style="left:${x / 8.4}%;top:${y / 6.4}%">${action.pins[i][0]}</button>`;
           if (labels)
             return `<button data-toggle="${1 << i}" aria-pressed="${Boolean(value & (1 << i))}" style="left:${x / 8.4}%;top:${y / 6.4}%">${labels[i]}</button>`;
           return done.includes(i)
@@ -585,10 +607,12 @@ export function yard(
       const feedback = workshopCorrection(action, choice, done, t);
       let correct;
       if (action.kind === 'tool') {
-        const wrong = find('[data-choice="' + choice + '"]');
+        const wrong = find('.cyTask [data-choice="' + choice + '"]');
+        for (const pin of dialog.querySelectorAll('.cyScene [data-choice="' + choice + '"]'))
+          pin.disabled = true;
         wrong.disabled = true;
         wrong.querySelector('span').textContent = '×';
-        correct = find('[data-choice="0"]');
+        correct = find('.cyTask [data-choice="0"]');
         correct.querySelector('span').textContent = '✓';
       }
       teacher.correct(feedback);

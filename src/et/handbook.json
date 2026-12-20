@@ -916,7 +916,7 @@
     "grade": 13,
     "code": "4.2.1",
     "title": "Strip and reassemble a pump model",
-    "si": "කේන්ද්‍රාාපසාරී පොම්පය ගලවා එකලස් කිරීම",
+    "si": "කේන්ද්‍රාපසාරී පොම්පය ගලවා එකලස් කිරීම",
     "why": "Water enters near the impeller eye. The rotating vanes transfer energy to it and the casing helps turn velocity into pressure.",
     "kit": "Drained, disconnected centrifugal pump trainer, matching tools, drawing and parts tray. The teacher confirms zero pressure, isolation and safe support.",
     "steps": [
