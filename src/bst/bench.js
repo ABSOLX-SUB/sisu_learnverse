@@ -26,5 +26,5 @@ export function bench(angle, customBase = false) {
   box(0, 0.015, 0, 6.04, 0.045, 3.32, 'def0ee');
   for (const x of [-2.92, 2.92])
     for (const z of [-1.56, 1.56]) tube(x, 0.055, z, 0.095, 0.04, metal);
-  return { parts, pins, box, tube, tag };
+  return { parts, pins, box, tube, tag, projectPoint: (x, y, z) => project(pos(x, y, z)) };
 }

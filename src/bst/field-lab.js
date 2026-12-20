@@ -1,3 +1,6 @@
+import { foodCourse } from './food-course.js';
+import { foodModel } from './food-model.js';
+import { foodView } from './food-view.js';
 import { poultryCourse } from './poultry-course.js';
 import { poultryModel } from './poultry-model.js';
 import { poultryView } from './poultry-view.js';
@@ -23,6 +26,7 @@ import { surveyModel } from './survey-model.js';
 import { surveyView, fieldNotes } from './survey-view.js';
 
 const labs = {
+  7: { course: foodCourse, model: foodModel, view: foodView },
   6: { course: poultryCourse, model: poultryModel, view: poultryView },
   5: { course: aquaCourse, model: aquaModel, view: aquaView },
   1: { course: fieldCourse, model: fieldModel },
@@ -86,7 +90,7 @@ export function fieldLab(
     water && d?.unit === 'pH'
       ? 'pH ' + v.toFixed(1)
       : d
-        ? `${d.step < 1 ? v.toFixed(survey ? 2 : 1) : v} ${d.unit}`
+        ? `${d.step < 1 ? v.toFixed(survey ? 2 : String(d.step).split('.')[1].length) : v} ${d.unit}`
         : String(v);
   const current = () => steps[step];
   const pose = () => {
@@ -99,10 +103,11 @@ export function fieldLab(
     const duration = auto ? 1.65 : current()?.tools ? 0.72 : 1.35;
     const progress =
       hasStrip && (auto || animation) && !still() ? Math.min(1, clock / duration) : 1;
-    const { parts, pins } = hasStrip
+    const { parts, pins, lettering } = hasStrip
       ? lab.model(id, n, v, angle, progress)
       : lab.model(id, n, v, angle, clock, move);
     paint(parts);
+    lettering?.($('canvas'), t);
     if (move) {
       $('.slReadout').textContent = t('Measuring…', 'මනිමින්…');
       return;
@@ -266,7 +271,7 @@ export function fieldLab(
  <div class="btResult" role="status"></div>${quiz()}`;
     if (q.scan || q.tools) $('[data-record]').disabled = true;
     if (
-      ([4, 5, 6].includes(zone) && !q.marked && !q.dial && !q.check) ||
+      ([4, 5, 6, 7].includes(zone) && !q.marked && !q.dial && !q.check) ||
       (id === 10 && (step === 1 || step === 3)) ||
       (id === 9 && step < 3) ||
       (id === 8 && step === 0)
