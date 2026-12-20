@@ -1,3 +1,6 @@
+import { poultryCourse } from './poultry-course.js';
+import { poultryModel } from './poultry-model.js';
+import { poultryView } from './poultry-view.js';
 import { aquaCourse } from './aqua-course.js';
 import { aquaModel } from './aqua-model.js';
 import { aquaView } from './aqua-view.js';
@@ -20,6 +23,7 @@ import { surveyModel } from './survey-model.js';
 import { surveyView, fieldNotes } from './survey-view.js';
 
 const labs = {
+  6: { course: poultryCourse, model: poultryModel, view: poultryView },
   5: { course: aquaCourse, model: aquaModel, view: aquaView },
   1: { course: fieldCourse, model: fieldModel },
   2: {
@@ -262,7 +266,7 @@ export function fieldLab(
  <div class="btResult" role="status"></div>${quiz()}`;
     if (q.scan || q.tools) $('[data-record]').disabled = true;
     if (
-      ((zone === 4 || zone === 5) && !q.marked && !q.dial && !q.check) ||
+      ([4, 5, 6].includes(zone) && !q.marked && !q.dial && !q.check) ||
       (id === 10 && (step === 1 || step === 3)) ||
       (id === 9 && step < 3) ||
       (id === 8 && step === 0)
@@ -323,7 +327,11 @@ export function fieldLab(
       );
       return;
     }
-    if (q.marked) value = v;
+    if (q.marked || q.animateAnswer) value = v;
+    if (q.animateAnswer) {
+      clock = 0;
+      motion();
+    }
     accepted = true;
     track();
     draw();

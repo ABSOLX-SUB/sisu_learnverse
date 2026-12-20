@@ -1,6 +1,6 @@
 import { project } from '../et/projection.js';
 
-export function bench(angle) {
+export function bench(angle, customBase = false) {
   const parts = [],
     pins = [];
   const yaw = angle - 0.18,
@@ -18,6 +18,7 @@ export function bench(angle) {
   function tag(x, y, z, label) {
     pins.push([...project(pos(x, y, z)).slice(0, 2), label]);
   }
+  if (customBase) return { parts, pins, box, tube, tag };
   const ink = '20394e',
     metal = '91a9ba';
   box(0, -0.17, 0, 6.15, 0.27, 3.45, ink);
