@@ -1,3 +1,6 @@
+import { plantCourse } from './plant-course.js';
+import { plantModel } from './plant-model.js';
+import { plantView } from './plant-view.js';
 import { fieldCourse, plots, chips } from './soil-course.js';
 import { fieldModel } from './soil-model.js';
 import { drawer } from '../et/projection.js';
@@ -13,6 +16,16 @@ import { surveyCourse } from './survey-course.js';
 import { surveyModel } from './survey-model.js';
 import { surveyView, fieldNotes } from './survey-view.js';
 
+const labs = {
+  1: { course: fieldCourse, model: fieldModel },
+  2: {
+    course: surveyCourse,
+    model: surveyModel,
+    view: (id, n, v, t, course, p) => surveyView(id, n, v, t, p),
+  },
+  3: { course: waterCourse, model: waterModel, view: waterView },
+  4: { course: plantCourse, model: plantModel, view: plantView },
+};
 export function fieldLab(
   modal,
   { workshopJobs, job, t, tr, still, quizButton, award, rate, guide },
@@ -21,8 +34,9 @@ export function fieldLab(
     zone = job?.zone ?? 1,
     survey = zone === 2,
     water = zone === 3,
-    hasStrip = survey || water,
-    course = (water ? waterCourse : survey ? surveyCourse : fieldCourse)(t)[id];
+    lab = labs[zone],
+    hasStrip = !!lab.view,
+    course = lab.course(t)[id];
   const gridStep = course.steps.findIndex((q) => q.tools);
   const grid = course.steps[gridStep];
   const notes = () => (grid ? observationGrid(t, grid, null, null, true) : '');
@@ -77,20 +91,21 @@ export function fieldLab(
     const duration = auto ? 1.65 : current()?.tools ? 0.72 : 1.35;
     const progress =
       hasStrip && (auto || animation) && !still() ? Math.min(1, clock / duration) : 1;
-    const { parts, pins } = water
-      ? waterModel(id, n, v, angle, progress)
-      : survey
-        ? surveyModel(id, n, v, angle, progress)
-        : fieldModel(id, n, v, angle, clock, move);
+    const { parts, pins } = hasStrip
+      ? lab.model(id, n, v, angle, progress)
+      : lab.model(id, n, v, angle, clock, move);
     paint(parts);
     if (move) {
       $('.slReadout').textContent = t('Measuring…', 'මනිමින්…');
       return;
     }
+    const marked = mode === 'play' && current().marked && !accepted;
     const interactive = mode === 'play' && current().scan && !accepted;
     $('.slPins').innerHTML = pins
       .map(([x, y, label], i) => {
         const style = `left:${x / 8.4}%;top:${y / 6.4}%`;
+        if (marked)
+          return `<button style="${style}" data-pick="${i}" aria-label="${current().choices[i]}">${label}</button>`;
         return interactive
           ? `<button style="${style}" data-scan="${i}" aria-pressed="${v === i}">${label}${scanned.has(i) ? ' ✓' : ''}</button>`
           : `<span style="${style}">${label}</span>`;
@@ -98,9 +113,7 @@ export function fieldLab(
       .join('');
     let reading = '';
     if (hasStrip) {
-      const view = water
-        ? waterView(id, n, v, t, course, progress)
-        : surveyView(id, n, v, t, progress);
+      const view = lab.view(id, n, v, t, course, progress);
       reading = view.title;
       $('.svStrip').innerHTML = view.content;
     }
@@ -235,7 +248,8 @@ export function fieldLab(
     mode = 'play';
     const q = current();
     accepted = false;
-    value = q.dial?.start ?? (q.scan || q.tools ? -1 : id === 1 ? (step === 1 ? 2 : 1) : 0);
+    value =
+      q.dial?.start ?? (q.scan || q.tools || q.marked ? -1 : id === 1 ? (step === 1 ? 2 : 1) : 0);
     track();
     task.innerHTML = `${tag()}<h2>${q.check ? t('Knowledge check', 'දැනුම පරීක්ෂාව') : course.name}</h2>
  ${q.scan ? `<div class="slLimit">pH 6.0 – 7.0 &nbsp; · &nbsp; EC &lt; 2 mS/cm</div>` : ''}
@@ -244,6 +258,7 @@ export function fieldLab(
  <div class="btResult" role="status"></div>${quiz()}`;
     if (q.scan || q.tools) $('[data-record]').disabled = true;
     if (
+      (zone === 4 && !q.marked && !q.dial && !q.check) ||
       (id === 10 && (step === 1 || step === 3)) ||
       (id === 9 && step < 3) ||
       (id === 8 && step === 0)
@@ -300,10 +315,11 @@ export function fieldLab(
           retry: t('Try the corrected answer.', 'නිවැරදි පිළිතුර නැවත දෙන්න.'),
         },
         t,
-        $(`[data-pick="${q.answer}"]`),
+        $(`.slControls [data-pick="${q.answer}"]`),
       );
       return;
     }
+    if (q.marked) value = v;
     accepted = true;
     track();
     draw();
