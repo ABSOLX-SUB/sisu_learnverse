@@ -1,0 +1,312 @@
+import { fieldCourse, plots, chips } from './soil-course.js';
+import { fieldModel } from './soil-model.js';
+import { drawer } from '../et/projection.js';
+import { shuffled } from '../et/course.js';
+import { showCorrection } from '../et/feedback.js';
+import './soil.css';
+
+export function soilLab(modal, { job, t, tr, still, quizButton, award, rate, guide }) {
+  const id = job?.id ?? 0,
+    course = fieldCourse(t)[id];
+  const main = modal.querySelector('.cyMain');
+  const steps = [...course.steps];
+  if (job)
+    steps.push({
+      prompt: tr(job.check.prompt),
+      choices: job.check.options.map(tr),
+      answer: 0,
+      why: tr(job.check.reason),
+      check: true,
+    });
+  const $ = (s) => main.querySelector(s);
+  const bar = modal.querySelector('.cyScore');
+  const back = t('Workshop', 'වැඩමුළුව');
+  main.classList.add('slLab');
+  main.innerHTML = `<div class="btStage"><div class="cyTools"><button data-zone="1">← ${back}</button><span>${guide}</span></div>
+ <div class="slStage"><div class="slGlass"><canvas width="840" height="640" role="img" aria-label="${course.name}"></canvas><div class="slPins"></div></div>
+ <div class="slReadout"></div><div class="etRotate">${[-1, 1].map((v) => `<button data-turn="${v}" aria-label="${v < 0 ? t('Rotate left', 'වමට') : t('Rotate right', 'දකුණට')}">${v < 0 ? '↶' : '↷'}</button>`).join('')}</div></div>
+ <div class="slFooter"></div></div><section class="cyTask"></section>`;
+  const paint = drawer($('canvas')),
+    task = $('.cyTask');
+  let transition, move;
+  let angle = 0,
+    step = 0,
+    mode = 'demo',
+    errors = 0,
+    value = 0,
+    accepted = false,
+    auto = null,
+    animation = null,
+    clock = 0;
+  const scanned = new Set();
+  const weather = t('Weather', 'කාලගුණය');
+  const fmt = (v, d) => (d ? `${d.step < 1 ? v.toFixed(1) : v} ${d.unit}` : String(v));
+  const current = () => steps[step];
+  const pose = () => {
+    if (mode === 'demo') return course.demo[step];
+    const n = Math.min(step, course.steps.length - 1);
+    return [n, current()?.check || mode === 'win' ? steps[n].answer : value];
+  };
+  function draw() {
+    const [n, v] = pose();
+    const { parts, pins } = fieldModel(id, n, v, angle, clock, move);
+    paint(parts);
+    if (move) {
+      $('.slReadout').textContent = t('Measuring…', 'මනිමින්…');
+      return;
+    }
+    const interactive = mode === 'play' && current().scan && !accepted;
+    $('.slPins').innerHTML = pins
+      .map(([x, y, label], i) => {
+        const style = `left:${x / 8.4}%;top:${y / 6.4}%`;
+        return interactive
+          ? `<button style="${style}" data-scan="${i}" aria-pressed="${v === i}">${label}${scanned.has(i) ? ' ✓' : ''}</button>`
+          : `<span style="${style}">${label}</span>`;
+      })
+      .join('');
+    let reading = '';
+    if (id === 0)
+      reading =
+        n === 0
+          ? t('Anemometer', 'අනිලමානය')
+          : n === 1
+            ? `${v} × 0.2 mm = ${(v * 0.2).toFixed(1)} mm`
+            : '32 °C  /  26 °C';
+    if (id === 1)
+      reading =
+        v < 0
+          ? t('Select A, B or C', 'A, B හෝ C තෝරන්න')
+          : `${'ABC'[v]} · pH ${plots[v].ph.toFixed(1)} · EC ${plots[v].ec.toFixed(1)} mS/cm`;
+    if (id === 2)
+      reading =
+        n < 2 ? `pH ${v.toFixed(1)}` : n === 2 ? `${v} g` : n === 3 ? `20 g  +  ${v} mL` : 'pH 5.8';
+    if (id === 3) reading = steps[n].label ?? '8.5R 7/3';
+    if (id === 4)
+      reading = [
+        t('Empty / dry soil', 'හිස් / වියළි පස්'),
+        t('Trapped air', 'සිර වූ වාතය'),
+        t('Soil + water / water only', 'පස් හා ජලය / ජලය පමණි'),
+        'ρ = m / V',
+      ][n];
+    $('.slReadout').textContent = reading;
+  }
+  function moveProbe(from) {
+    clearInterval(transition);
+    move = null;
+    const destination = pose()[1];
+    if (still() || from === destination || from < 0) {
+      draw();
+      return;
+    }
+    move = { from, progress: 0 };
+    draw();
+    const start = performance.now();
+    transition = setInterval(() => {
+      const f = (performance.now() - start) / 850;
+      if (f >= 1) {
+        clearInterval(transition);
+        move = null;
+      } else move = { from, progress: f };
+      draw();
+    }, 70);
+  }
+  function pause() {
+    clearInterval(transition);
+    if (move) {
+      move = null;
+      draw();
+    }
+    clearInterval(auto);
+    auto = null;
+    clearInterval(animation);
+    animation = null;
+    if ($('[data-watch]')) $('[data-watch]').textContent = '▶ ' + t('Watch demo', 'නරඹන්න');
+  }
+  function motion() {
+    if (still() || animation || !(id === 0 || (id === 4 && pose()[0] === 1))) return;
+    animation = setInterval(() => {
+      if (!document.hidden) {
+        clock += 0.16;
+        draw();
+      }
+    }, 160);
+  }
+  const btn = (key, text) => `<button class="cyAction" data-${key}>${text}</button>`;
+  const quiz = () => (job ? quizButton() : '');
+  const tag = () =>
+    `<div class="slInfo"><span>${id ? '0' + id + ' · ' + t('Grade 12', '12 ශ්‍රේණිය') : weather}</span><button data-reset>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>`;
+  function demo() {
+    const d = course.demo[step];
+    $('.slFooter').innerHTML =
+      `<button data-watch>${auto ? 'Ⅱ ' + t('Pause', 'නවතන්න') : '▶ ' + t('Watch demo', 'නරඹන්න')}</button>${course.demo.map((_, i) => `<button data-slide="${i}" aria-pressed="${step === i}">${i + 1}</button>`).join('')}`;
+    task.innerHTML = `<div class="btKicker">${t('Lesson', 'පාඩම')} · ${step + 1} / 3</div><h2>${course.name}</h2><p>${course.intro}</p><div class="btNote">${d[2]}</div>
+ ${btn('begin', t('Start practical', 'ප්‍රායෝගිකය අරඹන්න') + ' →')}${quiz()}`;
+    draw();
+  }
+  function controls(q) {
+    if (q.scan) {
+      return `<div class="slSurvey">${plots.map((p, i) => `<button data-scan="${i}" aria-pressed="${i === value}"><b>${'ABC'[i]}</b>${scanned.has(i) ? `<span>pH ${p.ph.toFixed(1)}<br>EC ${p.ec.toFixed(1)}</span>` : t('Test', 'මනින්න')}</button>`).join('')}</div>
+ <div class="slCount">${scanned.size}/3 · ${t('Plots tested', 'මැනූ බිම්')}</div>${btn('record', scanned.size === 3 ? t('Choose plot ', 'බිම තෝරන්න ') + 'ABC'[value] : t('Test all three plots', 'බිම් තුනම මනින්න'))}`;
+    }
+    if (q.dial) {
+      const d = q.dial;
+      return `<div class="btDial"><div class="btControls"><button data-nudge="-1" aria-label="${t('Decrease', 'අඩු කරන්න')}">−</button><output>${fmt(value, d)}</output><button data-nudge="1" aria-label="${t('Increase', 'වැඩි කරන්න')}">+</button></div>
+ <input type="range" aria-label="${q.prompt}" min="${d.min}" max="${d.max}" step="${d.step}" value="${value}"><div><span>${d.min}</span><span>${d.max}</span></div></div>${btn('record', t('Record reading', 'පාඨාංකය සටහන් කරන්න'))}`;
+    }
+    if (q.chip != null) {
+      const [hue, code] = chips[q.chip][0].split(' ');
+      return `<details><summary>${t('Text clues', 'ලිඛිත ඉඟි')}</summary>${t('Hue', 'පැහැය')} ${hue} · ${t('Value', 'දීප්තිය')} ${code.split('/')[0]} · ${t('Chroma', 'තීව්‍රතාව')} ${code.split('/')[1]}</details>
+ <div class="slSwatches">${chips.map(([label, color], i) => `<button data-pick="${i}"><i style="background:#${color}"></i>${label}</button>`).join('')}</div>`;
+    }
+    return `<div class="cyOptions">${shuffled(q.choices.map((_, i) => i))
+      .map((i) => `<button data-pick="${i}">${q.choices[i]}<span>›</span></button>`)
+      .join('')}</div>`;
+  }
+  function track() {
+    const score = job ? rate(Math.max(1, 3 - errors)) : '';
+    bar.textContent = score || weather;
+    $('.slFooter').innerHTML =
+      `<div class="slTrack">${steps.map((_, i) => `<i class="${step > i || (step === i && accepted) ? 'done' : step === i ? 'now' : ''}"></i>`).join('')}</div><strong>${step + 1} / ${steps.length}</strong>`;
+  }
+  function start() {
+    pause();
+    mode = 'play';
+    const q = current();
+    accepted = false;
+    value = q.dial?.start ?? (q.scan ? -1 : id === 1 ? (step === 1 ? 2 : 1) : 0);
+    track();
+    task.innerHTML = `${tag()}<h2>${q.check ? t('Knowledge check', 'දැනුම පරීක්ෂාව') : course.name}</h2>
+ ${q.scan ? `<div class="slLimit">pH 6.0 – 7.0 &nbsp; · &nbsp; EC &lt; 2 mS/cm</div>` : ''}
+ <p>${q.prompt}</p><div class="slControls">${controls(q)}</div>
+ <div class="btResult" role="status"></div>${quiz()}`;
+    if (q.scan) $('[data-record]').disabled = true;
+    modal.scrollTop = 0;
+    draw();
+    task.querySelector('input, .slControls button')?.focus({ preventScroll: true });
+  }
+  function colourLog() {
+    return `<div class="slLog">${steps
+      .filter((q) => q.chip != null)
+      .map(
+        (q) =>
+          `<span><i style="background:#${chips[q.chip][1]}"></i>${q.label}<b>${chips[q.chip][0]}</b></span>`,
+      )
+      .join('')}</div>`;
+  }
+  function finish() {
+    mode = 'win';
+    const result = job ? award(errors) : null;
+    const next = job && id < 4;
+    if (job) bar.textContent = rate(result.stars);
+    task.innerHTML = `<div class="btKicker">${t('Complete', 'සම්පූර්ණයි')} · ${course.name}</div>
+ <h2>${job ? rate(result.stars) + ' · +' + result.gain + ' XP' : t('Weather log complete', 'කාලගුණ සටහන සම්පූර්ණයි')}</h2>
+ <div class="btNote">${job ? t('Best', 'හොඳම') + ' ' + result.best + '/3 · ' + t('Workshop', 'වැඩමුළුව') + ' ' + result.count + '/4' : t('12 tips give 2.4 mm of rain. The bulb readings differ by 6 °C.', 'පෙරළීම් 12 කින් වැසි 2.4 mm යි. බල්බ අගයන් අතර වෙනස 6 °C යි.')}</div>
+ ${id === 3 ? colourLog() : ''}
+ ${next ? btn('job="' + (id + 1) + '"', t('Next practical', 'ඊළඟ ප්‍රායෝගිකය') + ' →') : btn('zone="1"', back + ' →')}
+ <button class="btAgain" data-reset>↻ ${t('Replay', 'නැවත කරන්න')}</button>${quiz()}`;
+    modal.scrollTop = 0;
+    task.querySelector('.cyAction').focus({ preventScroll: true });
+  }
+  function submit(v) {
+    const q = current();
+    if (accepted || (q.scan && scanned.size < 3)) return;
+    pause();
+    const describe = (x) => (q.choices ? q.choices[x] : fmt(x, q.dial));
+    if (v !== q.answer) {
+      errors++;
+      track();
+      showCorrection(
+        $('.btResult'),
+        {
+          given: describe(v),
+          answer: describe(q.answer),
+          reason: q.why,
+          retry: t('Try the corrected answer.', 'නිවැරදි පිළිතුර නැවත දෙන්න.'),
+        },
+        t,
+        $(`[data-pick="${q.answer}"]`),
+      );
+      return;
+    }
+    accepted = true;
+    track();
+    draw();
+    $('.slControls').replaceChildren();
+    $('.btResult').innerHTML = `<div class="btNote"><b>✓ ${describe(v)}</b><p>${q.why}</p></div>
+ ${btn('advance', step + 1 === steps.length ? t('Finish', 'අවසන් කරන්න') : t('Next step', 'ඊළඟ පියවර') + ' →')}`;
+    $('[data-advance]').focus({ preventScroll: true });
+    $('[data-advance]').scrollIntoView({ block: 'nearest' });
+  }
+  main.oninput = (e) => {
+    e.stopPropagation();
+    if (!e.target.matches('input[type=range]')) return;
+    value = e.target.valueAsNumber;
+    $('output').textContent = fmt(value, current().dial);
+    draw();
+  };
+  main.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const a = b.dataset;
+    if ('mcq' in a || 'zone' in a || 'job' in a) {
+      pause();
+      return;
+    }
+    e.stopPropagation();
+    if ('turn' in a) {
+      pause();
+      angle += (Number(a.turn) * Math.PI) / 4;
+      draw();
+    }
+    if ('slide' in a) {
+      pause();
+      step = +a.slide;
+      demo();
+    }
+    if ('watch' in a) {
+      if (auto) return pause();
+      step = 0;
+      auto = setInterval(() => {
+        const previous = pose()[1];
+        if (++step === 2) pause();
+        demo();
+        if (id === 1) moveProbe(previous);
+        if (auto) motion();
+      }, 3600);
+      demo();
+      motion();
+    }
+    if ('reset' in a || 'begin' in a) {
+      errors = step = 0;
+      scanned.clear();
+      start();
+    }
+    if ('scan' in a) {
+      pause();
+      const previous = value;
+      value = +a.scan;
+      scanned.add(value);
+      $('.slControls').innerHTML = controls(current());
+      $('[data-record]').disabled = scanned.size < 3;
+      moveProbe(previous);
+      $(`.slSurvey [data-scan="${value}"]`).focus({ preventScroll: true });
+    }
+    if ('nudge' in a) {
+      const input = $('input');
+      input.stepUp(+a.nudge);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if ('pick' in a) submit(+a.pick);
+    if ('record' in a) submit(value);
+    if ('advance' in a) {
+      if (step === steps.length - 1) finish();
+      else {
+        step++;
+        start();
+        if (id === 2 && step === 1) moveProbe(0);
+      }
+    }
+  };
+  demo();
+  return pause;
+}

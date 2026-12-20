@@ -1,3 +1,5 @@
+import { soilLab } from './soil-lab.js';
+import { fieldModel } from './soil-model.js';
 import { jobs, inZone, stations, names, local, unlocked, award, xp } from './course.js';
 import { targets } from './targets.js';
 import { practicalQuiz } from '../et/quiz.js';
@@ -66,7 +68,10 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
     safe,
     best: (m) => save.mcq?.[m.key],
     preview: t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
-    model: (m) => landscape(m.entry.zone, 0, 0.55, m.station ? 0 : m.entry.id).parts,
+    model: (m) =>
+      !m.station && m.entry.zone === 1
+        ? fieldModel(m.entry.id, 0, m.entry.id === 1 ? 1 : 4).parts
+        : landscape(m.entry.zone, 0, 0.55, m.station ? 0 : m.entry.id).parts,
     linkText: ({ station, entry }) =>
       station
         ? t('Open station', 'ස්ථානයට')
@@ -150,7 +155,10 @@ ${!tab ? '' : `<div class="etFilters">${[0, 12, 13].map((g) => `<button data-gra
     deck.scrollTop = reset ? 0 : old;
   }
 
+  let stopLab;
   function stop() {
+    stopLab?.();
+    stopLab = null;
     clearInterval(timer);
     timer = null;
   }
@@ -189,6 +197,7 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}${
       `<div class="btKicker">${tabs[0]} ${pad(z)}</div><h2>${name(z)}</h2>
 <p>${t('Explore the model, solve the practical and answer a station question to unlock the next task.', 'ආකෘතිය නිරීක්ෂණය කර ප්‍රායෝගික ගැටලුව හා ස්ථාන ප්‍රශ්නය විසඳා ඊළඟ කාර්යය විවෘත කරන්න.')}</p>
 <button class="cyAction" data-job="${next.id}">${scores[next.id] ? t('Replay', 'නැවත') : t('Start practical', 'ප්‍රායෝගිකය අරඹන්න')} →</button>
+${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather station · extra practice', 'කාලගුණ මධ්‍යස්ථානය · අමතර පුහුණුව')} →</button>` : ''}
 <div class="btJobs">${list.map((j) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores) ? '' : 'disabled'}><i>${j.code}</i><span><small>${citation(j)}</small><b>${title(j)}</b></span><small>${unlocked(j, scores) ? rating(scores[j.id] || 0) : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`).join('')}</div>`,
       `${done(list)}/${list.length} · ★ ${stars(list)}/${list.length * 3}`,
       t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
@@ -232,8 +241,36 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}${
     show(i / 24);
   }
 
+  function fieldLesson(j) {
+    job = j;
+    queue = null;
+    const guide = j ? citation(j) : t('Weather · extra practice', 'කාලගුණය · අමතර පුහුණුව');
+    frame(1, '', j ? rating(scores[j.id] || 0) : '', guide, false);
+    stopLab = soilLab(modal, {
+      job: j,
+      t,
+      tr,
+      still,
+      quizButton,
+      guide,
+      rate: rating,
+      award(mistakes) {
+        const gain = award(scores, j, mistakes);
+        persist();
+        tone(2);
+        stats();
+        return {
+          gain,
+          stars: Math.max(1, 3 - mistakes),
+          best: scores[j.id],
+          count: done(inZone(1)),
+        };
+      },
+    });
+  }
   function lesson(j) {
     if (!j || !unlocked(j, scores)) return;
+    if (j.zone === 1) return fieldLesson(j);
     job = j;
     errors = 0;
     queue = null;
@@ -497,6 +534,7 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}${
       panel();
     }
     if ('zone' in a) workshop(+a.zone);
+    if ('weather' in a) fieldLesson(null);
     if ('job' in a) lesson(jobs[a.job - 1]);
     if ('phase' in a) {
       stop();
@@ -521,7 +559,9 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}${
   };
   mapView();
   panel();
-  if (new URLSearchParams(location.search).get('play') === 'mcq') quiz.list();
+  const play = new URLSearchParams(location.search).get('play');
+  if (play === 'mcq') quiz.list();
+  if (play === 'soil') workshop(1);
   return () => {
     quiz.dispose();
     tour.dispose();
