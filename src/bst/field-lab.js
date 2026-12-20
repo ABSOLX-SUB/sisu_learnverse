@@ -1,3 +1,6 @@
+import { aquaCourse } from './aqua-course.js';
+import { aquaModel } from './aqua-model.js';
+import { aquaView } from './aqua-view.js';
 import { plantCourse } from './plant-course.js';
 import { plantModel } from './plant-model.js';
 import { plantView } from './plant-view.js';
@@ -17,6 +20,7 @@ import { surveyModel } from './survey-model.js';
 import { surveyView, fieldNotes } from './survey-view.js';
 
 const labs = {
+  5: { course: aquaCourse, model: aquaModel, view: aquaView },
   1: { course: fieldCourse, model: fieldModel },
   2: {
     course: surveyCourse,
@@ -258,7 +262,7 @@ export function fieldLab(
  <div class="btResult" role="status"></div>${quiz()}`;
     if (q.scan || q.tools) $('[data-record]').disabled = true;
     if (
-      (zone === 4 && !q.marked && !q.dial && !q.check) ||
+      ((zone === 4 || zone === 5) && !q.marked && !q.dial && !q.check) ||
       (id === 10 && (step === 1 || step === 3)) ||
       (id === 9 && step < 3) ||
       (id === 8 && step === 0)

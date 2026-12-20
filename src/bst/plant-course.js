@@ -1,32 +1,9 @@
+import { lessonTools } from './lesson-tools.js';
 // Grade 12, guide pp. 65–70 and 88. Dimensions describe the illustrated examples.
 export const edgeShift = (stock, scion) => (stock - scion) / 2;
 export const positions = (rows, columns) => rows * columns;
 export function plantCourse(t) {
-  const text = (pair) => t(...pair.split('~'));
-  const pick = (label, prompt, choices, answer, why) => ({
-    label: text(label),
-    prompt: text(prompt),
-    choices: choices.map(text),
-    answer,
-    why: text(why),
-  });
-  const mark = (label, prompt, choices, answer, why) => ({
-    ...pick(label, prompt, choices, answer, why),
-    marked: true,
-  });
-  const set = (label, prompt, min, max, step, start, unit, answer, why) => ({
-    label: text(label),
-    prompt: text(prompt),
-    dial: { min, max, step, start, unit },
-    answer,
-    why: text(why),
-  });
-  const lesson = (name, intro, steps, frames) => ({
-    name: text(name),
-    intro: text(intro),
-    steps,
-    demo: frames.map((i) => [i, steps[i].answer, steps[i].why]),
-  });
+  const { pick, mark, set, lesson } = lessonTools(t);
   return {
     11: lesson(
       'Air layering~වායව අතු බැඳීම',

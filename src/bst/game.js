@@ -1,3 +1,4 @@
+import { aquaModel } from './aqua-model.js';
 import { plantModel } from './plant-model.js';
 import { waterModel } from './water-model.js';
 import { fieldLab } from './field-lab.js';
@@ -73,6 +74,8 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
     preview: t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
     model: ({ entry, station }) => {
       if (!station) {
+        if (entry.zone === 5)
+          return aquaModel(entry.id, 0, entry.id === 17 ? 2 : entry.id === 19 ? 6 : 0).parts;
         if (entry.zone === 4)
           return plantModel(entry.id, 0, entry.id === 15 ? 22 : entry.id === 16 ? 10 : 0).parts;
         if (entry.zone === 3) return waterModel(entry.id, 1, 0).parts;
@@ -207,7 +210,7 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}${
 <p>${t('Explore the model, solve the practical and answer a station question to unlock the next task.', 'ආකෘතිය නිරීක්ෂණය කර ප්‍රායෝගික ගැටලුව හා ස්ථාන ප්‍රශ්නය විසඳා ඊළඟ කාර්යය විවෘත කරන්න.')}</p>
 <button class="cyAction" data-job="${next.id}">${scores[next.id] ? t('Replay', 'නැවත') : t('Start practical', 'ප්‍රායෝගිකය අරඹන්න')} →</button>
 ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather station · extra practice', 'කාලගුණ මධ්‍යස්ථානය · අමතර පුහුණුව')} →</button>` : ''}
-<div class="btJobs">${list.map((j) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores) ? '' : 'disabled'}><i>${j.code}</i><span><small>${citation(j)}</small><b>${j.id === 12 ? t('Plant tissue culture · identify the parts', 'ශාක පටක රෝපණය · කොටස් හඳුනාගනිමු') : title(j)}</b></span><small>${unlocked(j, scores) ? rating(scores[j.id] || 0) : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`).join('')}</div>`,
+<div class="btJobs">${list.map((j) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores) ? '' : 'disabled'}><i>${j.code}</i><span><small>${citation(j)}</small><b>${j.id === 19 ? t('Live feed · observe movement', 'සජීවී ආහාර · චලනය නිරීක්ෂණය') : j.id === 12 ? t('Plant tissue culture · identify the parts', 'ශාක පටක රෝපණය · කොටස් හඳුනාගනිමු') : title(j)}</b></span><small>${unlocked(j, scores) ? rating(scores[j.id] || 0) : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`).join('')}</div>`,
       `${done(list)}/${list.length} · ★ ${stars(list)}/${list.length * 3}`,
       t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
       false,
@@ -282,7 +285,7 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   }
   function lesson(j) {
     if (!j || !unlocked(j, scores)) return;
-    if ([1, 2, 3, 4].includes(j.zone)) return fieldLesson(j);
+    if ([1, 2, 3, 4, 5].includes(j.zone)) return fieldLesson(j);
     job = j;
     errors = 0;
     queue = null;
@@ -577,6 +580,7 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   if (play === 'survey') workshop(2);
   if (play === 'water') workshop(3);
   if (play === 'plants') workshop(4);
+  if (play === 'aqua') workshop(5);
   return () => {
     quiz.dispose();
     tour.dispose();
