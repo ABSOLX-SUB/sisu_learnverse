@@ -24,7 +24,8 @@
 }
 .slPins > * {
   position: absolute;
-  transform: translate(-50%, -50%);
+  /* Keep the hit area centred when workspace hover styles reset transform. */
+  translate: -50% -50%;
   white-space: nowrap;
 }
 .slPins span,
