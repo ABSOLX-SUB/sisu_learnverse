@@ -12,7 +12,7 @@ export const head = { suction: 4, delivery: 9 };
 export const catchTest = { ml: 300, seconds: 30 };
 export function pumpCourse(t) {
   const { lesson, mark, pick, set } = lessonTools(t);
-  const flow = (step) => ({ ...step, replay: true });
+  const flow = (step) => ({ ...step, replay: t('Replay water flow', 'ජල ප්‍රවාහය නැවත බලන්න') });
   const fit = (...args) => ({ ...mark(...args), animateAnswer: true });
   return {
     34: lesson(

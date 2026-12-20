@@ -1,3 +1,4 @@
+import { farmModel } from './farm-model.js';
 import { targets } from './targets.js';
 import { drawer, project } from '../et/projection.js';
 const steel = '91a9ba',
@@ -320,7 +321,8 @@ export function landscape(zone = 0, angle = 0, fraction = 0.55, job = 0) {
 export function scene(canvas, zone, job) {
   const paint = drawer(canvas);
   return (angle, f) => {
-    const { parts, pins } = landscape(zone, angle, f, job);
+    const { parts, pins } =
+      zone === 10 && !job ? farmModel(36, 4, 0, angle, f) : landscape(zone, angle, f, job);
     paint(parts);
     return pins;
   };

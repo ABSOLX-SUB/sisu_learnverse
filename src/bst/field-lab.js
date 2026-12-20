@@ -1,3 +1,6 @@
+import { farmCourse } from './farm-course.js';
+import { farmModel } from './farm-model.js';
+import { farmView } from './farm-view.js';
 import { pumpCourse } from './pump-course.js';
 import { pumpModel } from './pump-model.js';
 import { pumpView } from './pump-view.js';
@@ -32,6 +35,7 @@ import { surveyModel } from './survey-model.js';
 import { surveyView, fieldNotes } from './survey-view.js';
 
 const labs = {
+  10: { course: farmCourse, model: farmModel, view: farmView },
   9: { course: pumpCourse, model: pumpModel, view: pumpView },
   8: { course: cropCourse, model: cropModel, view: cropView },
   7: { course: foodCourse, model: foodModel, view: foodView },
@@ -276,7 +280,7 @@ export function fieldLab(
  ${q.scan ? `<div class="slLimit">pH 6.0 – 7.0 &nbsp; · &nbsp; EC &lt; 2 mS/cm</div>` : ''}
  ${grid && step > gridStep && !q.check ? notes() : ''}
  ${id === 7 && step > 0 && !q.check ? fieldNotes(t, step) : ''}<p>${q.prompt}</p>
- ${q.replay && !still() ? '<button class="btAgain" data-replay>▶ ' + t('Replay water flow', 'ජල ප්‍රවාහය නැවත බලන්න') + '</button>' : ''}<div class="slControls">${controls(q)}</div>
+ ${q.replay && !still() ? '<button class="btAgain" data-replay>▶ ' + q.replay + '</button>' : ''}<div class="slControls">${controls(q)}</div>
  <div class="btResult" role="status"></div>${quiz()}`;
     if (q.scan || q.tools) $('[data-record]').disabled = true;
     if (

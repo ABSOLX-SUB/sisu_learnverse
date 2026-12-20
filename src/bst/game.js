@@ -1,3 +1,4 @@
+import { farmModel } from './farm-model.js';
 import { pumpModel } from './pump-model.js';
 import { cropModel } from './crop-model.js';
 import { foodModel } from './food-model.js';
@@ -78,6 +79,7 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
     preview: t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
     model: ({ entry, station }) => {
       if (!station) {
+        if (entry.zone === 10) return farmModel(entry.id, 4, 0, 0, 0.19).parts;
         if (entry.zone === 9 && entry.id)
           return pumpModel(entry.id, entry.id === 35 ? 4 : 3, 0).parts;
         if (entry.zone === 8)
@@ -222,7 +224,7 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}${
     frame(
       z,
       `<div class="btKicker">${tabs[0]} ${pad(z)}</div><h2>${name(z)}</h2>
-<p>${t('Explore the model, solve the practical and answer a station question to unlock the next task.', 'ආකෘතිය නිරීක්ෂණය කර ප්‍රායෝගික ගැටලුව හා ස්ථාන ප්‍රශ්නය විසඳා ඊළඟ කාර්යය විවෘත කරන්න.')}</p>
+<p>${z === 10 ? t('Fit the piston rings, turn the crank and measure the stroke in this Grade 13 practical.', 'මෙම 13 ශ්‍රේණියේ ප්‍රායෝගිකයේදී පිස්ටන් වළලු සවි කර දඟර කඳ හරවා පහරක දුර මනින්න.') : t('Explore the model, solve the practical and answer a station question to unlock the next task.', 'ආකෘතිය නිරීක්ෂණය කර ප්‍රායෝගික ගැටලුව හා ස්ථාන ප්‍රශ්නය විසඳා ඊළඟ කාර්යය විවෘත කරන්න.')}</p>
 <button class="cyAction" data-job="${next.id}">${scores[next.id] ? t('Replay', 'නැවත') : t('Start practical', 'ප්‍රායෝගිකය අරඹන්න')} →</button>
 ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather station · extra practice', 'කාලගුණ මධ්‍යස්ථානය · අමතර පුහුණුව')} →</button>` : ''}
 <div class="btJobs">${list.map((j) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores) ? '' : 'disabled'}><i>${j.code}</i><span><small>${citation(j)}</small><b>${j.id === 19 ? t('Live feed · observe movement', 'සජීවී ආහාර · චලනය නිරීක්ෂණය') : j.id === 12 ? t('Plant tissue culture · identify the parts', 'ශාක පටක රෝපණය · කොටස් හඳුනාගනිමු') : title(j)}</b></span><small>${unlocked(j, scores) ? rating(scores[j.id] || 0) : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`).join('')}</div>`,
@@ -300,7 +302,7 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   }
   function lesson(j) {
     if (!j || !unlocked(j, scores)) return;
-    if ([1, 2, 3, 4, 5, 6, 7, 8, 9].includes(j.zone)) return fieldLesson(j);
+    if ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(j.zone)) return fieldLesson(j);
     job = j;
     errors = 0;
     queue = null;
@@ -600,6 +602,7 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   if (play === 'food') workshop(7);
   if (play === 'crops') workshop(8);
   if (play === 'pumps') workshop(9);
+  if (play === 'machinery') workshop(10);
   return () => {
     quiz.dispose();
     tour.dispose();
