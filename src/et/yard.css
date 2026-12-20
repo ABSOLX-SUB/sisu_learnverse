@@ -6,31 +6,31 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-.cyGame:is(.survey, .fluid, .digital, .analogue, .machines) .cyWelcome,
-.cyGame:is(.survey, .fluid, .digital, .analogue, .machines) .cyWork,
+.cyGame:is(.water, .survey, .fluid, .digital, .analogue, .machines) .cyWelcome,
+.cyGame:is(.water, .survey, .fluid, .digital, .analogue, .machines) .cyWork,
 .cyGame.manufacturing .cyWelcome,
 .cyGame.manufacturing .cyWork {
   background: radial-gradient(ellipse at 60% 43%, #2b5062, #11243c 82%);
 }
-:is(.survey, .fluid, .digital, .analogue, .machines) .cyScene .etViewport,
+:is(.water, .survey, .fluid, .digital, .analogue, .machines) .cyScene .etViewport,
 .manufacturing .cyScene .etViewport {
   width: 100%;
 }
-:is(.survey, .fluid, .digital, .analogue, .machines) .cyLite,
+:is(.water, .survey, .fluid, .digital, .analogue, .machines) .cyLite,
 .manufacturing .cyLite {
   inset: 3% 0;
 }
-:is(.survey, .fluid, .digital, .analogue, .machines) .cyScene .etViewport,
+:is(.water, .survey, .fluid, .digital, .analogue, .machines) .cyScene .etViewport,
 .manufacturing .mfScale .cyScene .etViewport {
   aspect-ratio: 1.94;
   min-height: 210px;
   max-height: 43dvh;
 }
-:is(.survey, .fluid, .digital, .analogue) .thReader .thVisual {
+:is(.water, .survey, .fluid, .digital, .analogue) .thReader .thVisual {
   max-height: 42dvh;
   aspect-ratio: 1.94;
 }
-:is(.survey, .fluid, .digital, .analogue, .machines)
+:is(.water, .survey, .fluid, .digital, .analogue, .machines)
   .cyScene
   :is(.cyLiteTargets, .cyLiveTargets)
   button {
@@ -66,8 +66,8 @@
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 850px) {
-  :is(.survey, .fluid, .digital, .analogue) .thReader .thVisual,
-  :is(.survey, .fluid, .digital, .analogue, .machines) .cyScene .etViewport {
+  :is(.water, .survey, .fluid, .digital, .analogue) .thReader .thVisual,
+  :is(.water, .survey, .fluid, .digital, .analogue, .machines) .cyScene .etViewport {
     aspect-ratio: 1.34;
     min-height: 220px;
     max-height: 36dvh;
@@ -1005,4 +1005,16 @@ body:has(.cyGame[open]) {
 }
 .surveyReading b {
   color: #18615d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .water .waterCurrent { animation: waterTravel 1.1s linear infinite; }
+}
+@keyframes waterTravel {
+  to { stroke-dashoffset: -31; }
+}
+.water .cyOptions [data-switch] span { font-size: 0.9em; width: auto; }
+.water .cyOptions [data-switch][aria-pressed="true"] span {color: #087361;}
+.cyGame.water .cyScene button[data-toggle][aria-pressed='true'] {
+  background: #62edd2;
+  color: #112c44;
 }

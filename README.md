@@ -18,8 +18,12 @@ Choose a district on the campus or use a direct game link.
 
 - [01 · Construction Yard](https://absolx-sub.github.io/sisu_learnverse/?play=construction#game/engineering) has 14 jobs worth 42 stars. Practise ten core activities, a bill of quantities and three mock tasks.
 - [02 · Auto Workshop](https://absolx-sub.github.io/sisu_learnverse/?play=automobile#game/engineering) has nine jobs worth 27 stars. Fit a piston pin, compare ignition gaps, check a belt and cap, inspect a pump, assemble a tandem cylinder and switch a relay. Two extra skills and an ignition mock exam follow.
+- [03 · DC Circuits](https://absolx-sub.github.io/sisu_learnverse/?play=dc#game/engineering) · [04 · AC Measurements](https://absolx-sub.github.io/sisu_learnverse/?play=ac#game/engineering) · [05 · Installation](https://absolx-sub.github.io/sisu_learnverse/?play=installation#game/engineering)
+- [06 · Manufacturing](https://absolx-sub.github.io/sisu_learnverse/?play=manufacturing#game/engineering) · [07 · Electrical Machines](https://absolx-sub.github.io/sisu_learnverse/?play=machines#game/engineering) · [08 · Analogue Electronics](https://absolx-sub.github.io/sisu_learnverse/?play=analogue#game/engineering)
+- [09 · Digital Electronics](https://absolx-sub.github.io/sisu_learnverse/?play=digital#game/engineering) · [10 · Fluid Machinery](https://absolx-sub.github.io/sisu_learnverse/?play=fluid#game/engineering) · [11 · Land Surveying](https://absolx-sub.github.io/sisu_learnverse/?play=survey#game/engineering)
+- [12 · Water Supply](https://absolx-sub.github.io/sisu_learnverse/?play=water#game/engineering) has three jobs worth nine stars. Fit two pipe runs, isolate a leak, compare measured flow rates and prepare a cut list for Station H. The valves show which paths are open. The separate collection exercise uses simulated times for a fixed volume.
 
-Start with job 01 in either game. Complete a job with any star rating to unlock the next. Continue opens the first unfinished job. Completed jobs remain playable, including earlier scores earned out of order. Each district progresses independently on your local learner profile.
+Start with job 01 in any district. Complete a job with any star rating to unlock the next. Continue opens the first unfinished job. Completed jobs remain playable, including earlier scores earned out of order. Each district progresses independently on your local learner profile.
 
 Select **Explore vehicle lessons** or **Explore construction lessons** on a district menu for the introductory chapters. Each job opens with a lesson and an example. Select **Start practical** when ready. During a job, **Lesson** and **Resume practical** let you review a concept without resetting the bench. Lessons and self-checks are unscored. The diagrams are simplified teaching models. Use the crank angle slider or Play to explore the four strokes of a petrol engine.
 
@@ -27,7 +31,7 @@ The vehicle lessons draw on the US Department of Energy's [engine overview](http
 
 English and Sinhala are available for the game instructions, hints and explanations. Choose an operation, adjust a measurement or press a placement marker on the model. The numbered buttons provide an alternative to the markers. Drag the Lite bench horizontally to adjust a value. In Godot, drag to rotate and tap either side to adjust.
 
-Each job awards three stars with no mistakes, two with one or two mistakes, and one on completion after further attempts. You can retry without losing your best result. Stars are separate from handbook XP. These simplified virtual models use exercise values and exaggerated gaps for visibility. Run `node --test construction.test.js automobile.test.js` to check the jobs, progression and models.
+Each job awards three stars with no mistakes, two with one or two mistakes, and one on completion after further attempts. You can retry without losing your best result. Stars are separate from handbook XP. These simplified virtual models use exercise values and exaggerated gaps for visibility. Run `node --test` to check the jobs, progression and models.
 
 In [Practical World](https://absolx-sub.github.io/sisu_learnverse/#game), choose Engineering Technology and select a numbered district or its name. Lite view runs all the activities. **Enter 3D** loads the Godot player on demand (about 32 MB). Select a building, drag to rotate a district, and tap the left or right half of a bench to adjust the input. The slider and buttons also work with the keyboard.
 

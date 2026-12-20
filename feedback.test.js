@@ -10,6 +10,7 @@ import { machineJobs } from './src/et/machines.js';
 import { analogueJobs } from './src/et/analogue.js';
 import { digitalJobs } from './src/et/digital.js';
 import { fluidJobs } from './src/et/fluid.js';
+import { waterJobs } from './src/et/water.js';
 import { surveyJobs } from './src/et/survey.js';
 import { missions } from './src/et/course.js';
 import { attempt } from './src/et/workshop.js';
@@ -30,6 +31,7 @@ const jobs = [
   ...digitalJobs,
   ...fluidJobs,
   ...surveyJobs,
+  ...waterJobs,
 ];
 
 test('each workshop action explains the accepted retry in both languages', () => {

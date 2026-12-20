@@ -8,6 +8,10 @@ import * as house from './installation-model.js';
 import { caption, status, switchNames } from './installation-display.js';
 import { digitalJobs } from './digital.js';
 import { fluidJobs } from './fluid.js';
+import { waterJobs } from './water.js';
+import { model as waterModel } from './water-model.js';
+import { sockets as waterSockets } from './water-state.js';
+import { waterPanel } from './water-display.js';
 import { surveyJobs } from './survey.js';
 import { model as surveyModel } from './survey-model.js';
 import { surveyPanel } from './survey-display.js';
@@ -58,7 +62,19 @@ export function yard(
     const [en, s] = str.split(' / ');
     return t(en, s || en);
   };
-  const { builds, model, sockets, panel, icon, label, play, subject, headline, intro, overviewText } = {
+  const {
+    builds,
+    model,
+    sockets,
+    panel,
+    icon,
+    label,
+    play,
+    subject,
+    headline,
+    intro,
+    overviewText,
+  } = {
     construction: {
       builds: construction,
       ...site,
@@ -86,6 +102,22 @@ export function yard(
         'පිස්ටන් ඇණය සවි කර තිරිංග හා පිළියවන පරිපථය පරීක්ෂා කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.',
       ),
       overviewText: t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න'),
+    },
+    water: {
+      builds: waterJobs,
+      model: waterModel,
+      sockets: waterSockets,
+      panel: waterPanel,
+      icon: '<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path fill="#57d7ff" d="M16 1C12 7 5 14 5 20a11 11 0 0 0 22 0C27 14 20 7 16 1Z"/><path d="M10 19q0 6 6 6" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>',
+      label: t('Water Supply', 'ජල සැපයුම'),
+      subject: t('Water Supply', 'ජල සැපයුම'),
+      play: t('Play Water Supply', 'ජල සැපයුම් ක්‍රීඩාව'),
+      headline: t('Can you stop the leak?', 'කාන්දුව නවතමුද?'),
+      intro: t(
+        'Fit a tap and shower, trace the flow and measure how much water you can save. Complete both activities and the mock exam to earn up to 9 stars.',
+        'කරාමයක් හා ජල මලක් සවි කර ජලය ගලන මඟ බලන්න. ඉතිරි කළ හැකි ජලය මනින්න. ක්‍රියාකාරකම් දෙක හා ආදර්ශ විභාගය නිම කර තරු 9 ක් දක්වා දිනාගන්න.',
+      ),
+      overviewText: t('Explore water supply', 'ජල සැපයුම ඉගෙන ගන්න'),
     },
     survey: {
       builds: surveyJobs,
@@ -344,32 +376,44 @@ export function yard(
   function context() {
     const hint = action
       ? text(action.hint)
-      : t('Try the related practical for more detail.', 'වැඩි විස්තර සඳහා අදාළ ක්‍රියාකාරකම බලන්න.');
+      : t(
+          'Try the related practical for more detail.',
+          'වැඩි විස්තර සඳහා අදාළ ක්‍රියාකාරකම බලන්න.',
+        );
     const description = action
       ? [
           item.title,
           text(action.prompt),
-          action.describe
-            ? logicCaption(item.id, value, t)
-            : action.kind === 'switches'
-              ? action.labels
-                ? action.states
-                  ? action.labels
-                      .map((l, i) => l + ' = ' + action.states[(value >> i) & 1])
-                      .join(' · ') +
-                    ' · ' +
-                    direction(value, t)
-                  : 'A = ' + (value & 1) + ', B = ' + (value >> 1) + ' · ' + caption(item.id, value, t)
-                : 'Coil ' + (value & 1) + ', load ' + (value >> 1)
-              : action.kind === 'reading'
-                ? find('.surveyReading input').value + ' ' + action.unit
-                : action.kind === 'dial'
-                  ? value + ' ' + action.unit
-                  : done.length + ' actions completed',
+          action.status
+            ? action.describe(value, t) + ' · ' + action.status(value, t)
+            : action.describe
+              ? logicCaption(item.id, value, t)
+              : action.kind === 'switches'
+                ? action.labels
+                  ? action.states
+                    ? action.labels
+                        .map((l, i) => l + ' = ' + action.states[(value >> i) & 1])
+                        .join(' · ') +
+                      ' · ' +
+                      direction(value, t)
+                    : 'A = ' +
+                      (value & 1) +
+                      ', B = ' +
+                      (value >> 1) +
+                      ' · ' +
+                      caption(item.id, value, t)
+                  : 'Coil ' + (value & 1) + ', load ' + (value >> 1)
+                : action.kind === 'reading'
+                  ? find('.surveyReading input').value + ' ' + action.unit
+                  : action.kind === 'dial'
+                    ? value + ' ' + action.unit
+                    : done.length + ' actions completed',
           hint,
         ].join(' · ')
       : item.title;
-    return { repair: { description, hint, why: si ? item.theorySi : item.why || item.steps.at(-1) } };
+    return {
+      repair: { description, hint, why: si ? item.theorySi : item.why || item.steps.at(-1) },
+    };
   }
   function begin(i) {
     if (!canPlay(learner, builds, i)) return;
@@ -429,7 +473,10 @@ export function yard(
     );
     const canvas = find('.cyLite canvas');
     find('.cyLite').insertAdjacentHTML('beforeend', '<div class="cyLiteTargets"></div>');
-    find('.cyScene .etViewport').insertAdjacentHTML('beforeend', '<div class="cyLiveTargets"></div>');
+    find('.cyScene .etViewport').insertAdjacentHTML(
+      'beforeend',
+      '<div class="cyLiveTargets"></div>',
+    );
     const drawBench = drawer(canvas);
     let frame;
     paint = (parts) => {
@@ -459,6 +506,7 @@ export function yard(
     find('.cyLite').classList.toggle('draggable', action?.kind === 'dial');
     const labels = action?.labels;
     const anchors =
+      action?.anchors ??
       action?.pins?.map(([, ...position]) => position) ??
       (labels || action?.kind === 'place' ? sockets(item.id) : []);
     for (const live of [false, true]) {
@@ -524,20 +572,22 @@ export function yard(
         const on = Boolean(value & Number(b.dataset.switch));
         b.setAttribute('aria-pressed', on);
         b.querySelector('span').textContent = labels
-          ? (action.states?.[Number(on)] ?? Number(on))
+          ? (action.stateText?.(on, t) ?? action.states?.[Number(on)] ?? Number(on))
           : on
             ? t('Closed', 'වසා ඇත')
             : t('Open', 'විවෘතයි');
       }
-      find('.etCaption').textContent = find('.cyLamp').textContent = action.describe
-        ? logicCaption(item.id, value, t)
-        : labels
-          ? action.states
-            ? direction(value, t)
-            : caption(item.id, value, t)
-          : value === 3
-            ? t('Lamp on', 'ලාම්පුව දැල්වේ')
-            : t('Lamp off', 'ලාම්පුව නිවී ඇත');
+      find('.etCaption').textContent = find('.cyLamp').textContent = action.status
+        ? action.status(value, t)
+        : action.describe
+          ? logicCaption(item.id, value, t)
+          : labels
+            ? action.states
+              ? direction(value, t)
+              : caption(item.id, value, t)
+            : value === 3
+              ? t('Lamp on', 'ලාම්පුව දැල්වේ')
+              : t('Lamp off', 'ලාම්පුව නිවී ඇත');
     }
     if (action?.kind === 'dial') {
       find('.cyRead').textContent = value + ' ' + action.unit;
@@ -569,7 +619,7 @@ export function yard(
             ? [t('Main', 'ප්‍රධාන'), t('Auxiliary', 'සහායක')]
             : [t('Field', 'ක්ෂේත්‍රය'), t('Armature', 'ආමේචරය')]
           : switchNames(item.id, t);
-      return `<div class="cyOptions">${a.labels.map((label, i) => `<button data-switch="${1 << i}">${label} · ${names[i]}<span></span></button>`).join('')}<p class="cyLamp" role="status"></p></div><button class="cyAction" data-check>${t('Check circuit', 'පරිපථය පරීක්ෂා කරන්න')} →</button>`;
+      return `<div class="cyOptions">${a.labels.map((label, i) => `<button data-switch="${1 << i}">${label} · ${names[i]}<span></span></button>`).join('')}<p class="cyLamp" role="status"></p></div><button class="cyAction" data-check>${slug === 'water' ? t('Check valves', 'කපාට පරීක්ෂා කරන්න') : t('Check circuit', 'පරිපථය පරීක්ෂා කරන්න')} →</button>`;
     }
     if (a.kind === 'switches')
       return `<div class="cyOptions">
@@ -627,7 +677,9 @@ export function yard(
     }
     draw();
     dialog.scrollTop = 0;
-    task.querySelector('input, [data-choice], [data-switch], .cyAction')?.focus({ preventScroll: true });
+    task
+      .querySelector('input, [data-choice], [data-switch], .cyAction')
+      ?.focus({ preventScroll: true });
   }
   function tryStep(choice) {
     if (!action) return;

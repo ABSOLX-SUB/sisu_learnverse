@@ -4,6 +4,8 @@ import { installationLessons, installationDrawing } from './installation-lessons
 import { manufacturingLessons } from './manufacturing-lessons.js';
 import { digitalLessons } from './digital-lessons.js';
 import { fluidLessons } from './fluid-lessons.js';
+import { waterLessons } from './water-lessons.js';
+import { waterPanel } from './water-display.js';
 import { surveyLessons } from './survey-lessons.js';
 import { surveyPanel } from './survey-display.js';
 import { fluidPanel } from './fluid-display.js';
@@ -25,26 +27,19 @@ export function reader(
   const dc = slug === 'dc';
   const ac = slug === 'ac';
   const installation = slug === 'installation';
-  const pages =
-    slug === 'survey'
-      ? surveyLessons(t)
-      : slug === 'fluid'
-        ? fluidLessons(t)
-        : slug === 'digital'
-          ? digitalLessons(t)
-          : slug === 'analogue'
-            ? analogueLessons(t)
-            : slug === 'machines'
-              ? machineLessons(t)
-              : slug === 'manufacturing'
-                ? manufacturingLessons(t)
-                : installation
-                  ? installationLessons(t)
-                  : ac
-                    ? acLessons(t)
-                    : dc
-                      ? circuits(t)
-                      : foundations(slug === 'automobile', t);
+  const lessons = {
+    water: waterLessons,
+    survey: surveyLessons,
+    fluid: fluidLessons,
+    digital: digitalLessons,
+    analogue: analogueLessons,
+    machines: machineLessons,
+    manufacturing: manufacturingLessons,
+    installation: installationLessons,
+    ac: acLessons,
+    dc: circuits,
+  }[slug];
+  const pages = lessons ? lessons(t) : foundations(slug === 'automobile', t);
   const concept = t(
     item.why ||
       'A bill of quantities lists the amounts of work or materials in a project. Work out the gross area first, then remove the openings.',
@@ -64,6 +59,10 @@ export function reader(
     job.views[1].label = t('Staff', 'යෂ්ටිය');
     job.views[1].pose = [item.id, 1, [], 1.1];
   }
+  if (slug === 'water' && item.kind === 'exam') {
+    job.views[1].label = t('Dry fit', 'වියළි සවිකිරීම');
+    job.views[1].pose = [item.id, 5, [], 7];
+  }
   if (overview) pages.push(job);
   else pages.unshift(job);
   const el = document.createElement('section');
@@ -72,7 +71,9 @@ export function reader(
   const find = (s) => el.querySelector(s);
   const title = t('Lesson', 'පාඩම');
   const back = review ? t('Back to practical', 'යළි පුහුණුවට') : t('Jobs', 'වැඩ ලැයිස්තුව');
-  const go = review ? t('Resume practical', 'පුහුණුවට යමු') : t('Start practical', 'පුහුණුව අරඹන්න');
+  const go = review
+    ? t('Resume practical', 'පුහුණුවට යමු')
+    : t('Start practical', 'පුහුණුව අරඹන්න');
   el.innerHTML = `<div class="cyWork"><div class="cyTools"><button data-back>← ${back}</button>
  <select aria-label="${t('Choose lesson', 'පාඩම තෝරන්න')}">${pages.map((p, i) => `<option value="${i}">${i + 1}. ${p.title}</option>`).join('')}</select></div>
  <div class="thVisual"></div><div class="thControls"></div></div>
@@ -98,16 +99,13 @@ export function reader(
   });
   const visual = find('.thVisual'),
     controls = find('.thControls');
-  const display =
-    slug === 'survey'
-      ? surveyPanel
-      : slug === 'fluid'
-        ? fluidPanel
-        : slug === 'digital'
-          ? digitalPanel
-          : slug === 'analogue'
-            ? analoguePanel
-            : null;
+  const display = {
+    water: waterPanel,
+    survey: surveyPanel,
+    fluid: fluidPanel,
+    digital: digitalPanel,
+    analogue: analoguePanel,
+  }[slug];
   const meter = display ? document.createElement('div') : null;
   if (meter) {
     meter.className = 'emPanel';
@@ -147,7 +145,9 @@ export function reader(
     const v = page.views[i];
     find('.thExplanation').textContent = v.body;
     find('.thExample p').textContent = v.example;
-    controls.querySelectorAll('[data-view]').forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+    controls
+      .querySelectorAll('[data-view]')
+      .forEach((b, j) => b.setAttribute('aria-pressed', j === i));
   }
   function choose(i) {
     stop();
