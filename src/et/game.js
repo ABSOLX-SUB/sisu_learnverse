@@ -4,10 +4,9 @@ import { island } from './island.js';
 import { coach } from './tutor.js';
 import './game.css';
 import { yard } from './yard.js';
-import { glyph } from '../glyphs.js';
 import { instrumentCorrection, planCorrection, showCorrection } from './feedback.js';
 
-export function engineering(page, { learner, medium, persist, tone, safe, still, storage, mountTools }) {
+export function engineering(page, { learner, medium, persist, tone, safe, still, storage }) {
   const si = medium === 'si',
     t = (en, s) => (si ? s : en);
   const district = (id) => t(...districts[id]);
@@ -19,7 +18,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     position = 0,
     cursor = 0,
     order,
-    filter = 'all';
+    filter = 'games';
   const find = (s) => page.querySelector(s);
   const points = (x) => progress(learner, x);
   const current = () => ({ m, a, stage, position, cursor });
@@ -31,27 +30,21 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   };
   const pad = (n) => String(n).padStart(2, '0');
   page.innerHTML = `<section class="shelf et" lang="${medium}">
-    <div class="etNav">
-      <a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
-      <button class="etShowGames" aria-controls="workRail">${glyph('list')}${t('Workshops', 'වැඩමුළු')}</button>
-    </div>
+    <a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
     <div class="etHead"><h1>${t('Engineering Technology', 'ඉංජිනේරු තාක්ෂණවේදය')}</h1><div class="etStats"></div></div>
-    <div class="etLayout"><div class="etLeft"><div class="etScene"></div><div class="etCoach"></div></div>
+    <div class="etLayout"><div class="etLeft"><div class="etScene"></div><div class="etCoach" hidden></div></div>
     <section class="etPanel"><div class="etMenu"></div><div class="etDeck"></div></section></div>
     <footer>${t('ET practical handbook · Grades 12 & 13. Virtual models only. Use real equipment only under qualified supervision.', 'උසස් පෙළ ඉංජිනේරු තාක්ෂණවේදය • සැබෑ උපකරණ භාවිතයේදී ගුරු අධීක්ෂණය අවශ්‍යයි.')}
       <a href="et/LICENSE.txt" target="_blank" rel="noopener">Godot</a> · <a href="et/COPYRIGHT.txt" target="_blank" rel="noopener">Licences</a></footer>
   </section>`;
-  const games = document.createElement('details');
-  games.className = 'etGames';
-  games.lang = medium;
-  games.open = true;
-  games.innerHTML = `<summary>${t('Workshop games', 'වැඩමුළු ක්‍රීඩා')}${glyph('chevron')}</summary>
-    <div class="cyLaunchers"></div>`;
-  find('.etShowGames').onclick = mountTools(games);
-  const launchers = games.querySelector('.cyLaunchers');
+  const launchers = document.createElement('div');
+  launchers.className = 'cyLaunchers';
+  launchers.setAttribute('role', 'group');
+  launchers.setAttribute('aria-label', t('Workshop games', 'වැඩමුළු ක්‍රීඩා'));
   const deck = find('.etDeck'),
     menu = find('.etMenu');
-  const teacher = coach(find('.etCoach'), learner, si, still, current);
+  const coachPanel = find('.etCoach');
+  let teacher;
   const scene = island(find('.etScene'), t, still, {
     visit: openDistrict,
     start: () => {
@@ -74,7 +67,8 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     return earned;
   }
   function reset() {
-    teacher.clear();
+    teacher?.clear();
+    coachPanel.hidden = true;
     m = a = null;
     stage = cursor = position = 0;
     deck.scrollTop = 0;
@@ -99,8 +93,9 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     reset();
     zone = -1;
     menu.innerHTML = `<h2>${t('Campus map', 'පරිශ්‍ර සිතියම')}</h2>
-      <p>${t('12 districts · 66 practicals · 12 skills · 8 exam stations', 'අංශ 12 • ක්‍රියාකාරකම් 66 • අමතර පුහුණු 12 • විභාග 8')}</p>
+      <p>${filter === 'games' ? t('12 workshops · Open Day Challenge', 'වැඩමුළු 12 · විවෘත දින අභියෝගය') : t('12 districts · 66 practicals · 12 skills · 8 exam stations', 'අංශ 12 • ක්‍රියාකාරකම් 66 • අමතර පුහුණු 12 • විභාග 8')}</p>
       <div class="etFilters">${[
+        ['games', t('Workshops', 'වැඩමුළු')],
         ['all', t('Districts', 'අංශ')],
         ['skill', t('Skills', 'පුහුණුව')],
         ['exam', t('Mock exam', 'විභාගය')],
@@ -109,7 +104,9 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
           ([id, name]) => `<button data-filter="${id}" aria-pressed="${filter === id}">${name}</button>`,
         )
         .join('')}</div>`;
-    if (filter === 'all') {
+    if (filter === 'games') {
+      deck.replaceChildren(launchers);
+    } else if (filter === 'all') {
       deck.innerHTML = districts
         .map((d, i) => {
           const items = inZone(i),
@@ -150,6 +147,8 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   function begin(item, replay = false) {
     reset();
     m = item;
+    coachPanel.hidden = false;
+    teacher ??= coach(coachPanel, learner, si, still, current);
     zone = item.zone;
     a = instrument(item.id);
     order = shuffled([0, 1, 2, 3], true);
@@ -235,6 +234,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     if ('filter' in d) {
       filter = d.filter;
       home();
+      menu.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
     } else if ('home' in d) {
       home();
       find('.et').scrollIntoView({ block: 'start' });
@@ -294,7 +294,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
       storage,
       tone,
       onOpen() {
-        teacher.clear();
+        teacher?.clear();
         scene.stop();
       },
       practice(item) {
@@ -307,9 +307,8 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   const play = new URLSearchParams(location.search).get('play');
   sites.find((site) => site.slug === play)?.open();
   return () => {
-    games.remove();
     sites.forEach((site) => site.dispose());
     scene.dispose();
-    teacher.dispose();
+    teacher?.dispose();
   };
 }

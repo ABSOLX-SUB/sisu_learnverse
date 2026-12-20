@@ -203,16 +203,6 @@ body.workspace header {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-#workRail:has(.railTools:not(:empty)) {
-  scroll-padding-top: calc(var(--bar) + var(--safe-top, 0px));
-}
-#workRail:has(.railTools:not(:empty)) .railBrand {
-  position: sticky;
-  top: var(--safe-top, 0px);
-  background: white;
-  z-index: 1;
-  flex-shrink: 0;
-}
 .railBrand {
   display: flex;
   min-height: var(--bar);
