@@ -20,7 +20,8 @@ export const tool = (prompt, options, hint, reason, count = 1) => ({
 });
 export const place = (prompt, count, hint, reason) => ({ prompt, count, hint, reason, kind: 'place' });
 export function attempt(action, state, value) {
-  if (action.kind === 'dial' || action.kind === 'switches') return value === action.target;
+  if (action.kind === 'reading' || action.kind === 'dial' || action.kind === 'switches')
+    return value === action.target;
   if (action.kind === 'place')
     return Number.isInteger(value) && value >= 0 && value < action.count && !state.includes(value);
   return value === 0;

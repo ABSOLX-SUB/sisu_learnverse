@@ -5,6 +5,16 @@ export function workshopCorrection(action, choice, done, t) {
     return t(en, si);
   };
   const reason = local(action.reason);
+  if (action.kind === 'reading')
+    return {
+      given: choice + ' ' + action.unit,
+      answer: action.target + ' ' + action.unit,
+      reason,
+      retry: t(
+        'Check the units and enter the corrected value.',
+        'ඒකක පරීක්ෂා කර නිවැරදි අගය ඇතුළත් කරන්න.',
+      ),
+    };
   if (action.kind === 'tool') {
     return {
       given: local(action.options[choice]),

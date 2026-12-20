@@ -10,6 +10,7 @@ import { machineJobs } from './src/et/machines.js';
 import { analogueJobs } from './src/et/analogue.js';
 import { digitalJobs } from './src/et/digital.js';
 import { fluidJobs } from './src/et/fluid.js';
+import { surveyJobs } from './src/et/survey.js';
 import { missions } from './src/et/course.js';
 import { attempt } from './src/et/workshop.js';
 import { instrument } from './src/et/models.js';
@@ -28,6 +29,7 @@ const jobs = [
   ...analogueJobs,
   ...digitalJobs,
   ...fluidJobs,
+  ...surveyJobs,
 ];
 
 test('each workshop action explains the accepted retry in both languages', () => {
@@ -36,15 +38,17 @@ test('each workshop action explains the accepted retry in both languages', () =>
       const { kind, target, options, min, max } = action;
       const done = kind === 'place' ? [0] : [];
       const wrong =
-        kind === 'tool'
-          ? 2
-          : kind === 'place'
-            ? 0
-            : kind === 'switches'
-              ? target ^ 1
-              : min === target
-                ? max
-                : min;
+        kind === 'reading'
+          ? target + 1
+          : kind === 'tool'
+            ? 2
+            : kind === 'place'
+              ? 0
+              : kind === 'switches'
+                ? target ^ 1
+                : min === target
+                  ? max
+                  : min;
       const right = kind === 'tool' ? 0 : kind === 'place' ? 1 : target;
       assert.equal(attempt(action, done, wrong), false);
       for (const t of [en, si]) {

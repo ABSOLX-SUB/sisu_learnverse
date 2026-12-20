@@ -8,6 +8,9 @@ import * as house from './installation-model.js';
 import { caption, status, switchNames } from './installation-display.js';
 import { digitalJobs } from './digital.js';
 import { fluidJobs } from './fluid.js';
+import { surveyJobs } from './survey.js';
+import { model as surveyModel } from './survey-model.js';
+import { surveyPanel } from './survey-display.js';
 import { model as fluidModel } from './fluid-model.js';
 import { fluidPanel } from './fluid-display.js';
 import * as digitalBench from './digital-model.js';
@@ -83,6 +86,21 @@ export function yard(
         'පිස්ටන් ඇණය සවි කර තිරිංග හා පිළියවන පරිපථය පරීක්ෂා කරන්න. වැරදි නැතිව වැඩක් නිම කර තරු තුනක් දිනාගන්න.',
       ),
       overviewText: t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න'),
+    },
+    survey: {
+      builds: surveyJobs,
+      model: surveyModel,
+      panel: surveyPanel,
+      icon: '<svg viewBox="0 0 32 30" width="30" height="28" aria-hidden="true"><path d="M6 28 16 12 26 28M16 12V28" fill="none" stroke="#ffc851" stroke-width="3"/><rect x="4" y="4" width="23" height="9" rx="2" fill="#64e9d1"/><path stroke="white" stroke-width="4" d="M27 2v13M4 5v7"/></svg>',
+      label: t('Land Surveying', 'බිම් මැනීම'),
+      subject: t('Land Surveying', 'බිම් මැනීම'),
+      play: t('Play Land Surveying', 'බිම් මැනීමේ ක්‍රීඩාව'),
+      headline: t('How wide is the river?', 'ගඟේ පළල කොපමණද?'),
+      intro: t(
+        'Survey a site, sight a treetop and measure a river without crossing it. Complete seven field activities and a levelling exam to earn up to 24 stars.',
+        'බිම මැන, ගසක මුදුනට ඉලක්ක කර, ගඟෙන් එගොඩ නොවී පළල සොයන්න. ක්ෂේත්‍ර ක්‍රියාකාරකම් හතක් හා මට්ටම් ගැනීමේ විභාගයක් නිම කර තරු 24 ක් දක්වා දිනාගන්න.',
+      ),
+      overviewText: t('Explore surveying', 'බිම් මැනීම ඉගෙන ගන්න'),
     },
     fluid: {
       builds: fluidJobs,
@@ -343,9 +361,11 @@ export function yard(
                     direction(value, t)
                   : 'A = ' + (value & 1) + ', B = ' + (value >> 1) + ' · ' + caption(item.id, value, t)
                 : 'Coil ' + (value & 1) + ', load ' + (value >> 1)
-              : action.kind === 'dial'
-                ? value + ' ' + action.unit
-                : done.length + ' actions completed',
+              : action.kind === 'reading'
+                ? find('.surveyReading input').value + ' ' + action.unit
+                : action.kind === 'dial'
+                  ? value + ' ' + action.unit
+                  : done.length + ' actions completed',
           hint,
         ].join(' · ')
       : item.title;
@@ -539,6 +559,8 @@ export function yard(
     draw();
   }
   function controls(a) {
+    if (a.kind === 'reading')
+      return `<form class="surveyReading"><label><input type="number" step="any" required inputmode="${a.target < 0 ? 'text' : 'decimal'}" aria-label="${text(a.prompt)}" placeholder="${t('Enter your reading', 'අගය ඇතුළත් කරන්න')}"><b>${a.unit}</b></label><button type="submit" class="cyAction">${t('Check reading', 'පාඨාංකය පරීක්ෂා කරන්න')} →</button></form>`;
     if (a.labels) {
       const names = a.names
         ? a.names(t)
@@ -577,6 +599,14 @@ export function yard(
       task.innerHTML = `<div class="cyEyebrow">${num(index + 1)} / ${builds.length} &nbsp; · &nbsp; ${kinds[item.kind]} ${item.code} &nbsp; · &nbsp; p. ${item.page}</div>
  <h2>${name(item)}</h2><div class="cyStep">${t('Step', 'පියවර')} ${step + 1} / ${item.actions.length}</div>
  <p>${text(action.prompt)}</p>${controls(action)}<div class="cyFeedback" role="status" aria-atomic="false"></div>`;
+      const form = find('.surveyReading');
+      if (form)
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          const field = form.querySelector('input');
+          tryStep(field.valueAsNumber);
+          if (field.isConnected) field.select();
+        };
       const range = find('.cyRange');
       if (range)
         range.oninput = () => {

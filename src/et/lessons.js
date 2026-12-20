@@ -4,6 +4,8 @@ import { installationLessons, installationDrawing } from './installation-lessons
 import { manufacturingLessons } from './manufacturing-lessons.js';
 import { digitalLessons } from './digital-lessons.js';
 import { fluidLessons } from './fluid-lessons.js';
+import { surveyLessons } from './survey-lessons.js';
+import { surveyPanel } from './survey-display.js';
 import { fluidPanel } from './fluid-display.js';
 import { digitalPanel } from './digital-display.js';
 import { analogueLessons } from './analogue-lessons.js';
@@ -24,23 +26,25 @@ export function reader(
   const ac = slug === 'ac';
   const installation = slug === 'installation';
   const pages =
-    slug === 'fluid'
-      ? fluidLessons(t)
-      : slug === 'digital'
-        ? digitalLessons(t)
-        : slug === 'analogue'
-          ? analogueLessons(t)
-          : slug === 'machines'
-            ? machineLessons(t)
-            : slug === 'manufacturing'
-              ? manufacturingLessons(t)
-              : installation
-                ? installationLessons(t)
-                : ac
-                  ? acLessons(t)
-                  : dc
-                    ? circuits(t)
-                    : foundations(slug === 'automobile', t);
+    slug === 'survey'
+      ? surveyLessons(t)
+      : slug === 'fluid'
+        ? fluidLessons(t)
+        : slug === 'digital'
+          ? digitalLessons(t)
+          : slug === 'analogue'
+            ? analogueLessons(t)
+            : slug === 'machines'
+              ? machineLessons(t)
+              : slug === 'manufacturing'
+                ? manufacturingLessons(t)
+                : installation
+                  ? installationLessons(t)
+                  : ac
+                    ? acLessons(t)
+                    : dc
+                      ? circuits(t)
+                      : foundations(slug === 'automobile', t);
   const concept = t(
     item.why ||
       'A bill of quantities lists the amounts of work or materials in a project. Work out the gross area first, then remove the openings.',
@@ -55,6 +59,11 @@ export function reader(
       example: item.example ? t(...item.example.split(' / ')) : example(item, t),
     })),
   };
+  // In the exam, show the staff instead of a completed field book.
+  if (slug === 'survey' && item.kind === 'exam') {
+    job.views[1].label = t('Staff', 'යෂ්ටිය');
+    job.views[1].pose = [item.id, 1, [], 1.1];
+  }
   if (overview) pages.push(job);
   else pages.unshift(job);
   const el = document.createElement('section');
@@ -90,13 +99,15 @@ export function reader(
   const visual = find('.thVisual'),
     controls = find('.thControls');
   const display =
-    slug === 'fluid'
-      ? fluidPanel
-      : slug === 'digital'
-        ? digitalPanel
-        : slug === 'analogue'
-          ? analoguePanel
-          : null;
+    slug === 'survey'
+      ? surveyPanel
+      : slug === 'fluid'
+        ? fluidPanel
+        : slug === 'digital'
+          ? digitalPanel
+          : slug === 'analogue'
+            ? analoguePanel
+            : null;
   const meter = display ? document.createElement('div') : null;
   if (meter) {
     meter.className = 'emPanel';
