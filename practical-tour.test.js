@@ -33,7 +33,7 @@ test('Campus tour opens an example lesson before the controls and ends with unlo
   );
   assert.equal(steps.at(-1).selector, '.cyTrack');
   assert.ok(steps.some((s) => s.selector === '.cyMeasure'));
-  assert.ok(steps.some((s) => s.selector === '.etHelp'));
+  assert.ok(steps.some((s) => s.selector === '.cyHint'));
 });
 
 test('English and Sinhala tours cover all practical controls and station stages', () => {
@@ -57,6 +57,8 @@ test('English and Sinhala tours cover all practical controls and station stages'
       sinhala.map((s) => s.selector),
     );
     for (const [i, s] of sinhala.entries()) {
+      assert.doesNotMatch(s.selector, /etCoach|etHelp/);
+      assert.doesNotMatch(english[i].body, /ask your teacher|type a question/i);
       assert.ok(english[i].body && english[i].title && s.selector);
       assert.match(s.title, /[\u0D80-\u0DFF]/u);
       assert.match(s.body, /[\u0D80-\u0DFF]/u);

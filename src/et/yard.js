@@ -36,7 +36,6 @@ import * as garage from './auto-model.js';
 import { drawer, project } from './projection.js';
 import { showCorrection, workshopCorrection } from './feedback.js';
 import { island } from './island.js';
-import { coach } from './tutor.js';
 import { shuffled } from './course.js';
 import './yard.css';
 import { tourButton } from './tour.js';
@@ -56,7 +55,7 @@ const rating = (n) =>
   `<span class="cyStars" aria-label="${n}/3">${'★'.repeat(n)}<span>${'★'.repeat(3 - n)}</span></span>`;
 export function yard(
   host,
-  { slug, zone, learner, t, si, persist, still, storage, tone, onOpen, practice, launchers, tour },
+  { slug, zone, learner, t, persist, still, storage, tone, onOpen, practice, launchers, tour },
 ) {
   const dialog = document.createElement('dialog');
   const find = (s) => dialog.querySelector(s);
@@ -275,7 +274,7 @@ export function yard(
     skill: t('Extra skill', 'අමතර පුහුණුව'),
     exam: t('Mock exam', 'ආදර්ශ විභාගය'),
   };
-  let scene, teacher, index, item, step, action, value, done, errors, paint;
+  let scene, index, item, step, action, value, done, errors, paint;
   const title = () => {
     const stars = sum();
     const max = builds.length * 3;
@@ -305,12 +304,11 @@ export function yard(
     dismiss = null;
     find('.cyMain').hidden = false;
   }
-  function learn(i, review = false, overview = i === 0 && !review) {
+  function learn(i, review = false, overview = i === 0 && !review, preview = false) {
     if (!canPlay(learner, builds, i) || dismiss) return;
     if (challenge && !review) return begin(i);
     const origin = document.activeElement;
     const scroll = dialog.scrollTop;
-    teacher?.clear();
     find('.cyMain').hidden = true;
     const resume = () => {
       hideLesson();
@@ -322,9 +320,8 @@ export function yard(
       item: builds[i].source ?? builds[i],
       model,
       t,
-      learner,
-      si,
       still,
+      preview,
       review,
       overview,
       close: review ? resume : menu,
@@ -347,8 +344,6 @@ export function yard(
     hideLesson();
     scene?.dispose();
     scene = null;
-    teacher?.dispose();
-    teacher = null;
   }
   function close() {
     clean();
@@ -394,57 +389,6 @@ export function yard(
       list.scrollTop = active.offsetTop - list.clientHeight / 2;
     find('.cyWelcome .cyAction').focus({ preventScroll: true });
   }
-  function context() {
-    const hint = action
-      ? text(action.hint)
-      : t(
-          'Try the related practical for more detail.',
-          'වැඩි විස්තර සඳහා අදාළ ක්‍රියාකාරකම බලන්න.',
-        );
-    const description = action
-      ? [
-          name(item),
-          text(action.prompt),
-          action.status
-            ? action.describe(value, t) + ' · ' + action.status(value, t)
-            : action.describe
-              ? logicCaption(item.id, value, t)
-              : action.kind === 'switches'
-                ? action.labels
-                  ? action.states
-                    ? action.labels
-                        .map((l, i) => l + ' = ' + action.states[(value >> i) & 1])
-                        .join(' · ') +
-                      ' · ' +
-                      direction(value, t)
-                    : 'A = ' +
-                      (value & 1) +
-                      ', B = ' +
-                      (value >> 1) +
-                      ' · ' +
-                      caption(item.id, value, t)
-                  : 'Coil ' + (value & 1) + ', load ' + (value >> 1)
-                : action.kind === 'reading'
-                  ? find('.surveyReading input').value + ' ' + action.unit
-                  : action.kind === 'dial'
-                    ? value + ' ' + action.unit
-                    : done.length + ' actions completed',
-          hint,
-        ].join(' · ')
-      : item.title;
-    return {
-      repair: {
-        description,
-        hint,
-        why:
-          challenge && action
-            ? text(action.reason)
-            : si
-              ? item.theorySi
-              : item.why || item.steps.at(-1),
-      },
-    };
-  }
   function begin(i) {
     if (!canPlay(learner, builds, i)) return;
     index = i;
@@ -462,7 +406,7 @@ export function yard(
     find('.cyMain').innerHTML =
       `<div class="cyWork"><div class="cyTools"><button data-menu>← ${jobs}</button><button data-learn>${t('Lesson', 'පාඩම')}</button><button data-restart>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>
  <div class="cyScene"></div>${slug === 'installation' ? '<div class="inStatus"></div>' : ''}<div class="cyTrack"></div></div>
- <div class="cyDesk"><div class="cyTask"></div><div class="etCoach"></div></div>`;
+ <div class="cyTask"></div>`;
     scene = island(find('.cyScene'), t, still, {
       visit() {},
       start() {},
@@ -535,7 +479,6 @@ export function yard(
         adjust(Math.round(diff / action.step));
       };
     };
-    teacher = coach(find('.etCoach'), learner, si, still, context);
     render();
   }
   function draw() {
@@ -676,7 +619,6 @@ export function yard(
   }
   function render() {
     endPulse();
-    teacher.clear();
     done = [];
     action = item.actions[step];
     value = challenge && step > 0 ? item.actions[0].target : (action?.start ?? action?.min ?? 0);
@@ -686,7 +628,8 @@ export function yard(
     if (action) {
       task.innerHTML = `<div class="cyEyebrow">${num(index + 1)} / ${builds.length} &nbsp; · &nbsp; ${challenge ? workshops[slug].subject : `${kinds[item.kind]} ${item.code} &nbsp; · &nbsp; p. ${item.page}`}</div>
  <h2>${name(item)}</h2><div class="cyStep">${t('Step', 'පියවර')} ${step + 1} / ${item.actions.length}</div>
- <p>${text(action.prompt)}</p>${controls(action)}<div class="cyFeedback" role="status" aria-atomic="false"></div>`;
+ <p>${text(action.prompt)}</p><details class="cyHint"><summary>${t('Hint', 'ඉඟියක්')}</summary></details>${controls(action)}<div class="cyFeedback" role="status" aria-atomic="false"></div>`;
+      find('.cyHint').append(text(action.hint));
       const form = find('.surveyReading');
       if (form)
         form.onsubmit = (e) => {
@@ -736,14 +679,12 @@ export function yard(
         correct = find('.cyTask [data-choice="0"]');
         correct.querySelector('span').textContent = '✓';
       }
-      teacher.correct(feedback);
       showCorrection(find('.cyFeedback'), feedback, t, correct);
       return;
     }
     done.push(choice);
     tone(1);
     if (done.length < (action.count || 1)) {
-      teacher.clear();
       if (action.kind === 'place') {
         const b = find('.cyPlace [data-choice="' + choice + '"]');
         b.disabled = true;
@@ -761,6 +702,7 @@ export function yard(
     if (!b || b.disabled) return;
     const d = b.dataset;
     if ('tour' in d) {
+      dismiss?.pause();
       const steps = workshopTour(t, {
         lesson: Boolean(dismiss), menu: !item, challenge, kind: action?.kind, won: !action,
       });
@@ -801,6 +743,15 @@ export function yard(
   return {
     open,
     slug,
+    // The handbook can preview a station without unlocking a workshop or starting a scored job.
+    demonstrate(id) {
+      const station = builds.find((job) => job.id === id);
+      if (!station || dismiss) return;
+      open();
+      find('.cyMain').hidden = true;
+      dismiss = reader(dialog, { slug, item: station, model, t, still, review: true, close, start: close });
+      dismiss.resume = close;
+    },
     // The campus walkthrough previews the first unlocked job without attempting any steps.
     preview(screen) {
       if (!screen) {
@@ -809,7 +760,7 @@ export function yard(
       }
       if (!dialog.open) open(true);
       else menu();
-      if (screen === 'lesson') learn(0, false, false);
+      if (screen === 'lesson') learn(0, false, false, true);
       if (screen === 'bench') begin(0);
       return dialog;
     },

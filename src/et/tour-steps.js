@@ -1,12 +1,12 @@
 const tip = (selector, title, body, screen) => ({ selector, title, body, screen });
 
-const help = (t) =>
+const hint = (t) =>
   tip(
-    '.etHelp',
-    t('Ask your teacher', 'ගුරුවරයාගෙන් අසන්න'),
+    '.cyHint',
+    t('Need a clue?', 'ඉඟියක් අවශ්‍යද?'),
     t(
-      'Use Hint for a clue or Explain this for the reasoning. You can also type a question below these buttons.',
-      'ඉඟියක් ලබාගන්න හෝ හේතුව පැහැදිලි කරගන්න. බොත්තම් යට ඇති කොටුවේ ප්‍රශ්නයක් ලියන්නත් පුළුවන්.',
+      'Open Hint to see what to look for in this step. Your score stays the same.',
+      'මේ පියවරට උදව්වක් ගන්න ඉඟියක් විවෘත කරන්න. ලකුණු අඩු වන්නේ නැහැ.',
     ),
   );
 
@@ -93,7 +93,7 @@ export function campusTour(t) {
       ),
       'bench',
     ),
-    ...[check(t), help(t), progress(t)].map((step) => ({ ...step, screen: 'bench' })),
+    ...[check(t), hint(t), progress(t)].map((step) => ({ ...step, screen: 'bench' })),
   ];
 }
 
@@ -116,7 +116,14 @@ export function workshopTour(t, { lesson, menu, challenge, kind, won }) {
           'දසුන වෙනස් කර පැහැදිලි කිරීම හා උදාහරණය සමඟ සසඳන්න.',
         ),
       ),
-      { ...help(t), selector: '.thReader .etHelp' },
+      tip(
+        '.thReader .thTimeline',
+        t('Watch it work', 'ක්‍රියා කරන හැටි බලන්න'),
+        t(
+          'Play or pause the demonstration. Drag the slider to see a particular moment, or choose a step below.',
+          'ආදර්ශනය ධාවනය කරන්න හෝ නවත්වන්න. අවශ්‍ය මොහොතට යාමට සරකය අදින්න හෝ පහත පියවරක් තෝරන්න.',
+        ),
+      ),
       tip(
         '.thReader [data-go]',
         t('Go to the practical', 'පුහුණුවට යන්න'),
@@ -230,7 +237,7 @@ export function workshopTour(t, { lesson, menu, challenge, kind, won }) {
     ),
     controls[kind],
     ...(['dial', 'switches'].includes(kind) ? [check(t)] : []),
-    help(t),
+    hint(t),
     progress(t),
   ];
 }
@@ -264,6 +271,14 @@ export function stationTour(t, stage) {
       ),
     ];
   return [
+    tip(
+      '[data-demo]',
+      t('Watch the steps', 'පියවර බලන්න'),
+      t(
+        'Watch the model change step by step. Resume the practical to return here with your work intact.',
+        'ආකෘතිය පියවරෙන් පියවර වෙනස් වන හැටි බලන්න. ඔබේ වැඩ එලෙසම තබාගෙන යළි පුහුණුවට එන්න.',
+      ),
+    ),
     tip(
       '.etSteps',
       t('Complete three stages', 'අදියර තුන නිම කරන්න'),
@@ -306,6 +321,5 @@ export function stationTour(t, stage) {
         ),
       ),
     ][stage],
-    help(t),
   ];
 }

@@ -176,7 +176,7 @@ export function acLessons(t) {
   ];
 }
 export function lessonDisplay(view, t) {
-  const cursor = view.state.dual
+  const cursor = view.state.id < 26
     ? '<g data-sweep><path d="M0 54V210" stroke="#fff" opacity=".72" stroke-width="2"/><circle r="7" fill="#59edca" stroke="#fff" stroke-width="2"/><circle r="6" fill="#ffcb60" stroke="#fff" stroke-width="2"/></g>'
     : '';
   return `<g transform="translate(0 55)">${screen(view.state)}${cursor}</g><text x="320" y="365" fill="#b4d6fa" font-size="24" text-anchor="middle">${describe(view.state, t)}</text>`;
@@ -186,5 +186,6 @@ export function sweep(plot, state, ms) {
   const { volts, current } = sample(state, ms);
   cursor.setAttribute('transform', `translate(${64 + ms * 256},0)`);
   cursor.children[1].setAttribute('cy', 132 - 13 * volts);
+  cursor.children[2].setAttribute('visibility', state.dual ? 'visible' : 'hidden');
   cursor.children[2].setAttribute('cy', 132 - 13 * 2.6 * current);
 }

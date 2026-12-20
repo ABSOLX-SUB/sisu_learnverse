@@ -26,8 +26,8 @@ export function machineLessons(t) {
           [37, 1, [], 0],
           ['Capacitor', 'ධාරිත්‍රකය'],
           [
-            'The silver cylinder is a capacitor. It shifts the timing of the auxiliary current. With two windings at different positions, the magnetic field can now start turning the rotor.',
-            'රිදී පැහැති සිලින්ඩරය ධාරිත්‍රකයයි. එය සහායක ධාරාවේ කලාව වෙනස් කරයි. වෙනස් පිහිටීම් ඇති එතුම් දෙකේ ක්ෂේත්‍රයෙන් භ්‍රමකය කරකැවීම ඇරඹේ.',
+            'The capacitor shifts the timing of the auxiliary current. Watch the two currents peak at different times. Their combined magnetic field rotates, and the shaft begins to turn.',
+            'ධාරිත්‍රකය සහායක ධාරාවේ කලාව වෙනස් කරයි. ධාරා දෙක උපරිම වන වේලාවන් සසඳන්න. වෙනස් පිහිටීම් ඇති එතුම් දෙකේ ක්ෂේත්‍රයෙන් භ්‍රමකය කරකැවීම ඇරඹේ.',
           ],
           [
             'The shaft marker shows which end to watch. Looking from the other end would reverse your view.',
@@ -42,7 +42,7 @@ export function machineLessons(t) {
             'අනුකරණයේ එක් එතුමක් පමණක් හැරවීමෙන් ආරම්භක ව්‍යාවර්තයේ දිශාව මාරු වේ. දෙකම හැරවූ විට සම්බන්ධය එසේම පවතී.',
           ],
           [
-            'Compare the + + and + − trials from the marked end.',
+            'Watch the arrow reverse as one winding changes polarity. Compare the two directions from the same end.',
             'ලකුණු කළ කෙළවරින් + + හා + − අවස්ථා සසඳන්න.',
           ],
         ),

@@ -43,14 +43,12 @@
 }
 .etHead,
 .etStats,
-.etBy,
 .etControls,
 .etSteps,
 .etBench > div,
 .etBench label,
 .etFilters,
-.etAnswers,
-.etHelp {
+.etAnswers {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -97,13 +95,12 @@
   align-items: start;
   gap: 20px;
 }
-.etLeft,
+.etScene,
 .etPanel {
   min-width: 0;
 }
 .etScene,
-.etPanel,
-.etCoach {
+.etPanel {
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 15px;
@@ -336,8 +333,7 @@
 .et .etRow:hover,
 .et .etOrder button:hover:not(:disabled),
 .etControls button:hover,
-.etFilters button:hover,
-.etHelp button:hover {
+.etFilters button:hover {
   background: #f6f4ff;
   color: #4f26a4;
 }
@@ -396,7 +392,20 @@
   color: var(--green);
   float: right;
 }
-.etTask details {
+.et .etDemo {
+  margin: 12px 0 0;
+  padding: 8px 14px;
+  color: #4f26a4;
+  background: #f2eeff;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.et .etDemo:hover {
+  background: #e6deff;
+}
+.etTask details,
+.cyHint {
   color: var(--sub);
   font-size: 13px;
   background: #f6f8fb;
@@ -404,7 +413,8 @@
   padding: 10px;
   margin-block: 10px;
 }
-.etTask summary {
+.etTask summary,
+.cyHint summary {
   cursor: pointer;
   color: #385283;
   font-weight: 560;
@@ -584,85 +594,9 @@
   font-size: 20px;
   margin-top: 8px;
 }
-.et .etCoach {
-  margin-top: 16px;
-  padding: 16px;
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  gap: 14px;
-}
-.etFace {
-  position: relative;
-  width: 76px;
-  height: 82px;
-  background: #eeebff;
-  overflow: hidden;
-  border-radius: 50%;
-}
-.etFace > * {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.etBy {
-  font-size: 14px;
-  flex-wrap: wrap;
-  gap: 5px 9px;
-}
-.etBy span,
-.etCoach small,
 .et footer {
   color: var(--sub);
   font-size: 12px;
-}
-.etBy button {
-  color: var(--purple);
-  font-weight: 620;
-}
-.etReply:not(:empty) {
-  font-size: 14px;
-  padding-top: 9px;
-  max-height: 170px;
-  overflow: auto;
-  overflow-wrap: anywhere;
-}
-.etHelp {
-  margin: 9px 0;
-}
-.etHelp button {
-  border: 1px solid #dfd7f6;
-  color: var(--purple);
-  padding: 6px 11px;
-  font-size: 13px;
-  border-radius: 8px;
-}
-.etCoach form {
-  display: flex;
-  gap: 6px;
-  padding: 4px;
-  border-radius: 11px;
-  border: 1px solid #dddfe7;
-}
-.etCoach input {
-  border: 0;
-  background: white;
-  color: var(--ink);
-  padding: 6px;
-  flex: 1;
-  min-width: 0;
-  font-size: 16px;
-}
-.etCoach form button {
-  width: 39px;
-  min-height: 39px;
-  font-size: 20px;
-  border-radius: 8px;
-  background: var(--purple);
-  color: white;
-  text-align: center;
-}
-.et footer {
   background: none;
   position: static;
   padding: 18px 0;
@@ -675,34 +609,15 @@
     grid-template-columns: minmax(0, 1.4fr) minmax(330px, 1fr);
     gap: 12px;
   }
-  .et .etCoach {
-    grid-template-columns: 55px minmax(0, 1fr);
-    padding: 12px;
-    gap: 10px;
-  }
-  .etFace {
-    width: 55px;
-    height: 61px;
-  }
 }
 @media (max-width: 850px) {
-  .etLayout,
-  .etLeft {
+  .etLayout {
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
-  .etLeft {
-    display: contents;
-  }
-  .etLayout > *:not(.etLeft),
-  .etScene,
-  .etCoach {
+  .etLayout > * {
     width: 100%;
-  }
-  .etCoach {
-    order: 3;
-    margin-top: 0 !important;
   }
   .et .etPanel {
     max-height: none;
@@ -748,20 +663,6 @@
   .etViewport .etCaption {
     font-size: 10px;
     max-width: 44%;
-  }
-  .et .etCoach {
-    grid-template-columns: 1fr;
-    position: relative;
-  }
-  .etFace {
-    position: absolute;
-    width: 36px;
-    height: 36px;
-    top: 7px;
-    left: 11px;
-  }
-  .etBy {
-    padding-left: 44px;
   }
   .et .etOrder button {
     font-size: 14px;

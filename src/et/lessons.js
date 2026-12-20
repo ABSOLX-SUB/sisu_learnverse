@@ -14,15 +14,17 @@ import { analogueLessons } from './analogue-lessons.js';
 import { analoguePanel } from './analogue-display.js';
 import { machineLessons } from './machines-lessons.js';
 import { foundations, check } from './theory.js';
-import { diagram, position, turn } from './theory-art.js';
+import { animateLesson, views } from './demonstrations.js';
+import { previewSteps, previewPose, moment } from './preview-steps.js';
+import { machinePanel } from './machines-display.js';
+import { diagram, turn } from './theory-art.js';
 import { example } from './examples.js';
 import { drawer } from './projection.js';
-import { coach } from './tutor.js';
 import './lessons.css';
 
 export function reader(
   host,
-  { slug, item, model, t, learner, si, still, review, overview, close, start },
+  { slug, item, model, t, still, preview, review, overview, close, start },
 ) {
   const dc = slug === 'dc';
   const ac = slug === 'ac';
@@ -63,6 +65,7 @@ export function reader(
     job.views[1].label = t('Dry fit', 'වියළි සවිකිරීම');
     job.views[1].pose = [item.id, 5, [], 7];
   }
+  job.views.splice(1, 0, ...previewSteps(item, t));
   if (overview) pages.push(job);
   else pages.unshift(job);
   const el = document.createElement('section');
@@ -76,27 +79,23 @@ export function reader(
     : t('Start practical', 'පුහුණුව අරඹන්න');
   el.innerHTML = `<div class="cyWork"><div class="cyTools"><button data-back>← ${back}</button>
  <select aria-label="${t('Choose lesson', 'පාඩම තෝරන්න')}">${pages.map((p, i) => `<option value="${i}">${i + 1}. ${p.title}</option>`).join('')}</select></div>
- <div class="thVisual"></div><div class="thControls"></div></div>
- <div class="cyDesk"><div class="cyTask"><div class="cyEyebrow"></div><h2 tabindex="-1"></h2>
+ <div class="thVisual"></div>
+ <div class="thTimeline"><button data-play></button><input type="range" min="0" step="1" aria-label="${t('Demonstration progress', 'ආදර්ශනයේ ප්‍රගතිය')}"><output aria-live="off"></output><button data-mode hidden></button></div>
+ <div class="thControls"></div></div>
+ <div class="cyTask"><div class="cyEyebrow"></div><h2 tabindex="-1"></h2>
  <p class="thExplanation"></p><div class="thExample"><b>${t('Example', 'උදාහරණය')}</b><p></p></div>
  <div class="thQuiz"></div><div class="thNav"><button data-prev aria-label="${t('Previous lesson', 'පෙර පාඩම')}">←</button><button data-next></button><button data-go>${go} →</button></div>
- </div><div class="etCoach"></div></div>`;
+ </div>`;
+
   let n = 0,
     page,
     selected,
-    angle,
     frame,
-    last;
-  const teacher = coach(find('.etCoach'), learner, si, still, () => {
-    const v = page.views[selected];
-    return {
-      repair: {
-        description: [page.title, v.label, v.body].join(' · '),
-        why: (page.quiz ?? check(page.kind, t))?.[1] ?? v.example,
-        hint: (page.quiz ?? check(page.kind, t))?.[0] ?? v.body,
-      },
-    };
-  });
+    last,
+    elapsed = 0,
+    modelMode = false,
+    animate,
+    animations = [];
   const visual = find('.thVisual'),
     controls = find('.thControls');
   const display = {
@@ -105,90 +104,146 @@ export function reader(
     fluid: fluidPanel,
     digital: digitalPanel,
     analogue: analoguePanel,
+    machines: machinePanel,
   }[slug];
-  const meter = display ? document.createElement('div') : null;
-  if (meter) {
-    meter.className = 'emPanel';
-    visual.after(meter);
-  }
-  const reduced = still() || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  el.classList.toggle('thStill', reduced);
+  const meter = document.createElement('div');
+  meter.className = 'emPanel';
+  visual.after(meter);
+  let autoPlay = !(still() || matchMedia('(prefers-reduced-motion: reduce)').matches || preview);
+  const play = find('[data-play]'),
+    slider = find('.thTimeline input'),
+    counter = find('.thTimeline output'),
+    mode = find('[data-mode]');
   function stop() {
     cancelAnimationFrame(frame);
-    frame = last = null;
-    if (find('[data-play]')) find('[data-play]').textContent = '▶ ' + t('Play', 'ධාවනය');
+    last = frame = null;
+    play.textContent = elapsed >= 1 ? '↻ ' + t('Replay', 'යළි බලන්න') : '▶ ' + t('Play', 'ධාවනය');
   }
-  function tick(now) {
-    if (last != null) angle = (angle + Math.min(80, now - last) * 0.055) % 720;
-    last = now;
-    scrub(angle);
+  function run() {
+    if (elapsed >= 1) seek(0);
+    play.textContent = 'Ⅱ ' + t('Pause', 'නවතන්න');
     frame = requestAnimationFrame(tick);
   }
-  function scrub(deg) {
-    angle = deg;
-    if (page.kind === 'phase') {
-      const ms = deg / 360;
-      sweep(visual, page.views[selected].state, ms);
-      find('input[type=range]').value = ms.toFixed(2);
-      find('output').textContent = ms.toFixed(2) + ' ms';
-      return;
-    }
-    const { stage } = position(angle);
-    if (stage !== selected) describe(stage);
-    turn(visual, angle);
-    find('input[type=range]').value = Math.round(angle);
-    find('output').textContent = Math.round(angle) + '°';
+  function tick(now) {
+    const delta = last == null ? 0 : Math.min(now - last, 100);
+    last = now;
+    seek(elapsed + delta / (page.views.length * (page.kind === 'cycle' ? 3300 : 5300)));
+    if (elapsed < 1) frame = requestAnimationFrame(tick);
+    else stop();
   }
-  function describe(i) {
-    if (selected !== undefined && !frame) teacher.clear();
+  function draw(i) {
     selected = i;
     const v = page.views[i];
     find('.thExplanation').textContent = v.body;
+    find('.thExample b').textContent = v.answer
+      ? t('Result', 'ප්‍රතිඵලය') + ' · ' + v.answer
+      : t('Example', 'උදාහරණය');
     find('.thExample p').textContent = v.example;
     controls
       .querySelectorAll('[data-view]')
       .forEach((b, j) => b.setAttribute('aria-pressed', j === i));
-  }
-  function choose(i) {
-    stop();
-    describe(i);
-    const pose = page.views[i].pose;
-    if (page.kind === 'job' || pose) {
-      visual.innerHTML = '<canvas width="1008" height="768"></canvas>';
-      if (pose) {
-        if (meter) meter.innerHTML = display(pose[0], pose[1], pose[3], pose[2], t);
-        return drawer(find('canvas'))(model(...pose));
-      }
+    function captureAnimations() {
+      animations = [visual, meter].flatMap((node) => node.getAnimations?.({ subtree: true }) ?? []);
+      animations.forEach((a) => a.pause());
+    }
+    const cutaway = views[page.kind] && !modelMode;
+    const bench = !cutaway && (page.kind === 'job' || v.pose);
+    visual.classList.toggle('thBench', Boolean(bench));
+    meter.replaceChildren();
+    animate = null;
+    if (cutaway) animate = animateLesson(visual, page.kind, i, t, v);
+    else if (bench) {
       const a = item.actions[0];
-      // For lighting jobs compare the first switch action with its starting state.
       const stage =
         i && !a.labels ? (slug === 'digital' && item.id === 83 ? 1 : item.actions.length) : 0;
       const value = i ? (a.labels ? a.target : 0) : (a.start ?? a.min ?? 0);
-      if (meter) meter.innerHTML = display(item.id, stage, value, [], t);
-      drawer(find('canvas'))(model(item.id, stage, [], value));
+      const pose = v.pose ?? [item.id, stage, [], value];
+      visual.innerHTML = '<canvas width="1008" height="768"></canvas>';
+
+      const paint = drawer(visual.querySelector('canvas'));
+      let previous;
+      const update = (state) => {
+        const [id, step, parts, reading] = state;
+        if (previous && previous[3] === reading && previous[2].length === parts.length) return;
+        previous = state;
+        if (display) meter.innerHTML = display(id, step, reading, parts, t, false);
+        paint(model(...state));
+        if (display && v.action) captureAnimations();
+        if (v.action) {
+          const a = v.action;
+          const status =
+            a.kind === 'dial'
+              ? reading + ' ' + a.unit
+              : a.kind === 'place'
+                ? parts.length + ' / ' + a.count
+                : '';
+          if (status) visual.querySelector('.thReading').textContent = status;
+        }
+      };
+      if (v.action) {
+        if (['dial', 'place'].includes(v.action.kind))
+          visual.insertAdjacentHTML('beforeend', '<span class="thReading"></span>');
+        animate = (p) => update(previewPose(v, p));
+      } else update(pose);
     } else {
       const drawing = installation
         ? installationDrawing(page.kind, i, t)
         : ac
-          ? lessonDisplay(page.views[i], t)
+          ? lessonDisplay(v, t)
           : dc
             ? circuitDrawing(page.kind, i)
             : diagram(page.kind, i, t);
       visual.innerHTML = `<svg viewBox="0 0 640 414" aria-hidden="true">${drawing}</svg>`;
-      if (page.kind === 'cycle') scrub(90 + i * 180);
-      if (page.kind === 'phase') scrub(90);
-      if (page.kind === 'ignition') turn(visual, 358);
+      if (page.kind === 'scope' || page.kind === 'phase')
+        animate = (p) => sweep(visual, v.state, p * 2);
+      if (page.kind === 'cycle') animate = (p) => turn(visual, (i + p) * 180);
+      if (page.kind === 'ignition') animate = (p) => turn(visual, 235 + 250 * p);
+      if (page.kind === 'building') {
+        const arrows = visual.querySelectorAll('[data-load]');
+        animate = (p) =>
+          arrows.forEach((a) =>
+            a.setAttribute('transform', `translate(0 ${14 * Math.sin(4 * Math.PI * p)})`),
+          );
+      }
     }
+    // Lock the moving wires and rotating parts to the same clock as the slider.
+    captureAnimations();
+  }
+  function seek(progress) {
+    elapsed = Math.min(1, progress);
+    const { index, fraction } = moment(elapsed, page.views.length);
+    if (index !== selected) draw(index);
+    animate?.(fraction);
+    animations.forEach((a) => (a.currentTime = fraction * 5300));
+    slider.value = Math.round(elapsed * slider.max);
+    const count =
+      page.kind === 'job'
+        ? page.views[index].action
+          ? index + ' / ' + item.actions.length
+          : page.views[index].label
+        : index + 1 + ' / ' + page.views.length;
+    const value =
+      page.kind === 'cycle'
+        ? Math.round(elapsed * 720) + '°'
+        : ['scope', 'phase'].includes(page.kind)
+          ? (2 * fraction).toFixed(2) + ' ms'
+          : count;
+    if (counter.textContent !== value) counter.textContent = value;
+    slider.setAttribute('aria-valuetext', page.views[index].label + ' · ' + value);
   }
   function show(index) {
     stop();
     n = index;
     page = pages[n];
+    selected = undefined;
+    modelMode = false;
+    mode.hidden = !views[page.kind];
+    mode.textContent = t('3D model', '3D ආකෘතිය');
     const quiz = page.quiz ?? check(page.kind, t);
     find('.thQuiz').innerHTML = quiz
       ? `<details><summary>${quiz[0]}</summary><p>${quiz[1]}</p></details>`
       : '';
-    if (quiz) find('summary').onclick = stop;
+    if (quiz) find('.thQuiz summary').onclick = stop;
     find('select').value = n;
     find('.cyEyebrow').textContent = `${title} ${n + 1} / ${pages.length}`;
     find('h2').textContent = page.title;
@@ -199,32 +254,19 @@ export function reader(
       'thPrimary',
       n === pages.length - 1 || review || page.kind === 'job',
     );
-    visual.classList.toggle('thBench', page.kind === 'job' || Boolean(page.views[0].pose));
-    controls.innerHTML =
-      `<div class="thViews">${page.views.map((v, i) => `<button data-view="${i}">${v.label}</button>`).join('')}</div>` +
-      (page.kind === 'phase'
-        ? `<div class="thCycle"><button data-play></button><input aria-label="${t('Time in milliseconds', 'කාලය මිලිතත්පරවලින්')}" type="range" min="0" max="2" step="0.01"><output></output></div>`
-        : page.kind === 'cycle'
-          ? `<div class="thCycle"><button data-play></button><input aria-label="${t('Crank angle', 'දඟර කෝණය')}" type="range" min="0" max="720" step="1"><output></output></div>`
-          : '');
-    if (['drive', 'types', 'motor', 'loop', 'rooms', 'stairs'].includes(page.kind)) {
-      controls
-        .querySelector('.thViews')
-        .insertAdjacentHTML(
-          'beforeend',
-          `<button data-motion aria-pressed="${!el.classList.contains('thStill')}">${t('Motion', 'චලනය')}</button>`,
-        );
-    }
-    choose(0);
+    controls.innerHTML = `<div class="thViews ${page.kind === 'job' ? 'thSequence' : ''}">${page.views.map((v, i) => `<button data-view="${i}">${v.label}</button>`).join('')}</div>`;
+    slider.max = page.kind === 'cycle' ? 720 : page.views.length * 200;
+    seek(0);
+    stop();
+    if (autoPlay) run();
     host.scrollTop = 0;
     find('h2').focus({ preventScroll: true });
-    if (page.kind === 'cycle' || page.kind === 'phase') {
-      find('[type=range]').oninput = (e) => {
-        stop();
-        scrub(+e.target.value * (page.kind === 'phase' ? 360 : 1));
-      };
-    }
   }
+  slider.oninput = () => {
+    autoPlay = false;
+    seek(+slider.value / +slider.max);
+    stop();
+  };
   find('select').onchange = (e) => show(+e.target.value);
   el.onclick = (e) => {
     const b = e.target.closest('button');
@@ -232,28 +274,28 @@ export function reader(
     const d = b.dataset;
     if ('go' in d) start();
     else if ('back' in d) close();
-    else if ('view' in d) choose(+d.view);
-    else if ('next' in d) show(n + 1);
+    else if ('view' in d) {
+      const offset = frame ? 0.001 : ['ignition', 'cycle'].includes(page.kind) ? 0.5 : 0.68;
+      seek((+d.view + offset) / page.views.length);
+      if (!frame) stop();
+    } else if ('next' in d) show(n + 1);
     else if ('prev' in d) show(n - 1);
-    else if ('motion' in d) {
-      const paused = el.classList.toggle('thStill');
-      b.setAttribute('aria-pressed', String(!paused));
+    else if ('mode' in d) {
+      modelMode = !modelMode;
+      mode.textContent = modelMode ? t('Diagram', 'සටහන') : t('3D model', '3D ආකෘතිය');
+      selected = undefined;
+      seek(elapsed);
     } else if ('play' in d) {
+      autoPlay = !frame;
       if (frame) stop();
-      else {
-        b.textContent = 'Ⅱ ' + t('Pause', 'නවතන්න');
-        teacher.clear();
-        frame = requestAnimationFrame(tick);
-      }
+      else run();
     }
   };
-  // Pause the changing explanation while a student talks to the teacher.
-  find('.etCoach').addEventListener('focusin', stop);
-  find('.etCoach').addEventListener('click', stop);
   show(0);
-  return () => {
+  const dismiss = () => {
     stop();
-    teacher.dispose();
     el.remove();
   };
+  dismiss.pause = stop;
+  return dismiss;
 }

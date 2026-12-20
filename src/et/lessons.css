@@ -43,6 +43,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .thVisual.thBench {
+  position: relative;
   background: radial-gradient(ellipse at 45% 31%, #fbfdff, #deedf3);
   overflow: hidden;
 }
@@ -63,7 +64,7 @@
   padding: 14px 18px 17px;
 }
 .thViews,
-.thCycle,
+.thTimeline,
 .thNav {
   display: flex;
   align-items: center;
@@ -93,23 +94,32 @@
   color: var(--dark);
   background: var(--amber);
 }
-.thCycle {
-  margin-top: 10px;
-  gap: 14px;
+.thTimeline {
+  padding: 14px 18px 0;
+  gap: 12px;
 }
-.thCycle input {
+.thTimeline input {
   accent-color: #52e5c5;
   min-width: 48px;
   height: 38px;
   flex: 1;
 }
-.thCycle button {
+.thTimeline button {
   flex: 0 0 auto;
-  min-width: 92px;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 9px;
+  background: #ffffff13;
+  border: 1px solid #ffffff40;
 }
-.thCycle output {
+.thTimeline output {
   font-variant-numeric: tabular-nums;
   min-width: 43px;
+  text-align: center;
+  color: #c8e9f4;
+  font-size: 14px;
 }
 .thNav {
   margin-top: 20px;
@@ -162,10 +172,6 @@
 .thSpin {
   animation: thSpin 4s linear infinite;
 }
-.thStill .thFlow,
-.thStill .thSpin {
-  animation: none;
-}
 @keyframes thFlow {
   to {
     stroke-dashoffset: -42;
@@ -207,7 +213,7 @@
   }
 }
 @media (max-width: 440px) {
-  .thViews:has(button:nth-child(4)) {
+  .thViews:not(.thSequence):has(button:nth-child(4)) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -227,27 +233,67 @@
   font-size: 14px;
   margin-bottom: 0;
 }
-.thControls button[data-motion] {
-  background: transparent;
-  border-color: #ffffff45;
-  color: #d9f2ff;
-  font-size: 13px;
+
+.thTimeline [data-play] {
+  color: #6ef3d3;
+  min-width: 94px;
 }
-.thControls button[data-motion][aria-pressed='true'] {
-  background: #215761;
-  color: #a5ffeb;
+.thTimeline button:hover {
+  background: #ffffff24;
 }
-.thControls button[data-motion]:before {
-  content: '▶ ';
-  font-size: 11px;
+.thTimeline input {
+  cursor: pointer;
 }
-.thControls button[data-motion][aria-pressed='true']:before {
-  content: 'Ⅱ ';
+.thTimeline [hidden] {
+  display: none;
 }
-@media (max-width: 440px) {
-  .thViews button[data-motion]:nth-child(5) {
-    grid-column: 1/-1;
-    min-height: 30px;
-    padding: 4px;
+.thViews.thSequence {
+  display: flex;
+  gap: 5px;
+}
+.thSequence button {
+  padding: 7px 5px;
+  min-width: 36px;
+  min-height: 40px;
+}
+.thReader .cyTask {
+  overflow-wrap: anywhere;
+}
+.thReader .thExample b {
+  display: block;
+  line-height: 1.5;
+}
+@media (max-width: 580px) {
+  .thTimeline {
+    padding: 10px 10px 0;
+    gap: 6px;
+    flex-wrap: wrap;
   }
+  .thTimeline button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .thTimeline [data-play] {
+    min-width: 74px;
+  }
+  .thTimeline input {
+    width: 60px;
+  }
+  .thTimeline output {
+    font-size: 12px;
+    min-width: 34px;
+  }
+}
+
+.thReading {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border: 1px solid #cbe1ea;
+  border-radius: 8px;
+  color: #0a4556;
+  background: #ffffffef;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }

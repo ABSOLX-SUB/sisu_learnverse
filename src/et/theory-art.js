@@ -55,6 +55,16 @@ function engine(t, diesel) {
     rect(303, 44, 34, 13, gold) +
     rect(315, 62, 10, 15, ice) +
     `<g data-fire>${diesel ? repeat(5, (i) => line(`M320 79l${(i - 2) * 13} 18`, gold, 3)) : line('M320 79l-9 10h15l-8 12', gold, 5)}</g>` +
+    '<g data-stream>' +
+    repeat(6, () => dot(0, 0, 3.8, '#e9faff')) +
+    '</g>' +
+    '<g data-burn>' +
+    repeat(
+      3,
+      (k) =>
+        `<path d="M${275 + k * 45} 0v18m-6 -6l6 6 6 -6" fill="none" stroke="${gold}" stroke-width="4"/>`,
+    ) +
+    '</g>' +
     dot(320, 325, 72, 'url(#et-rim)') +
     dot(320, 325, 61, dark) +
     dot(320, 325, 16, ice) +
@@ -86,6 +96,17 @@ export function turn(svg, deg) {
   svg
     .querySelectorAll('[data-valve]')
     .forEach((v, i) => v.setAttribute('transform', `translate(0 ${stage === i * 3 ? lift : 0})`));
+
+  // Follow the open valve only. The chamber is sealed during compression and power.
+  const stream = svg.querySelector('[data-stream]');
+  stream.setAttribute('opacity', stage === 0 || stage === 3 ? Math.min(1, lift / 5) : 0);
+  Array.from(stream.children).forEach((bubble, k) => {
+    const d = (deg * 2 + 25 * k) % 150;
+    const x = stage === 0 ? Math.min(269, 173 + d) : Math.max(371, 317 + d);
+    const y = stage === 0 ? 40 + Math.max(0, d - 96) : 40 + Math.max(0, 54 - d);
+    bubble.setAttribute('transform', `translate(${x} ${y})`);
+  });
+  set('[data-burn]', { opacity: stage === 2 ? 1 : 0, transform: `translate(0 ${pin - 56})` });
   const [a, b] = svg.querySelectorAll('[data-pointer]');
   a.setAttribute('d', `M167 179H194L249 ${pin + 8}`);
   b.setAttribute('d', `M495 260H452L${(x + 320) / 2} ${(pin + y) / 2}`);
@@ -217,7 +238,11 @@ function building(t, tech, i) {
     art +=
       rect(x - 21, 157, 42, 151, i === 1 ? gold : 'url(#et-steel)') +
       rect(x - 67, 307, 134, 29, i === 2 ? gold : 'url(#et-rim)');
-    if (!tech) art += down(x, i === 0 ? 64 : i === 1 ? 201 : 321, i === 2 ? teal : gold);
+    if (!tech)
+      art +=
+        '<g data-load>' +
+        down(x, i === 0 ? 64 : i === 1 ? 201 : 321, i === 2 ? teal : gold) +
+        '</g>';
   }
   if (tech)
     art +=
@@ -227,8 +252,12 @@ function building(t, tech, i) {
       line('M250 149L300 170', red);
   else
     art +=
-      label(320, 221, [t('Beam', 'බාල්කය'), t('Column', 'කණුව'), t('Footing', 'අත්තිවාරම')][i], gold) +
-      line(['M320 193V155', 'M258 212H178', 'M320 229L214 315'][i], gold);
+      label(
+        320,
+        221,
+        [t('Beam', 'බාල්කය'), t('Column', 'කණුව'), t('Footing', 'අත්තිවාරම')][i],
+        gold,
+      ) + line(['M320 193V155', 'M258 212H178', 'M320 229L214 315'][i], gold);
   return art;
 }
 export function diagram(kind, i, t) {

@@ -1,7 +1,6 @@
 import { districts, missions, award, progress, shuffled } from './course.js';
 import { instrument } from './models.js';
 import { island } from './island.js';
-import { coach } from './tutor.js';
 import './game.css';
 import { guide, tourButton } from './tour.js';
 import { campusTour, stationTour } from './tour-steps.js';
@@ -24,7 +23,6 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     filter = 'games';
   const find = (s) => page.querySelector(s);
   const points = (x) => progress(learner, x);
-  const current = () => ({ m, a, stage, position, cursor });
   const inZone = (i) => missions.filter((x) => x.zone === i);
   const modeName = {
     core: t('Practical', 'ප්‍රායෝගික'),
@@ -35,7 +33,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   page.innerHTML = `<section class="shelf et" lang="${medium}">
     <div class="etTopLine"><a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>${tourButton(t)}</div>
     <div class="etHead"><h1>${t('Engineering Technology', 'ඉංජිනේරු තාක්ෂණවේදය')}</h1><div class="etStats"></div></div>
-    <div class="etLayout"><div class="etLeft"><div class="etScene"></div><div class="etCoach" hidden></div></div>
+    <div class="etLayout"><div class="etScene"></div>
     <section class="etPanel"><div class="etMenu"></div><div class="etDeck"></div></section></div>
     <footer>${t('ET practical handbook · Grades 12 & 13. Virtual models only. Use real equipment only under qualified supervision.', 'උසස් පෙළ ඉංජිනේරු තාක්ෂණවේදය • සැබෑ උපකරණ භාවිතයේදී ගුරු අධීක්ෂණය අවශ්‍යයි.')}
       <a href="et/LICENSE.txt" target="_blank" rel="noopener">Godot</a> · <a href="et/COPYRIGHT.txt" target="_blank" rel="noopener">Licences</a></footer>
@@ -46,8 +44,6 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   launchers.setAttribute('aria-label', t('Workshop games', 'වැඩමුළු ක්‍රීඩා'));
   const deck = find('.etDeck'),
     menu = find('.etMenu');
-  const coachPanel = find('.etCoach');
-  let teacher;
   const scene = island(find('.etScene'), t, still, {
     visit: openDistrict,
     start: () => {
@@ -70,8 +66,6 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     return earned;
   }
   function reset() {
-    teacher?.clear();
-    coachPanel.hidden = true;
     m = a = null;
     stage = cursor = position = 0;
     deck.scrollTop = 0;
@@ -150,8 +144,6 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   function begin(item, replay = false) {
     reset();
     m = item;
-    coachPanel.hidden = false;
-    teacher ??= coach(coachPanel, learner, si, still, current);
     zone = item.zone;
     a = instrument(item.id);
     order = shuffled([0, 1, 2, 3], true);
@@ -160,9 +152,9 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     render();
   }
   function render() {
-    teacher.clear();
     menu.innerHTML = `<button class="etBack" data-list>← ${district(zone)}</button>
       <h2>${safe(label(m))}</h2><p>${modeName[m.kind]} ${m.code} · ${t('Handbook p.', 'පිටුව')} ${m.page} · ${points(m)} / 100 XP</p>
+      <button class="etDemo" data-demo>▶ ${t('Watch demo', 'ආදර්ශනය බලන්න')}</button>
       <div class="etSteps">${[t('Plan', 'සැලැස්ම'), t('Test', 'පරීක්ෂාව'), t('Predict', 'අනුමානය')].map((s, i) => `<span class="${i <= stage ? 'lit' : ''}">${i < stage ? '✓' : i + 1} ${s}</span>`).join('')}</div>`;
     let content;
     if (stage === 0) {
@@ -227,7 +219,6 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     }
   }
   function explain(feedback, correct) {
-    teacher.correct(feedback);
     showCorrection(find('.etMessage'), feedback, t, correct);
   }
   find('.etPanel').onclick = (e) => {
@@ -242,6 +233,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
       home();
       find('.et').scrollIntoView({ block: 'start' });
     } else if ('zone' in d) openDistrict(+d.zone);
+    else if ('demo' in d) sites[zone].demonstrate(m.id);
     else if ('mission' in d) begin(missions[+d.mission]);
     else if ('list' in d) filter === 'all' ? visit(zone) : home();
     else if ('step' in d) {
@@ -255,7 +247,6 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
       for (const option of deck.querySelectorAll('.miss')) option.classList.remove('miss');
       b.querySelector('i').textContent = ++cursor;
       find('.etOrder').insertBefore(b, find('.etOrder button:not(:disabled)'));
-      teacher.clear();
       find('.etMessage').textContent = cursor + ' / 4';
       if (cursor === 4) {
         score(30);
@@ -317,13 +308,11 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
       zone: index,
       learner,
       t,
-      si,
       persist,
       still,
       storage,
       tone,
       onOpen() {
-        teacher?.clear();
         scene.stop();
       },
       practice(item) {
@@ -339,6 +328,5 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     tour.dispose();
     sites.forEach((site) => site.dispose());
     scene.dispose();
-    teacher?.dispose();
   };
 }
