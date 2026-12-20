@@ -39,6 +39,8 @@ import { island } from './island.js';
 import { coach } from './tutor.js';
 import { shuffled } from './course.js';
 import './yard.css';
+import { tourButton } from './tour.js';
+import { workshopTour } from './tour-steps.js';
 import { openDay, openDayMap } from './open-day.js';
 import { reader } from './lessons.js';
 
@@ -54,7 +56,7 @@ const rating = (n) =>
   `<span class="cyStars" aria-label="${n}/3">${'★'.repeat(n)}<span>${'★'.repeat(3 - n)}</span></span>`;
 export function yard(
   host,
-  { slug, zone, learner, t, si, persist, still, storage, tone, onOpen, practice, launchers },
+  { slug, zone, learner, t, si, persist, still, storage, tone, onOpen, practice, launchers, tour },
 ) {
   const dialog = document.createElement('dialog');
   const find = (s) => dialog.querySelector(s);
@@ -288,9 +290,9 @@ export function yard(
   dialog.setAttribute('aria-label', label);
   host.append(dialog);
   title();
-  function open() {
-    onOpen();
-    dialog.innerHTML = `<div class="cyBar"><button data-leave aria-label="${t('Exit game', 'ඉවත් වන්න')}">←</button>${icon}<b>${label}</b><div class="cyScore"></div></div><div class="cyMain"></div>`;
+  function open(preview = false) {
+    if (!preview) onOpen();
+    dialog.innerHTML = `<div class="cyBar"><button data-leave aria-label="${t('Exit game', 'ඉවත් වන්න')}">←</button>${icon}<b>${label}</b><div class="cyScore"></div>${tourButton(t)}</div><div class="cyMain"></div>`;
     dialog.showModal();
     progress();
     menu();
@@ -663,8 +665,8 @@ export function yard(
     <button data-switch="2">${t('Load path', 'භාර පථය')}<span></span></button>
     <p class="cyLamp" role="status"></p></div><button class="cyAction" data-check>${t('Check circuit', 'පරිපථය පරීක්ෂා කරන්න')} →</button>`;
     if (a.kind === 'dial')
-      return `${a.pulseMs ? `<button class="cyExtra" data-trigger>▶ ${t('Trigger pulse', 'ස්පන්දනය ලබාගන්න')}</button>` : ''}<div class="cyDial"><button data-adjust="-1" aria-label="${t('Decrease', 'අඩු කරන්න')}">−</button><output class="cyRead"></output><button data-adjust="1" aria-label="${t('Increase', 'වැඩි කරන්න')}">+</button></div>
- <input class="cyRange" aria-label="${text(a.prompt)}" type="range" min="${a.min}" max="${a.max}" step="${a.step}">
+      return `${a.pulseMs ? `<button class="cyExtra" data-trigger>▶ ${t('Trigger pulse', 'ස්පන්දනය ලබාගන්න')}</button>` : ''}<div class="cyMeasure"><div class="cyDial"><button data-adjust="-1" aria-label="${t('Decrease', 'අඩු කරන්න')}">−</button><output class="cyRead"></output><button data-adjust="1" aria-label="${t('Increase', 'වැඩි කරන්න')}">+</button></div>
+ <input class="cyRange" aria-label="${text(a.prompt)}" type="range" min="${a.min}" max="${a.max}" step="${a.step}"></div>
  <button class="cyAction" data-check>${t('Check measurement', 'මිනුම පරීක්ෂා කරන්න')} <span>→</span></button>`;
     if (a.kind === 'place')
       return `<div class="cyPlace" style="--cols:${a.count === 6 ? 3 : 2}">${Array.from({ length: a.count }, (_, i) => `<button data-choice="${i}">${a.pads?.[i] ?? '+ ' + num(i + 1)}</button>`).join('')}</div>`;
@@ -758,7 +760,12 @@ export function yard(
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const d = b.dataset;
-    if ('leave' in d) close();
+    if ('tour' in d) {
+      const steps = workshopTour(t, {
+        lesson: Boolean(dismiss), menu: !item, challenge, kind: action?.kind, won: !action,
+      });
+      tour.run(dialog, steps);
+    } else if ('leave' in d) close();
     else if ('menu' in d) menu();
     else if ('build' in d) learn(+d.build);
     else if ('overview' in d) learn(Math.max(next(), 0), false, true);
@@ -794,6 +801,23 @@ export function yard(
   return {
     open,
     slug,
+    // The campus walkthrough previews the first unlocked job without attempting any steps.
+    preview(screen) {
+      if (!screen) {
+        if (dialog.open) close();
+        return;
+      }
+      if (!dialog.open) open(true);
+      else menu();
+      if (screen === 'lesson') learn(0, false, false);
+      if (screen === 'bench') begin(0);
+      return dialog;
+    },
+    focusTask() {
+      onOpen();
+      dialog.scrollTop = 0;
+      find('.cyRange')?.focus({ preventScroll: true });
+    },
     dispose() {
       close();
       dialog.remove();

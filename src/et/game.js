@@ -3,6 +3,9 @@ import { instrument } from './models.js';
 import { island } from './island.js';
 import { coach } from './tutor.js';
 import './game.css';
+import { guide, tourButton } from './tour.js';
+import { campusTour, stationTour } from './tour-steps.js';
+import './tour.css';
 import { yard } from './yard.js';
 import { instrumentCorrection, planCorrection, showCorrection } from './feedback.js';
 
@@ -30,7 +33,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   };
   const pad = (n) => String(n).padStart(2, '0');
   page.innerHTML = `<section class="shelf et" lang="${medium}">
-    <a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
+    <div class="etTopLine"><a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>${tourButton(t)}</div>
     <div class="etHead"><h1>${t('Engineering Technology', 'ඉංජිනේරු තාක්ෂණවේදය')}</h1><div class="etStats"></div></div>
     <div class="etLayout"><div class="etLeft"><div class="etScene"></div><div class="etCoach" hidden></div></div>
     <section class="etPanel"><div class="etMenu"></div><div class="etDeck"></div></section></div>
@@ -281,9 +284,35 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     } else if ('replay' in d) begin(m, true);
     else if ('next' in d) next();
   };
+  const tour = guide(t, si);
+  find('[data-tour]').onclick = () => {
+    const root = find('.et');
+    if (zone >= 0) return tour.run(root, stationTour(t, m ? stage : null));
+    const previous = filter;
+    const scroll = deck.scrollTop;
+    if (filter !== 'games') {
+      filter = 'games';
+      home();
+    }
+    const construction = sites[0];
+    tour.run(root, campusTour(t), {
+      screen: construction.preview,
+      last: t('Try it →', 'අරඹන්න →'),
+      finish(done) {
+        if (!done) construction.preview();
+        if (filter !== previous) {
+          filter = previous;
+          home();
+        }
+        deck.scrollTop = scroll;
+        if (done) construction.focusTask();
+      },
+    });
+  };
   const sites = ['construction', 'automobile', 'dc', 'ac', 'installation', 'manufacturing', 'machines', 'analogue', 'digital', 'fluid', 'survey', 'water', 'challenge'].map((slug, index) =>
     yard(find('.et'), {
       launchers,
+      tour,
       slug,
       zone: index,
       learner,
@@ -307,6 +336,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   const play = new URLSearchParams(location.search).get('play');
   sites.find((site) => site.slug === play)?.open();
   return () => {
+    tour.dispose();
     sites.forEach((site) => site.dispose());
     scene.dispose();
     teacher?.dispose();

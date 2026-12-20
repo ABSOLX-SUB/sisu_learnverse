@@ -1,0 +1,188 @@
+.et .etTourStart {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--purple);
+  background: #fff;
+  border: 1px solid #dcd4ee;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 7px 12px;
+}
+.et .etTourStart:hover {
+  background: #f1ecfd;
+}
+.etTourStart svg {
+  display: block;
+  height: 18px;
+  width: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.et .cyBar .etTourStart {
+  background: #ffffff12;
+  color: white;
+  border-color: #ffffff42;
+  margin: 0;
+}
+.et .cyBar .etTourStart:hover {
+  background: #ffffff24;
+}
+@media (max-width: 700px) {
+  .et .cyBar .etTourStart {
+    padding: 8px;
+    flex: none;
+  }
+  .et .cyBar .etTourStart span {
+    display: none;
+  }
+  .et .cyBar .etTourStart svg {
+    display: block;
+  }
+  .cyBar b {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .cyBar .cyScore {
+    flex-direction: column;
+  }
+}
+.etTopLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+body:has(.etTour[open]) {
+  overflow: hidden;
+}
+dialog.etTour[open] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: none;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: #19243c;
+  overflow: hidden;
+  border-radius: 0;
+  animation: none;
+  font:
+    450 14px/1.55 Inter,
+    Noto,
+    sans-serif;
+  overscroll-behavior: contain;
+}
+dialog.etTour::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.etSpot {
+  position: absolute;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px #9466ff,
+    0 0 0 200vmax #0f1839ad;
+}
+.etTip {
+  position: absolute;
+  width: min(342px, calc(100% - 24px));
+  background: #fff;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px #0e153342;
+  color: #48556d;
+}
+.etTip::before {
+  content: '';
+  position: absolute;
+  height: 14px;
+  width: 14px;
+  background: white;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.etTip[data-arrow='none']::before {
+  display: none;
+}
+.etTip[data-arrow='left']::before {
+  top: var(--pointer);
+  left: 0;
+}
+.etTip[data-arrow='right']::before {
+  top: var(--pointer);
+  left: 100%;
+}
+.etTip[data-arrow='top']::before {
+  left: var(--pointer);
+  top: 0;
+}
+.etTip[data-arrow='bottom']::before {
+  left: var(--pointer);
+  top: 100%;
+}
+.etTipCount {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+  color: #6130bd;
+}
+.etTipTitle {
+  color: #182139;
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 700;
+  margin: 7px 0;
+}
+.etTipActions {
+  margin-top: 18px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.etTipActions button {
+  color: #424d62;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 6px 11px;
+  border-radius: 8px;
+}
+.etTipActions button:hover {
+  background: #f3f0fc;
+}
+.etTipActions [data-skip] {
+  margin-right: auto;
+  padding-inline: 4px;
+  color: #626b80;
+}
+.etTipActions [data-forward] {
+  background: #6034be;
+  color: white;
+  padding-inline: 16px;
+}
+.etTipActions [data-forward]:hover {
+  background: #492393;
+}
+@media (max-height: 480px), (max-width: 350px) {
+  .etTip {
+    max-height: calc(100% - 24px);
+    overflow: auto;
+    padding: 14px;
+    font-size: 13px;
+  }
+  .etTipActions {
+    margin-top: 12px;
+  }
+}
