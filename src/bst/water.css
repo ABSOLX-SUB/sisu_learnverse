@@ -1,0 +1,61 @@
+.waGrid {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 4px;
+  text-align: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  margin: 12px 0;
+}
+.waGrid th {
+  color: #355769;
+  font-weight: 650;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.waGrid tr > :first-child {
+  width: 13%;
+}
+.waGrid td {
+  padding: 0;
+  border-radius: 8px;
+  background: #f2f7f9;
+  height: 34px;
+}
+.waGrid button {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 1px;
+  border: 1px solid #a5cfc7;
+  color: #006b61;
+  border-radius: 8px;
+  font-weight: 650;
+}
+.waGrid button:hover,
+.waGrid button[aria-pressed='true'] {
+  color: white;
+  background: #07695f;
+}
+.waPaper {
+  width: 34px;
+  height: 36px;
+  box-shadow:
+    0 0 0 5px white,
+    0 2px 10px #13355240;
+  border-radius: 2px;
+}
+.waLab .svStrip b {
+  font-size: 15px;
+}
+@media (max-width: 700px) {
+  .waGrid {
+    font-size: 13px;
+    border-spacing: 2px;
+  }
+  .waGrid th {
+    font-size: 11px;
+  }
+  .waLab .svStrip b {
+    font-size: 12px;
+  }
+}

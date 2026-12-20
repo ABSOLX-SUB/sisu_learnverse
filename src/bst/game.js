@@ -1,3 +1,4 @@
+import { waterModel } from './water-model.js';
 import { fieldLab } from './field-lab.js';
 import { surveyModel } from './survey-model.js';
 import { fieldModel } from './soil-model.js';
@@ -69,12 +70,14 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
     safe,
     best: (m) => save.mcq?.[m.key],
     preview: t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
-    model: (m) =>
-      !m.station && m.entry.zone === 2
-        ? surveyModel(m.entry.id, 1, 3).parts
-        : !m.station && m.entry.zone === 1
-          ? fieldModel(m.entry.id, 0, m.entry.id === 1 ? 1 : 4).parts
-          : landscape(m.entry.zone, 0, 0.55, m.station ? 0 : m.entry.id).parts,
+    model: ({ entry, station }) => {
+      if (!station) {
+        if (entry.zone === 3) return waterModel(entry.id, 1, 0).parts;
+        if (entry.zone === 2) return surveyModel(entry.id, 1, 3).parts;
+        if (entry.zone === 1) return fieldModel(entry.id, 0, entry.id === 1 ? 1 : 4).parts;
+      }
+      return landscape(entry.zone, 0, 0.55, station ? 0 : entry.id).parts;
+    },
     linkText: ({ station, entry }) =>
       station
         ? t('Open station', 'ස්ථානයට')
@@ -276,7 +279,7 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   }
   function lesson(j) {
     if (!j || !unlocked(j, scores)) return;
-    if (j.zone === 1 || j.zone === 2) return fieldLesson(j);
+    if ([1, 2, 3].includes(j.zone)) return fieldLesson(j);
     job = j;
     errors = 0;
     queue = null;
@@ -569,6 +572,7 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   if (play === 'mcq') quiz.list();
   if (play === 'soil') workshop(1);
   if (play === 'survey') workshop(2);
+  if (play === 'water') workshop(3);
   return () => {
     quiz.dispose();
     tour.dispose();

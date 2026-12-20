@@ -3,6 +3,10 @@ import { fieldModel } from './soil-model.js';
 import { drawer } from '../et/projection.js';
 import { shuffled } from '../et/course.js';
 import { showCorrection } from '../et/feedback.js';
+import { waterCourse } from './water-course.js';
+import { waterModel } from './water-model.js';
+import { waterView, observationGrid } from './water-view.js';
+import './water.css';
 import './soil.css';
 import './survey.css';
 import { surveyCourse } from './survey-course.js';
@@ -16,7 +20,12 @@ export function fieldLab(
   const id = job?.id ?? 0,
     zone = job?.zone ?? 1,
     survey = zone === 2,
-    course = survey ? surveyCourse(t)[id] : fieldCourse(t)[id];
+    water = zone === 3,
+    hasStrip = survey || water,
+    course = (water ? waterCourse : survey ? surveyCourse : fieldCourse)(t)[id];
+  const gridStep = course.steps.findIndex((q) => q.tools);
+  const grid = course.steps[gridStep];
+  const notes = () => (grid ? observationGrid(t, grid, null, null, true) : '');
   const main = modal.querySelector('.cyMain');
   const steps = [...course.steps];
   if (job)
@@ -31,11 +40,12 @@ export function fieldLab(
   const bar = modal.querySelector('.cyScore');
   const back = t('Workshop', 'වැඩමුළුව');
   main.classList.add('slLab');
-  if (survey) main.classList.add('svLab');
+  if (hasStrip) main.classList.add('svLab');
+  if (water) main.classList.add('waLab');
   main.innerHTML = `<div class="btStage"><div class="cyTools"><button data-zone="${zone}">← ${back}</button><span>${guide}</span></div>
  <div class="slStage"><div class="slGlass"><canvas width="840" height="640" role="img" aria-label="${course.name}"></canvas><div class="slPins"></div></div>
  <div class="slReadout"></div><div class="etRotate">${[-1, 1].map((v) => `<button data-turn="${v}" aria-label="${v < 0 ? t('Rotate left', 'වමට') : t('Rotate right', 'දකුණට')}">${v < 0 ? '↶' : '↷'}</button>`).join('')}</div></div>
- ${survey ? '<div class="svStrip"></div>' : ''}<div class="slFooter"></div></div><section class="cyTask"></section>`;
+ ${hasStrip ? '<div class="svStrip"></div>' : ''}<div class="slFooter"></div></div><section class="cyTask"></section>`;
   const paint = drawer($('canvas')),
     task = $('.cyTask');
   let transition, move;
@@ -50,7 +60,12 @@ export function fieldLab(
     clock = 0;
   const scanned = new Set();
   const weather = t('Weather', 'කාලගුණය');
-  const fmt = (v, d) => (d ? `${d.step < 1 ? v.toFixed(survey ? 2 : 1) : v} ${d.unit}` : String(v));
+  const fmt = (v, d) =>
+    water && d?.unit === 'pH'
+      ? 'pH ' + v.toFixed(1)
+      : d
+        ? `${d.step < 1 ? v.toFixed(survey ? 2 : 1) : v} ${d.unit}`
+        : String(v);
   const current = () => steps[step];
   const pose = () => {
     if (mode === 'demo') return course.demo[step];
@@ -59,10 +74,14 @@ export function fieldLab(
   };
   function draw() {
     const [n, v] = pose();
-    const progress = survey && auto && !still() ? Math.min(1, clock / 1.65) : 1;
-    const { parts, pins } = survey
-      ? surveyModel(id, n, v, angle, progress)
-      : fieldModel(id, n, v, angle, clock, move);
+    const duration = auto ? 1.65 : current()?.tools ? 0.72 : 1.35;
+    const progress =
+      hasStrip && (auto || animation) && !still() ? Math.min(1, clock / duration) : 1;
+    const { parts, pins } = water
+      ? waterModel(id, n, v, angle, progress)
+      : survey
+        ? surveyModel(id, n, v, angle, progress)
+        : fieldModel(id, n, v, angle, clock, move);
     paint(parts);
     if (move) {
       $('.slReadout').textContent = t('Measuring…', 'මනිමින්…');
@@ -78,8 +97,10 @@ export function fieldLab(
       })
       .join('');
     let reading = '';
-    if (survey) {
-      const view = surveyView(id, n, v, t, progress);
+    if (hasStrip) {
+      const view = water
+        ? waterView(id, n, v, t, course, progress)
+        : surveyView(id, n, v, t, progress);
       reading = view.title;
       $('.svStrip').innerHTML = view.content;
     }
@@ -134,7 +155,7 @@ export function fieldLab(
       move = null;
       draw();
     }
-    const finishFrame = survey && auto && mode === 'demo';
+    const finishFrame = hasStrip && (auto || animation);
     clearInterval(auto);
     auto = null;
     clearInterval(animation);
@@ -143,20 +164,20 @@ export function fieldLab(
     if ($('[data-watch]')) $('[data-watch]').textContent = '▶ ' + t('Watch demo', 'නරඹන්න');
   }
   function motion() {
-    if (still() || animation || !(survey || id === 0 || (id === 4 && pose()[0] === 1))) return;
+    if (still() || animation || !(hasStrip || id === 0 || (id === 4 && pose()[0] === 1))) return;
     animation = setInterval(
       () => {
         if (!document.hidden) {
-          if (survey && clock >= 1.65) {
+          if (hasStrip && clock >= 1.65) {
             clearInterval(animation);
             animation = null;
             return;
           }
-          clock += survey ? 0.09 : 0.16;
+          clock += hasStrip ? 0.09 : 0.16;
           draw();
         }
       },
-      survey ? 90 : 160,
+      hasStrip ? 90 : 160,
     );
   }
   const btn = (key, text) => `<button class="cyAction" data-${key}>${text}</button>`;
@@ -173,6 +194,18 @@ export function fieldLab(
     draw();
   }
   function controls(q) {
+    if (q.tools)
+      return (
+        observationGrid(t, q, scanned, value) +
+        '<div class="slCount">' +
+        scanned.size +
+        ' / ' +
+        q.answer +
+        ' · ' +
+        t('Readings', 'පාඨාංක') +
+        '</div>' +
+        btn('record', t('Save observations', 'නිරීක්ෂණ සටහන් කරන්න'))
+      );
     if (q.scan) {
       return `<div class="slSurvey">${plots.map((p, i) => `<button data-scan="${i}" aria-pressed="${i === value}"><b>${'ABC'[i]}</b>${scanned.has(i) ? `<span>pH ${p.ph.toFixed(1)}<br>EC ${p.ec.toFixed(1)}</span>` : t('Test', 'මනින්න')}</button>`).join('')}</div>
  <div class="slCount">${scanned.size}/3 · ${t('Plots tested', 'මැනූ බිම්')}</div>${btn('record', scanned.size === 3 ? t('Choose plot ', 'බිම තෝරන්න ') + 'ABC'[value] : t('Test all three plots', 'බිම් තුනම මනින්න'))}`;
@@ -180,7 +213,7 @@ export function fieldLab(
     if (q.dial) {
       const d = q.dial;
       return `<div class="btDial"><div class="btControls"><button data-nudge="-1" aria-label="${t('Decrease', 'අඩු කරන්න')}">−</button><output>${fmt(value, d)}</output><button data-nudge="1" aria-label="${t('Increase', 'වැඩි කරන්න')}">+</button></div>
- <input type="range" aria-label="${q.prompt}" min="${d.min}" max="${d.max}" step="${d.step}" value="${value}"><div><span>${d.min}</span><span>${d.max}</span></div></div>${btn('record', survey ? t('Check answer', 'පිළිතුර බලන්න') : t('Record reading', 'පාඨාංකය සටහන් කරන්න'))}`;
+ <input type="range" aria-label="${q.prompt}" min="${d.min}" max="${d.max}" step="${d.step}" value="${value}"><div><span>${d.min}</span><span>${d.max}</span></div></div>${btn('record', hasStrip ? t('Check answer', 'පිළිතුර බලන්න') : t('Record reading', 'පාඨාංකය සටහන් කරන්න'))}`;
     }
     if (q.chip != null) {
       const [hue, code] = chips[q.chip][0].split(' ');
@@ -202,16 +235,25 @@ export function fieldLab(
     mode = 'play';
     const q = current();
     accepted = false;
-    value = q.dial?.start ?? (q.scan ? -1 : id === 1 ? (step === 1 ? 2 : 1) : 0);
+    value = q.dial?.start ?? (q.scan || q.tools ? -1 : id === 1 ? (step === 1 ? 2 : 1) : 0);
     track();
     task.innerHTML = `${tag()}<h2>${q.check ? t('Knowledge check', 'දැනුම පරීක්ෂාව') : course.name}</h2>
  ${q.scan ? `<div class="slLimit">pH 6.0 – 7.0 &nbsp; · &nbsp; EC &lt; 2 mS/cm</div>` : ''}
+ ${grid && step > gridStep && !q.check ? notes() : ''}
  ${id === 7 && step > 0 && !q.check ? fieldNotes(t, step) : ''}<p>${q.prompt}</p><div class="slControls">${controls(q)}</div>
  <div class="btResult" role="status"></div>${quiz()}`;
-    if (q.scan) $('[data-record]').disabled = true;
+    if (q.scan || q.tools) $('[data-record]').disabled = true;
+    if (
+      (id === 10 && (step === 1 || step === 3)) ||
+      (id === 9 && step < 3) ||
+      (id === 8 && step === 0)
+    ) {
+      clock = 0;
+      motion();
+    }
     modal.scrollTop = 0;
     draw();
-    task.querySelector('input, .slControls button')?.focus({ preventScroll: true });
+    task.querySelector('.slControls input, .slControls button')?.focus({ preventScroll: true });
   }
   function colourLog() {
     return `<div class="slLog">${steps
@@ -230,7 +272,7 @@ export function fieldLab(
     task.innerHTML = `<div class="btKicker">${t('Complete', 'සම්පූර්ණයි')} · ${course.name}</div>
  <h2>${job ? rate(result.stars) + ' · +' + result.gain + ' XP' : t('Weather log complete', 'කාලගුණ සටහන සම්පූර්ණයි')}</h2>
  <div class="btNote">${job ? t('Best', 'හොඳම') + ' ' + result.best + '/3 · ' + t('Workshop', 'වැඩමුළුව') + ' ' + result.count + '/' + workshopJobs.length : t('12 tips give 2.4 mm of rain. The bulb readings differ by 6 °C.', 'පෙරළීම් 12 කින් වැසි 2.4 mm යි. බල්බ අගයන් අතර වෙනස 6 °C යි.')}</div>
- ${id === 3 ? colourLog() : id === 7 ? fieldNotes(t, steps.length) : ''}
+ ${id === 3 ? colourLog() : id === 7 ? fieldNotes(t, steps.length) : notes()}
  ${next ? btn('job="' + next.id + '"', t('Next practical', 'ඊළඟ ප්‍රායෝගිකය') + ' →') : btn('zone="' + zone + '"', back + ' →')}
  <button class="btAgain" data-reset>↻ ${t('Replay', 'නැවත කරන්න')}</button>${quiz()}`;
     modal.scrollTop = 0;
@@ -238,9 +280,14 @@ export function fieldLab(
   }
   function submit(v) {
     const q = current();
-    if (accepted || (q.scan && scanned.size < 3)) return;
+    if (accepted || (q.scan && scanned.size < 3) || (q.tools && scanned.size !== q.answer)) return;
     pause();
-    const describe = (x) => (q.choices ? q.choices[x] : fmt(x, q.dial));
+    const describe = (x) =>
+      q.tools
+        ? t('Observations saved', 'නිරීක්ෂණ සටහන් කළා')
+        : q.choices
+          ? q.choices[x]
+          : fmt(x, q.dial);
     if (v !== q.answer) {
       errors++;
       track();
@@ -299,7 +346,7 @@ export function fieldLab(
         const previous = pose()[1];
         if (step === course.demo.length - 1) return pause();
         step++;
-        if (!survey && step === course.demo.length - 1) pause();
+        if (!hasStrip && step === course.demo.length - 1) pause();
         demo();
         if (id === 1) moveProbe(previous);
         if (auto) motion();
@@ -311,6 +358,17 @@ export function fieldLab(
       errors = step = 0;
       scanned.clear();
       start();
+    }
+    if ('measure' in a) {
+      pause();
+      value = +a.measure;
+      scanned.add(value);
+      $('.slControls').innerHTML = controls(current());
+      $('[data-record]').disabled = scanned.size !== current().answer;
+      clock = 0;
+      motion();
+      draw();
+      $('[data-measure="' + value + '"]').focus({ preventScroll: true });
     }
     if ('scan' in a) {
       pause();
@@ -328,7 +386,7 @@ export function fieldLab(
       input.dispatchEvent(new Event('input', { bubbles: true }));
     }
     if ('pick' in a) submit(+a.pick);
-    if ('record' in a) submit(value);
+    if ('record' in a) submit(current().tools ? scanned.size : value);
     if ('advance' in a) {
       if (step === steps.length - 1) finish();
       else {
