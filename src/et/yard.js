@@ -55,7 +55,7 @@ const rating = (n) =>
   `<span class="cyStars" aria-label="${n}/3">${'★'.repeat(n)}<span>${'★'.repeat(3 - n)}</span></span>`;
 export function yard(
   host,
-  { slug, zone, learner, t, persist, still, storage, tone, onOpen, practice, launchers, tour },
+  { slug, zone, learner, t, persist, still, storage, tone, onOpen, practice, launchers, tour, quiz },
 ) {
   const dialog = document.createElement('dialog');
   const find = (s) => dialog.querySelector(s);
@@ -657,6 +657,7 @@ export function yard(
  <button class="cyAction" ${dest < 0 ? 'data-menu' : 'data-build="' + dest + '"'}>${dest < 0 ? jobs : t('Next job', 'ඊළඟ වැඩය')} →</button>
  <button class="cyExtra" data-practice>${t('Open handbook practical', 'අදාළ ක්‍රියාකාරකම විවෘත කරන්න')} ↗</button>`;
     }
+    task.insertAdjacentHTML('beforeend', `<button class="etMcq" data-mcq="${item.id}">${t('5 practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න 5ක්')} →</button>`);
     draw();
     dialog.scrollTop = 0;
     task
@@ -701,6 +702,11 @@ export function yard(
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const d = b.dataset;
+    if ('mcq' in d) {
+      dismiss?.pause();
+      quiz.open(+d.mcq);
+      return;
+    }
     if ('tour' in d) {
       dismiss?.pause();
       const steps = workshopTour(t, {
@@ -743,6 +749,10 @@ export function yard(
   return {
     open,
     slug,
+    mcqModel(id) {
+      const action = builds.find((job) => job.id === id).actions[0];
+      return model(id, 0, [], action.start ?? action.min ?? 0, false);
+    },
     // The handbook can preview a station without unlocking a workshop or starting a scored job.
     demonstrate(id) {
       const station = builds.find((job) => job.id === id);

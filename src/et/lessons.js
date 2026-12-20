@@ -85,6 +85,7 @@ export function reader(
  <div class="cyTask"><div class="cyEyebrow"></div><h2 tabindex="-1"></h2>
  <p class="thExplanation"></p><div class="thExample"><b>${t('Example', 'උදාහරණය')}</b><p></p></div>
  <div class="thQuiz"></div><div class="thNav"><button data-prev aria-label="${t('Previous lesson', 'පෙර පාඩම')}">←</button><button data-next></button><button data-go>${go} →</button></div>
+ <button class="etMcq" data-mcq="${item.id}">${t('5 practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න 5ක්')} →</button>
  </div>`;
 
   let n = 0,

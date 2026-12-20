@@ -2,6 +2,7 @@ import { districts, missions, award, progress, shuffled } from './course.js';
 import { instrument } from './models.js';
 import { island } from './island.js';
 import './game.css';
+import { practicalQuiz } from './quiz.js';
 import { guide, tourButton } from './tour.js';
 import { campusTour, stationTour } from './tour-steps.js';
 import './tour.css';
@@ -31,7 +32,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   };
   const pad = (n) => String(n).padStart(2, '0');
   page.innerHTML = `<section class="shelf et" lang="${medium}">
-    <div class="etTopLine"><a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>${tourButton(t)}</div>
+    <div class="etTopLine"><a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a><div class="etQuizLinks"><button class="etMcq" data-quiz-list>${t('Practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න')}</button>${tourButton(t)}</div></div>
     <div class="etHead"><h1>${t('Engineering Technology', 'ඉංජිනේරු තාක්ෂණවේදය')}</h1><div class="etStats"></div></div>
     <div class="etLayout"><div class="etScene"></div>
     <section class="etPanel"><div class="etMenu"></div><div class="etDeck"></div></section></div>
@@ -155,6 +156,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     menu.innerHTML = `<button class="etBack" data-list>← ${district(zone)}</button>
       <h2>${safe(label(m))}</h2><p>${modeName[m.kind]} ${m.code} · ${t('Handbook p.', 'පිටුව')} ${m.page} · ${points(m)} / 100 XP</p>
       <button class="etDemo" data-demo>▶ ${t('Watch demo', 'ආදර්ශනය බලන්න')}</button>
+      <button class="etDemo" data-mcq="${m.id}">${t('5 MCQs', 'බහුවරණ ප්‍රශ්න 5ක්')} →</button>
       <div class="etSteps">${[t('Plan', 'සැලැස්ම'), t('Test', 'පරීක්ෂාව'), t('Predict', 'අනුමානය')].map((s, i) => `<span class="${i <= stage ? 'lit' : ''}">${i < stage ? '✓' : i + 1} ${s}</span>`).join('')}</div>`;
     let content;
     if (stage === 0) {
@@ -233,6 +235,7 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
       home();
       find('.et').scrollIntoView({ block: 'start' });
     } else if ('zone' in d) openDistrict(+d.zone);
+    else if ('mcq' in d) quiz.open(+d.mcq);
     else if ('demo' in d) sites[zone].demonstrate(m.id);
     else if ('mission' in d) begin(missions[+d.mission]);
     else if ('list' in d) filter === 'all' ? visit(zone) : home();
@@ -300,9 +303,19 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
       },
     });
   };
+  const quiz = practicalQuiz(find('.et'), {
+    learner, t, persist, storage, safe,
+    model: (station) => sites[station.zone].mcqModel(station.id),
+    practice(station) {
+      filter = 'all';
+      begin(station);
+    },
+  });
+  find('[data-quiz-list]').onclick = () => quiz.list(Math.max(zone, 0));
   const sites = ['construction', 'automobile', 'dc', 'ac', 'installation', 'manufacturing', 'machines', 'analogue', 'digital', 'fluid', 'survey', 'water', 'challenge'].map((slug, index) =>
     yard(find('.et'), {
       launchers,
+      quiz,
       tour,
       slug,
       zone: index,
@@ -323,8 +336,10 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   );
   home();
   const play = new URLSearchParams(location.search).get('play');
+  if (play === 'mcq') quiz.list();
   sites.find((site) => site.slug === play)?.open();
   return () => {
+    quiz.dispose();
     tour.dispose();
     sites.forEach((site) => site.dispose());
     scene.dispose();
