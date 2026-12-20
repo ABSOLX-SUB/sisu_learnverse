@@ -708,7 +708,7 @@
     "grade": 13,
     "code": "3.3.1",
     "title": "Rectify and smooth an AC supply",
-    "si": "ප්‍රත්‍යාාවර්ත ධාරාව සෘජුකරණය",
+    "si": "ප්‍රත්‍යාවර්ත ධාරාව සෘජුකරණය",
     "why": "A bridge makes current through the load flow in one direction on both half cycles. A capacitor stores charge near peaks and supplies the load between them.",
     "kit": "Simulator or isolated low-voltage AC module, four diodes, load, rated capacitor and scope display. The teacher checks polarity and discharge. No primary-side wiring.",
     "steps": [
@@ -740,7 +740,7 @@
     "grade": 13,
     "code": "3.4.1",
     "title": "Identify transistor type and leads",
-    "si": "ට්‍රාාන්සිස්ටරයේ අග්‍ර හඳුනාගැනීම",
+    "si": "ට්‍රාන්සිස්ටරයේ අග්‍ර හඳුනාගැනීම",
     "why": "A simple bipolar transistor has two junctions sharing its base. Their forward polarity distinguishes an NPN device from a PNP device.",
     "kit": "Loose standard silicon BJTs, digital diode-test meter and manufacturer diagrams. Remove all circuit power and avoid touching bare test points.",
     "steps": [
@@ -756,7 +756,7 @@
     "grade": 13,
     "code": "3.4.2",
     "title": "Switch an LED with an NPN transistor",
-    "si": "ට්‍රාාන්සිස්ටර ස්විචය",
+    "si": "ට්‍රාන්සිස්ටර ස්විචය",
     "why": "A small base current controls a larger collector current. In saturation the collector- emitter voltage is small and the load receives most of the supply.",
     "kit": "5 V limited board, known NPN, 330 Ω LED resistor, 4.7 kΩ base resistor, LED and switch. Keep both current-limiting resistors in circuit.",
     "steps": [

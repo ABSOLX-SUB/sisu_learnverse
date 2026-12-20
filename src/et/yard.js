@@ -6,6 +6,9 @@ import * as bench from './dc-model.js';
 import { installationJobs } from './installation.js';
 import * as house from './installation-model.js';
 import { caption, status, switchNames } from './installation-display.js';
+import { analogueJobs } from './analogue.js';
+import * as analogueBench from './analogue-model.js';
+import { analoguePanel } from './analogue-display.js';
 import { machineJobs } from './machines.js';
 import * as machineBench from './machines-model.js';
 import { machinePanel, direction } from './machines-display.js';
@@ -46,7 +49,7 @@ export function yard(
     const [en, s] = str.split(' / ');
     return t(en, s || en);
   };
-  const { builds, model, sockets, icon, label, play, subject, headline, intro, overviewText } = {
+  const { builds, model, sockets, panel, icon, label, play, subject, headline, intro, overviewText } = {
     construction: {
       builds: construction,
       ...site,
@@ -75,7 +78,23 @@ export function yard(
       ),
       overviewText: t('Explore vehicle lessons', 'වාහන පාඩම් බලන්න'),
     },
+    analogue: {
+      builds: analogueJobs,
+      ...analogueBench,
+      panel: analoguePanel,
+      icon: '<svg width="30" height="26" viewBox="0 0 32 28" aria-hidden="true"><path d="M2 8h7m-7 12h7m15-6h7" stroke="#ffcd63" stroke-width="3"/><path fill="#69edd3" d="M7 1l21 13L7 27Z"/><path d="M10 9h5m-5 9h5m-2.5-2.5v5" stroke="#15334c" stroke-width="1.7"/></svg>',
+      label: t('Analogue Electronics', 'ප්‍රතිසම ඉලෙක්ට්‍රොනික විද්‍යාව'),
+      play: t('Play Analogue Electronics', 'ප්‍රතිසම ඉලෙක්ට්‍රොනික ක්‍රීඩාව'),
+      subject: t('Analogue Electronics', 'ප්‍රතිසම ඉලෙක්ට්‍රොනික විද්‍යාව'),
+      headline: t('Follow the signal.', 'සංඥාව හඹා යමු.'),
+      intro: t(
+        'Test a diode, smooth a wave and tune a light sensor. Watch the scope as you adjust each virtual circuit. Complete eight practicals to earn up to 24 stars.',
+        'ඩයෝඩයක් පරීක්ෂා කර තරංගයක් සුමට කර ආලෝක සංවේදකයක් සකසන්න. අතථ්‍ය පරිපථය වෙනස් කරන විට තිරය බලන්න. ක්‍රියාකාරකම් අට නිම කර තරු 24 ක් දක්වා ලබාගන්න.',
+      ),
+      overviewText: t('Explore electronics lessons', 'ඉලෙක්ට්‍රොනික පාඩම් බලන්න'),
+    },
     machines: {
+      panel: machinePanel,
       builds: machineJobs,
       ...machineBench,
       icon: '<svg width="30" height="26" viewBox="0 0 32 28" aria-hidden="true"><rect x="1" y="5" width="24" height="18" rx="6" fill="#67e7cc"/><path stroke="#e3fbff" stroke-width="5" d="M25 14h6"/><path d="M15 6L7 15h5l-1 7 8-10h-5z" fill="#15334c"/></svg>',
@@ -314,8 +333,7 @@ export function yard(
       },
     });
     scene.update(zone, null, 0, '');
-    if (slug === 'machines')
-      find('.cyScene').insertAdjacentHTML('afterend', '<div class="emPanel"></div>');
+    if (panel) find('.cyScene').insertAdjacentHTML('afterend', '<div class="emPanel"></div>');
     if (slug === 'manufacturing')
       find('.cyScene').insertAdjacentHTML('afterend', '<div class="mfDetail"></div>');
     if (slug === 'ac') {
@@ -417,8 +435,8 @@ export function yard(
       plot.setAttribute('aria-label', label + ' · ' + (action ? text(action.prompt) : name(item)));
       find('.etCaption').textContent = label;
     }
-    if (slug === 'machines') {
-      find('.emPanel').innerHTML = machinePanel(item.id, step, value, done, t, still());
+    if (panel) {
+      find('.emPanel').innerHTML = panel(item.id, step, value, done, t, still());
       find('.etCaption').hidden = action?.kind !== 'dial';
     }
     if (slug === 'manufacturing') {

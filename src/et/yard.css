@@ -6,27 +6,31 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-.cyGame.machines .cyWelcome,
-.cyGame.machines .cyWork,
+.cyGame:is(.analogue, .machines) .cyWelcome,
+.cyGame:is(.analogue, .machines) .cyWork,
 .cyGame.manufacturing .cyWelcome,
 .cyGame.manufacturing .cyWork {
   background: radial-gradient(ellipse at 60% 43%, #2b5062, #11243c 82%);
 }
-.machines .cyScene .etViewport,
+:is(.analogue, .machines) .cyScene .etViewport,
 .manufacturing .cyScene .etViewport {
   width: 100%;
 }
-.machines .cyLite,
+:is(.analogue, .machines) .cyLite,
 .manufacturing .cyLite {
   inset: 3% 0;
 }
-.machines .cyScene .etViewport,
+:is(.analogue, .machines) .cyScene .etViewport,
 .manufacturing .mfScale .cyScene .etViewport {
   aspect-ratio: 1.94;
   min-height: 210px;
   max-height: 43dvh;
 }
-.machines .cyScene :is(.cyLiteTargets, .cyLiveTargets) button {
+.analogue .thReader .thVisual {
+  max-height: 42dvh;
+  aspect-ratio: 1.94;
+}
+:is(.analogue, .machines) .cyScene :is(.cyLiteTargets, .cyLiveTargets) button {
   width: clamp(24px, min(11.5cqh, 8.5cqw), 42px);
   padding: 0;
   box-shadow: 0 0 0 2px #ffc7508c;
@@ -59,7 +63,8 @@
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 850px) {
-  .machines .cyScene .etViewport {
+  .analogue .thReader .thVisual,
+  :is(.analogue, .machines) .cyScene .etViewport {
     aspect-ratio: 1.34;
     min-height: 220px;
     max-height: 36dvh;

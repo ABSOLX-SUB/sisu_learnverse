@@ -7,6 +7,7 @@ import { acJobs } from './src/et/ac.js';
 import { installationJobs } from './src/et/installation.js';
 import { manufacturingJobs } from './src/et/manufacturing.js';
 import { machineJobs } from './src/et/machines.js';
+import { analogueJobs } from './src/et/analogue.js';
 import { missions } from './src/et/course.js';
 import { attempt } from './src/et/workshop.js';
 import { instrument } from './src/et/models.js';
@@ -22,6 +23,7 @@ const jobs = [
   ...installationJobs,
   ...manufacturingJobs,
   ...machineJobs,
+  ...analogueJobs,
 ];
 
 test('each workshop action explains the accepted retry in both languages', () => {

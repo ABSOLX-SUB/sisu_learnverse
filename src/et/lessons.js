@@ -2,6 +2,8 @@ import { circuits, circuitDrawing } from './dc-lessons.js';
 import { acLessons, lessonDisplay, sweep } from './ac-lessons.js';
 import { installationLessons, installationDrawing } from './installation-lessons.js';
 import { manufacturingLessons } from './manufacturing-lessons.js';
+import { analogueLessons } from './analogue-lessons.js';
+import { analoguePanel } from './analogue-display.js';
 import { machineLessons } from './machines-lessons.js';
 import { foundations, check } from './theory.js';
 import { diagram, position, turn } from './theory-art.js';
@@ -18,17 +20,19 @@ export function reader(
   const ac = slug === 'ac';
   const installation = slug === 'installation';
   const pages =
-    slug === 'machines'
-      ? machineLessons(t)
-      : slug === 'manufacturing'
-        ? manufacturingLessons(t)
-        : installation
-          ? installationLessons(t)
-          : ac
-            ? acLessons(t)
-            : dc
-              ? circuits(t)
-              : foundations(slug === 'automobile', t);
+    slug === 'analogue'
+      ? analogueLessons(t)
+      : slug === 'machines'
+        ? machineLessons(t)
+        : slug === 'manufacturing'
+          ? manufacturingLessons(t)
+          : installation
+            ? installationLessons(t)
+            : ac
+              ? acLessons(t)
+              : dc
+                ? circuits(t)
+                : foundations(slug === 'automobile', t);
   const concept = t(
     item.why ||
       'A bill of quantities lists the amounts of work or materials in a project. Work out the gross area first, then remove the openings.',
@@ -77,6 +81,11 @@ export function reader(
   });
   const visual = find('.thVisual'),
     controls = find('.thControls');
+  const meter = slug === 'analogue' ? document.createElement('div') : null;
+  if (meter) {
+    meter.className = 'emPanel';
+    visual.after(meter);
+  }
   const reduced = still() || matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.classList.toggle('thStill', reduced);
   function stop() {
@@ -119,11 +128,15 @@ export function reader(
     const pose = page.views[i].pose;
     if (page.kind === 'job' || pose) {
       visual.innerHTML = '<canvas width="1008" height="768"></canvas>';
-      if (pose) return drawer(find('canvas'))(model(...pose));
+      if (pose) {
+        if (meter) meter.innerHTML = analoguePanel(pose[0], pose[1], pose[3], pose[2], t);
+        return drawer(find('canvas'))(model(...pose));
+      }
       const a = item.actions[0];
       // For lighting jobs compare the first switch action with its starting state.
       const stage = i && !a.labels ? item.actions.length : 0;
       const value = i ? (a.labels ? a.target : 0) : (a.start ?? a.min ?? 0);
+      if (meter) meter.innerHTML = analoguePanel(item.id, stage, value, [], t);
       drawer(find('canvas'))(model(item.id, stage, [], value));
     } else {
       const drawing = installation
