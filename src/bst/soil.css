@@ -187,6 +187,9 @@
 .slLab .btNote p {
   margin: 7px 0 0;
 }
+.slLab [data-replay].btAgain {
+  margin: 0 0 12px;
+}
 .slLab .btAgain {
   margin-top: 14px;
 }

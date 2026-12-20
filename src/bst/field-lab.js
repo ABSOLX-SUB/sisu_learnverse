@@ -1,3 +1,6 @@
+import { pumpCourse } from './pump-course.js';
+import { pumpModel } from './pump-model.js';
+import { pumpView } from './pump-view.js';
 import { cropCourse } from './crop-course.js';
 import { cropModel } from './crop-model.js';
 import { cropView } from './crop-view.js';
@@ -29,6 +32,7 @@ import { surveyModel } from './survey-model.js';
 import { surveyView, fieldNotes } from './survey-view.js';
 
 const labs = {
+  9: { course: pumpCourse, model: pumpModel, view: pumpView },
   8: { course: cropCourse, model: cropModel, view: cropView },
   7: { course: foodCourse, model: foodModel, view: foodView },
   6: { course: poultryCourse, model: poultryModel, view: poultryView },
@@ -271,10 +275,12 @@ export function fieldLab(
     task.innerHTML = `${tag()}<h2>${q.check ? t('Knowledge check', 'දැනුම පරීක්ෂාව') : course.name}</h2>
  ${q.scan ? `<div class="slLimit">pH 6.0 – 7.0 &nbsp; · &nbsp; EC &lt; 2 mS/cm</div>` : ''}
  ${grid && step > gridStep && !q.check ? notes() : ''}
- ${id === 7 && step > 0 && !q.check ? fieldNotes(t, step) : ''}<p>${q.prompt}</p><div class="slControls">${controls(q)}</div>
+ ${id === 7 && step > 0 && !q.check ? fieldNotes(t, step) : ''}<p>${q.prompt}</p>
+ ${q.replay && !still() ? '<button class="btAgain" data-replay>▶ ' + t('Replay water flow', 'ජල ප්‍රවාහය නැවත බලන්න') + '</button>' : ''}<div class="slControls">${controls(q)}</div>
  <div class="btResult" role="status"></div>${quiz()}`;
     if (q.scan || q.tools) $('[data-record]').disabled = true;
     if (
+      q.replay ||
       ([4, 5, 6, 7, 8].includes(zone) && !q.marked && !q.dial && !q.check) ||
       (id === 10 && (step === 1 || step === 3)) ||
       (id === 9 && step < 3) ||
@@ -366,6 +372,11 @@ export function fieldLab(
       return;
     }
     e.stopPropagation();
+    if ('replay' in a) {
+      clock = 0;
+      motion();
+      draw();
+    }
     if ('turn' in a) {
       pause();
       angle += (Number(a.turn) * Math.PI) / 4;
