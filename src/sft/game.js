@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as electricityJobs, electricityCourse } from './electricity.js';
+import { electricityModel, electricityView, electricityCampus } from './electricity-models.js';
 import { jobs as rotationJobs, rotationCourse } from './rotation.js';
 import { rotationModel, rotationView, rotationExhibits } from './rotation-models.js';
 import { jobs as trigJobs, trigCourse } from './trig.js';
@@ -117,6 +119,18 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Time a wheel, slide weights along a bar and power a flywheel. Complete each experiment to unlock the next.',
         'රෝදයක වට කාලය මැන, දණ්ඩක් මත ස්කන්ධ ගෙන යමින් ජව රෝදයක ශක්තියත් සොයමු. එක් පරීක්ෂණයක් නිම කර ඊළඟ එක විවෘත කරගන්න.',
+      ),
+    },
+    {
+      jobs: electricityJobs,
+      course: electricityCourse,
+      model: electricityModel,
+      view: electricityView,
+      campus: electricityCampus,
+      timing: { duration: 2.4, frame: 40 },
+      intro: t(
+        'Trace current through a circuit, compare energy use and explore magnetic induction. Finish each experiment to unlock the next.',
+        'පරිපථයක ධාරාව ගලන අයුරු බලා ශක්ති වැය සසඳමු. චුම්බක ප්‍රේරණය අධ්‍යයනය කරමු. එක් පරීක්ෂණයක් නිම කර ඊළඟ එක විවෘත කරගන්න.',
       ),
     },
   ];
