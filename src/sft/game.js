@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as trigJobs, trigCourse } from './trig.js';
+import { trigModel, trigView, trigExhibits } from './trig-models.js';
 import { jobs as energyJobs, energyCourse } from './energy.js';
 import { energyModel, energyView, energyExhibits } from './energy-models.js';
 import { jobs as forcesJobs, forcesCourse } from './forces.js';
@@ -90,6 +92,17 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Lift a book onto a shelf, race two motors and follow the energy of a falling book. Finish each practical to unlock the next.',
         'පොතක් රාක්කයකට ඔසවා, මෝටර් දෙකක ජවය සසඳා, වැටෙන පොතක ශක්ති වෙනස බලමු. ඊළඟ ප්‍රායෝගිකය විවෘත කිරීමට පෙර එක නිම කරන්න.',
+      ),
+    },
+    {
+      jobs: trigJobs,
+      course: trigCourse,
+      model: trigModel,
+      view: trigView,
+      exhibits: trigExhibits,
+      intro: t(
+        'Turn a hinged arm to compare angles, measure a tree from two positions and use a thread to find the length of an arc.',
+        'බාහුව හරවා කෝණ සසඳමු. ස්ථාන දෙකක සිට ගසක උස මැන නූලකින් චාප දිග සොයමු.',
       ),
     },
   ];

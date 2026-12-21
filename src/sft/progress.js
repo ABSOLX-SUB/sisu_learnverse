@@ -3,9 +3,10 @@ import { jobs as measurement } from './measurement.js';
 import { jobs as pythagoras } from './pythagoras.js';
 import { jobs as living } from './living.js';
 import { jobs as energy } from './energy.js';
+import { jobs as trig } from './trig.js';
 import { jobs as forces } from './forces.js';
 
-export const workshops = [area, measurement, pythagoras, living, forces, energy];
+export const workshops = [area, measurement, pythagoras, living, forces, energy, trig];
 export const allJobs = workshops.flat();
 const groupOf = (job) => workshops.find((list) => list.includes(job));
 export function unlocked(job, scores) {
