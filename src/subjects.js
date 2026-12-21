@@ -103,7 +103,7 @@ const advanced = [
       'Power tells you how quickly energy is supplied. Multiply 200 W by three hours to get 600 watt-hours.',
     lab: {
       name: 'Solar array',
-      workshop: 'SFT · 9 workshops · 35 practicals',
+      workshop: 'SFT · 10 workshops · 38 practicals',
       prompt: 'Choose enough panels to supply 4,000 Wh in five hours of steady sunshine.',
       control: 'Panels',
       unit: 'panels',

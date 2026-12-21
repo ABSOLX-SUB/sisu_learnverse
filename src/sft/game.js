@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as thermalJobs, thermalCourse } from './thermal.js';
+import { thermalModel, thermalView, thermalExhibits } from './thermal-models.js';
 import { jobs as electricityJobs, electricityCourse } from './electricity.js';
 import { electricityModel, electricityView, electricityCampus } from './electricity-models.js';
 import { jobs as rotationJobs, rotationCourse } from './rotation.js';
@@ -131,6 +133,18 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Trace current through a circuit, compare energy use and explore magnetic induction. Finish each experiment to unlock the next.',
         'පරිපථයක ධාරාව ගලන අයුරු බලා ශක්ති වැය සසඳමු. චුම්බක ප්‍රේරණය අධ්‍යයනය කරමු. එක් පරීක්ෂණයක් නිම කර ඊළඟ එක විවෘත කරගන්න.',
+      ),
+    },
+    {
+      jobs: thermalJobs,
+      course: thermalCourse,
+      model: thermalModel,
+      view: thermalView,
+      exhibits: thermalExhibits,
+      timing: { duration: 2.4, frame: 40 },
+      intro: t(
+        'Test a bridge joint, melt ice and compare two cooling curves. Finish each experiment to unlock the next.',
+        'පාලමක පරතරය පරීක්ෂා කර, අයිස් දිය කර, සිසිලන වක්‍ර දෙකක් සසඳමු. එක් පරීක්ෂණයක් නිම කර ඊළඟ එක විවෘත කරගන්න.',
       ),
     },
   ];
