@@ -1,3 +1,4 @@
+import { smartModel } from './smart-model.js';
 import { farmModel } from './farm-model.js';
 import { targets } from './targets.js';
 import { drawer, project } from '../et/projection.js';
@@ -322,7 +323,11 @@ export function scene(canvas, zone, job) {
   const paint = drawer(canvas);
   return (angle, f) => {
     const { parts, pins } =
-      zone === 10 && !job ? farmModel(36, 4, 0, angle, f) : landscape(zone, angle, f, job);
+      zone === 11 && !job
+        ? smartModel(41, 4, Math.round(740 + 30 * f), angle, f)
+        : zone === 10 && !job
+          ? farmModel(36, 4, 0, angle, f)
+          : landscape(zone, angle, f, job);
     paint(parts);
     return pins;
   };

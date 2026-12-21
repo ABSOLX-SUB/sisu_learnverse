@@ -51,9 +51,9 @@ export const lessons = [
     'The connecting rod lifts the piston back to the top after a full revolution.~සම්පූර්ණ වටයකදී සම්බන්ධක දණ්ඩ පිස්ටනය නැවත ඉහළට ගෙන යයි.',
   ],
   [
-    'Find the controller and three indicator lights.~පාලකය හා දර්ශක පහන් තුන බලන්න.',
-    'The controller activates additional outputs as the signal rises.~සංඥාව වැඩි වන විට පාලකය තවත් ප්‍රතිදාන සක්‍රිය කරයි.',
-    'Count the lit indicators. Each represents a separate output state.~දැල්වෙන පහන් ගණන් කරන්න. එක් එක් පහන වෙනම ප්‍රතිදානයක් දක්වයි.',
+    'The soil probe sends a reading to the Arduino at A5. The LED starts off.~පාංශු සංවේදකය A5 වෙත පාඨාංකයක් යවයි. ආරම්භයේ LED එක නිවී ඇත.',
+    'Above 750 the controller sets D6 HIGH. The LED signals a request for water.~අගය 750 ට වැඩි විට D6 සංඥාව HIGH වේ. ජලය අවශ්‍ය බව LED එකෙන් දක්වයි.',
+    'Watch the simulated flow, then try changing the reading in practical 09.~ජලය ගලා යන ආකාරය බලා 09 ප්‍රායෝගිකයේදී පාඨාංකය වෙනස් කර බලන්න.',
   ],
   [
     'Find the central path and planted borders.~මැද මාර්ගය හා පැළ මායිම් බලන්න.',

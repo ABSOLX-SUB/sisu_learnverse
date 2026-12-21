@@ -1,3 +1,4 @@
+import { smartModel } from './smart-model.js';
 import { farmModel } from './farm-model.js';
 import { pumpModel } from './pump-model.js';
 import { cropModel } from './crop-model.js';
@@ -79,6 +80,8 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
     preview: t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
     model: ({ entry, station }) => {
       if (!station) {
+        if (entry.zone === 11 && entry.id)
+          return smartModel(entry.id, entry.id === 41 ? 4 : 1, entry.id === 41 ? 751 : 0).parts;
         if (entry.zone === 10) return farmModel(entry.id, 4, 0, 0, 0.19).parts;
         if (entry.zone === 9 && entry.id)
           return pumpModel(entry.id, entry.id === 35 ? 4 : 3, 0).parts;
@@ -302,7 +305,7 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   }
   function lesson(j) {
     if (!j || !unlocked(j, scores)) return;
-    if ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(j.zone)) return fieldLesson(j);
+    if ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(j.zone)) return fieldLesson(j);
     job = j;
     errors = 0;
     queue = null;
@@ -603,6 +606,7 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   if (play === 'crops') workshop(8);
   if (play === 'pumps') workshop(9);
   if (play === 'machinery') workshop(10);
+  if (play === 'smart') workshop(11);
   return () => {
     quiz.dispose();
     tour.dispose();

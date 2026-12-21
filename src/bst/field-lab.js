@@ -1,3 +1,6 @@
+import { smartCourse } from './smart-course.js';
+import { smartModel } from './smart-model.js';
+import { smartView } from './smart-view.js';
 import { farmCourse } from './farm-course.js';
 import { farmModel } from './farm-model.js';
 import { farmView } from './farm-view.js';
@@ -35,6 +38,7 @@ import { surveyModel } from './survey-model.js';
 import { surveyView, fieldNotes } from './survey-view.js';
 
 const labs = {
+  11: { course: smartCourse, model: smartModel, view: smartView },
   10: { course: farmCourse, model: farmModel, view: farmView },
   9: { course: pumpCourse, model: pumpModel, view: pumpView },
   8: { course: cropCourse, model: cropModel, view: cropView },
@@ -365,6 +369,10 @@ export function fieldLab(
     if (!e.target.matches('input[type=range]')) return;
     value = e.target.valueAsNumber;
     $('output').textContent = fmt(value, current().dial);
+    if (current().animateInput) {
+      clock = 0;
+      motion();
+    }
     draw();
   };
   main.onclick = (e) => {
