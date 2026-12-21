@@ -1,7 +1,8 @@
 import { jobs as area } from './area.js';
 import { jobs as measurement } from './measurement.js';
+import { jobs as pythagoras } from './pythagoras.js';
 
-export const workshops = [area, measurement];
+export const workshops = [area, measurement, pythagoras];
 export const allJobs = workshops.flat();
 const groupOf = (job) => workshops.find((list) => list.includes(job));
 export function unlocked(job, scores) {

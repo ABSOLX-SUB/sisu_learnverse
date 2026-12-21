@@ -341,9 +341,9 @@ export function campusModel(angle = 0, exhibits) {
   for (const x of [-1.55, 1.55]) box(x, 0.1, 1.19, 2.12, 0.095, 1.52, 'dbdfd2');
   box(0, 0.1, -1.27, 2.53, 0.095, 1.63, 'dbdfd2');
   if (exhibits) {
-    exhibit((m) => exhibits[0](m, 1, 10, 1), -1.55, 1.2, 0.39, 1.03, '1');
-    exhibit((m) => exhibits[1](m, 1, 6, 1), 0, -1.23, 0.44, 1.19, '2');
-    exhibit((m) => exhibits[2](m, 0, 0, 0.25), 1.56, 1.19, 0.35, 1.19, '3');
+    exhibit(exhibits[0], -1.55, 1.2, 0.39, 1.03, '1');
+    exhibit(exhibits[1], 0, -1.23, 0.44, 1.19, '2');
+    exhibit(exhibits[2], 1.56, 1.19, 0.35, 1.19, '3');
   } else {
     exhibit((m) => tileRoom(m, 3, 66, 1), -1.55, 1.2, 0.414, 0.99, '1');
     exhibit((m) => can(m, 4, 2, 1), 0, -1.23, 0.615, 2.34, '2');

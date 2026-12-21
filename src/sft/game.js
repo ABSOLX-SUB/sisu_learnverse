@@ -2,14 +2,10 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as pythagorasJobs, pythagorasCourse } from './pythagoras.js';
+import { pythagorasModel, pythagorasView, exhibits } from './pythagoras-models.js';
 import { jobs as measurementJobs, measurementCourse } from './measurement.js';
-import {
-  measurementModel,
-  measurementView,
-  paper,
-  calipers,
-  pendulum,
-} from './measurement-models.js';
+import { measurementModel, measurementView, measurementExhibits } from './measurement-models.js';
 import { jobs as areaJobs, areaCourse } from './area.js';
 import { areaModel, areaView, campusModel } from './models.js';
 import { questions } from './quiz.js';
@@ -40,10 +36,21 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       course: measurementCourse,
       model: measurementModel,
       view: measurementView,
-      exhibits: [paper, calipers, pendulum],
+      exhibits: measurementExhibits,
       intro: t(
         'Start with a ruler. Complete each practical to unlock precision instruments and the pendulum lab.',
         'කෝදුවෙන් අරඹන්න. එක් එක් ප්‍රායෝගිකය නිම කර සූක්ෂ්ම මිනුම් උපකරණ හා අවලම්බ පරීක්ෂණය විවෘත කරගන්න.',
+      ),
+    },
+    {
+      jobs: pythagorasJobs,
+      course: pythagorasCourse,
+      model: pythagorasModel,
+      view: pythagorasView,
+      exhibits,
+      intro: t(
+        'Mark a rope, compare square areas and adjust a hinged frame. Finish each practical to unlock the next.',
+        'නූලක් ලකුණු කර, වර්ගඵල සසඳා, රාමුවක මුල්ල සෘජු කරමු. එක් එක් ප්‍රායෝගිකය අවසන් කර ඊළඟ එක විවෘත කරගන්න.',
       ),
     },
   ];
@@ -161,15 +168,21 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       'SFT Theory & Practice · ' +
       grade +
       ' · ' +
-      t('Lessons ', 'පාඩම් ') +
-      jobs[0].code +
-      '–' +
-      jobs.at(-1).code +
-      ' · ' +
-      t('Pages ', 'පිටු ') +
-      index[i].first +
-      '–' +
-      index[i].last;
+      (index[i].first === index[i].last
+        ? t('Lesson ', 'පාඩම ') +
+          jobs[0].code.slice(0, 2) +
+          ' · ' +
+          t('Page ', 'පිටුව ') +
+          index[i].first
+        : t('Lessons ', 'පාඩම් ') +
+          jobs[0].code +
+          '–' +
+          jobs.at(-1).code +
+          ' · ' +
+          t('Pages ', 'පිටු ') +
+          index[i].first +
+          '–' +
+          index[i].last);
     panel();
   }
   function panel() {

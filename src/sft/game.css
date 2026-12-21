@@ -220,6 +220,7 @@
 
 .sft .sfUnits {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
 }
@@ -261,7 +262,7 @@
 }
 @media (max-width: 600px) {
   .sfUnits button {
-    flex: 1;
+    flex: 1 1 135px;
     font-size: 12px;
     padding: 8px;
     gap: 6px;

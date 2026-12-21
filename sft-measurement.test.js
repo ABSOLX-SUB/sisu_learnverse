@@ -9,9 +9,7 @@ import {
   measurementModel,
   measurementView,
   immersion,
-  paper,
-  calipers,
-  pendulum,
+  measurementExhibits,
 } from './src/sft/measurement-models.js';
 const en = (e) => e,
   si = (_, s) => s;
@@ -104,7 +102,7 @@ test('All three measurement stations have bilingual explanations, reachable valu
 });
 test('Measurement map pins remain separate on all four sides', () => {
   for (let i = 0; i < 4; i++) {
-    const { pins } = campusModel((i * Math.PI) / 2, [paper, calipers, pendulum]);
+    const { pins } = campusModel((i * Math.PI) / 2, measurementExhibits);
     assert.deepEqual(
       pins.map((p) => p[2]),
       ['1', '2', '3'],

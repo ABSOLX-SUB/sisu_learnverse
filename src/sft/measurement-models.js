@@ -131,6 +131,11 @@ function cylinders({ tube, box }, p) {
   tube(1.36, y, 0, 1.34 * Math.sqrt(0.6), 1, '96573b');
   tube(1.36, (y + 3.78) / 2, 0, 0.026, 3.78 - y, ink);
 }
+export const measurementExhibits = [
+  (m) => paper(m, 1, 10, 1),
+  (m) => calipers(m, 1, 6, 1),
+  (m) => pendulum(m, 0, 0, 0.25),
+];
 export function measurementModel(id, n, v, angle = 0, p = 1) {
   const b = bench(angle + 0.36);
   if (id === 'paper') paper(b, n, v, p);
