@@ -1,9 +1,27 @@
-import { missions, districts } from './course.js';
-import { questions, saveQuiz } from './mcq.js';
+import { missions as etMissions, districts as etDistricts } from './course.js';
+import { questions as etQuestions, saveQuiz as saveEtQuiz } from './mcq.js';
 import { drawer } from './projection.js';
 import './quiz.css';
 
-export function practicalQuiz(host, { learner, t, persist, storage, safe, model, practice }) {
+export function practicalQuiz(
+  host,
+  {
+    learner,
+    t,
+    persist,
+    storage,
+    safe,
+    model,
+    practice,
+    missions = etMissions,
+    districts = etDistricts,
+    questions = etQuestions,
+    saveQuiz = saveEtQuiz,
+    best = (m) => learner.etMcq?.[m.key],
+    linkText = () => t('Open practical', 'ප්‍රායෝගිකයට'),
+    preview = t('Equipment preview', 'උපකරණ ආදර්ශය'),
+  },
+) {
   const dialog = document.createElement('dialog');
   dialog.className = 'etQuiz';
   dialog.setAttribute('aria-labelledby', 'eqTitle');
@@ -12,7 +30,7 @@ export function practicalQuiz(host, { learner, t, persist, storage, safe, model,
   const title = (m) => safe(t(m.title, m.si));
   const heading = t('Practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න');
   const close = t('Close', 'වසන්න');
-  const best = (m) => learner.etMcq?.[m.key];
+
   const bestText = (m) =>
     best(m) == null ? t('Not tried', 'උත්සාහ කර නැත') : t('Best', 'හොඳම') + ' ' + best(m) + '/5';
   let zone = 0,
@@ -33,8 +51,8 @@ export function practicalQuiz(host, { learner, t, persist, storage, safe, model,
       heading,
       `<div class="eqLibrary"><label>${t('Workshop', 'වැඩමුළුව')}
  <select>${districts.map(([en, si], i) => `<option value="${i}" ${i === zone ? 'selected' : ''}>${String(i + 1).padStart(2, '0')} · ${t(en, si)}</option>`).join('')}</select></label>
- <p>${t('5 questions per practical. Your best score counts separately from XP and stars.', 'එක් ක්‍රියාකාරකමකට ප්‍රශ්න 5යි. හොඳම ලකුණු XP හා තරුවලින් වෙන්ව සටහන් වේ.')}</p>
- ${batch.map((m) => `<div class="eqEntry"><button data-set="${m.id}"><small>${m.code} · ${bestText(m)}</small><strong>${title(m)}</strong><span>${t('Start quiz', 'අරඹන්න')} →</span></button><button data-practical="${m.id}">${t('Open practical', 'ප්‍රායෝගිකයට')} ↗</button></div>`).join('')}</div>`,
+ <p>${t('5 questions per set. Your best score counts separately from XP and stars.', 'එක් කට්ටලයකට ප්‍රශ්න 5යි. හොඳම ලකුණු XP හා තරුවලින් වෙන්ව සටහන් වේ.')}</p>
+ ${batch.map((m) => `<div class="eqEntry"><button data-set="${m.id}"><small>${m.code} · ${bestText(m)}</small><strong>${title(m)}</strong><span>${t('Start quiz', 'අරඹන්න')} →</span></button><button data-practical="${m.id}">${linkText(m)} ↗</button></div>`).join('')}</div>`,
     );
     find('select').onchange = (e) => list(+e.target.value);
     find('select').focus({ preventScroll: true });
@@ -51,8 +69,8 @@ export function practicalQuiz(host, { learner, t, persist, storage, safe, model,
  ${fromList ? `<button data-library>← ${heading}</button>` : `<small>${heading}</small>`}
  <h3>${title(station)}</h3>
  <canvas width="840" height="640" aria-label="${title(station)}"></canvas>
- <span class="eqCaption">${t('Equipment preview', 'උපකරණ ආදර්ශය')}</span>
- <div class="eqSetup"><small>${t('Test conditions', 'පරීක්ෂණ තත්ත්ව')}</small>${safe(items[0].setup)}</div>
+ <span class="eqCaption">${preview}</span>
+ <div class="eqSetup"><small>${t('Test conditions', 'පරීක්ෂණ තත්ත්ව')}</small>${safe(items.find((q) => q.setup)?.setup ?? '')}</div>
  </div><div class="eqPaper"></div></div>`,
     );
     drawer(find('canvas'))(model(station));
@@ -70,6 +88,7 @@ export function practicalQuiz(host, { learner, t, persist, storage, safe, model,
   }
   function question() {
     const q = items[index];
+    find('.eqSetup').hidden = !q.setup;
     paper(`<div class="eqStep"><small>${q.type}</small><b>${index + 1} / ${items.length}</b></div>
  <div class="eqTrack" aria-hidden="true">${items.map((item, i) => `<i class="${i === index ? 'now' : i > index ? '' : choices[i] === item.answer ? 'eqCorrect' : 'eqWrong'}"></i>`).join('')}</div>
  <h3 tabindex="-1">${safe(q.prompt)}</h3>
@@ -102,6 +121,7 @@ export function practicalQuiz(host, { learner, t, persist, storage, safe, model,
     feedback.scrollIntoView({ block: 'nearest' });
   }
   function result() {
+    find('.eqSetup').hidden = false;
     const misses = items
       .map((q, i) =>
         choices[i] === q.answer
@@ -115,8 +135,12 @@ export function practicalQuiz(host, { learner, t, persist, storage, safe, model,
  <button class="eqPrimary" data-again>${t('Try again', 'නැවත උත්සාහ කරන්න')} ↻</button>
  <button class="eqReturn" ${fromList ? 'data-library' : 'data-close'}>← ${fromList ? heading : t('Return to activity', 'ක්‍රියාකාරකමට ආපසු')}</button>`);
   }
+  dialog.onclose = () => {
+    if (!dialog.open) dialog.replaceChildren();
+  };
   dialog.onkeydown = (e) => e.stopPropagation();
   dialog.onclick = (e) => {
+    e.stopPropagation();
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const d = b.dataset;

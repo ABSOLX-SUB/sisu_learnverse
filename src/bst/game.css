@@ -228,3 +228,114 @@
   width: 100%;
   height: 100%;
 }
+.btDiagram {
+  position: absolute;
+  inset: 0;
+}
+.btDiagram svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+}
+.bst .btStage .etViewport:has(.btDiagram:not([hidden])) {
+  background: #0f2d33;
+}
+
+.btReal {
+  position: absolute;
+  inset: 0;
+}
+.btReal canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  touch-action: none;
+  cursor: grab;
+}
+.btReal canvas:active {
+  cursor: grabbing;
+}
+.btHud {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: grid;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #07161ccc;
+  color: #e8f4f8;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+.btHud:empty {
+  display: none;
+}
+.btHud b {
+  font-size: clamp(20px, 5cqw, 30px);
+  line-height: 1.1;
+}
+.btHud span {
+  font-size: 13px;
+}
+.btHint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  color: #e8f4f8b0;
+  font-size: 12px;
+  pointer-events: none;
+}
+.btTags span {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--tone);
+  background: #07161ccc;
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bst .btStage .etViewport:has(.btReal:not([hidden])) {
+  background: #1c2b33;
+}
+.bst .btStage .btArt:has(.btReal:not([hidden])) {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* What the learner sees through the level's telescope. */
+.btScope {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  pointer-events: none;
+  outline: 2px solid #0b1418;
+  background:
+    linear-gradient(#0b1418, #0b1418) center / 100% 1px no-repeat,
+    linear-gradient(#0b1418, #0b1418) center / 1px 100% no-repeat,
+    linear-gradient(#0b1418, #0b1418) 50% 38% / 16% 1px no-repeat,
+    linear-gradient(#0b1418, #0b1418) 50% 62% / 16% 1px no-repeat,
+    radial-gradient(circle closest-side, transparent 88%, rgb(0 0 0 / 55%) 92%, #0b1418 94%);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 45%);
+}
+.btScope[hidden] {
+  display: none;
+}
+.btScope span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 6px;
+  color: #fff;
+  font: 700 12px/1.2 system-ui, sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+}

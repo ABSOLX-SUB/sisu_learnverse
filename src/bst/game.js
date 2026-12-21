@@ -1,12 +1,16 @@
 import { jobs, inZone, stations, names, local, unlocked, award, xp } from './course.js';
 import { targets } from './targets.js';
-import { scene } from './world.js';
+import { practicalQuiz } from '../et/quiz.js';
+import { btCatalog, stationIndex } from './mcq.js';
+import { scene, landscape } from './world.js';
 import { guide, tourButton } from '../et/tour.js';
 import { showCorrection } from '../et/feedback.js';
 import { shuffled } from '../et/course.js';
 import { lessons, notes } from './lessons.js';
+import { workshopScene } from './scenes.js';
+import { realStage, hasWorld, worldSteps } from './real.js';
 import './game.css';
-export function biosystems(page, { learner, medium, persist, tone, still, storage, rain }) {
+export function biosystems(page, { learner, medium, persist, tone, still, storage, rain, safe }) {
   const si = medium === 'si',
     t = (en, s) => (si ? s : en),
     tr = (text) => local(text, si),
@@ -26,10 +30,10 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
   const done = (list) => list.filter((j) => scores[j.id]).length;
   const stars = (list) => list.reduce((n, j) => n + (scores[j.id] || 0), 0);
   const buttons = `<div class="etRotate">${[-1, 1].map((d) => `<button data-rotate="${d}" aria-label="${d === 1 ? t('Rotate right', 'දකුණට හරවන්න') : t('Rotate left', 'වමට හරවන්න')}">${d === 1 ? '↷' : '↶'}</button>`).join('')}</div>`;
-  const model = `<div class="etViewport"><div class="btArt"><canvas width="1092" height="832"></canvas><div class="etPins"></div></div>${buttons}</div>`;
+  const model = `<div class="etViewport"><div class="btArt"><canvas width="1092" height="832"></canvas><div class="btDiagram" hidden></div><div class="btReal" hidden></div><div class="etPins"></div></div>${buttons}</div>`;
   const back = t('Back to campus', 'පරිශ්‍රයට යන්න');
   page.innerHTML = `<section class="shelf et bst" lang="${medium}">
-<div class="etTopLine"><a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>${tourButton(t)}</div>
+<div class="etTopLine"><a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a><div class="etQuizLinks"><button class="etMcq" data-quiz-list>${t('Practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න')}</button>${tourButton(t)}</div></div>
 <div class="etHead"><h1>${t('Biosystems Technology', 'ජෛව පද්ධති තාක්ෂණවේදය')}</h1><div class="etStats"></div></div>
 <div class="etLayout"><div class="etScene etMap">${model}</div>
 <section class="etPanel"><div class="etMenu"></div><div class="etDeck"></div></section></div>
@@ -44,6 +48,9 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
     zone = 0,
     angle = 0,
     yaw = 0,
+    view = 'real',
+    world,
+    noGL,
     draw,
     phase = 0,
     timer,
@@ -55,6 +62,39 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
     hits,
     wrong,
     question;
+  const quiz = practicalQuiz($('.bst'), {
+    ...btCatalog(t),
+    learner,
+    t,
+    persist,
+    storage,
+    safe,
+    best: (m) => save.mcq?.[m.key],
+    preview: t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
+    model: (m) => landscape(m.entry.zone, 0, 0.55, m.station ? 0 : m.entry.id).parts,
+    linkText: ({ station, entry }) =>
+      station
+        ? t('Open station', 'ස්ථානයට')
+        : entry.id && !unlocked(entry, scores)
+          ? t('View workshop', 'වැඩමුළුවට')
+          : t('Open practical', 'ප්‍රායෝගිකයට'),
+    practice({ station, entry }) {
+      if (station) {
+        tab = 1;
+        grade = entry.grade;
+        panel();
+        review(entry.id);
+      } else if (!entry.id) bonus();
+      else if (unlocked(entry, scores)) lesson(entry);
+      else workshop(entry.zone);
+    },
+  });
+  function quizButton() {
+    // Standalone revision has a quiz link. Exam attempts stay self-contained.
+    if (queue && exam) return '';
+    const id = job ? job.id - 1 : queue ? stationIndex(question.id) : jobs.length;
+    return `<button class="etMcq" data-mcq="${id}">${t('5 practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න 5ක්')} →</button>`;
+  }
   function mapView() {
     const pins = map(angle, 0.6);
     $('.etMap .etPins').innerHTML = pins
@@ -115,12 +155,17 @@ ${!tab ? '' : `<div class="etFilters">${[0, 12, 13].map((g) => `<button data-gra
     deck.scrollTop = reset ? 0 : old;
   }
 
+  function leaveWorld() {
+    world?.dispose();
+    world = null;
+  }
   function stop() {
     clearInterval(timer);
     timer = null;
   }
   function close() {
     stop();
+    leaveWorld();
     modal.close();
     modal.replaceChildren();
     panel(false);
@@ -129,14 +174,15 @@ ${!tab ? '' : `<div class="etFilters">${[0, 12, 13].map((g) => `<button data-gra
     e.preventDefault();
     close();
   };
-  function frame(z, content, badge, caption) {
+  function frame(z, content, badge, caption, quizLink = true) {
     stop();
+    leaveWorld();
     zone = z;
     yaw = 0;
     phase = 0;
     modal.innerHTML = `<div class="cyBar"><button data-leave aria-label="${back}">←</button><b id="btTitle">${name(z)}</b><span class="cyScore">${badge}</span></div>
 <div class="cyMain"><section class="btStage"><div class="cyTools"><button ${queue || !job ? 'data-leave' : 'data-zone="' + z + '"'}>← ${queue || !job ? t('Campus', 'පරිශ්‍රය') : tabs[0]}</button><span>${caption}</span></div>
-${model}<div class="btDemo"></div></section><section class="cyTask">${content}</section></div>`;
+${model}<div class="btDemo"></div></section><section class="cyTask">${content}${quizLink ? quizButton() : ''}</section></div>`;
     if (!modal.open) modal.showModal();
     modal.scrollTop = 0;
     draw = scene($('.btStage canvas'), z, job?.id);
@@ -157,22 +203,47 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}</
 <div class="btJobs">${list.map((j) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores) ? '' : 'disabled'}><i>${j.code}</i><span><small>${citation(j)}</small><b>${title(j)}</b></span><small>${unlocked(j, scores) ? rating(scores[j.id] || 0) : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`).join('')}</div>`,
       `${done(list)}/${list.length} · ★ ${stars(list)}/${list.length * 3}`,
       t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
+      false,
     );
     demo();
   }
   function demo() {
     const steps = lessons[zone];
     $('.btDemo').innerHTML =
-      `<div class="btControls"><button data-play>▶ ${t('Watch demo', 'නරඹන්න')}</button>${steps.map((_, i) => `<button data-phase="${i}">${i + 1}</button>`).join('')}</div><p aria-live="polite"></p>`;
+      `<div class="btControls"><button data-play>▶ ${t('Watch demo', 'නරඹන්න')}</button>${steps.map((_, i) => `<button data-phase="${i}">${i + 1}</button>`).join('')}${views().length > 1 ? '<button data-flat></button>' : ''}</div><p aria-live="polite"></p>`;
     show(0);
   }
+  // The ways this workshop can be shown: a realistic 3D scene, an animated diagram, or the block model.
+  const views = () => {
+    const drawn = !!workshopScene(zone, job?.id, t, 0);
+    return hasWorld(zone) && !noGL ? ['real', ...(drawn ? ['flat'] : [])] : drawn ? ['flat', 'box'] : ['box'];
+  };
+  const current = () => (views().includes(view) ? view : views()[0]);
+  const diagram = (f) => (current() === 'flat' ? workshopScene(zone, job?.id, t, f) : null);
   function show(f) {
     phase = f;
-    draw(yaw, phase);
-    const n = Math.min(2, Math.floor(f * 3));
-    if ($('.btDemo p').dataset.step !== String(n)) {
-      $('.btDemo p').dataset.step = n;
-      $('.btDemo p').textContent = tr(lessons[zone][n]);
+    const stage = $('.btStage .btReal');
+    if (current() === 'real' && !world) {
+      stage.hidden = false;
+      world = realStage(stage, zone, job?.id, t);
+      noGL = !world;
+    }
+    const mode = current(),
+      art = diagram(f),
+      board = $('.btStage .btDiagram');
+    if (mode !== 'real') leaveWorld();
+    stage.hidden = mode !== 'real';
+    board.hidden = !art;
+    $('.btStage .etRotate').hidden = mode !== 'box';
+    if (art) board.innerHTML = `<svg viewBox="0 0 640 488" aria-hidden="true">${art.art}</svg>`;
+    else if (mode === 'real') world.set(f);
+    else draw(yaw, phase);
+    const n = Math.min(2, Math.floor(f * 3)),
+      key = n + mode,
+      steps = mode === 'box' ? null : workshopScene(zone, job?.id, t, 0)?.steps || worldSteps(zone, job?.id);
+    if ($('.btDemo p').dataset.step !== key) {
+      $('.btDemo p').dataset.step = key;
+      $('.btDemo p').textContent = tr((steps || lessons[zone])[n]);
       modal
         .querySelectorAll('[data-phase]')
         .forEach((el, i) => el.setAttribute('aria-pressed', i === n));
@@ -180,6 +251,12 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}</
     $('[data-play]').textContent = timer
       ? t('Ⅱ Pause', 'Ⅱ නවතන්න')
       : t('▶ Watch demo', '▶ නරඹන්න');
+    const toggle = $('[data-flat]');
+    if (toggle) {
+      const list = views(),
+        next = list[(list.indexOf(mode) + 1) % list.length];
+      toggle.textContent = next === 'real' ? t('3D scene', 'ත්‍රිමාන දර්ශනය') : next === 'flat' ? t('Diagram', 'රූප සටහන') : t('3D model', 'ත්‍රිමාන ආකෘතිය');
+    }
   }
   function watch() {
     if (timer) {
@@ -187,13 +264,18 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}</
       show(phase);
       return;
     }
-    let i = phase >= 1 ? 0 : Math.round(phase * 24);
-    timer = setInterval(() => {
-      i++;
-      if (i >= 24) stop();
-      show(still() ? Math.floor(i / 12) * 0.5 : i / 24);
-    }, 260);
-    show(i / 24);
+    // Diagrams play smoothly over 12 seconds. The 3D model keeps its 24 frames.
+    const frames = current() === 'box' ? 24 : 240;
+    let i = phase >= 1 ? 0 : Math.round(phase * frames);
+    timer = setInterval(
+      () => {
+        i++;
+        if (i >= frames) stop();
+        show(still() ? Math.floor((i * 2) / frames) * 0.5 : i / frames);
+      },
+      frames > 24 ? 50 : 260,
+    );
+    show(i / frames);
   }
 
   function lesson(j) {
@@ -389,7 +471,7 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}</
     }
     $('.cyTask').innerHTML = `<div class="btKicker">${citation(q)}</div><h2>${message}</h2>
 <p>${title(q)}</p><div class="btNote"><b>${format(i)}</b><p>${tr(q.reason)}</p></div>
-<button class="cyAction" ${action}>${cta} →</button>${job && q === job.check ? `<button class="btAgain" data-job="${job.id}">${t('Replay', 'නැවත කරන්න')}</button>` : ''}`;
+<button class="cyAction" ${action}>${cta} →</button>${job && q === job.check ? `<button class="btAgain" data-job="${job.id}">${t('Replay', 'නැවත කරන්න')}</button>` : ''}${quizButton()}`;
     $('.btGame .cyAction').focus();
   }
   function startTour() {
@@ -436,6 +518,12 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}</
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
     const a = btn.dataset;
+    if ('quizList' in a) quiz.list();
+    if ('mcq' in a) {
+      if (timer) watch();
+      quiz.open(+a.mcq);
+      return;
+    }
     if ('tour' in a) startTour();
     if ('rotate' in a) {
       if (modal.open) {
@@ -461,6 +549,12 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}</
       show(+a.phase / 2);
     }
     if ('play' in a) watch();
+    if ('flat' in a) {
+      stop();
+      const list = views();
+      view = list[(list.indexOf(current()) + 1) % list.length];
+      show(phase);
+    }
     if ('start' in a) inspect();
     if ('rain' in a) bonus();
     if ('identify' in a) answer(+a.identify);
@@ -479,7 +573,10 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}</
   };
   mapView();
   panel();
+  if (new URLSearchParams(location.search).get('play') === 'mcq') quiz.list();
   return () => {
+    leaveWorld();
+    quiz.dispose();
     tour.dispose();
     stop();
     modal.close();
