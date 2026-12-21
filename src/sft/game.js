@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as rotationJobs, rotationCourse } from './rotation.js';
+import { rotationModel, rotationView, rotationExhibits } from './rotation-models.js';
 import { jobs as trigJobs, trigCourse } from './trig.js';
 import { trigModel, trigView, trigExhibits } from './trig-models.js';
 import { jobs as energyJobs, energyCourse } from './energy.js';
@@ -103,6 +105,18 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Turn a hinged arm to compare angles, measure a tree from two positions and use a thread to find the length of an arc.',
         'බාහුව හරවා කෝණ සසඳමු. ස්ථාන දෙකක සිට ගසක උස මැන නූලකින් චාප දිග සොයමු.',
+      ),
+    },
+    {
+      jobs: rotationJobs,
+      course: rotationCourse,
+      model: rotationModel,
+      view: rotationView,
+      exhibits: rotationExhibits,
+      timing: { duration: 2.8, frame: 35 },
+      intro: t(
+        'Time a wheel, slide weights along a bar and power a flywheel. Complete each experiment to unlock the next.',
+        'රෝදයක වට කාලය මැන, දණ්ඩක් මත ස්කන්ධ ගෙන යමින් ජව රෝදයක ශක්තියත් සොයමු. එක් පරීක්ෂණයක් නිම කර ඊළඟ එක විවෘත කරගන්න.',
       ),
     },
   ];

@@ -120,7 +120,7 @@ export function fieldLab(
   };
   function draw() {
     const [n, v] = pose();
-    const duration = auto ? 1.65 : current()?.tools ? 0.72 : 1.35;
+    const duration = lab.timing?.duration ?? (auto ? 1.65 : current()?.tools ? 0.72 : 1.35);
     const progress =
       hasStrip && (auto || animation) && !still() ? Math.min(1, clock / duration) : 1;
     const { parts, pins, lettering } = hasStrip
@@ -211,19 +211,20 @@ export function fieldLab(
   }
   function motion() {
     if (still() || animation || !(hasStrip || id === 0 || (id === 4 && pose()[0] === 1))) return;
+    const frame = hasStrip ? (lab.timing?.frame ?? 90) : 160;
     animation = setInterval(
       () => {
         if (!document.hidden) {
-          if (hasStrip && clock >= 1.65) {
+          if (hasStrip && clock >= (lab.timing?.duration ?? 1.65)) {
             clearInterval(animation);
             animation = null;
             return;
           }
-          clock += hasStrip ? 0.09 : 0.16;
+          clock += frame / 1000;
           draw();
         }
       },
-      hasStrip ? 90 : 160,
+      frame,
     );
   }
   const btn = (key, text) => `<button class="cyAction" data-${key}>${text}</button>`;
