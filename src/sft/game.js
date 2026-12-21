@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as energyJobs, energyCourse } from './energy.js';
+import { energyModel, energyView, energyExhibits } from './energy-models.js';
 import { jobs as forcesJobs, forcesCourse } from './forces.js';
 import { forcesModel, forcesView, forcesCampus } from './forces-models.js';
 import { jobs as livingJobs, livingCourse } from './living.js';
@@ -77,6 +79,17 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Follow a trolley through three gates, measure friction and combine forces. Then try a door hinge and balance a beam.',
         'දොරටු තුනක් හරහා කරත්තය යන අයුරු බලමු. ඝර්ෂණය මැන බල දෙකක් එකතු කරමු. ඉන්පසු දොරක ඝූර්ණය සොයා කදම්බයක් සමතුලිත කරමු.',
+      ),
+    },
+    {
+      jobs: energyJobs,
+      course: energyCourse,
+      model: energyModel,
+      view: energyView,
+      exhibits: energyExhibits,
+      intro: t(
+        'Lift a book onto a shelf, race two motors and follow the energy of a falling book. Finish each practical to unlock the next.',
+        'පොතක් රාක්කයකට ඔසවා, මෝටර් දෙකක ජවය සසඳා, වැටෙන පොතක ශක්ති වෙනස බලමු. ඊළඟ ප්‍රායෝගිකය විවෘත කිරීමට පෙර එක නිම කරන්න.',
       ),
     },
   ];
