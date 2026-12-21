@@ -60,13 +60,13 @@ const labs = {
 };
 export function fieldLab(
   modal,
-  { workshopJobs, job, t, tr, still, quizButton, award, rate, guide },
+  { workshopJobs, job, t, tr, still, quizButton, award, rate, guide, customLab },
 ) {
   const id = job?.id ?? 0,
     zone = job?.zone ?? 1,
     survey = zone === 2,
     water = zone === 3,
-    lab = labs[zone],
+    lab = customLab ?? labs[zone],
     hasStrip = !!lab.view,
     course = lab.course(t)[id];
   const gridStep = course.steps.findIndex((q) => q.tools);

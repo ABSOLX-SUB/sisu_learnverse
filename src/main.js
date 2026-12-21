@@ -26,6 +26,7 @@ import { productMarkup } from './products.js';
 import { world } from './world.js';
 import { play } from './light.js';
 import { engineering } from './et/game.js';
+import { science } from './sft/game.js';
 import { biosystems } from './bst/game.js';
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
@@ -551,10 +552,11 @@ function practical() {
   const { medium } = preferences(student());
   if (course.subject.source === 'physics')
     return play(page, student(), persist, tone, icon, medium);
-  const campus = { engineering, biosystems }[course.subject.source];
+  const campus = { engineering, biosystems, science }[course.subject.source];
   if (campus && location.protocol !== 'file:') {
     disposeClass = campus(page, {
       rain: localized(course.subject, medium).lab,
+      solar: host => activity(host, localized(course.subject, medium), icon, tone, medium),
       learner: student(), medium, persist, tone, safe, still: () => paused, storage: () => stored,
     });
     return;
@@ -736,6 +738,7 @@ window.addEventListener('keydown', (e) => {
   if (splash.isConnected || e.altKey || e.ctrlKey || e.metaKey || panel.open || scrollingContent(e.target)) return;
   if (
     e.key === 'Escape' &&
+    !document.querySelector('dialog[open]') &&
     !body.classList.contains('inLesson') &&
     !active() &&
     !e.target.matches('input,textarea,select')

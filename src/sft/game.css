@@ -1,0 +1,219 @@
+.sft .etQuizLinks [data-index] {
+  color: var(--purple);
+  font:
+    600 13px/1.4 Inter,
+    Noto,
+    sans-serif;
+  padding: 8px 5px;
+}
+.sft .etMap {
+  background-color: #e7f5f8;
+}
+.sft .etPins button:disabled {
+  background: #51637c;
+}
+.sft .etMenu .btKicker {
+  color: #137466;
+  margin-bottom: 8px;
+}
+.sft .etMenu h2 {
+  font-size: 24px;
+  line-height: 1.32;
+}
+.sft .etMenu p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.sft .sfJobs .etRow {
+  padding: 19px;
+  grid-template-columns: 34px 1fr auto auto;
+}
+.sft .sfJobs .etRow:disabled {
+  color: #647084;
+  background: #fbfcfe;
+}
+.sft .sfJobs .etRow strong {
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+.sft .sfJobs small {
+  max-width: 92px;
+}
+.sft .sfActions {
+  padding: 18px 20px;
+}
+.sft .sfActions button {
+  background: #5632b8;
+  border-radius: 9px;
+  color: white;
+  display: block;
+  text-align: center;
+  font-weight: 640;
+  padding: 13px;
+  width: 100%;
+}
+.sft .sfActions button:hover {
+  background: #4525a2;
+}
+.sft .sfSolar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #5731ac;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 17px 20px;
+  border-top: 1px solid var(--border);
+  width: 100%;
+}
+.sfSolar span {
+  color: var(--sub);
+  font-weight: 500;
+}
+.sft .sfExtra {
+  border: 0;
+  border-radius: 16px;
+  padding: 0;
+  color: inherit;
+  background: white;
+  width: min(920px, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+}
+.sfExtra::backdrop {
+  background: #0c193990;
+}
+.sfHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+}
+.sfHeading h2 {
+  font-size: 21px;
+  margin: 0;
+}
+.sfHeading button {
+  font-size: 26px;
+  width: 40px;
+  text-align: center;
+}
+.sfBody {
+  padding: 20px 24px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.sfBody p {
+  margin: 0 0 12px;
+}
+.sfIndex {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.sfIndex section div {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.sfIndex small,
+.sfIndex b {
+  color: var(--sub);
+}
+.sfBody .simulation {
+  margin: 0;
+  padding: 8px;
+}
+.sfBody .simulation h2 {
+  font-size: 24px;
+}
+.sfBody .simulation a {
+  display: none;
+}
+.sft .etPanel {
+  overflow: auto;
+}
+@media (max-width: 850px) {
+  .sft .etPanel {
+    max-height: none;
+  }
+  .sft .etQuizLinks {
+    flex-wrap: wrap;
+  }
+  .sft .etTopLine {
+    flex-wrap: wrap;
+  }
+  .sfIndex {
+    grid-template-columns: 1fr;
+  }
+  .sft .sfJobs .etRow {
+    padding: 15px 12px;
+    gap: 8px;
+  }
+  .sft .etViewport {
+    min-height: 255px;
+  }
+}
+
+.sft .sfHeading {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 2;
+}
+@media (max-width: 560px) {
+  .sft .etTopLine {
+    gap: 5px;
+  }
+  .sft .etQuizLinks {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .sft .etQuizLinks .etTourStart span {
+    display: none;
+  }
+  .sft .etQuizLinks .etTourStart {
+    width: 38px;
+    justify-content: center;
+    padding: 0;
+  }
+  .sft .etQuizLinks [data-index] {
+    font-size: 12px;
+  }
+  .sft .etQuizLinks .etMcq {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .sft .etStats progress {
+    width: 44px;
+  }
+  .sft .etHead {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .sft .etTopLine {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .sft .etQuizLinks {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .sft .etQuizLinks .etTourStart {
+    position: absolute;
+    right: 0;
+    top: -5px;
+  }
+  .sft .etPins button {
+    min-width: 32px;
+  }
+}
