@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as livingJobs, livingCourse } from './living.js';
+import { livingModel, livingView, livingCampus } from './living-models.js';
 import { jobs as pythagorasJobs, pythagorasCourse } from './pythagoras.js';
 import { pythagorasModel, pythagorasView, exhibits } from './pythagoras-models.js';
 import { jobs as measurementJobs, measurementCourse } from './measurement.js';
@@ -51,6 +53,17 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Mark a rope, compare square areas and adjust a hinged frame. Finish each practical to unlock the next.',
         'නූලක් ලකුණු කර, වර්ගඵල සසඳා, රාමුවක මුල්ල සෘජු කරමු. එක් එක් ප්‍රායෝගිකය අවසන් කර ඊළඟ එක විවෘත කරගන්න.',
+      ),
+    },
+    {
+      jobs: livingJobs,
+      course: livingCourse,
+      model: livingModel,
+      view: livingView,
+      campus: livingCampus,
+      intro: t(
+        'Start at the centre with two cells. Complete each activity to unlock the next station, from food science to pollination.',
+        'මැද ඇති සෛල දෙකෙන් අරඹන්න. එක් එක් ක්‍රියාකාරකම නිම කර ආහාර විද්‍යාවේ සිට පරාගණය දක්වා ඊළඟ ස්ථානය විවෘත කරගන්න.',
       ),
     },
   ];
@@ -128,7 +141,9 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
     },
     preview: t('Practical preview', 'ප්‍රායෝගික පෙරදසුන'),
     linkText: ({ entry }) =>
-      unlocked(entry, scores) ? t('Open practical', 'ප්‍රායෝගිකයට') : t('View workshop', 'වැඩමුළුවට'),
+      unlocked(entry, scores)
+        ? t('Open practical', 'ප්‍රායෝගිකයට')
+        : t('View workshop', 'වැඩමුළුවට'),
     practice({ entry, zone }) {
       if (selected !== zone) selectUnit(zone);
       if (unlocked(entry, scores)) open(entry);
@@ -136,7 +151,8 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
     },
   });
   function map() {
-    const { parts, pins } = campusModel(angle, workshops[selected].exhibits);
+    const { campus = campusModel, exhibits } = workshops[selected];
+    const { parts, pins } = campus(angle, exhibits);
     paint(parts);
     $('.etPins').innerHTML = pins
       .map(

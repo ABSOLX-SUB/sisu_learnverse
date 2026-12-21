@@ -1,6 +1,7 @@
 import { shuffled } from '../et/course.js';
 import { allJobs as jobs } from './progress.js';
 import { pythagorasBank } from './pythagoras-quiz.js';
+import { livingBank } from './living-quiz.js';
 import { measurementBank } from './measurement-quiz.js';
 
 // Each row contains the prompt, the correct answer, two distractors and feedback.
@@ -118,6 +119,7 @@ const bank = [
   ],
   ...measurementBank,
   ...pythagorasBank,
+  ...livingBank,
 ];
 export function questions(i, t) {
   const tr = (s) => {
