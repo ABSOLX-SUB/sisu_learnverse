@@ -1,5 +1,5 @@
 import { circuits, circuitDrawing } from './dc-lessons.js';
-import { acLessons, lessonDisplay, sweep } from './ac-lessons.js';
+import { acLessons, lessonDisplay } from './ac-lessons.js';
 import { installationLessons, installationDrawing } from './installation-lessons.js';
 import { manufacturingLessons } from './manufacturing-lessons.js';
 import { digitalLessons } from './digital-lessons.js';
@@ -17,7 +17,7 @@ import { foundations, check } from './theory.js';
 import { animateLesson, views } from './demonstrations.js';
 import { previewSteps, previewPose, moment } from './preview-steps.js';
 import { machinePanel } from './machines-display.js';
-import { diagram, turn } from './theory-art.js';
+import { diagram } from './theory-art.js';
 import { example } from './examples.js';
 import { drawer } from './projection.js';
 import './lessons.css';
@@ -150,6 +150,7 @@ export function reader(
     const cutaway = views[page.kind] && !modelMode;
     const bench = !cutaway && (page.kind === 'job' || v.pose);
     visual.classList.toggle('thBench', Boolean(bench));
+    visual.classList.remove('thScene');
     meter.replaceChildren();
     animate = null;
     if (cutaway) animate = animateLesson(visual, page.kind, i, t, v);
@@ -192,20 +193,20 @@ export function reader(
         : ac
           ? lessonDisplay(v, t)
           : dc
-            ? circuitDrawing(page.kind, i)
+            ? circuitDrawing(page.kind, i, t)
             : diagram(page.kind, i, t);
       visual.innerHTML = `<svg viewBox="0 0 640 414" aria-hidden="true">${drawing}</svg>`;
-      if (page.kind === 'scope' || page.kind === 'phase')
-        animate = (p) => sweep(visual, v.state, p * 2);
-      if (page.kind === 'cycle') animate = (p) => turn(visual, (i + p) * 180);
-      if (page.kind === 'ignition') animate = (p) => turn(visual, 235 + 250 * p);
-      if (page.kind === 'building') {
-        const arrows = visual.querySelectorAll('[data-load]');
-        animate = (p) =>
-          arrows.forEach((a) =>
-            a.setAttribute('transform', `translate(0 ${14 * Math.sin(4 * Math.PI * p)})`),
-          );
-      }
+      visual.classList.add('thScene');
+      // Every scene is redrawn from the slider position on each frame.
+      const svg = visual.querySelector('svg');
+      animate = (p) =>
+        (svg.innerHTML = installation
+          ? installationDrawing(page.kind, i, t, p)
+          : ac
+            ? lessonDisplay(v, t, p)
+            : dc
+              ? circuitDrawing(page.kind, i, t, p)
+              : diagram(page.kind, i, t, p));
     }
     // Lock the moving wires and rotating parts to the same clock as the slider.
     captureAnimations();

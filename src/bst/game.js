@@ -21,6 +21,7 @@ import { guide, tourButton } from '../et/tour.js';
 import { showCorrection } from '../et/feedback.js';
 import { shuffled } from '../et/course.js';
 import { lessons, notes } from './lessons.js';
+import { drawn, workshopScene } from './scenes.js';
 import './game.css';
 export function biosystems(page, { learner, medium, persist, tone, still, storage, rain, safe }) {
   const si = medium === 'si',
@@ -42,7 +43,7 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
   const done = (list) => list.filter((j) => scores[j.id]).length;
   const stars = (list) => list.reduce((n, j) => n + (scores[j.id] || 0), 0);
   const buttons = `<div class="etRotate">${[-1, 1].map((d) => `<button data-rotate="${d}" aria-label="${d === 1 ? t('Rotate right', 'දකුණට හරවන්න') : t('Rotate left', 'වමට හරවන්න')}">${d === 1 ? '↷' : '↶'}</button>`).join('')}</div>`;
-  const model = `<div class="etViewport"><div class="btArt"><canvas width="1092" height="832"></canvas><div class="etPins"></div></div>${buttons}</div>`;
+  const model = `<div class="etViewport"><div class="btArt"><canvas width="1092" height="832"></canvas><div class="btDiagram" hidden></div><div class="etPins"></div></div>${buttons}</div>`;
   const back = t('Back to campus', 'පරිශ්‍රයට යන්න');
   page.innerHTML = `<section class="shelf et bst" lang="${medium}">
 <div class="etTopLine"><a class="etBack" href="#game">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a><div class="etQuizLinks"><button class="etMcq" data-quiz-list>${t('Practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න')}</button>${tourButton(t)}</div></div>
@@ -60,6 +61,7 @@ export function biosystems(page, { learner, medium, persist, tone, still, storag
     zone = 0,
     angle = 0,
     yaw = 0,
+    flat = true,
     draw,
     phase = 0,
     timer,
@@ -247,16 +249,24 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   function demo() {
     const steps = lessons[zone];
     $('.btDemo').innerHTML =
-      `<div class="btControls"><button data-play>▶ ${t('Watch demo', 'නරඹන්න')}</button>${steps.map((_, i) => `<button data-phase="${i}">${i + 1}</button>`).join('')}</div><p aria-live="polite"></p>`;
+      `<div class="btControls"><button data-play>▶ ${t('Watch demo', 'නරඹන්න')}</button>${steps.map((_, i) => `<button data-phase="${i}">${i + 1}</button>`).join('')}${!job && drawn.some(([z]) => z === zone) ? '<button data-flat></button>' : ''}</div><p aria-live="polite"></p>`;
     show(0);
   }
+  // The animated diagram for this workshop or practical, while the diagram view is on.
+  const diagram = (f) => (flat ? workshopScene(zone, job?.id, t, f) : null);
   function show(f) {
     phase = f;
-    draw(yaw, phase);
-    const n = Math.min(2, Math.floor(f * 3));
-    if ($('.btDemo p').dataset.step !== String(n)) {
-      $('.btDemo p').dataset.step = n;
-      $('.btDemo p').textContent = tr(lessons[zone][n]);
+    const art = diagram(f),
+      board = $('.btStage .btDiagram');
+    board.hidden = !art;
+    $('.btStage .etRotate').hidden = !!art;
+    if (art) board.innerHTML = `<svg viewBox="0 0 640 488" aria-hidden="true">${art.art}</svg>`;
+    else draw(yaw, phase);
+    const n = Math.min(2, Math.floor(f * 3)),
+      key = n + (art ? 'd' : '');
+    if ($('.btDemo p').dataset.step !== key) {
+      $('.btDemo p').dataset.step = key;
+      $('.btDemo p').textContent = tr((art?.steps || lessons[zone])[n]);
       modal
         .querySelectorAll('[data-phase]')
         .forEach((el, i) => el.setAttribute('aria-pressed', i === n));
@@ -264,6 +274,8 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
     $('[data-play]').textContent = timer
       ? t('Ⅱ Pause', 'Ⅱ නවතන්න')
       : t('▶ Watch demo', '▶ නරඹන්න');
+    const toggle = $('[data-flat]');
+    if (toggle) toggle.textContent = flat ? t('3D model', 'ත්‍රිමාන ආකෘතිය') : t('Diagram', 'රූප සටහන');
   }
   function watch() {
     if (timer) {
@@ -271,13 +283,18 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
       show(phase);
       return;
     }
-    let i = phase >= 1 ? 0 : Math.round(phase * 24);
-    timer = setInterval(() => {
-      i++;
-      if (i >= 24) stop();
-      show(still() ? Math.floor(i / 12) * 0.5 : i / 24);
-    }, 260);
-    show(i / 24);
+    // Diagrams play smoothly over 12 seconds. The 3D model keeps its 24 frames.
+    const frames = diagram(0) ? 240 : 24;
+    let i = phase >= 1 ? 0 : Math.round(phase * frames);
+    timer = setInterval(
+      () => {
+        i++;
+        if (i >= frames) stop();
+        show(still() ? Math.floor((i * 2) / frames) * 0.5 : i / frames);
+      },
+      frames > 24 ? 50 : 260,
+    );
+    show(i / frames);
   }
 
   function fieldLesson(j) {
@@ -294,6 +311,8 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
       tr,
       still,
       quizButton,
+      diagramButton: j && drawn.some(([z, id]) => z === j.zone && id === j.id)
+        ? `<button class="btAgain" data-diagram>${t('Animated diagram', 'සජීවී රූප සටහන')} →</button>` : '',
       guide,
       rate: rating,
       award(mistakes) {
@@ -583,6 +602,19 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
       show(+a.phase / 2);
     }
     if ('play' in a) watch();
+    if ('diagram' in a && job) {
+      flat = true;
+      frame(job.zone, `<h2>${title(job)}</h2><p>${tr(notes[job.id])}</p>
+        <button class="cyAction" data-job="${job.id}">← ${t('Back to lesson', 'පාඩමට ආපසු')}</button>`,
+        rating(scores[job.id] || 0), citation(job));
+      demo();
+      if (!still()) watch();
+    }
+    if ('flat' in a) {
+      stop();
+      flat = !flat;
+      show(phase);
+    }
     if ('start' in a) inspect();
     if ('rain' in a) bonus();
     if ('identify' in a) answer(+a.identify);

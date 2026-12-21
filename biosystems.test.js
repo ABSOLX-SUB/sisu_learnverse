@@ -4,6 +4,7 @@ import { jobs, stations, names, inZone, unlocked, award, xp, local } from './src
 import { landscape } from './src/bst/world.js';
 import { notes, lessons } from './src/bst/lessons.js';
 import { targets } from './src/bst/targets.js';
+import { workshopScene, drawn } from './src/bst/scenes.js';
 
 test('BST handbook references and translated learner content stay aligned', () => {
   for (const [list, split] of [
@@ -80,4 +81,23 @@ test('BST map markers stay on canvas and each 3D workshop changes during its dem
       assert.match(part[6], /^[0-9a-f]{6}$/);
     }
   }
+});
+
+test('BST workshop diagrams draw cleanly in both languages at every demo position', () => {
+  assert.ok(drawn.length >= 5);
+  for (const [zone, job] of drawn) {
+    assert.ok(names[zone] && (job === 0 || jobs[job - 1].zone === zone));
+    for (const si of [false, true]) {
+      const t = (en, s) => (si ? s : en);
+      for (let f = 0; f <= 1.0001; f += 0.05) {
+        const { art, steps } = workshopScene(zone, job, t, f);
+        assert.doesNotMatch(art, /NaN|undefined|Infinity/);
+        if (si) assert.match(art, /[\u0d80-\u0dff]/);
+        for (const step of steps || lessons[zone]) assert.match(local(step, true), /[\u0d80-\u0dff]/);
+        assert.equal((steps || lessons[zone]).length, 3);
+      }
+    }
+  }
+  // A workshop with no diagram yet keeps its 3D model.
+  assert.equal(workshopScene(12, 0, (en) => en, 0), null);
 });

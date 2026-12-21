@@ -60,6 +60,10 @@
 .thVisual svg {
   padding: 8px 0;
 }
+/* Scenes that paint their own sky or screen fill the stage edge to edge. */
+.thVisual.thScene svg {
+  padding: 0;
+}
 .thReader .thControls {
   padding: 14px 18px 17px;
 }

@@ -60,7 +60,7 @@ const labs = {
 };
 export function fieldLab(
   modal,
-  { workshopJobs, job, t, tr, still, quizButton, award, rate, guide, customLab },
+  { workshopJobs, job, t, tr, still, quizButton, award, rate, guide, customLab, diagramButton = '' },
 ) {
   const id = job?.id ?? 0,
     zone = job?.zone ?? 1,
@@ -236,7 +236,7 @@ export function fieldLab(
     $('.slFooter').innerHTML =
       `<button data-watch>${auto ? 'Ⅱ ' + t('Pause', 'නවතන්න') : '▶ ' + t('Watch demo', 'නරඹන්න')}</button>${course.demo.map((_, i) => `<button data-slide="${i}" aria-pressed="${step === i}">${i + 1}</button>`).join('')}`;
     task.innerHTML = `<div class="btKicker">${t('Lesson', 'පාඩම')} · ${step + 1} / ${course.demo.length}</div><h2>${course.name}</h2><p>${course.intro}</p><div class="btNote">${d[2]}</div>
- ${btn('begin', t('Start practical', 'ප්‍රායෝගිකය අරඹන්න') + ' →')}${quiz()}`;
+ ${btn('begin', t('Start practical', 'ප්‍රායෝගිකය අරඹන්න') + ' →')}${diagramButton}${quiz()}`;
     draw();
   }
   function controls(q) {
@@ -383,7 +383,7 @@ export function fieldLab(
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const a = b.dataset;
-    if ('mcq' in a || 'zone' in a || 'job' in a) {
+    if ('diagram' in a || 'mcq' in a || 'zone' in a || 'job' in a) {
       pause();
       return;
     }

@@ -1,4 +1,4 @@
-import { lights } from './installation-model.js';
+export { installationDrawing } from './installation-art.js';
 
 export function installationLessons(t) {
   const view = (label, body, example) => ({
@@ -155,88 +155,4 @@ export function installationLessons(t) {
       ],
     },
   ];
-}
-
-// Conceptual paths, deliberately without physical terminals or wiring directions.
-export function installationDrawing(kind, i, t) {
-  const gold = '#ffca57',
-    mint = '#63e1cb',
-    steel = '#7693ac';
-  const text = (x, y, s, c = 'white', size = 25) =>
-    `<text x="${x}" y="${y}" fill="${c}" text-anchor="middle" font-size="${size}" font-weight="700">${s}</text>`;
-  const box = (x, y, w, h, c) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="10"/>`;
-  const path = (d, on = false) =>
-    `<path d="${d}" stroke="${steel}" fill="none" stroke-width="7" stroke-linecap="round"/>` +
-    (on ? `<path class="thFlow" d="${d}" stroke="${mint}" fill="none" stroke-width="6"/>` : '');
-  const lamp = (x, y, on) =>
-    `<g transform="translate(${x} ${y})"><circle r="52" fill="${on ? gold : steel}" opacity=".14"/><circle r="35" fill="${on ? gold : '#203850'}" stroke="${on ? gold : steel}" stroke-width="5"/><path d="M-24 -24 24 24M-24 24 24 -24" stroke="${on ? '#a75c10' : steel}" stroke-width="5"/></g>`;
-  if (kind === 'energy')
-    return (
-      text(320, 71, 'kW × h = kWh', mint, 33) +
-      [1, 0.4]
-        .map(
-          (n, j) =>
-            text(159, 163 + j * 131, j ? '8 W × 50 h' : '20 W × 50 h') +
-            text(484, 163 + j * 131, n + ' kWh', gold) +
-            box(84, 187 + j * 131, 472, 24, '#28445d') +
-            box(84, 187 + j * 131, 472 * n, 24, j === i ? gold : mint),
-        )
-        .join('')
-    );
-  if (kind === 'panel')
-    return (
-      text(320, 63, t('Model devices', 'ආදර්ශ උපාංග'), mint) +
-      [t('Isolator', 'වෙන්කරණය'), 'RCD', 'MCB 01', 'MCB 02', 'MCB 03']
-        .map((s, j) => {
-          const x = [32, 184, 297, 405, 513][j],
-            w = j === 0 ? 143 : 97;
-          return (
-            box(x, 106, w, 152, (i ? j === 1 : j >= 2) ? '#f3fcff' : '#afbdc7') +
-            box(x + 13, 131, w - 26, 48, ['#c44f41', '#346da4', '#13786c', '#13786c', '#13786c'][j]) +
-            text(x + w / 2, 228, s, '#163249', 19)
-          );
-        })
-        .join('') +
-      text(
-        320,
-        330,
-        i
-          ? t('RCD · current imbalance', 'RCD · ධාරා අසමතුලිතතාව')
-          : t('MCB · overcurrent', 'MCB · අධිධාරාව'),
-        gold,
-      )
-    );
-  if (kind === 'rooms')
-    return (
-      path('M80 85V335M560 85V335M80 210H560') +
-      '<circle cx="320" cy="210" r="31" fill="#17354c" stroke="#f4fbff" stroke-width="4"/><path d="M299 210q10-23 21 0t21 0" fill="none" stroke="#ffca57" stroke-width="4"/>' +
-      '<g fill="#e3f4ff"><circle cx="80" cy="210" r="8"/><circle cx="560" cy="210" r="8"/></g>' +
-      lights(28, [1, 3, 2][i])
-        .map((on, j) => {
-          const y = 85 + j * 250;
-          return (
-            path(`M80 ${y}H207l86 ${on ? 0 : -47}M293 ${y}H560`, on) +
-            `<g fill="#e3f4ff"><circle cx="207" cy="${y}" r="7"/><circle cx="293" cy="${y}" r="7"/></g>` +
-            lamp(428, y, on) +
-            text(246, y + 54, j ? 'B' : 'A', mint) +
-            text(429, y + (j ? -81 : 88), j ? t('Bedroom', 'නිදන කාමරය') : t('Study', 'පාඩම් කාමරය'))
-          );
-        })
-        .join('')
-    );
-  const v = [0, 1, 3][i],
-    on = lights(29, v)[0];
-  return (
-    [0, 1]
-      .map(
-        (j) => text(290, 93 + 221 * j, j, mint) + path(`M175 ${121 + j * 142}H399`, on && j === (v & 1)),
-      )
-      .join('') +
-    path(`M45 192H96L175 ${v & 1 ? 263 : 121}M399 ${v & 2 ? 263 : 121}L478 192H555`, on) +
-    lamp(558, 192, on) +
-    text(96, 140, 'A') +
-    text(478, 140, 'B') +
-    text(320, 375, on ? t('Lamp on', 'පහන දැල්වේ') : t('Lamp off', 'පහන නිවේ'), gold)
-  );
 }
