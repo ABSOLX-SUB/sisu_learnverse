@@ -1,4 +1,4 @@
-import { bench } from './bench.js';
+import { bench, labelledBench } from './bench.js';
 import { watering } from './smart-course.js';
 
 const ink = '19344b',
@@ -308,38 +308,5 @@ export function smartModel(id, n = 0, v = -1, angle = 0, p = 1) {
   const b = bench(angle + 0.421);
   if (id === 41) controller(b, n, v, p);
   else circuit(b, id === 40, n, v, p);
-  // Separate projected markers in side views on narrow phones.
-  const origins = b.pins.map(([x, y]) => [x, y]);
-  for (let round = 0; round < 5; round++) {
-    for (const [i, a] of b.pins.entries()) {
-      for (const c of b.pins.slice(i + 1)) {
-        const dx = a[0] - c[0],
-          dy = a[1] - c[1],
-          d = Math.hypot(dx, dy);
-        if (d >= 129 || d === 0) continue;
-        const move = (130 - d) / (2 * d);
-        a[0] += dx * move;
-        a[1] += dy * move;
-        c[0] -= dx * move;
-        c[1] -= dy * move;
-      }
-    }
-  }
-  function lettering(canvas) {
-    const ctx = canvas.getContext('2d');
-    ctx.save();
-    ctx.scale(canvas.width / 840, canvas.height / 640);
-    ctx.strokeStyle = '#125853';
-    ctx.lineWidth = 3;
-    b.pins.forEach(([x, y], i) => {
-      const [ox, oy] = origins[i];
-      if (Math.hypot(x - ox, y - oy) < 24) return;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(ox, oy);
-      ctx.stroke();
-    });
-    ctx.restore();
-  }
-  return { parts: b.parts, pins: b.pins, lettering: b.pins.length ? lettering : undefined };
+  return labelledBench(b);
 }

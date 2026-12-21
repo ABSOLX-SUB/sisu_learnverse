@@ -56,9 +56,9 @@ export const lessons = [
     'Watch the simulated flow, then try changing the reading in practical 09.~ජලය ගලා යන ආකාරය බලා 09 ප්‍රායෝගිකයේදී පාඨාංකය වෙනස් කර බලන්න.',
   ],
   [
-    'Find the central path and planted borders.~මැද මාර්ගය හා පැළ මායිම් බලන්න.',
-    'Compare how the two rows frame the path.~දෙපස පේළි මාර්ගය වට කරන අයුරු බලන්න.',
-    'Check how plant height affects the view from several angles.~කෝණ කිහිපයකින් උස අනුව පෙනුම සසඳන්න.',
+    'Find the tree, the house and the entrance from the road.~ගස, නිවස හා පාරේ සිට පිවිසුම සොයන්න.',
+    'Compare the open lawn with the kitchen beds behind the house.~විවෘත තණ පිටිය හා නිවස පිටුපස වගා පාත්ති සසඳන්න.',
+    'Look for flowers along the road and beside the east window.~පාර දිගේ හා නැගෙනහිර කවුළුව අසල මල් බලන්න.',
   ],
 ];
 export const notes = [

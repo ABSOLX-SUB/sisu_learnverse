@@ -1,3 +1,4 @@
+import { gardenModel } from './garden-model.js';
 import { smartModel } from './smart-model.js';
 import { farmModel } from './farm-model.js';
 import { targets } from './targets.js';
@@ -322,12 +323,17 @@ export function landscape(zone = 0, angle = 0, fraction = 0.55, job = 0) {
 export function scene(canvas, zone, job) {
   const paint = drawer(canvas);
   return (angle, f) => {
+    const rear = f >= 1 / 3 && f < 2 / 3;
     const { parts, pins } =
-      zone === 11 && !job
-        ? smartModel(41, 4, Math.round(740 + 30 * f), angle, f)
-        : zone === 10 && !job
-          ? farmModel(36, 4, 0, angle, f)
-          : landscape(zone, angle, f, job);
+      zone === 12 && !job
+        ? rear
+          ? gardenModel(46, 3, 2, angle)
+          : gardenModel(46, 4, 1, angle, f)
+        : zone === 11 && !job
+          ? smartModel(41, 4, Math.round(740 + 30 * f), angle, f)
+          : zone === 10 && !job
+            ? farmModel(36, 4, 0, angle, f)
+            : landscape(zone, angle, f, job);
     paint(parts);
     return pins;
   };

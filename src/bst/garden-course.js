@@ -1,0 +1,320 @@
+import { lessonTools } from './lesson-tools.js';
+
+// Grade 13 practicals 10–14, Sinhala practical guide pp. 97–103.
+// The shipment, weights and design dimensions are classroom examples.
+export function gardenCourse(t) {
+  const { lesson, pick, mark, set } = lessonTools(t);
+  const act = (...args) => ({ ...pick(...args), animateAnswer: true });
+  return {
+    42: lesson(
+      'Pot an orchid~ඕකිඩ් පැළයක් බඳුන්ගත කරමු',
+      'Choose a pot, prepare six scoops of medium and support the orchid while its roots settle.~බඳුන තෝරා මාධ්‍යයෙන් හැඳි හයක් සකසා මුල් ස්ථාවර වන තෙක් පැළයට ආධාර දෙන්න.',
+      [
+        mark(
+          'Air and drainage~වාතය හා ජලවහනය',
+          'Tap the 15 cm pot that lets air reach the roots and excess water escape.~මුල්වලට වාතය ලැබෙන හා අතිරික්ත ජලය ඉවත් වන සෙ.මී. 15 බඳුන තෝරන්න.',
+          [
+            'A · Sealed pot~A · සිදුරු නැති බඳුන',
+            'B · Slotted pot~B · සිදුරු සහිත බඳුන',
+            'C · Glass vase~C · වීදුරු මල් බඳුන',
+          ],
+          1,
+          'Side openings let air in. Water can drain through the openings at the base.~පැති සිදුරුවලින් වාතය ඇතුළු වේ. පතුලේ සිදුරුවලින් ජලය බැස යයි.',
+        ),
+        act(
+          'Inspect roots~මුල් පරීක්ෂාව',
+          'Which roots should you remove with a clean tool before potting?~බඳුන්ගත කිරීමට පෙර පිරිසිදු උපකරණයකින් ඉවත් කළ යුතු මුල් මොනවාද?',
+          [
+            'All exposed roots~පිටතට පෙනෙන සියලු මුල්',
+            'Firm green roots~තද කොළ පැහැති මුල්',
+            'Dead, hollow roots~මිය ගිය හිස් මුල්',
+          ],
+          2,
+          'Keep the firm roots that take up water. Remove only dead tissue to protect healthy growth.~ජලය උරාගන්නා සවිමත් මුල් රැකගන්න. නිරෝගී වර්ධනය සඳහා මිය ගිය කොටස් පමණක් ඉවත් කරන්න.',
+        ),
+        set(
+          'Mix by volume~පරිමාව අනුව මිශ්‍ර කරමු',
+          'Make six equal scoops of charcoal and broken roof tile in a 1∶1 ratio. Set the number of charcoal scoops.~අඟුරු හා උළු කැට 1∶1 අනුපාතයට සමාන හැඳි හයක් ගන්න. අඟුරු හැඳි ගණන සකසන්න.',
+          0,
+          6,
+          1,
+          1,
+          t('scoops', 'හැඳි'),
+          3,
+          'Divide six into two equal parts. Three scoops of charcoal plus three of tile leave air spaces between the pieces.~හය සමාන කොටස් දෙකකට බෙදන්න. අඟුරු හැඳි තුනක් හා උළු කැට හැඳි තුනක් අතර වායු අවකාශ ඉතිරි වේ.',
+        ),
+        set(
+          'Initial fill~මුල් පිරවුම',
+          'Fit the stake. Fill two thirds of the six-scoop pot before positioning the plant.~ආධාරකය සිටුවන්න. පැළය තැබීමට පෙර හැඳි හයක් ගන්නා බඳුනෙන් තුනෙන් දෙකක් පුරවන්න.',
+          0,
+          6,
+          1,
+          2,
+          t('scoops', 'හැඳි'),
+          4,
+          '6 ÷ 3 × 2 = 4. Keep two scoops to settle around the roots.~6 ÷ 3 × 2 = 4. මුල් වටා දැමීමට හැඳි දෙකක් ඉතිරි වේ.',
+        ),
+        act(
+          'Support and water~ආධාරකය හා ජලය',
+          'How should the orchid be finished?~පැළය සිටුවා අවසන් කරන්නේ කෙසේද?',
+          [
+            'Pack the crown tightly~පැළයේ කරටිය තදින් වසන්න',
+            'Top up around roots, tie loosely and water~මුල් වටා මාධ්‍යය දමා ලිහිල්ව බැඳ ජලය යොදන්න',
+            'Leave the pot submerged~බඳුන ජලයේ ගිල්වා තබන්න',
+          ],
+          1,
+          'The stake limits movement while new roots anchor. A loose tie allows growth and excess water drains away.~නව මුල් සවි වන තෙක් ආධාරකය පැළය රඳවයි. ලිහිල් බැඳුම වර්ධනයට ඉඩ දෙයි. වැඩි ජලය බැස යයි.',
+        ),
+      ],
+      [0, 2, 4],
+    ),
+    43: lesson(
+      'Keep cut foliage fresh~කැපූ පත්‍ර නැවුම්ව තබමු',
+      'Inspect a foliage order, track water loss and prepare the stems for transport.~පත්‍ර තොගය පරීක්ෂා කර ජල හානිය මැන ප්‍රවාහනයට සකසන්න.',
+      [
+        mark(
+          'Grade the leaves~පත්‍ර ශ්‍රේණිගත කිරීම',
+          'Tap the clean, intact leaf for the order.~ඇණවුමට සුදුසු පිරිසිදු හා හානි නැති පත්‍රය තෝරන්න.',
+          [
+            'A · Spotted~A · ලප සහිත',
+            'B · Yellowing~B · කහ වූ',
+            'C · Even green~C · ඒකාකාර කොළ පැහැති',
+          ],
+          2,
+          'Look for even colour and undamaged edges. Spots and yellowing lower the visual grade.~ඒකාකාර වර්ණය සහ නොකැඩුණු දාර බලන්න. ලප සහ කහ පැහැය පෙනුමේ ගුණය අඩු කරයි.',
+        ),
+        act(
+          'Clean the batch~පිරිසිදු කිරීම',
+          'How do you prepare dusty leaves and tools?~දූවිලි සහිත පත්‍ර හා උපකරණ සකසන්නේ කෙසේද?',
+          [
+            'Rub the leaves hard~පත්‍ර තදින් අතුල්ලන්න',
+            'Wear gloves, clean the tool and rinse gently~අත්වැසුම් දමා උපකරණය පිරිසිදු කර පත්‍ර මෘදුව සෝදන්න',
+            'Wrap the dusty leaves~දූවිලි සහිතව ඔතන්න',
+          ],
+          1,
+          'Gentle rinsing removes dust without scratching the surface. The cut needs a clean tool.~මෘදු සේදීමෙන් පත්‍ර මතුපිට සීරීමකින් තොරව දූවිලි ඉවත් වේ. කැපීමට පිරිසිදු උපකරණයක් අවශ්‍යයි.',
+        ),
+        set(
+          'Underwater cut~ජලය යට කැපීම',
+          'Keep the base underwater. Shorten this 35 cm stem to 30 cm. Set the length to remove.~නටුවේ පාදය ජලය යට තබා සෙ.මී. 35 සිට 30 දක්වා කෙටි කරන්න. කපා ඉවත් කරන දිග සකසන්න.',
+          0,
+          10,
+          1,
+          0,
+          'cm',
+          5,
+          '35 − 30 = 5 cm. Cutting underwater helps keep air out of the water-conducting vessels.~35 − 30 = සෙ.මී. 5. ජලය යට කැපීමෙන් ජලවාහිනීවලට වාතය ඇතුළු වීම අඩු වේ.',
+        ),
+        set(
+          'Mass loss~ස්කන්ධ හානිය',
+          'A sample drops from 200 g to 190 g. Record the loss as a percentage of the initial mass.~නියැදියක ස්කන්ධය ග්‍රෑම් 200 සිට 190 දක්වා අඩු වේ. ආරම්භක ස්කන්ධයේ ප්‍රතිශතයක් ලෙස හානිය දක්වන්න.',
+          0,
+          15,
+          1,
+          0,
+          '%',
+          5,
+          'The sample lost 10 g. Divide by the starting mass, then multiply by 100. 10 ÷ 200 × 100 = 5%.~අඩු වූ ස්කන්ධය ග්‍රෑම් 10 කි. ආරම්භක ස්කන්ධයෙන් බෙදා 100 න් ගුණ කරන්න. 10 ÷ 200 × 100 = 5%.',
+        ),
+        act(
+          'Condition and pack~ප්‍රතිකාරය හා ඇසුරුම',
+          'In this simulation, how do you use the prepared glycerine solution?~මෙම අනුකරණයේදී සකස් කළ ග්ලිසරින් ද්‍රාවණය භාවිත කරන්නේ කෙසේද?',
+          [
+            'Soak the wrapping paper~ඇසුරුම් කඩදාසි පොඟවන්න',
+            'Fold and immerse the leaves~පත්‍ර නමා ගිල්වන්න',
+            'Stand cut ends in solution, then sleeve the foliage~කැපූ කෙළවර ද්‍රාවණයේ තබා පසුව පත්‍ර ආවරණයක දමන්න',
+          ],
+          2,
+          'The stem takes up the solution through its cut end. A sleeve protects leaf edges in transit.~කැපූ කෙළවරින් නටුව ද්‍රාවණය උරාගනී. ආවරණය ප්‍රවාහනයේදී පත්‍ර දාර රකී.',
+        ),
+      ],
+      [0, 2, 4],
+    ),
+    44: lesson(
+      'Pack anthuriums for export~ඇන්තූරියම් අපනයනයට සකසමු',
+      'Grade the flowers and protect both the cut end and the coloured spathe on the journey.~මල් ශ්‍රේණිගත කර ප්‍රවාහනයේදී කැපූ අග හා වර්ණවත් කොපුව ආරක්ෂා කරන්න.',
+      [
+        mark(
+          'Export grade~අපනයන ශ්‍රේණිය',
+          'The buyer needs long stems and unmarked red spathes. Tap a suitable flower.~ගැනුම්කරුට දිග නටු හා ලප රහිත රතු කොපු අවශ්‍යයි. සුදුසු මල තෝරන්න.',
+          [
+            'A · Long and clear~A · දිග නටුව හා ලප නැති කොපුව',
+            'B · Short stem~B · කෙටි නටුව',
+            'C · Bruised spathe~C · තැළුණු කොපුව',
+          ],
+          0,
+          'A meets both requirements. A short stem limits use and a bruise remains visible after packing.~A අවශ්‍යතා දෙකම සපුරයි. කෙටි නටුව භාවිතය සීමා කරන අතර තැළුණු ලකුණ ඇසුරුමෙන් පසුවත් පෙනේ.',
+        ),
+        act(
+          'Fresh cut~නැවුම් කැපුම',
+          'How should you refresh the base in this model?~මෙම ආදර්ශයේ නටුවේ පාදය අලුත් කරන්නේ කෙසේද?',
+          [
+            'Crush the end~අග තළන්න',
+            'Cut the coloured part~වර්ණවත් කොටස කපන්න',
+            'Use a clean tool to recut 5 cm under water~පිරිසිදු උපකරණයකින් ජලය යට සෙ.මී. 5 ක් කපන්න',
+          ],
+          2,
+          'A clean underwater cut opens a fresh path for water. Stand the stems in the prepared holding solution.~ජලය යට පිරිසිදු කැපුමක් යෙදීමෙන් ජලයට නැවුම් මාර්ගයක් ලැබේ. නටු සකස් කළ ද්‍රාවණයේ තබන්න.',
+        ),
+        act(
+          'Protect the stem~නටුව රැකීම',
+          'How can the cut end stay moist inside a dry carton?~වියළි පෙට්ටිය තුළ කැපූ අග තෙත්ව තබන්නේ කෙසේද?',
+          [
+            'Pour water into the box~පෙට්ටියට ජලය වත් කරන්න',
+            'Wrap damp cotton around the base and cover it~පාදයට තෙත් පුළුන් යොදා එය ආවරණය කරන්න',
+            'Leave the base bare~පාදය විවෘතව තබන්න',
+          ],
+          1,
+          'Damp cotton holds moisture beside the cut. An outer wrap keeps the lining dry.~තෙත් පුළුන් කැපුම අසල තෙතමනය රඳවයි. පිටත ආවරණය පෙට්ටියේ ඇතිරිල්ල වියළිව තබයි.',
+        ),
+        set(
+          'Order count~ඇණවුම',
+          'This order allows five flowers per carton. How many cartons hold 15 flowers?~මෙම ඇණවුමේ පෙට්ටියකට මල් පහක් දමයි. මල් 15 ට පෙට්ටි කීයක් අවශ්‍යද?',
+          1,
+          5,
+          1,
+          1,
+          t('cartons', 'පෙට්ටි'),
+          3,
+          '15 ÷ 5 = 3 cartons. Keeping to the order limit avoids crowding.~15 ÷ 5 = පෙට්ටි 3 යි. නියමිත ගණනට ඇසිරීමෙන් තදබදය වළකී.',
+        ),
+        act(
+          'Pack one layer~තට්ටුවක් අසුරමු',
+          'Which layout protects the spathes from rubbing?~කොපු එකිනෙක ඇතිල්ලීම වළක්වන ඇසුරුම කුමක්ද?',
+          [
+            'Stack all heads together~මල් හිස් එකට ගොඩගසන්න',
+            'Block all air holes~සියලු වා සිදුරු වසන්න',
+            'Sleeve each flower, line the vented box and alternate heads~මල් වෙන වෙනම ආවරණය කර වා සිදුරු ඇති පෙට්ටියට කඩදාසි අතුරා මල් හිස් මාරුවෙන් මාරුවට තබන්න',
+          ],
+          2,
+          'Sleeves separate delicate surfaces. Alternating heads spreads the widest parts across both ends of the carton.~ආවරණ සියුම් පෘෂ්ඨ වෙන් කරයි. මල් හිස් මාරුවෙන් මාරුවට තැබීමෙන් පළල් කොටස් දෙපසට බෙදේ.',
+        ),
+      ],
+      [0, 2, 4],
+    ),
+    45: lesson(
+      'Design a table centrepiece~මේස මල් සැරසිල්ලක් හදමු',
+      'Build a low arrangement for a dining table. Rotate it to check the view from each seat.~කෑම මේසයකට පහත් සැරසිල්ලක් සාදන්න. එය හරවා සෑම අසුනකින්ම පෙනෙන අයුරු බලන්න.',
+      [
+        mark(
+          'Choose a base~පාදම තෝරමු',
+          'Tap the stable container that keeps the view across the table open.~මේසය හරහා දර්ශනය අවහිර නොකරන ස්ථාවර බඳුන තෝරන්න.',
+          [
+            'A · Tall vase~A · උස බඳුන',
+            'B · Low wide bowl~B · පහත් පළල් බඳුන',
+            'C · Narrow stand~C · පටු ආධාරකය',
+          ],
+          1,
+          'A low, wide base leaves room for conversation and supports stems pointing in different directions.~පහත් පළල් පාදම කතාබහට බාධා නොකර විවිධ දිශාවල නටු රඳවයි.',
+        ),
+        act(
+          'Anchor the foam~ෆෝම් රඳවමු',
+          'How do you prepare the foam for fresh flowers?~නැවුම් මල් සඳහා ෆෝම් සකසන්නේ කෙසේද?',
+          [
+            'Leave it dry~වියළිව තබන්න',
+            'Balance it on the rim~ගැට්ට මත තබන්න',
+            'Soak it and secure it in the bowl~ජලයේ පොඟවා බඳුන තුළ සවි කරන්න',
+          ],
+          2,
+          'Wet floral foam supplies water to the cut stems. Securing it holds the shape when the bowl moves.~තෙත් ෆෝම් කැපූ නටුවලට ජලය සපයයි. එය සවි කළ විට බඳුන ගෙන යද්දී හැඩය රැකේ.',
+        ),
+        set(
+          'Set the height~උස සකසමු',
+          'The client asks for a total height of 24 cm. The base is 8 cm high. Adjust the flower height above the rim.~මුළු උස සෙ.මී. 24 ක් විය යුතුයි. පාදමේ උස සෙ.මී. 8 යි. ගැට්ටට ඉහළින් මල්වල උස සකසන්න.',
+          8,
+          28,
+          1,
+          22,
+          'cm',
+          16,
+          '24 − 8 = 16 cm above the rim. Allow extra stem for insertion when trimming under water.~24 − 8 = ගැට්ටට ඉහළින් සෙ.මී. 16 යි. ජලය යට කපන විට ෆෝම් තුළට ඇතුළු කරන කොටසට අමතර දිගක් තබන්න.',
+        ),
+        act(
+          'Frame the flowers~පත්‍ර යොදමු',
+          'Where should the foliage go to hide the foam and keep the flowers visible?~ෆෝම් සඟවා මල් පෙනෙන ලෙස පත්‍ර තබන්නේ කොතැනද?',
+          [
+            'Above the flowers~මල්වලට ඉහළින්',
+            'Low around the rim~ගැට්ට වටා පහතින්',
+            'Only on one side~එක් පැත්තක පමණයි',
+          ],
+          1,
+          'A low ring of foliage covers the support and gives the flowers a clear outline.~පහත් පත්‍ර වටය ආධාරකය වසා මල්වල හැඩය පැහැදිලි කරයි.',
+        ),
+        act(
+          'Balance the colour~වර්ණ සමබර කරමු',
+          'Guests sit on all sides. Where would you place smaller accent flowers?~අමුත්තන් සෑම පැත්තකම අසුන් ගනී. කුඩා වර්ණවත් මල් තබන්නේ කොතැනද?',
+          [
+            'Behind a single bloom~එක මලක් පිටුපස',
+            'All on the left~සියල්ල වම් පස',
+            'Repeat them around the centre~මැද වටා තැනින් තැන යොදන්න',
+          ],
+          2,
+          'Repeated colour draws the eye around the bowl. Rotate it to check that each guest sees flowers and leaves.~වර්ණ නැවත යෙදීමෙන් නෙත බඳුන වටා යොමු වේ. හරවා සෑම අසුනකටම මල් හා පත්‍ර පෙනෙන බව බලන්න.',
+        ),
+      ],
+      [0, 2, 4],
+    ),
+    46: lesson(
+      'Plan a home garden~ගෙවත්ත සැලසුම් කරමු',
+      'Use a 1∶100 plan. The road is south of the house. Preserve the mature tree and keep the entrance clear.~1∶100 සැලැස්ම භාවිත කරන්න. පාර නිවසට දකුණින් පිහිටයි. වැඩුණු ගස රැක පිවිසුම විවෘතව තබන්න.',
+      [
+        mark(
+          'Read the site~භූමිය කියවමු',
+          'Where can a bench use existing shade without blocking access?~ගමනාගමනයට බාධා නොකර පවතින සෙවණේ බංකුව තැබිය හැක්කේ කොතැනද?',
+          [
+            'A · Under the tree~A · ගස යට',
+            'B · At the front door~B · ඉදිරි දොර ළඟ',
+            'C · In the driveway~C · පිවිසුම් මඟ මැද',
+          ],
+          0,
+          'The tree shades the seat. The door and driveway must stay open for access.~ගසෙන් අසුනට සෙවණ ලැබේ. පිවිසීම සඳහා දොර හා මාර්ගය විවෘතව තැබිය යුතුයි.',
+        ),
+        set(
+          'Draw to scale~පරිමාණයට අඳිමු',
+          'Draw a 6 m path at 1∶100. Adjust its length on the plan in centimetres.~මීටර් 6 ක පාර 1∶100 පරිමාණයට අඳින්න. සැලැස්මේ දිග සෙන්ටිමීටරවලින් සකසන්න.',
+          1,
+          8,
+          1,
+          2,
+          'cm',
+          6,
+          '6 m is 600 cm. Divide by 100 to draw a 6 cm path that reaches the door.~මීටර් 6 යනු සෙ.මී. 600 යි. 100 න් බෙදූ විට දොර දක්වා සැලැස්මේ දිග සෙ.මී. 6 යි.',
+        ),
+        act(
+          'Make room for play~ක්‍රීඩා ඉඩ වෙන් කරමු',
+          'What surface suits the open play space beside the path?~පාර අසල විවෘත ක්‍රීඩා ඉඩට සුදුසු මතුපිට කුමක්ද?',
+          [
+            'Loose stones~බුරුල් ගල්',
+            'An open grass lawn~විවෘත තණ පිටියක්',
+            'A dense hedge across the space~ඉඩ හරහා ඝන වැටක්',
+          ],
+          1,
+          'A continuous lawn gives children a soft, open area. Keep the hedge along the boundary.~අඛණ්ඩ තණ පිටිය ළමයින්ට මෘදු විවෘත ඉඩක් දෙයි. වැට ශාක මායිම දිගේ තබන්න.',
+        ),
+        act(
+          'Edible planting~ආහාර බෝග',
+          'The family wants kitchen crops away from the play space. Which area fits?~ක්‍රීඩා ඉඩෙන් වෙන්ව ආහාර බෝග වගා කිරීමට සුදුසු කොටස කුමක්ද?',
+          [
+            'The entrance~පිවිසුම',
+            'The middle of the lawn~තණ පිටිය මැද',
+            'The sunny rear strip~පිටුපස හිරු එළිය ලැබෙන තීරුව',
+          ],
+          2,
+          'Rear beds use the sunny strip while leaving the lawn and paths clear.~පිටුපස පාත්තිවලට හිරු එළිය ලැබෙන අතර තණ පිටිය හා මාර්ග විවෘතව පවතී.',
+        ),
+        act(
+          'Plan the view~දර්ශනය සැලසුම් කරමු',
+          'Where will guests on the road and people at the east window see flowers?~පාරේ සිටින අයටත් නැගෙනහිර කවුළුවෙන් බලන අයටත් මල් පෙනෙන්නේ කෙසේද?',
+          [
+            'Hide them behind the house~නිවස පිටුපස සඟවන්න',
+            'Plant low borders along the front and east side~ඉදිරිපස හා නැගෙනහිර පැත්තේ පහත් මල් පාත්ති යොදන්න',
+            'Cover the driveway with pots~පිවිසුම් මඟ බඳුන්වලින් වසන්න',
+          ],
+          1,
+          'The front border faces the road. The east border frames the window view. Low flowers keep both sightlines open.~ඉදිරි පාත්තිය පාරට මුහුණ දෙයි. නැගෙනහිර පාත්තිය කවුළුවෙන් පෙනේ. පහත් මල් දර්ශන දෙකම විවෘතව තබයි.',
+        ),
+      ],
+      [0, 1, 4],
+    ),
+  };
+}

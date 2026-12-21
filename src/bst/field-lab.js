@@ -1,3 +1,6 @@
+import { gardenModel } from './garden-model.js';
+import { gardenCourse } from './garden-course.js';
+import { gardenView } from './garden-view.js';
 import { smartCourse } from './smart-course.js';
 import { smartModel } from './smart-model.js';
 import { smartView } from './smart-view.js';
@@ -38,6 +41,7 @@ import { surveyModel } from './survey-model.js';
 import { surveyView, fieldNotes } from './survey-view.js';
 
 const labs = {
+  12: { course: gardenCourse, model: gardenModel, view: gardenView },
   11: { course: smartCourse, model: smartModel, view: smartView },
   10: { course: farmCourse, model: farmModel, view: farmView },
   9: { course: pumpCourse, model: pumpModel, view: pumpView },
