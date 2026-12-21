@@ -1,5 +1,6 @@
 import { shuffled } from '../et/course.js';
-import { jobs } from './area.js';
+import { allJobs as jobs } from './progress.js';
+import { measurementBank } from './measurement-quiz.js';
 
 // Each row contains the prompt, the correct answer, two distractors and feedback.
 const bank = [
@@ -114,6 +115,7 @@ const bank = [
       'The cone holds πr²h/3. Three such volumes equal πr²h.~කේතුවක පරිමාව πr²h/3 යි. එවැනි පරිමා තුනක් πr²h ට සමානයි.',
     ],
   ],
+  ...measurementBank,
 ];
 export function questions(i, t) {
   const tr = (s) => {

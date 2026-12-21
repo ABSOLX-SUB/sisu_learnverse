@@ -38,8 +38,8 @@ export function contents(t) {
   return (
     '<p>' +
     t(
-      'SFT Theory & Practice · 79 lessons. Unit 01 is playable here. The other entries are page references for your guide.',
-      'SFT Theory & Practice · පාඩම් 79 යි. මෙහි 01 ඒකකයේ ක්‍රියාකාරකම් කළ හැකියි. අනෙක් ඒකක සඳහා පොතේ පිටු අංක දක්වා ඇත.',
+      'SFT Theory & Practice · 79 lessons. Units 01 and 02 are playable here. The other entries are page references for your guide.',
+      'SFT Theory & Practice · පාඩම් 79 යි. මෙහි 01 හා 02 ඒකකවල ක්‍රියාකාරකම් කළ හැකියි. අනෙක් ඒකක සඳහා පොතේ පිටු අංක දක්වා ඇත.',
     ) +
     '</p><div class="sfIndex">' +
     [12, 13]

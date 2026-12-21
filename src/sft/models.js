@@ -293,7 +293,7 @@ export function areaView(id, n, v, t, course) {
   );
 }
 
-export function campusModel(angle = 0) {
+export function campusModel(angle = 0, exhibits) {
   const b = bench(angle + 0.12, true);
   const { box, tube, tag } = b;
   box(0, -0.28, 0, 6.18, 0.46, 4.55, '855532');
@@ -340,9 +340,15 @@ export function campusModel(angle = 0) {
   }
   for (const x of [-1.55, 1.55]) box(x, 0.1, 1.19, 2.12, 0.095, 1.52, 'dbdfd2');
   box(0, 0.1, -1.27, 2.53, 0.095, 1.63, 'dbdfd2');
-  exhibit((m) => tileRoom(m, 3, 66, 1), -1.55, 1.2, 0.414, 0.99, '1');
-  exhibit((m) => can(m, 4, 2, 1), 0, -1.23, 0.615, 2.34, '2');
-  exhibit((m) => tank(m, 1, 6, 1), 1.56, 1.19, 0.36, 1.12, '3');
+  if (exhibits) {
+    exhibit((m) => exhibits[0](m, 1, 10, 1), -1.55, 1.2, 0.39, 1.03, '1');
+    exhibit((m) => exhibits[1](m, 1, 6, 1), 0, -1.23, 0.44, 1.19, '2');
+    exhibit((m) => exhibits[2](m, 0, 0, 0.25), 1.56, 1.19, 0.35, 1.19, '3');
+  } else {
+    exhibit((m) => tileRoom(m, 3, 66, 1), -1.55, 1.2, 0.414, 0.99, '1');
+    exhibit((m) => can(m, 4, 2, 1), 0, -1.23, 0.615, 2.34, '2');
+    exhibit((m) => tank(m, 1, 6, 1), 1.56, 1.19, 0.36, 1.12, '3');
+  }
   for (const i of [-1, 1]) {
     box(i * 1.95, 0.54, -1.08, 0.89, 0.98, 1.12, white);
     box(i * 1.95, 1.05, -1.08, 1.01, 0.14, 1.23, teal);

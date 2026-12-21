@@ -1,9 +1,16 @@
-import { jobs } from './area.js';
+import { jobs as area } from './area.js';
+import { jobs as measurement } from './measurement.js';
+
+export const workshops = [area, measurement];
+export const allJobs = workshops.flat();
+const groupOf = (job) => workshops.find((list) => list.includes(job));
 export function unlocked(job, scores) {
+  const jobs = groupOf(job);
+  if (!jobs) return false;
   const i = jobs.indexOf(job);
-  return i >= 0 && jobs.slice(0, i).every((j) => scores[j.id] > 0);
+  return jobs.slice(0, i).every((j) => scores[j.id] > 0);
 }
-export function totals(scores) {
+export function totals(scores, jobs = allJobs) {
   let count = 0,
     xp = 0,
     stars = 0;
@@ -19,8 +26,9 @@ export function totals(scores) {
 export function award(job, scores, errors) {
   if (!unlocked(job, scores)) return null;
   const stars = Math.max(1, 3 - errors),
-    before = totals(scores);
+    group = groupOf(job),
+    before = totals(scores, group);
   const best = (scores[job.id] = Math.max(stars, scores[job.id] || 0));
-  const { count, xp } = totals(scores);
+  const { count, xp } = totals(scores, group);
   return { stars, best, count, gain: xp - before.xp };
 }
