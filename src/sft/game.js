@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as forcesJobs, forcesCourse } from './forces.js';
+import { forcesModel, forcesView, forcesCampus } from './forces-models.js';
 import { jobs as livingJobs, livingCourse } from './living.js';
 import { livingModel, livingView, livingCampus } from './living-models.js';
 import { jobs as pythagorasJobs, pythagorasCourse } from './pythagoras.js';
@@ -64,6 +66,17 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Start at the centre with two cells. Complete each activity to unlock the next station, from food science to pollination.',
         'මැද ඇති සෛල දෙකෙන් අරඹන්න. එක් එක් ක්‍රියාකාරකම නිම කර ආහාර විද්‍යාවේ සිට පරාගණය දක්වා ඊළඟ ස්ථානය විවෘත කරගන්න.',
+      ),
+    },
+    {
+      jobs: forcesJobs,
+      course: forcesCourse,
+      model: forcesModel,
+      view: forcesView,
+      campus: forcesCampus,
+      intro: t(
+        'Follow a trolley through three gates, measure friction and combine forces. Then try a door hinge and balance a beam.',
+        'දොරටු තුනක් හරහා කරත්තය යන අයුරු බලමු. ඝර්ෂණය මැන බල දෙකක් එකතු කරමු. ඉන්පසු දොරක ඝූර්ණය සොයා කදම්බයක් සමතුලිත කරමු.',
       ),
     },
   ];

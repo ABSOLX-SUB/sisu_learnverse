@@ -372,6 +372,7 @@ export function fieldLab(
     e.stopPropagation();
     if (!e.target.matches('input[type=range]')) return;
     value = e.target.valueAsNumber;
+    if (current().stopOnInput && animation) pause();
     $('output').textContent = fmt(value, current().dial);
     if (current().animateInput) {
       clock = 0;
