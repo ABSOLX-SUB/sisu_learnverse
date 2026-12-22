@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as polymersJobs, polymersCourse } from './polymers.js';
+import { polymersModel, polymersView, polymersExhibits } from './polymers-models.js';
 import { jobs as biomoleculesJobs, biomoleculesCourse } from './biomolecules.js';
 import { biomoleculesModel, biomoleculesView, biomoleculesCampus } from './biomolecules-models.js';
 import { jobs as kineticsJobs, kineticsCourse } from './kinetics.js';
@@ -196,13 +198,26 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
         'අණු පහක් හඳුනාගෙන ආහාර පරීක්ෂණවල ප්‍රතිඵල කියවා පෙප්ටයිඩයක් සාදමු. එන්සයිම දත්ත සසඳා තෙල් බිඳිති වෙන් වන අයුරු බලමු.',
       ),
     },
+    {
+      jobs: polymersJobs,
+      course: polymersCourse,
+      model: polymersModel,
+      view: polymersView,
+      exhibits: polymersExhibits,
+      scrub: true,
+      timing: { duration: 3, frame: 48 },
+      intro: t(
+        'Build a chain from ethene, sort plastics in water and test how a plasticiser changes the way PVC bends.',
+        'එතීන්වලින් දාමයක් සාදා ජලයේදී ප්ලාස්ටික් වෙන් කරමු. සුනම්‍යකාරකයක් නිසා PVC නැමෙන ආකාරය වෙනස් වන සැටි බලමු.',
+      ),
+    },
   ];
 
   const unitTitle = (i) => t(index[i].en, index[i].si);
   let selected = 0;
   let { jobs } = workshops[selected];
   const title = t('Science for Technology', 'තාක්ෂණවේදය සඳහා විද්‍යාව');
-  const grade = t('Grade 12', '12 ශ්‍රේණිය'),
+  const gradeLabel = (g) => t('Grade ' + g, g + ' ශ්‍රේණිය'),
     back = t('Back to workshop', 'වැඩමුළුවට යන්න');
   const rating = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
   const guideTitle = t('Guide contents', 'පොතේ පටුන'),
@@ -300,7 +315,8 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
     selected = i;
     jobs = workshops[i].jobs;
     angle = 0;
-    const unit = unitTitle(i),
+    const grade = gradeLabel(index[i].grade),
+      unit = unitTitle(i),
       number = pad(i + 1);
     for (const button of root.querySelectorAll('[data-unit]'))
       button.setAttribute('aria-pressed', String(+button.dataset.unit === i));
@@ -369,7 +385,8 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       still,
       rate: rating,
       customLab: workshops[selected],
-      guide: grade + ' · ' + job.topic + ' · ' + t('Guide p. ', 'පිටුව ') + job.page,
+      guide:
+        gradeLabel(job.grade) + ' · ' + job.topic + ' · ' + t('Guide p. ', 'පිටුව ') + job.page,
       quizButton: () =>
         `<button class="btAgain" data-mcq="${allJobs.indexOf(job)}">${t('5 practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න 5ක්')} →</button>`,
       award(errors) {

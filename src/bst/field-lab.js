@@ -299,7 +299,6 @@ export function fieldLab(
       `<div class="slTrack">${steps.map((_, i) => `<i class="${step > i || (step === i && accepted) ? 'done' : step === i ? 'now' : ''}"></i>`).join('')}</div><strong>${step + 1} / ${steps.length}</strong>`;
   }
   function start() {
-    pause();
     mode = 'play';
     const q = current();
     accepted = false;
@@ -449,6 +448,7 @@ export function fieldLab(
       motion();
     }
     if ('reset' in a || 'begin' in a) {
+      pause();
       errors = step = 0;
       scanned.clear();
       start();
@@ -482,6 +482,8 @@ export function fieldLab(
     if ('pick' in a) submit(+a.pick);
     if ('record' in a) submit(current().tools ? scanned.size : value);
     if ('advance' in a) {
+      // Finish the current pose before interpreting its value with the next step’s model.
+      pause();
       if (step === steps.length - 1) finish();
       else {
         step++;

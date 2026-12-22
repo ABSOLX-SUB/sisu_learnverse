@@ -14,7 +14,7 @@ const navy = '173453',
   white = 'f7fcfe';
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
-function tray(b) {
+export function tray(b) {
   b.box(0, 0.11, 0, 6.38, 0.24, 2.74, navy);
   b.box(0, 0.24, 0, 6.42, 0.065, 2.78, silver);
   b.box(0, 0.28, 0, 6.22, 0.045, 2.59, '335576');
@@ -120,7 +120,7 @@ export function groupState(n, v, p = 1) {
   });
   return { index, formula, nodes, links };
 }
-function rod(b, a, c, d, col, offset = 0) {
+export function rod(b, a, c, d, col, offset = 0) {
   const dx = c.x - a.x,
     dy = c.y - a.y,
     theta = Math.atan2(dy, dx);
@@ -136,7 +136,7 @@ function rod(b, a, c, d, col, offset = 0) {
     theta - PI / 2,
   );
 }
-function bead(b, { x, y, r, color }) {
+export function bead(b, { x, y, r, color }) {
   // Curved slices give the same volume and shadows on the workshop map.
   for (let i = 0; i < 7; i++) {
     const a = PI * (0.04 + (0.92 * i) / 7),
@@ -182,7 +182,7 @@ const shades = {
   [teal]: ['#92ffe4', '#14b6a6', '#005050'],
   [gold]: ['#fffac9', '#ffc550', '#b75002'],
 };
-function drawBeads(ctx, point, nodes) {
+export function drawBeads(ctx, point, nodes) {
   const beads = nodes
     .map((node) => ({ ...node, pos: point(node.x, node.y, 0) }))
     .sort((a, b) => a.pos[2] - b.pos[2]);
@@ -201,7 +201,7 @@ function drawBeads(ctx, point, nodes) {
   }
 }
 
-function glass(b, x, d, top) {
+export function glass(b, x, d, top) {
   b.tube(x, (top + 0.44) / 2, 0, d, top - 0.44, silver, 1, 0.105);
   b.tube(x, top, 0, d + 0.064, 0.072, steel, 1, 0.29);
   b.tube(x, 0.45, 0, d, 0.13, silver, 1, 0.24);
@@ -220,7 +220,7 @@ function glass(b, x, d, top) {
       0.69,
     );
 }
-function drawGlass(ctx, point, x, d, top) {
+export function drawGlass(ctx, point, x, d, top) {
   const [u, y] = point(x, top, 0),
     bottom = point(x, 0.46, 0)[1],
     r = d * 49;
