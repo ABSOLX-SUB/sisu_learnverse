@@ -6,6 +6,7 @@ import { jobs as energy } from './energy.js';
 import { jobs as trig } from './trig.js';
 import { jobs as rotation } from './rotation.js';
 import { jobs as electricity } from './electricity.js';
+import { jobs as statistics } from './statistics.js';
 import { jobs as coordinates } from './coordinates.js';
 import { jobs as natural } from './natural.js';
 import { jobs as industry } from './industry.js';
@@ -38,14 +39,14 @@ export const workshops = [
   industry,
   natural,
   coordinates,
+  statistics,
 ];
 export const allJobs = workshops.flat();
 const groupOf = (job) => workshops.find((list) => list.includes(job));
-export function unlocked(job, scores) {
-  const jobs = groupOf(job);
+export function unlocked(job, scores, jobs = groupOf(job)) {
   if (!jobs) return false;
   const i = jobs.indexOf(job);
-  return jobs.slice(0, i).every((j) => scores[j.id] > 0);
+  return i >= 0 && jobs.slice(0, i).every((j) => scores[j.id] > 0);
 }
 export function totals(scores, jobs = allJobs) {
   let count = 0,
@@ -60,10 +61,9 @@ export function totals(scores, jobs = allJobs) {
   }
   return { count, xp, stars };
 }
-export function award(job, scores, errors) {
-  if (!unlocked(job, scores)) return null;
+export function award(job, scores, errors, group = groupOf(job)) {
+  if (!unlocked(job, scores, group)) return null;
   const stars = Math.max(1, 3 - errors),
-    group = groupOf(job),
     before = totals(scores, group);
   const best = (scores[job.id] = Math.max(stars, scores[job.id] || 0));
   const { count, xp } = totals(scores, group);

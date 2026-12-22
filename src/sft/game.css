@@ -55,23 +55,7 @@
 .sft .sfActions button:hover {
   background: #4525a2;
 }
-.sft .sfSolar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: #5731ac;
-  font-weight: 600;
-  font-size: 14px;
-  padding: 17px 20px;
-  border-top: 1px solid var(--border);
-  width: 100%;
-}
-.sfSolar span {
-  color: var(--sub);
-  font-weight: 500;
-}
-.sft .sfExtra {
+.sfExtra {
   border: 0;
   border-radius: 16px;
   padding: 0;
@@ -159,7 +143,7 @@
   }
 }
 
-.sft .sfHeading {
+.sfHeading {
   position: sticky;
   top: 0;
   background: white;
@@ -218,60 +202,11 @@
   }
 }
 
-.sft .sfUnits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-.sfUnits button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: white;
-  padding: 9px 16px 9px 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-  line-height: 1.4;
-}
-.sfUnits button span {
-  padding: 5px 8px;
-  border-radius: 6px;
-  background: #f1f3f8;
-  font-size: 12px;
-}
-.sfUnits button:hover {
-  border-color: #b29ae8;
-}
-.sfUnits button[aria-pressed='true'] {
-  background: #f2edff;
-  color: #5029af;
-  border-color: #c4b1f5;
-}
-.sfUnits button[aria-pressed='true'] span {
-  background: #5632b8;
-  color: white;
-}
 .sft .svStrip .sfScale {
   width: min(100%, 455px);
   height: auto;
   font-weight: 600;
 }
-@media (max-width: 600px) {
-  .sfUnits button {
-    flex: 1 1 135px;
-    font-size: 12px;
-    padding: 8px;
-    gap: 6px;
-  }
-  .sfUnits button span {
-    padding: 4px;
-  }
-}
-
 .sft .slFooter [data-scrub] {
   min-width: 0;
   flex: 1;
@@ -280,4 +215,131 @@
   height: 40px;
   accent-color: #67e3cf;
   cursor: ew-resize;
+}
+
+.sfCampus .etPanel {
+  height: var(--campus-height, auto);
+}
+.sfCampus .etMenu h2 {
+  font-size: 20px;
+}
+.sfCampus .etMenu p {
+  font-size: 13px;
+}
+.sft.sfCampus .etPins button {
+  background: #5b36ba;
+  min-width: 0;
+}
+.sfCampus .etDeck {
+  flex: 1 1 auto;
+}
+.sfCampus .etRow {
+  padding: 9px 16px;
+  min-height: 48px;
+}
+.sfCampus .etRow:disabled {
+  color: #70798e;
+}
+.sfCampus .etRow .sfBadge {
+  color: white;
+  background: var(--roof);
+  font-weight: 720;
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+  box-shadow: inset 0 -3px 0 #0c203325;
+  text-shadow: 0 1px 2px #11273955;
+}
+.sfCampus .sfEmpty {
+  padding: 16px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.sfFoot {
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+}
+.sfFoot button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-weight: 620;
+  font-size: 14px;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 9px;
+}
+.sfFoot [data-challenge] {
+  color: white;
+  background: #48288b;
+}
+.sfFoot [data-challenge]:hover {
+  background: #38216e;
+}
+.sfFoot strong {
+  color: #ffdb70;
+}
+.sfFoot [data-bonus] {
+  color: var(--purple);
+  padding-bottom: 4px;
+}
+.sfFoot [data-bonus] span {
+  font-weight: 500;
+  color: var(--sub);
+}
+.sfExtra.sfBonus {
+  width: min(1180px, 95vw);
+}
+
+.sfExtra [data-dismiss] {
+  cursor: pointer;
+  border: 0;
+  color: inherit;
+  background: transparent;
+}
+.sfExtra .sfBody .return {
+  display: none;
+}
+.sft .etPanel .etMenu .etBack {
+  font-size: 13px;
+  color: var(--purple);
+  margin-bottom: 6px;
+}
+@media (max-width: 850px) {
+  .sfCampus .etDeck {
+    max-height: 60dvh;
+  }
+  .sfCampus .etViewport {
+    min-height: 280px;
+  }
+  .sfCampus .etPins button {
+    width: clamp(24px, 6cqw, 32px);
+  }
+  .sfCampus .etRow {
+    padding: 10px;
+    gap: 8px;
+  }
+  .sfCampus .etRow b {
+    font-size: 13px;
+  }
+}
+
+.sft.sfCampus .etMap {
+  background-color: #eaf6fa;
+}
+.sft.sfCampus .etMap .btArt {
+  width: min(99cqw, 130cqh);
+}
+.sft.sfCampus .etPins button:is(:hover, :focus-visible) {
+  background: #38216e;
+}
+.sft.sfCampus .etRow span small {
+  white-space: normal;
+}
+.sft.sfCampus .etRow b {
+  overflow-wrap: anywhere;
+}
+.sfCampus .etDeck .etRow:focus-visible {
+  outline-offset: -3px;
 }

@@ -15,8 +15,8 @@ export function bench(angle, customBase = false) {
   function tube(x, y, z, d, h, color, top = 1, glass = 0) {
     box(x, y, z, d, h, d, color, top, 0, 0, glass);
   }
-  function tag(x, y, z, label) {
-    pins.push([...project(pos(x, y, z)).slice(0, 2), label]);
+  function tag(x, y, z, label, camera) {
+    pins.push([...project(pos(x, y, z), 1, camera).slice(0, 2), label]);
   }
   const apparatus = {
     parts,

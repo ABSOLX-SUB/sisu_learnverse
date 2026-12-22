@@ -2,470 +2,280 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
-import { jobs as coordinatesJobs, coordinatesCourse } from './coordinates.js';
-import { coordinatesModel, coordinatesView, coordinatesCampus } from './coordinates-models.js';
-import { jobs as naturalJobs, naturalCourse } from './natural.js';
-import { naturalModel, naturalView, naturalCampus } from './natural-models.js';
-import { jobs as industryJobs, industryCourse } from './industry.js';
-import { industryModel, industryView, industryCampus } from './industry-models.js';
-import { jobs as fluidsJobs, fluidsCourse } from './fluids.js';
-import { fluidsModel, fluidsView, fluidsCampus } from './fluids-models.js';
-import { jobs as elasticityJobs, elasticityCourse } from './elasticity.js';
-import { elasticityModel, elasticityView, elasticityExhibits } from './elasticity-models.js';
-import { jobs as polymersJobs, polymersCourse } from './polymers.js';
-import { polymersModel, polymersView, polymersExhibits } from './polymers-models.js';
-import { jobs as biomoleculesJobs, biomoleculesCourse } from './biomolecules.js';
-import { biomoleculesModel, biomoleculesView, biomoleculesCampus } from './biomolecules-models.js';
-import { jobs as kineticsJobs, kineticsCourse } from './kinetics.js';
-import { kineticsModel, kineticsView, kineticsExhibits } from './kinetics-models.js';
-import { jobs as thermochemistryJobs, thermochemistryCourse } from './thermochemistry.js';
-import {
-  thermochemistryModel,
-  thermochemistryView,
-  thermochemistryExhibits,
-} from './thermochemistry-models.js';
-import { jobs as thermalJobs, thermalCourse } from './thermal.js';
-import { thermalModel, thermalView, thermalExhibits } from './thermal-models.js';
-import { jobs as electricityJobs, electricityCourse } from './electricity.js';
-import { electricityModel, electricityView, electricityCampus } from './electricity-models.js';
-import { jobs as rotationJobs, rotationCourse } from './rotation.js';
-import { rotationModel, rotationView, rotationExhibits } from './rotation-models.js';
-import { jobs as trigJobs, trigCourse } from './trig.js';
-import { trigModel, trigView, trigExhibits } from './trig-models.js';
-import { jobs as energyJobs, energyCourse } from './energy.js';
-import { energyModel, energyView, energyExhibits } from './energy-models.js';
-import { jobs as forcesJobs, forcesCourse } from './forces.js';
-import { forcesModel, forcesView, forcesCampus } from './forces-models.js';
-import { jobs as livingJobs, livingCourse } from './living.js';
-import { livingModel, livingView, livingCampus } from './living-models.js';
-import { jobs as pythagorasJobs, pythagorasCourse } from './pythagoras.js';
-import { pythagorasModel, pythagorasView, exhibits } from './pythagoras-models.js';
-import { jobs as measurementJobs, measurementCourse } from './measurement.js';
-import { measurementModel, measurementView, measurementExhibits } from './measurement-models.js';
-import { jobs as areaJobs, areaCourse } from './area.js';
-import { areaModel, areaView, campusModel } from './models.js';
+import { campusModel } from './models.js';
+import { subjectWorkshops } from './library.js';
+import { town, exhibit, roofs } from './campus.js';
+import { shuffled } from '../et/course.js';
 import { questions } from './quiz.js';
 import { allJobs, unlocked, totals, award } from './progress.js';
 import { index, contents, pad } from './guide.js';
 import './game.css';
 
-export function science(page, { learner, medium, persist, tone, still, storage, safe, solar }) {
+export function subjectCampus(
+  page,
+  { subject, learner, medium, persist, tone, still, storage, safe, bonus },
+) {
   const si = medium === 'si',
-    t = (en, s = en) => (si ? s : en),
+    t = (a, b = a) => (si ? b : a),
     tr = (s) => t(...s.split('~'));
-  const save = (learner.sft ??= { scores: {}, mcq: {} });
-  const scores = save.scores,
-    tour = guide(t, si);
-  const workshops = [
-    {
-      jobs: areaJobs,
-      course: areaCourse,
-      model: areaModel,
-      view: areaView,
-      intro: t(
-        'Start with the floor plan. Complete each practical to unlock the next station.',
-        'බිම් සැලැස්මෙන් අරඹන්න. ඊළඟ ස්ථානය විවෘත කිරීමට එක් එක් ප්‍රායෝගිකය සම්පූර්ණ කරන්න.',
-      ),
-    },
-    {
-      jobs: measurementJobs,
-      course: measurementCourse,
-      model: measurementModel,
-      view: measurementView,
-      exhibits: measurementExhibits,
-      intro: t(
-        'Start with a ruler. Complete each practical to unlock precision instruments and the pendulum lab.',
-        'කෝදුවෙන් අරඹන්න. එක් එක් ප්‍රායෝගිකය නිම කර සූක්ෂ්ම මිනුම් උපකරණ හා අවලම්බ පරීක්ෂණය විවෘත කරගන්න.',
-      ),
-    },
-    {
-      jobs: pythagorasJobs,
-      course: pythagorasCourse,
-      model: pythagorasModel,
-      view: pythagorasView,
-      exhibits,
-      intro: t(
-        'Mark a rope, compare square areas and adjust a hinged frame. Finish each practical to unlock the next.',
-        'නූලක් ලකුණු කර, වර්ගඵල සසඳා, රාමුවක මුල්ල සෘජු කරමු. එක් එක් ප්‍රායෝගිකය අවසන් කර ඊළඟ එක විවෘත කරගන්න.',
-      ),
-    },
-    {
-      jobs: livingJobs,
-      course: livingCourse,
-      model: livingModel,
-      view: livingView,
-      campus: livingCampus,
-      intro: t(
-        'Start at the centre with two cells. Complete each activity to unlock the next station, from food science to pollination.',
-        'මැද ඇති සෛල දෙකෙන් අරඹන්න. එක් එක් ක්‍රියාකාරකම නිම කර ආහාර විද්‍යාවේ සිට පරාගණය දක්වා ඊළඟ ස්ථානය විවෘත කරගන්න.',
-      ),
-    },
-    {
-      jobs: forcesJobs,
-      course: forcesCourse,
-      model: forcesModel,
-      view: forcesView,
-      campus: forcesCampus,
-      intro: t(
-        'Follow a trolley through three gates, measure friction and combine forces. Then try a door hinge and balance a beam.',
-        'දොරටු තුනක් හරහා කරත්තය යන අයුරු බලමු. ඝර්ෂණය මැන බල දෙකක් එකතු කරමු. ඉන්පසු දොරක ඝූර්ණය සොයා කදම්බයක් සමතුලිත කරමු.',
-      ),
-    },
-    {
-      jobs: energyJobs,
-      course: energyCourse,
-      model: energyModel,
-      view: energyView,
-      exhibits: energyExhibits,
-      intro: t(
-        'Lift a book onto a shelf, race two motors and follow the energy of a falling book. Finish each practical to unlock the next.',
-        'පොතක් රාක්කයකට ඔසවා, මෝටර් දෙකක ජවය සසඳා, වැටෙන පොතක ශක්ති වෙනස බලමු. ඊළඟ ප්‍රායෝගිකය විවෘත කිරීමට පෙර එක නිම කරන්න.',
-      ),
-    },
-    {
-      jobs: trigJobs,
-      course: trigCourse,
-      model: trigModel,
-      view: trigView,
-      exhibits: trigExhibits,
-      intro: t(
-        'Turn a hinged arm to compare angles, measure a tree from two positions and use a thread to find the length of an arc.',
-        'බාහුව හරවා කෝණ සසඳමු. ස්ථාන දෙකක සිට ගසක උස මැන නූලකින් චාප දිග සොයමු.',
-      ),
-    },
-    {
-      jobs: rotationJobs,
-      course: rotationCourse,
-      model: rotationModel,
-      view: rotationView,
-      exhibits: rotationExhibits,
-      timing: { duration: 2.8, frame: 35 },
-      intro: t(
-        'Time a wheel, slide weights along a bar and power a flywheel. Complete each experiment to unlock the next.',
-        'රෝදයක වට කාලය මැන, දණ්ඩක් මත ස්කන්ධ ගෙන යමින් ජව රෝදයක ශක්තියත් සොයමු. එක් පරීක්ෂණයක් නිම කර ඊළඟ එක විවෘත කරගන්න.',
-      ),
-    },
-    {
-      jobs: electricityJobs,
-      course: electricityCourse,
-      model: electricityModel,
-      view: electricityView,
-      campus: electricityCampus,
-      timing: { duration: 2.4, frame: 40 },
-      intro: t(
-        'Trace current through a circuit, compare energy use and explore magnetic induction. Finish each experiment to unlock the next.',
-        'පරිපථයක ධාරාව ගලන අයුරු බලා ශක්ති වැය සසඳමු. චුම්බක ප්‍රේරණය අධ්‍යයනය කරමු. එක් පරීක්ෂණයක් නිම කර ඊළඟ එක විවෘත කරගන්න.',
-      ),
-    },
-    {
-      jobs: thermalJobs,
-      course: thermalCourse,
-      model: thermalModel,
-      view: thermalView,
-      exhibits: thermalExhibits,
-      timing: { duration: 2.4, frame: 40 },
-      intro: t(
-        'Test a bridge joint, melt ice and compare two cooling curves. Finish each experiment to unlock the next.',
-        'පාලමක පරතරය පරීක්ෂා කර, අයිස් දිය කර, සිසිලන වක්‍ර දෙකක් සසඳමු. එක් පරීක්ෂණයක් නිම කර ඊළඟ එක විවෘත කරගන්න.',
-      ),
-    },
-    {
-      jobs: thermochemistryJobs,
-      course: thermochemistryCourse,
-      model: thermochemistryModel,
-      view: thermochemistryView,
-      exhibits: thermochemistryExhibits,
-      scrub: true,
-      timing: { duration: 3, frame: 40 },
-      intro: t(
-        'Trace the drops on a cold bottle, explore water molecules and measure the heat of a reaction. Finish each experiment to unlock the next.',
-        'සීතල බෝතලයක් මත ජල බිඳු ඇති වන අයුරු බලා ජල අණු අධ්‍යයනය කරමු. ප්‍රතික්‍රියාවක තාපය මනිමු. එකක් නිම කර ඊළඟ පරීක්ෂණය විවෘත කරගන්න.',
-      ),
-    },
-    {
-      jobs: kineticsJobs,
-      course: kineticsCourse,
-      model: kineticsModel,
-      view: kineticsView,
-      exhibits: kineticsExhibits,
-      scrub: true,
-      timing: { duration: 3, frame: 40 },
-      intro: t(
-        'Compare fizzing tablets, measure gas production and test a catalyst. Finish each experiment to unlock the next.',
-        'බුබුළු පිට කරන පෙති සසඳා වායු නිපදවීම මනිමු. උත්ප්‍රේරකයක බලපෑම බලමු. එකක් නිම කර ඊළඟ පරීක්ෂණය විවෘත කරගන්න.',
-      ),
-    },
-    {
-      jobs: biomoleculesJobs,
-      course: biomoleculesCourse,
-      model: biomoleculesModel,
-      view: biomoleculesView,
-      campus: biomoleculesCampus,
-      scrub: true,
-      timing: { duration: 3, frame: 48 },
-      intro: t(
-        'Explore five molecules, read food test results and build a peptide. Then compare enzyme data and watch oil droplets separate.',
-        'අණු පහක් හඳුනාගෙන ආහාර පරීක්ෂණවල ප්‍රතිඵල කියවා පෙප්ටයිඩයක් සාදමු. එන්සයිම දත්ත සසඳා තෙල් බිඳිති වෙන් වන අයුරු බලමු.',
-      ),
-    },
-    {
-      jobs: polymersJobs,
-      course: polymersCourse,
-      model: polymersModel,
-      view: polymersView,
-      exhibits: polymersExhibits,
-      scrub: true,
-      timing: { duration: 3, frame: 48 },
-      intro: t(
-        'Build a chain from ethene, sort plastics in water and test how a plasticiser changes the way PVC bends.',
-        'එතීන්වලින් දාමයක් සාදා ජලයේදී ප්ලාස්ටික් වෙන් කරමු. සුනම්‍යකාරකයක් නිසා PVC නැමෙන ආකාරය වෙනස් වන සැටි බලමු.',
-      ),
-    },
-    {
-      jobs: elasticityJobs,
-      course: elasticityCourse,
-      model: elasticityModel,
-      view: elasticityView,
-      exhibits: elasticityExhibits,
-      scrub: true,
-      timing: { duration: 3, frame: 48 },
-      intro: t(
-        'Stretch a wire and compare two different diameters. Then load a spring and use the area under its graph to find the energy stored.',
-        'කම්බියක් ඇද විෂ්කම්භ දෙකක බලපෑම සසඳමු. ඉන්පසු දුන්නකට භාරයක් යොදා ප්‍රස්තාරය යට වර්ගඵලයෙන් ගබඩා වූ ශක්තිය සොයමු.',
-      ),
-    },
-    {
-      jobs: fluidsJobs,
-      course: fluidsCourse,
-      model: fluidsModel,
-      view: fluidsView,
-      campus: fluidsCampus,
-      scrub: true,
-      timing: { duration: 3, frame: 48 },
-      intro: t(
-        'Compare pressure in water and oil. Lift a load, float a boat and track water as it speeds up in a narrow pipe.',
-        'ජලයේ හා තෙල්වල පීඩනය සසඳමු. භාරයක් ඔසවා බෝට්ටුවක් පා කරමු. නළය පටු වන විට ජලයේ වේගය වැඩි වන හැටි බලමු.',
-      ),
-    },
-    {
-      jobs: industryJobs,
-      course: industryCourse,
-      model: industryModel,
-      view: industryView,
-      campus: industryCampus,
-      scrub: true,
-      timing: { duration: 3, frame: 48 },
-      intro: t(
-        'Organise a workbench and spot a temperature outside the target range. Test soap in hard water, compare fuel blends and press a sheet of recycled paper.',
-        'වැඩබිම සකසා ඉලක්ක පරාසයෙන් පිටත උෂ්ණත්වය සොයමු. තද ජලයේ සබන් පරීක්ෂා කර ඉන්ධන මිශ්‍රණ සසඳමු. පල්පය තෙරපා කඩදාසි පත්‍රයක් සාදමු.',
-      ),
-    },
-    {
-      jobs: naturalJobs,
-      course: naturalCourse,
-      model: naturalModel,
-      view: naturalView,
-      campus: naturalCampus,
-      scrub: true,
-      timing: { duration: 3, frame: 48 },
-      intro: t(
-        'Match four plants to everyday products. Compare tea samples, measure the yield from dry peel and follow two colours as they separate on paper.',
-        'ශාක හතරක් එදිනෙදා නිෂ්පාදන සමඟ ගළපමු. තේ සාම්පල සසඳා වියළි පොතුවල නිස්සාරණ ප්‍රතිශතය මනිමු. කඩදාසිය මත වර්ණ දෙකක් වෙන් වන හැටි බලමු.',
-      ),
-    },
-    {
-      jobs: coordinatesJobs,
-      course: coordinatesCourse,
-      model: coordinatesModel,
-      view: coordinatesView,
-      campus: coordinatesCampus,
-      scrub: true,
-      timing: { duration: 3, frame: 48 },
-      intro: t(
-        'Compare pipe routes, find the centre of a bridge and calibrate a sensor. Change the shape of a fence and follow the area on the graph.',
-        'නළ මාර්ග සසඳා පාලමක මැද ලක්ෂ්‍යය සොයමු. සංවේදකයක් ක්‍රමාංකනය කරමු. වැටක හැඩය වෙනස් කර වර්ගඵලය ප්‍රස්තාරයෙන් බලමු.',
-      ),
-    },
-  ];
-
-  const unitTitle = (i) => t(index[i].en, index[i].si);
-  let selected = 0;
-  let { jobs } = workshops[selected];
-  const title = t('Science for Technology', 'තාක්ෂණවේදය සඳහා විද්‍යාව');
-  const gradeLabel = (g) => t('Grade ' + g, g + ' ශ්‍රේණිය'),
-    back = t('Back to workshop', 'වැඩමුළුවට යන්න');
-  const rating = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
-  const guideTitle = t('Guide contents', 'පොතේ පටුන'),
+  const sft = subject.source === 'science';
+  const save = sft ? (learner.sft ??= {}) : ((learner.practicalCampuses ??= {})[subject.id] ??= {});
+  const scores = (save.scores ??= {});
+  save.mcq ??= {};
+  const workshops = subjectWorkshops(subject.source, t);
+  const groups = workshops.map((w) => w.jobs);
+  const jobs = groups.flat();
+  const labFor = (i, j) => workshops[i].labFor?.(j) ?? workshops[i];
+  const unitTitle = (i) => tr(workshops[i].name);
+  const campusTitle = t('Campus map', 'පරිශ්‍ර සිතියම'),
+    guideTitle = t('Guide contents', 'පොතේ පටුන'),
     quizTitle = t('Practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න');
-  const solarTitle = t('Solar array', 'සූර්ය පැනල');
-
-  const $ = (s) => page.querySelector(s);
-  page.innerHTML = `<section class="shelf et bst sft" lang="${medium}">
- <div class="etTopLine"><a href="#game" class="etBack">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
- <div class="etQuizLinks"><button data-index>${guideTitle}</button><button class="etMcq" data-quiz-list>${quizTitle}</button>${tourButton(t)}</div></div>
- <div class="etHead"><h1>${title}</h1><div class="etStats"></div></div>
- <div class="sfUnits" role="group" aria-label="${t('Workshop', 'වැඩමුළුව')}">${workshops.map((_, i) => `<button data-unit="${i}"><span>${pad(i + 1)}</span>${unitTitle(i)}</button>`).join('')}</div>
- <div class="etLayout">
- <div class="etScene etMap">
- <div class="etViewport">
- <div class="btArt"><canvas width="1092" height="832" role="img"></canvas><div class="etPins"></div></div>
- <span class="etMode"></span>
- <span class="etCaption">${t('Select a station', 'ස්ථානයක් තෝරන්න')}</span>
- <div class="etRotate"><button data-rotate="-1" aria-label="${t('Rotate left', 'වමට හරවන්න')}">↶</button><button data-rotate="1" aria-label="${t('Rotate right', 'දකුණට හරවන්න')}">↷</button></div></div></div>
- <section class="etPanel">
- <div class="etMenu"><div class="btKicker"></div><h2></h2><p></p></div>
- <div class="sfJobs"></div>
- <div class="sfActions"></div>
- <button class="sfSolar" data-solar><span>${t('Extra practice', 'අමතර පුහුණුව')}</span>${solarTitle} →</button>
- </section></div>
- <footer></footer>
- <dialog class="cyGame btGame" aria-labelledby="sfTitle"></dialog>
- <dialog class="sfExtra" aria-labelledby="sfExtraTitle"></dialog>
- </section>`;
-  const root = $('.sft'),
-    modal = $('.btGame'),
-    extra = $('.sfExtra');
-  const paint = drawer($('.etMap canvas'));
-  let angle = 0,
+  const tabs = [t('Workshops', 'වැඩමුළු'), t('Practicals', 'ප්‍රායෝගික'), t('Completed', 'නිම කළ')];
+  const challenge = t('Campus challenge', 'පරිශ්‍ර අභියෝගය');
+  const rating = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+  const $ = (selector) => page.querySelector(selector),
+    tour = guide(t, si);
+  const back = t('Back to workshop', 'වැඩමුළුවට යන්න');
+  let selected = -1,
+    angle = 0,
+    tab = 0,
     stop;
-  const missions = allJobs.map((j, id) => {
-    const [title, si] = j.name.split('~');
+  const missions = jobs.map((entry, id) => {
+    const [title, si] = entry.name.split('~');
     return {
       id,
-      entry: j,
       title,
       si,
-      key: j.id,
-      zone: workshops.findIndex((w) => w.jobs.includes(j)),
-      code: j.code,
+      entry,
+      key: entry.id,
+      zone: groups.findIndex((group) => group.includes(entry)),
+      code: sft ? entry.code : pad(id + 1),
     };
   });
+  const isOpen = ({ zone, entry }) => unlocked(entry, scores, groups[zone]);
+  const mixed = {
+    id: jobs.length,
+    title: 'Campus challenge',
+    si: 'පරිශ්‍ර අභියෝගය',
+    key: 'challenge',
+    zone: groups.length,
+    code: '★',
+  };
+  const setFor = ({ entry, zone }) =>
+    workshops[zone].questions?.() ?? questions(allJobs.indexOf(entry), t);
+  const gradeLabel = (g) => t('Grade ' + g, g + ' ශ්‍රේණිය');
+  page.innerHTML = `<section class="shelf et bst sft" lang="${medium}">
+ <div class="etTopLine"><a href="#game" class="etBack">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
+ <div class="etQuizLinks">${sft ? '<button data-index>' + guideTitle + '</button>' : ''}<button class="etMcq" data-quiz-list>${quizTitle}</button>${tourButton(t)}</div></div>
+ <div class="etHead"><h1>${subject.name}</h1><div class="etStats"></div></div>
+ <div class="etLayout"><div class="etScene etMap"><div class="etViewport">
+ <div class="btArt"><canvas width="1092" height="832" role="img"></canvas><div class="etPins"></div></div>
+ <span class="etMode"></span><span class="etCaption"></span>
+ <div class="etRotate"><button data-rotate="-1" aria-label="${t('Rotate left', 'වමට හරවන්න')}">↶</button><button data-rotate="1" aria-label="${t('Rotate right', 'දකුණට හරවන්න')}">↷</button></div>
+ </div></div><section class="etPanel"></section></div>
+ <footer></footer><dialog class="cyGame btGame" aria-labelledby="sfTitle"></dialog></section>
+ <dialog class="sfExtra" aria-labelledby="sfExtraTitle"><div class="sfHeading"><h2 id="sfExtraTitle"></h2><button data-dismiss aria-label="${t('Close', 'වසන්න')}">×</button></div><div class="sfBody"></div></dialog>`;
+  const root = $('.sft'),
+    modal = $('.btGame'),
+    extra = $('.sfExtra'),
+    panel = $('.etPanel');
+  const paint = drawer($('.etMap canvas'));
   const quiz = practicalQuiz(root, {
     learner,
     t,
     persist,
-    safe,
     storage,
-    missions,
-    questions,
-    districts: workshops.map((_, i) => [index[i].en, index[i].si]),
+    safe,
+    missions: [...missions, mixed],
+    districts: [...workshops.map((w) => w.name.split('~')), [mixed.title, mixed.si]],
+    questions: (id) =>
+      id === mixed.id
+        ? shuffled(missions)
+            .slice(0, 5)
+            .map((m) => ({ ...shuffled(setFor(m))[0], type: tr(m.entry.name) }))
+        : setFor(missions[id]),
     best: (m) => save.mcq[m.key],
     saveQuiz(_, m, n) {
       save.mcq[m.key] = Math.max(n, save.mcq[m.key] ?? 0);
+      if (m === mixed && selected === -1)
+        $('[data-challenge] strong').textContent = save.mcq[m.key] + '/5';
     },
-    model: ({ entry, zone }) => {
-      const lab = workshops[zone],
-        course = lab.course(t);
-      const [n, v] = course[entry.id].demo[1];
-      return lab.model(entry.id, n, v).parts;
-    },
+    model: (m) => (m === mixed ? town(0, previews()).parts : preview(m.zone, m.entry)),
     preview: t('Practical preview', 'ප්‍රායෝගික පෙරදසුන'),
-    linkText: ({ entry }) =>
-      unlocked(entry, scores)
-        ? t('Open practical', 'ප්‍රායෝගිකයට')
-        : t('View workshop', 'වැඩමුළුවට'),
-    practice({ entry, zone }) {
-      if (selected !== zone) selectUnit(zone);
-      if (unlocked(entry, scores)) open(entry);
-      else $('.sfActions button').focus();
+    linkText: (m) =>
+      m === mixed
+        ? campusTitle
+        : isOpen(m)
+          ? t('Open practical', 'ප්‍රායෝගිකයට')
+          : t('View workshop', 'වැඩමුළුවට'),
+    practice(m) {
+      if (m === mixed) return select(-1);
+      select(m.zone);
+      if (isOpen(m)) open(m.entry);
     },
   });
+  const cache = new Map();
+  function preview(zone, job) {
+    if (!cache.has(job)) cache.set(job, exhibit(labFor(zone, job), job, t));
+    return cache.get(job);
+  }
+  function previews() {
+    return groups.map((group, i) => preview(i, group[0]));
+  }
   function map() {
-    const { campus = campusModel, exhibits } = workshops[selected];
-    const { parts, pins } = campus(angle, exhibits);
-    paint(parts);
-    $('.etPins').innerHTML = pins
-      .map(
-        ([x, y, label], i) =>
-          `<button data-job="${jobs[i].id}" style="left:${x / 8.4}%;top:${y / 6.4}%" aria-label="${label} · ${tr(jobs[i].name)}" ${unlocked(jobs[i], scores) ? '' : 'disabled'}>${label}</button>`,
-      )
+    const home = selected === -1;
+    const lab = workshops[selected];
+    const scene = home
+      ? town(angle, previews())
+      : sft
+        ? (lab.campus ?? campusModel)(angle, lab.exhibits)
+        : town(
+            angle,
+            lab.jobs.map((job) => preview(selected, job)),
+          );
+    paint(scene.parts, scene.camera);
+    $('.etMap canvas').setAttribute('aria-label', home ? campusTitle : unitTitle(selected));
+    $('.etPins').innerHTML = scene.pins
+      .map(([x, y, label], i) => {
+        const job = lab?.jobs[i],
+          name = safe(home ? unitTitle(i) : tr(job.name));
+        return `<button ${home ? 'data-unit="' + i + '"' : 'data-job="' + job.id + '"'} style="left:${x / 8.4}%;top:${y / 6.4}%" title="${name}" aria-label="${label} · ${name}" ${home || unlocked(job, scores, lab.jobs) ? '' : 'disabled'}>${label}</button>`;
+      })
       .join('');
   }
-  function selectUnit(i, remember = true) {
-    if (remember) {
+  function stats(list) {
+    const { count, xp, stars } = totals(scores, list);
+    $('.etStats').innerHTML =
+      `${count} / ${list.length} ${t('complete', 'සම්පූර්ණයි')} <progress value="${count}" max="${list.length}"></progress><b>★ ${stars}/${list.length * 3} · ${xp} XP</b>${storage() ? '' : t('Session only', 'මෙම සැසියට පමණි')}`;
+  }
+  const badge = (i) =>
+    `<i class="sfBadge" style="--roof:#${roofs[i % roofs.length]}">${pad(i + 1)}</i>`;
+  function deck() {
+    for (const btn of panel.querySelectorAll('[data-tab]'))
+      btn.setAttribute('aria-pressed', String(+btn.dataset.tab === tab));
+    const list = $('.etDeck');
+    if (!tab)
+      list.innerHTML = groups
+        .map(
+          (group, i) =>
+            `<button class="etRow" data-unit="${i}">${badge(i)}<b>${unitTitle(i)}</b><small><strong>★ ${totals(scores, group).stars}/${3 * group.length}</strong></small><span>›</span></button>`,
+        )
+        .join('');
+    else
+      list.innerHTML =
+        missions
+          .filter((m) => tab === 1 || scores[m.key])
+          .map(
+            (m) =>
+              `<button class="etRow" data-mission="${m.id}" ${isOpen(m) ? '' : 'disabled'}>${badge(m.zone)}<span><b>${tr(m.entry.name)}</b><small>${unitTitle(m.zone)}</small></span><small>${isOpen(m) ? rating(scores[m.key] || 0) : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`,
+          )
+          .join('') ||
+        `<p class="sfEmpty">${t('Complete a practical to see it here.', 'නිම කළ ප්‍රායෝගික මෙහි දැක්වේ.')}</p>`;
+    list.scrollTop = 0;
+  }
+  function homePanel() {
+    stats(jobs);
+    $('.etMode').textContent = t('◇ 3D campus', '◇ 3D පරිශ්‍රය');
+    $('.etCaption').textContent = t('Choose a building', 'ගොඩනැගිල්ලක් තෝරන්න');
+    panel.innerHTML = `<div class="etMenu"><h2>${campusTitle}</h2><p>${groups.length} ${t('workshops', 'වැඩමුළු')} · ${jobs.length} ${t('practicals', 'ප්‍රායෝගික')} · ${jobs.length * 5} ${t('MCQs', 'බහුවරණ ප්‍රශ්න')}</p>
+  <div class="etFilters">${tabs.map((label, i) => '<button data-tab="' + i + '">' + label + '</button>').join('')}</div></div>
+  <div class="etDeck"></div>
+  <div class="sfFoot"><button data-challenge><span>🏆　${challenge}</span><strong>${save.mcq.challenge ?? 0}/5</strong></button>
+  <button data-bonus><span>${t('Extra practice', 'අමතර පුහුණුව')}</span> ${subject.lab.name} →</button></div>`;
+    deck();
+    $('footer').textContent = t(
+      'Choose a workshop. Complete its practicals in order to unlock the next activity.',
+      'වැඩමුළුවක් තෝරන්න. ඊළඟ ක්‍රියාකාරකම විවෘත කිරීමට අනුපිළිවෙළින් ප්‍රායෝගික නිම කරන්න.',
+    );
+  }
+  function detail() {
+    const { jobs: list, intro } = workshops[selected],
+      next = list.find((j) => !scores[j.id]);
+    stats(list);
+    const ref = index[selected];
+    const number = pad(selected + 1);
+    $('.etMode').textContent =
+      (sft ? gradeLabel(ref.grade) + ' · ' : '') + t('Workshop ', 'වැඩමුළුව ') + number;
+    $('.etCaption').textContent = t('Select a station', 'ස්ථානයක් තෝරන්න');
+    panel.innerHTML = `<div class="etMenu"><button class="etBack" data-home>← ${campusTitle}</button><h2>${unitTitle(selected)}</h2>${intro ? '<p>' + intro + '</p>' : ''}</div>
+  <div class="sfJobs etDeck">${list
+    .map(
+      (
+        j,
+        i,
+      ) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores, list) ? '' : 'disabled'}>
+  <i>${pad(i + 1)}</i><span><b>${tr(j.name)}</b>${sft ? '<small>' + t('Lesson ', 'පාඩම ') + j.code + ' · ' + t('Guide p. ', 'පිටුව ') + j.page + '</small>' : ''}</span>
+  <small>${unlocked(j, scores, list) ? '<strong>' + rating(scores[j.id] || 0) + '</strong>' : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`,
+    )
+    .join('')}</div>
+  <div class="sfActions"><button data-job="${(next ?? list[0]).id}">${!next ? t('Replay workshop', 'නැවත කරන්න') : next !== list[0] ? t('Continue', 'ඉදිරියට') : t('Start practical', 'ප්‍රායෝගිකය අරඹන්න')} →</button></div>`;
+    $('footer').textContent = sft
+      ? 'SFT Theory & Practice · ' +
+        gradeLabel(ref.grade) +
+        ' · ' +
+        (ref.first === ref.last
+          ? t('Lesson ', 'පාඩම ') +
+            list[0].code.slice(0, 2) +
+            ' · ' +
+            t('Page ', 'පිටුව ') +
+            ref.first
+          : t('Lessons ', 'පාඩම් ') +
+            list[0].code.replace(/[A-Z]$/, '') +
+            '–' +
+            list.at(-1).code +
+            ' · ' +
+            t('Pages ', 'පිටු ') +
+            ref.first +
+            '–' +
+            ref.last)
+      : subject.name + ' · ' + unitTitle(selected);
+  }
+  function select(i, remember = true) {
+    if (sft && remember) {
       const url = new URL(location.href);
-      url.searchParams.set('sft', String(i + 1));
+      if (i === -1) url.searchParams.delete('sft');
+      else url.searchParams.set('sft', String(i + 1));
       history.replaceState(history.state, '', url);
     }
     selected = i;
-    jobs = workshops[i].jobs;
     angle = 0;
-    const grade = gradeLabel(index[i].grade),
-      unit = unitTitle(i),
-      number = pad(i + 1);
-    for (const button of root.querySelectorAll('[data-unit]'))
-      button.setAttribute('aria-pressed', String(+button.dataset.unit === i));
-    $('.etMap canvas').setAttribute('aria-label', unit);
-    $('.etMode').textContent = grade + ' · ' + t('Unit ', 'ඒකකය ') + number;
-    $('.etMenu .btKicker').textContent = t('Workshop ', 'වැඩමුළුව ') + number + ' · ' + grade;
-    $('.etMenu h2').textContent = unit;
-    $('.etMenu p').textContent = workshops[i].intro;
-    $('.etPanel').scrollTop = 0;
-    $('footer').textContent =
-      'SFT Theory & Practice · ' +
-      grade +
-      ' · ' +
-      (index[i].first === index[i].last
-        ? t('Lesson ', 'පාඩම ') +
-          jobs[0].code.slice(0, 2) +
-          ' · ' +
-          t('Page ', 'පිටුව ') +
-          index[i].first
-        : t('Lessons ', 'පාඩම් ') +
-          jobs[0].code.replace(/[A-Z]$/, '') +
-          '–' +
-          jobs.at(-1).code +
-          ' · ' +
-          t('Pages ', 'පිටු ') +
-          index[i].first +
-          '–' +
-          index[i].last);
-    panel();
-  }
-  function panel() {
-    const { count, xp, stars } = totals(scores, jobs);
-    const next = jobs.find((j) => !scores[j.id]);
-    $('.etStats').innerHTML =
-      `${count} / ${jobs.length} ${t('complete', 'සම්පූර්ණයි')} <progress value="${count}" max="${jobs.length}"></progress><b>★ ${stars}/${3 * jobs.length} · ${xp} XP</b>${storage() ? '' : t('Session only', 'මෙම සැසියට පමණි')}`;
-    $('.sfJobs').innerHTML = jobs
-      .map(
-        (j) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores) ? '' : 'disabled'}>
- <i>${pad(jobs.indexOf(j) + 1)}</i><span><b>${tr(j.name)}</b><small>${t('Lesson ', 'පාඩම ')}${j.code} · ${t('Guide p. ', 'පිටුව ')}${j.page}</small></span>
- <small>${unlocked(j, scores) ? '<strong>' + rating(scores[j.id] || 0) + '</strong>' : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`,
-      )
-      .join('');
-    $('.sfActions').innerHTML =
-      `<button data-job="${(next ?? jobs[0]).id}">${!next ? t('Replay workshop', 'නැවත කරන්න') : count ? t('Continue', 'ඉදිරියට') : t('Start practical', 'ප්‍රායෝගිකය අරඹන්න')} →</button>`;
+    root.classList.toggle('sfCampus', i === -1);
+    if (i < 0) homePanel();
+    else detail();
     map();
+    if (remember) root.scrollIntoView({ block: 'start' });
   }
   function close() {
     stop?.();
     stop = null;
     modal.close();
     modal.replaceChildren();
-    panel();
+    detail();
+    map();
     $('.sfActions button').focus({ preventScroll: true });
   }
   function open(job) {
-    if (!unlocked(job, scores)) return;
+    const group = groups[selected];
+    if (!job || !unlocked(job, scores, group)) return;
     stop?.();
     modal.innerHTML = `<div class="cyBar"><button data-zone="0" aria-label="${back}">←</button><b id="sfTitle">${unitTitle(selected)}</b><span class="cyScore">${rating(scores[job.id] || 0)}</span></div><div class="cyMain"></div>`;
     if (!modal.open) modal.showModal();
     modal.scrollTop = 0;
     stop = fieldLab(modal, {
-      workshopJobs: jobs,
+      workshopJobs: group,
       job,
       t,
       tr,
       still,
       rate: rating,
-      customLab: workshops[selected],
-      guide:
-        gradeLabel(job.grade) + ' · ' + job.topic + ' · ' + t('Guide p. ', 'පිටුව ') + job.page,
+      customLab: labFor(selected, job),
+      guide: sft
+        ? gradeLabel(job.grade) + ' · ' + job.topic + ' · ' + t('Guide p. ', 'පිටුව ') + job.page
+        : subject.name + ' · ' + pad(selected + 1),
       quizButton: () =>
-        `<button class="btAgain" data-mcq="${allJobs.indexOf(job)}">${t('5 practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න 5ක්')} →</button>`,
+        `<button class="btAgain" data-mcq="${jobs.indexOf(job)}">${t('5 practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න 5ක්')} →</button>`,
       award(errors) {
-        const result = award(job, scores, errors);
+        const result = award(job, scores, errors, group);
         persist();
         tone(2);
         return result;
@@ -475,12 +285,20 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
     modal.scrollTop = 0;
   }
   function showExtra(isGuide) {
-    extra.innerHTML = `<div class="sfHeading"><h2 id="sfExtraTitle">${isGuide ? guideTitle : solarTitle}</h2><button data-dismiss aria-label="${t('Close', 'වසන්න')}">×</button></div><div class="sfBody"></div>`;
-    if (isGuide) $('.sfBody').innerHTML = contents(t);
-    else solar($('.sfBody'));
+    $('#sfExtraTitle').textContent = isGuide ? guideTitle : subject.lab.name;
+    const host = $('.sfBody');
+    extra.classList.toggle('sfBonus', !isGuide);
     extra.showModal();
+    if (isGuide) host.innerHTML = contents(t);
+    else bonus(host);
     extra.scrollTop = 0;
   }
+  extra.querySelector('[data-dismiss]').onclick = () => extra.close();
+  extra.onclose = () => {
+    const host = extra.querySelector('.sfBody');
+    host.onclick = null;
+    host.replaceChildren();
+  };
   modal.oncancel = (e) => {
     e.preventDefault();
     close();
@@ -489,40 +307,50 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
     const a = btn.dataset;
-    if ('unit' in a) selectUnit(+a.unit);
+    if ('unit' in a) select(+a.unit);
+    if ('home' in a) select(-1);
+    if ('tab' in a) {
+      tab = +a.tab;
+      deck();
+    }
+    if ('mission' in a) {
+      const m = missions[+a.mission];
+      select(m.zone);
+      open(m.entry);
+    }
     if ('rotate' in a) {
       angle += (+a.rotate * Math.PI) / 2;
       map();
     }
-    if ('job' in a) open(jobs.find((j) => j.id === a.job));
+    if ('job' in a) open(groups[selected].find((j) => j.id === a.job));
     if ('zone' in a) close();
-    if ('quizList' in a) quiz.list(selected);
+    if ('quizList' in a) quiz.list(Math.max(0, selected));
     if ('mcq' in a) quiz.open(+a.mcq);
-    if ('index' in a || 'solar' in a) showExtra('index' in a);
-    if ('dismiss' in a) extra.close();
+    if ('challenge' in a) quiz.open(mixed.id);
+    if ('index' in a || 'bonus' in a) showExtra('index' in a);
     if ('tour' in a)
       tour.run(root, [
         {
           selector: '.etMap',
-          title: unitTitle(selected),
+          title: campusTitle,
           body: t(
-            'Rotate the site with the arrows. Each numbered pin matches a practical in the list.',
-            'ඊතලවලින් පරිශ්‍රය හරවන්න. එක් එක් අංකය ලැයිස්තුවේ ප්‍රායෝගිකයකට අදාළයි.',
+            'Turn the map with the arrows. Each number matches a row in the list.',
+            'ඊතලවලින් සිතියම හරවන්න. එක් එක් අංකය ලැයිස්තුවේ පේළියකට අදාළයි.',
           ),
         },
         {
-          selector: '.sfJobs',
-          title: t('Start at station 01', '01 ස්ථානයෙන් අරඹන්න'),
+          selector: selected < 0 ? '.etFilters' : '.sfJobs',
+          title: tabs[0],
           body: t(
-            'Watch the model, then start the practical. Move a slider or choose an answer. Read the explanation and retry any missed step.',
-            'ආකෘතිය නරඹා ප්‍රායෝගිකය අරඹන්න. අගය සකසන්න හෝ පිළිතුරක් තෝරන්න. වැරදුණු විට පැහැදිලි කිරීම කියවා නැවත උත්සාහ කරන්න.',
+            'Choose a workshop, watch the demonstration and start the practical. Complete each task to unlock the next.',
+            'වැඩමුළුවක් තෝරා ආදර්ශනය නරඹා ප්‍රායෝගිකය අරඹන්න. ඊළඟ කාර්යය විවෘත කිරීමට පෙර කාර්යය නිම කරන්න.',
           ),
         },
         {
           selector: '.etStats',
           title: t('Stars and XP', 'තරු සහ XP'),
           body: t(
-            'Earn up to three stars and 100 XP per practical. A replay can improve your best score.',
+            'Earn up to three stars and 100 XP per practical. Replay to improve your best score.',
             'ප්‍රායෝගිකයකට තරු තුනක් හා XP 100 ක් දක්වා ලබාගන්න. නැවත කර හොඳම ලකුණු වැඩි කරගන්න.',
           ),
         },
@@ -536,9 +364,15 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
         },
       ]);
   };
-  const requested = Number(new URLSearchParams(location.search).get('sft')) - 1;
-  selectUnit(workshops[requested] ? requested : 0, false);
+  const requested = sft ? Number(new URLSearchParams(location.search).get('sft')) - 1 : -1;
+  select(workshops[requested] ? requested : -1, false);
   return () => {
+    // Avoid carrying a workshop deep link across hash navigation.
+    if (sft && location.hash !== '#game/science') {
+      const url = new URL(location.href);
+      url.searchParams.delete('sft');
+      history.replaceState(history.state, '', url);
+    }
     stop?.();
     tour.dispose();
     quiz.dispose();

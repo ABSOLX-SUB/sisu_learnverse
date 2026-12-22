@@ -2,21 +2,30 @@ import { graphicsBudget } from '../device.js';
 
 // Orthographic scan conversion for the Lite bench. All faces are convex.
 // Per-pixel depth keeps thin details visible even when a post crosses the worktop.
-export function project([x, y, z], scale = 1) {
+// The campus camera looks down more steeply so neighbouring streets stay distinct.
+const benchCamera = { rise: 0.5, run: 0.866, centre: 385 };
+export const campusCamera = { rise: Math.sin(0.705), run: Math.cos(0.705), centre: 350 };
+export function project([x, y, z], scale = 1, camera = benchCamera) {
   const sin = Math.sin(0.48),
     cos = Math.cos(0.48);
   const forward = x * sin + z * cos;
   return [
     (420 + 98 * (x * cos - z * sin)) * scale,
-    (385 + 49 * forward - 84.87 * y) * scale,
-    0.866 * forward + 0.5 * y,
+    (camera === benchCamera
+      ? 385 + 49 * forward - 84.87 * y
+      : camera.centre + 98 * (camera.rise * forward - camera.run * y)) * scale,
+    camera.run * forward + camera.rise * y,
   ];
 }
 
 // One directional depth map per pose. The bench doesn't need a WebGL context.
 const mapSize = 448;
 const sunScale = mapSize / 11;
-const sunPoint = ([x, y, z]) => [(x + 0.57 * y + 5.5) * sunScale, (z - 0.38 * y + 5.5) * sunScale, y];
+const sunPoint = ([x, y, z]) => [
+  (x + 0.57 * y + 5.5) * sunScale,
+  (z - 0.38 * y + 5.5) * sunScale,
+  y,
+];
 const metals = new Set(['91a9ba', 'c7d7df', '8da8b6', '9fbfc9', 'b9d6d7', 'cc692e']);
 const timber = new Set(['d08442', 'efa45b', 'a86030', 'cf7a36', 'd68741', 'f3b559']);
 const granular = new Set([
@@ -89,7 +98,7 @@ function scan(points, width, depth, paint, surface, pixels) {
 
 // Reconstruct the surface from the orthographic depth buffer. Offset taps
 // soften cast shadows. A narrow occlusion band grounds small fittings.
-function finish(pixels, depth, width, { sun, surface }) {
+function finish(pixels, depth, width, { sun, surface }, camera) {
   const unit = 840 / (98 * width),
     sin = Math.sin(0.48),
     cos = Math.cos(0.48);
@@ -101,9 +110,9 @@ function finish(pixels, depth, width, { sun, surface }) {
     const px = k % width,
       py = (k - px) / width;
     const u = px * unit - 420 / 98,
-      v = py * unit - 385 / 98;
-    const forward = 0.5 * v + 0.866 * d,
-      y = 0.5 * d - 0.866 * v;
+      v = py * unit - camera.centre / 98;
+    const forward = camera.rise * v + camera.run * d,
+      y = camera.rise * d - camera.run * v;
     const x = u * cos + forward * sin,
       z = forward * cos - u * sin;
     const type = surface[k];
@@ -116,7 +125,8 @@ function finish(pixels, depth, width, { sun, surface }) {
       let cover = 0;
       for (let j = -2; j <= 2; j++) {
         const row = p + j * mapSize;
-        cover += Number(sun[row - 1] > level) + Number(sun[row + 1] > level) + Number(sun[row] > level);
+        cover +=
+          Number(sun[row - 1] > level) + Number(sun[row + 1] > level) + Number(sun[row] > level);
       }
       light -= cover * 0.023;
     }
@@ -142,13 +152,20 @@ function finish(pixels, depth, width, { sun, surface }) {
   }
 }
 
-export function blueprint(parts, pixels, depth, width, scratch = buffers(depth.length)) {
+export function blueprint(
+  parts,
+  pixels,
+  depth,
+  width,
+  scratch = buffers(depth.length),
+  camera = benchCamera,
+) {
   const scale = width / 840;
   const { sun, surface } = scratch;
   pixels.fill(0);
   depth.fill(-Infinity);
   sun.fill(-Infinity);
-  const point = (v) => project(v, scale);
+  const point = (v) => project(v, scale, camera);
   const glass = [];
   for (const [x, y, z, w, h, d, c, top, r, tilt = 0, opacity] of parts) {
     const material = metals.has(c) ? 1 : timber.has(c) ? 2 : granular.has(c) ? 3 : 0;
@@ -164,7 +181,10 @@ export function blueprint(parts, pixels, depth, width, scratch = buffers(depth.l
     function face(vertices, [nx, ny, nz]) {
       const key = -0.57 * nx + ny + 0.38 * nz;
       if (key > 0 && !opacity) scan(vertices.map(sunPoint), mapSize, sun);
-      const view = 0.4 * nx + 0.5 * ny + 0.768 * nz;
+      const view =
+        camera === benchCamera
+          ? 0.4 * nx + 0.5 * ny + 0.768 * nz
+          : camera.run * (0.462 * nx + 0.887 * nz) + camera.rise * ny;
       if (view <= 0) return;
       const diffuse = 0.57 + 0.48 * Math.max(0, key) + 0.09 * Math.max(0, nx);
       // Simulate vertical studio softboxes reflected along curved surfaces.
@@ -213,7 +233,7 @@ export function blueprint(parts, pixels, depth, width, scratch = buffers(depth.l
       );
     });
   }
-  finish(pixels, depth, width, scratch);
+  finish(pixels, depth, width, scratch, camera);
   for (const [points, paint] of glass) scan(points, width, depth, paint, surface, pixels);
 }
 export function drawer(canvas) {
@@ -226,8 +246,8 @@ export function drawer(canvas) {
   const image = ctx.createImageData(canvas.width, canvas.height);
   const depth = new Float32Array(canvas.width * canvas.height);
   const scratch = buffers(depth.length);
-  return (parts) => {
-    blueprint(parts, image.data, depth, image.width, scratch);
+  return (parts, camera) => {
+    blueprint(parts, image.data, depth, image.width, scratch, camera);
     ctx.putImageData(image, 0, 0);
   };
 }

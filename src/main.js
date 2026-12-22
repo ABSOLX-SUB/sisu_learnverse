@@ -26,7 +26,7 @@ import { productMarkup } from './products.js';
 import { world } from './world.js';
 import { play } from './light.js';
 import { engineering } from './et/game.js';
-import { science } from './sft/game.js';
+import { subjectCampus } from './sft/game.js';
 import { biosystems } from './bst/game.js';
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
@@ -550,18 +550,19 @@ function browse() {
 function practical() {
   if (!course.subject) return browse();
   const { medium } = preferences(student());
-  if (course.subject.source === 'physics')
-    return play(page, student(), persist, tone, icon, medium);
-  const campus = { engineering, biosystems, science }[course.subject.source];
-  if (campus && location.protocol !== 'file:') {
+  const subject = localized(course.subject, medium);
+  const campus = { engineering, biosystems }[subject.source] ?? subjectCampus;
+  const bonus = (host) => subject.source === 'physics'
+    ? play(host, student(), persist, tone, icon, medium)
+    : activity(host, subject, icon, tone, medium);
+  if (location.protocol !== 'file:' || campus === subjectCampus) {
     disposeClass = campus(page, {
-      rain: localized(course.subject, medium).lab,
-      solar: host => activity(host, localized(course.subject, medium), icon, tone, medium),
+      subject, bonus, rain: subject.lab,
       learner: student(), medium, persist, tone, safe, still: () => paused, storage: () => stored,
     });
     return;
   }
-  activity(page, localized(course.subject, medium), icon, tone, medium);
+  bonus(page);
 }
 const pages = {
   library: browse,

@@ -1,3 +1,4 @@
+import { campusLabel } from './sft/subject-paths.js';
 import {
   access,
   available,
@@ -300,7 +301,7 @@ export function catalog(page, product, ui) {
         <button class="courseLink" data-subject="${s.id}">
           <span class="courseArt">${subjectArt(s.source)}</span>
           <span class="courseTitle" lang="${pref.medium}">
-            <strong>${copy.name}</strong><span>${game ? (copy.lab.workshop ?? copy.lab.name) : copy.title}</span>
+            <strong>${copy.name}</strong><span>${game ? (campusLabel(copy.source, pref.medium) ?? copy.lab.workshop ?? copy.lab.name) : copy.title}</span>
           </span>
           <span class="courseAccess ${mark === 'check' ? 'active' : ''}">${glyph(mark)}${info}</span>
           <span class="courseAction">${action} ${icon('right')}</span>
@@ -402,7 +403,7 @@ export function reviewActivity(ui, product, pref, subject, purchase = false) {
   const gamePrice = `$${terms.gameUSD}`;
   show(`<section class="checkout walletDialog">
     <div class="tag">${plan.name} · ${game ? (buying ? 'One-time purchase' : 'Free trial') : b.full ? 'Monthly' : 'Free'}</div><h2>${title}</h2>
-    <div class="order"><span class="orderArt">${subjectArt(subject.source)}</span><div lang="${pref.medium}"><b>${copy.name}</b><small>${game ? (copy.lab.workshop ?? copy.lab.name) : 'Virtual Classroom'} · ${choices.medium[pref.medium]}</small></div></div>
+    <div class="order"><span class="orderArt">${subjectArt(subject.source)}</span><div lang="${pref.medium}"><b>${copy.name}</b><small>${game ? (campusLabel(copy.source, pref.medium) ?? copy.lab.workshop ?? copy.lab.name) : 'Virtual Classroom'} · ${choices.medium[pref.medium]}</small></div></div>
     <dl><div><dt>Learner</dt><dd>${safe(current.name)}</dd></div>
     <div><dt>Syllabus</dt><dd>${summary(subject)}</dd></div>
     ${
