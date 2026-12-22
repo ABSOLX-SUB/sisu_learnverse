@@ -289,7 +289,11 @@ export function fieldLab(
     }
     if (q.dial) {
       const d = q.dial;
-      return `<div class="btDial"><div class="btControls"><button data-nudge="-1" aria-label="${t('Decrease', 'අඩු කරන්න')}">−</button><output>${fmt(value, d)}</output><button data-nudge="1" aria-label="${t('Increase', 'වැඩි කරන්න')}">+</button></div>
+      const bits = q.bitLabels?.map((label, i) => {
+        const mask = 2 ** (q.bitLabels.length - 1 - i);
+        return `<button data-bit="${mask}" aria-pressed="${!!(value & mask)}"><small>${label}</small><b>${Number(!!(value & mask))}</b></button>`;
+      }).join('');
+      return `${bits ? '<div class="ictBits">'+bits+'</div>' : ''}<div class="btDial"><div class="btControls"><button data-nudge="-1" aria-label="${t('Decrease', 'අඩු කරන්න')}">−</button><output>${fmt(value, d)}</output><button data-nudge="1" aria-label="${t('Increase', 'වැඩි කරන්න')}">+</button></div>
  <input type="range" aria-label="${q.prompt}" min="${d.min}" max="${d.max}" step="${d.step}" value="${value}"><div><span>${d.min}</span><span>${d.max}</span></div></div>${btn('record', hasStrip ? t('Check answer', 'පිළිතුර බලන්න') : t('Record reading', 'පාඨාංකය සටහන් කරන්න'))}`;
     }
     if (q.chip != null) {
@@ -426,6 +430,11 @@ export function fieldLab(
       return;
     }
     value = e.target.valueAsNumber;
+    if (current().bitLabels) for (const button of main.querySelectorAll('[data-bit]')) {
+      const on = !!(value & Number(button.dataset.bit));
+      button.setAttribute('aria-pressed', String(on));
+      button.querySelector('b').textContent = Number(on);
+    }
     if (current().stopOnInput && animation) pause();
     $('output').textContent = fmt(value, current().dial);
     if (current().animateInput) {
@@ -499,6 +508,11 @@ export function fieldLab(
       $('[data-record]').disabled = scanned.size < 3;
       moveProbe(previous);
       $(`.slSurvey [data-scan="${value}"]`).focus({ preventScroll: true });
+    }
+    if ('bit' in a) {
+      const input = $('.slControls input[type=range]');
+      input.value = value ^ Number(a.bit);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
     }
     if ('nudge' in a) {
       const input = $('input');

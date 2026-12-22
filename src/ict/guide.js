@@ -1,4 +1,4 @@
-// Local A/L ICT, Grade 12 teacher guide, printed pp. 1–11, and Sinhala reference notes 1.1–2.4.
+// Local A/L ICT, Grade 12 teacher guide, printed pp. 1–11, Sinhala reference notes and ICT Theory & Practice.
 export const ictUnits = [
   {
     unit: 1,
@@ -30,6 +30,22 @@ export const ictUnits = [
       ['ticketDesk', 13, 'Build a museum ticket desk~කෞතුකාගාරයට ටිකට් කවුළුවක් සකසමු'],
       ['cpuTrace', 14, 'Follow one CPU instruction~සකසනයේ එක් උපදෙසක් හඹා යමු'],
       ['memoryVault', 15, 'Rescue a file before power loss~විදුලිය බිඳ වැටීමට පෙර ගොනුව සුරකිමු'],
+    ],
+  },
+  {
+    unit: 3,
+    grade: 12,
+    first: 16,
+    last: 20,
+    source: 'ICT Theory & Practice',
+    en: 'Data Representation',
+    si: 'දත්ත නිරූපණය',
+    stations: [
+      ['radixDesk', 16, 'Convert a fractional reading~භාගයක් සහිත අගයක පාදය මාරු කරමු', '3.1'],
+      ['signedByte', 17, 'Encode a negative temperature~ඍණ උෂ්ණත්වයක් කේතනය කරමු', '3.1'],
+      ['badgeCodec', 18, 'Encode a digital badge~ඩිජිටල් ලාංඡනයක් කේතනය කරමු', '3.2'],
+      ['byteALU', 19, 'Subtract and mask bits~අඩු කිරීම සහ බිටු ආවරණය', '3.3'],
+      ['rasterSize', 20, 'Size an image for storage~රූපයක් ගබඩා කිරීමට අවශ්‍ය ඉඩ සොයමු', '3.1'],
     ],
   },
 ];

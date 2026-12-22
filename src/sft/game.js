@@ -1,3 +1,4 @@
+import '../ict/bits.css';
 import { codeLab } from '../ict/code-lab.js';
 import { ictUnits } from '../ict/guide.js';
 import { agIndex, agUnits } from '../ag/guide.js';
