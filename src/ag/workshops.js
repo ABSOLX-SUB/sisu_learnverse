@@ -63,6 +63,10 @@ import { livestockCourse, jobs as livestockJobs } from './livestock.js';
 import { livestockBank } from './livestock-quiz.js';
 import { livestockModel, livestockView, livestockCampus } from './livestock-models.js';
 
+import { economicsCourse, jobs as economicsJobs } from './economics.js';
+import { economicsBank } from './economics-quiz.js';
+import { economicsModel, economicsView, economicsCampus } from './economics-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -273,6 +277,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Visit the dairy and poultry farms. Compare feed, track growth and spot changes in production records.',
         'කිරි හා කුකුළු ගොවිපොළ වෙත යමු. ආහාර සසඳා වර්ධනය හා නිෂ්පාදන වාර්තාවල වෙනස්කම් බලමු.',
+      ),
+    },
+    {
+      jobs: economicsJobs,
+      course: economicsCourse,
+      model: economicsModel,
+      view: economicsView,
+      campus: economicsCampus,
+      questions: (job) => lessonQuestions(economicsBank[job.id].questions, job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Run a fruit stall, compare crop returns and find the sales needed to cover your costs.',
+        'පලතුරු කුටියක් පවත්වා බෝගවල ලැබීම් සසඳන්න. වියදම් පියවීමට අවශ්‍ය විකුණුම් සොයන්න.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
