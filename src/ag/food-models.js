@@ -272,7 +272,7 @@ export function foodModel(id, n, v, angle = 0, p = 1) {
     (t) => panel(id, s, t),
   );
 }
-export function foodView(id, n, v, t, c, p = 1) {
+export function foodView(id, n, v, t, c, p = 1, asking = false) {
   const s = state(id, n, v, p),
     q = c.steps[n];
   let pairs;
@@ -298,8 +298,8 @@ export function foodView(id, n, v, t, c, p = 1) {
     pairs =
       n < 3
         ? [
-            [t('Pouch', 'මල්ල'), t('Moisture barrier', 'තෙතමන බාධකය')],
-            [t('Crate', 'පෙට්ටිය'), t('Airflow', 'වාතාශ්‍රය')],
+            [t('Pouch', 'මල්ල'), asking && n < 2 ? '?' : t('Moisture barrier', 'තෙතමන බාධකය')],
+            [t('Crate', 'පෙට්ටිය'), asking && n < 2 ? '?' : t('Airflow', 'වාතාශ්‍රය')],
           ]
         : [
             [t('Label', 'ලේබලය'), t('Example', 'ආදර්ශය')],

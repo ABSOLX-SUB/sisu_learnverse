@@ -548,10 +548,10 @@ const clues = {
   eggView: ['Magnification~විශාලනය', 'Same~සමානයි'],
   broilerFeed: ['FCR', 'Feed / gain~ආහාර / වැඩිවීම'],
 };
-export function livestockView(id, n, v, t, c, p = 1) {
+export function livestockView(id, n, v, t, c, p = 1, asking = false) {
   const q = c.steps[n],
     s = pose(id, n, v, p),
-    [label, info] = clues[id];
+    [label, info] = asking && id === 'herdPlan' && n < 2 ? ['Farms~ගොවිපළ', 'A, B'] : clues[id];
   const detail = q.dial
     ? s.value.toFixed((String(q.dial.step).split('.')[1] || '').length) + ' ' + q.dial.unit
     : q.label;
