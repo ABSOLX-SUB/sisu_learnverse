@@ -27,6 +27,10 @@ import { irrigationCourse, jobs as irrigationJobs } from './irrigation.js';
 import { irrigationBank } from './irrigation-quiz.js';
 import { irrigationModel, irrigationView, irrigationCampus } from './irrigation-models.js';
 
+import { physiologyCourse, jobs as physiologyJobs } from './physiology.js';
+import { physiologyBank } from './physiology-quiz.js';
+import { physiologyModel, physiologyView, physiologyCampus } from './physiology-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -111,6 +115,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Time a tap, plan irrigation for a crop, find the low-flow dripper and see what happens when water cannot drain.',
         'කරාමයක ප්‍රවාහය මැන බෝගයට ජලය සැලසුම් කරමු. ජලය අඩුවෙන් ලැබෙන බිංදු විවරය සොයා ජලය නොබසින විට සිදුවන දේ බලමු.',
+      ),
+    },
+    {
+      jobs: physiologyJobs,
+      course: physiologyCourse,
+      model: physiologyModel,
+      view: physiologyView,
+      campus: physiologyCampus,
+      questions: (job) => lessonQuestions(physiologyBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Balance carbon under three lamps, trace water and sugars, compare shoot tips and read a crop growth curve.',
+        'ආලෝක මට්ටම් තුනකදී කාබන් තුලනය සොයමු. ජලය හා සීනි යන මඟ බලමු. අග්‍ර අංකුර සසඳා බෝග වර්ධන වක්‍රයක් කියවමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
