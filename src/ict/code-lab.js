@@ -2,6 +2,11 @@ import { codingLessons, matches } from './coding-lessons.js';
 import { runner } from './runtime.js';
 import './coding.css';
 const paths = {
+  prompt: 'M4 5L11 12L4 19M12 19H21',
+  left: 'M3 4H21V20H3ZM9 4V20',
+  right: 'M3 4H21V20H3ZM15 4V20',
+  lock: 'M6 10H18V20H6ZM8 10V7A4 4 0 0 1 16 7V10',
+  down: 'M5 9L12 16L19 9',
   run: 'M6 4L19 12L6 20Z',
   stop: 'M5 5H19V19H5Z',
   folder: 'M3 6H10L12 8H21V19H3ZM3 6V4H9L11 6',
@@ -51,12 +56,14 @@ export function codeLab({ t, save, persist, storage, back }) {
   dialog.innerHTML = `
  <div class="icGrid">
  <div class="icHeader"><button data-act="exit" aria-label="${t('Return to IT', 'IT වෙත යන්න')}">${icon('back')}</button>
- <b><i>${icon('code')}</i> Code Lab</b><span>ICT <em>/</em> ${t('Programming', 'ක්‍රමලේඛකරණය')} <em>/</em> Python</span>
- <strong class="icScore"></strong></div>
+ <b><i>${icon('prompt')}</i> Code Lab</b><span>ICT <em>/</em> ${t('Programming', 'ක්‍රමලේඛකරණය')} <em>/</em> Python</span>
+ <strong class="icScore"></strong>
+ <button data-act="tree" aria-label="${t('Toggle explorer', 'ගොනු පෙන්වන්න හෝ සඟවන්න')}" aria-pressed="true" title="${t('Toggle explorer', 'ගොනු')}">${icon('left')}</button>
+ <button data-act="task" aria-label="${t('Toggle lesson panel', 'පාඩම පෙන්වන්න හෝ සඟවන්න')}" aria-pressed="true" title="${t('Toggle lesson panel', 'පාඩම')}">${icon('right')}</button></div>
  <div role="navigation" class="icTree" aria-label="${t('Files', 'ගොනු')}">
- <h3>${icon('folder')} ${t('Explorer', 'ගොනු')}</h3>
+ <h3>${t('Explorer', 'ගොනු')}</h3>
  <button data-lesson="-1">${icon('code')} playground.py</button>
- <h4>${t('Unit 09 · Python', 'ඒකකය 09 · Python')}</h4><div></div>
+ <button data-act="folder" aria-expanded="true">${icon('down')}${icon('folder')}${t('Unit 09 · Python', 'ඒකකය 09 · Python')}</button><div></div>
  </div>
  <section class="icWork">
  <div class="icBar"><b>${icon('file')} <span></span></b>
@@ -64,7 +71,7 @@ export function codeLab({ t, save, persist, storage, back }) {
  <button data-act="download" aria-label="${t('Download code', 'කේතය බාගන්න')}" title="Download .py">${icon('save')}</button>
  <button data-act="run" title="Ctrl + Enter"></button></div>
  <div class="icEditor"></div>
- <section class="icTerminal"><div><strong>›_ ${t('Terminal', 'ප්‍රතිදානය')}</strong><span class="icStatus"></span></div>
+ <section class="icTerminal"><div><strong>${icon('prompt')} ${t('Terminal', 'ප්‍රතිදානය')}</strong><span class="icStatus"></span></div>
  <pre tabindex="0" aria-live="polite"></pre></section>
  </section>
  <aside class="icSide">
@@ -76,7 +83,7 @@ export function codeLab({ t, save, persist, storage, back }) {
  <button data-act="test">${icon('check')}${t('Check solution', 'විසඳුම පරීක්ෂා කරන්න')}</button>
  <button data-act="next" hidden></button></section>
  </aside>
- <div class="icFooter"><b>Python 3.12</b><span></span><a href="assets/ict/licenses.txt" target="_blank" rel="noopener">${t('Licences', 'බලපත්‍ර')}</a></div>
+ <div class="icFooter"><b>Python 3.12</b><span></span><span class="icPosition"></span><span class="icEncoding">UTF-8</span><a href="assets/ict/licenses.txt" target="_blank" rel="noopener">${t('Licences', 'බලපත්‍ර')}</a></div>
  </div>`;
   document.body.append(dialog);
   const $ = (s) => dialog.querySelector(s),
@@ -108,7 +115,9 @@ export function codeLab({ t, save, persist, storage, back }) {
   function showEditor() {
     if (!editorApi || disposed) return;
     editor?.destroy();
-    editor = editorApi.mount($('.icEditor'), source(), edit);
+    editor = editorApi.mount($('.icEditor'), source(), edit, (line, column) => {
+      $('.icPosition').textContent = 'Ln ' + line + ', Col ' + column;
+    });
   }
   function refresh() {
     $('.icScore').textContent = count() + ' / ' + list.length + '　★ ' + count() * 100 + ' XP';
@@ -117,7 +126,7 @@ export function codeLab({ t, save, persist, storage, back }) {
     $('.icTree div').innerHTML = list
       .map(
         (l, i) =>
-          `<button data-lesson="${i}" ${locked(i) ? 'disabled' : ''} title="${l.title}"><small>${pad(i + 1)}</small>${l.name}${done(l) ? icon('check') : ''}</button>`,
+          `<button data-lesson="${i}" ${locked(i) ? 'disabled' : ''} title="${l.title}">${icon('file')}<span>${l.name}</span><small>${done(l) ? icon('check') : locked(i) ? icon('lock') : pad(i + 1)}</small></button>`,
       )
       .join('');
     $('.icTree [data-lesson="-1"]').setAttribute('aria-current', String(index === -1));
@@ -192,6 +201,10 @@ export function codeLab({ t, save, persist, storage, back }) {
     );
     $('.icSide').scrollTop = 0;
     $('.icGrid').scrollTop = 0;
+    if (i >= 0) {
+      $('.icTree div').hidden = false;
+      action('folder').setAttribute('aria-expanded', 'true');
+    }
     $('.icTree [aria-current=true]').scrollIntoView({ block: 'nearest' });
   }
   function debugHint(error) {
@@ -344,6 +357,18 @@ export function codeLab({ t, save, persist, storage, back }) {
     if (!btn || btn.disabled) return;
     if (btn.dataset.lesson !== undefined) return open(+btn.dataset.lesson);
     switch (btn.dataset.act) {
+      case 'tree':
+      case 'task': {
+        const hidden = $('.icGrid').classList.toggle('icHide-' + btn.dataset.act);
+        btn.setAttribute('aria-pressed', String(!hidden));
+        break;
+      }
+      case 'folder': {
+        const files = $('.icTree div');
+        files.hidden = !files.hidden;
+        btn.setAttribute('aria-expanded', String(!files.hidden));
+        break;
+      }
       case 'exit':
         exit();
         break;
@@ -377,8 +402,9 @@ export function codeLab({ t, save, persist, storage, back }) {
     }
   };
   dialog.showModal();
+  dialog.focus();
   open(current());
-  import(new URL('assets/ict/editor.js', location.href).href)
+  import(new URL('assets/ict/editor.js?v=2', location.href).href)
     .then((api) => {
       editorApi = api;
       showEditor();

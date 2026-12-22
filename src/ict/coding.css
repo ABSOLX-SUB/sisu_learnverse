@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: #162a43;
+  background: #222;
   color: white;
   padding: 10px 14px;
   border-radius: 9px;
@@ -12,15 +12,15 @@
     sans-serif;
 }
 .icLaunch svg {
-  color: #59efd1;
+  color: #eee;
 }
 dialog.ictLab {
   border-radius: 0;
-  --bg: #101827;
-  --panel: #162237;
-  --edge: #2b3950;
-  --muted: #acbcd4;
-  --accent: #5fe2c4;
+  --bg: #1e1e1e;
+  --panel: #181818;
+  --edge: #343434;
+  --muted: #b0b0b0;
+  --accent: #f0f0ee;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -29,7 +29,7 @@ dialog.ictLab {
   max-width: none;
   max-height: none;
   background: var(--bg);
-  color: #ebf0fc;
+  color: #f1f1ef;
   border: 0;
   padding: 0;
   margin: 0;
@@ -39,10 +39,17 @@ dialog.ictLab {
     sans-serif;
   overflow: hidden;
   color-scheme: dark;
+  accent-color: #ccc;
+  --tree-width: clamp(210px, 16vw, 266px);
+  --side-width: clamp(320px, 25vw, 440px);
   text-align: left;
 }
 body:has(.ictLab[open]) {
   overflow: hidden;
+}
+.ictLab ::selection {
+  background: #525252;
+  color: white;
 }
 .ictLab button,
 .ictLab select {
@@ -65,11 +72,11 @@ body:has(.ictLab[open]) {
   display: none !important;
 }
 .ictLab button:enabled:hover {
-  background: #31415b;
+  background: #303030;
 }
 .ictLab button:disabled {
   cursor: default;
-  color: #8797b0;
+  color: #999;
 }
 .ictLab button:focus-visible,
 .ictLab select:focus-visible,
@@ -80,8 +87,8 @@ body:has(.ictLab[open]) {
 .icGrid {
   display: grid;
   height: 100%;
-  grid-template-columns: clamp(200px, 16vw, 266px) minmax(0, 1fr) clamp(320px, 25vw, 440px);
-  grid-template-rows: 60px minmax(0, 1fr) 30px;
+  grid-template-columns: var(--tree-width) minmax(0, 1fr) var(--side-width);
+  grid-template-rows: 50px minmax(0, 1fr) 27px;
 }
 .icHeader,
 .icFooter,
@@ -95,40 +102,44 @@ body:has(.ictLab[open]) {
 .icHeader,
 .icFooter {
   grid-column: 1/-1;
-  padding: 0 20px;
+  padding: 0 14px;
 }
 .icHeader {
   border-bottom: 1px solid var(--edge);
-  background: #10192b;
+  background: #161616;
+  gap: 6px;
 }
 .icHeader b {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 18px;
+  font-size: 16px;
   letter-spacing: -0.5px;
 }
 .icHeader i {
   display: grid;
   place-items: center;
-  background: #6946cf;
-  border-radius: 9px;
-  width: 32px;
-  height: 32px;
+  background: #efefef;
+  color: #161616;
+  border-radius: 7px;
+  width: 25px;
+  height: 25px;
 }
 .icHeader span {
   font-size: 13px;
   color: var(--muted);
-  border-left: 1px solid #435371;
+  border-left: 1px solid #383838;
   padding-left: 20px;
   margin-left: 10px;
 }
 .icHeader em {
   margin: 0 8px;
-  color: #768ba9;
+  color: #777;
 }
 .icHeader strong {
-  color: #ffcf74;
+  color: #e4d0aa;
+  margin-right: 12px;
+  font-weight: 500;
   font-size: 13px;
   margin-left: auto;
   white-space: nowrap;
@@ -141,10 +152,9 @@ body:has(.ictLab[open]) {
 }
 .icTree {
   border-right: 1px solid var(--edge);
-  padding: 17px 10px;
+  padding: 16px 0;
 }
 .icTree h3,
-.icTree h4,
 .icSide label,
 .icTag,
 .icTerminal strong {
@@ -152,40 +162,81 @@ body:has(.ictLab[open]) {
   margin: 0 0 10px;
   color: var(--muted);
   font:
-    700 11px/1.7 Inter,
+    600 11px/1.7 Inter,
     Noto,
     sans-serif;
   letter-spacing: 0.8px;
   text-transform: uppercase;
 }
 .icTree h3 {
-  display: flex;
-  margin-left: 10px;
+  margin-left: 18px;
+  font-weight: 500;
 }
-.icTree h4 {
-  margin: 16px 10px 8px;
+.icHeader [aria-pressed] {
+  padding: 6px;
+  color: #ddd;
+  min-height: 31px;
+}
+.icHeader [aria-pressed='false'] {
+  color: #888;
 }
 .icTree button {
   width: 100%;
+  justify-content: flex-start;
+  min-height: 32px;
+  padding: 5px 16px;
+  gap: 9px;
   font:
-    13px/1.4 Consolas,
-    monospace;
-  min-height: 38px;
+    13px/1.5 Inter,
+    Noto,
+    sans-serif;
+  border-radius: 0;
 }
 .icTree button svg {
-  color: var(--accent);
+  color: #ccc;
+  flex: none;
+  width: 16px;
 }
-.icTree div button svg {
-  margin-left: auto;
+.icTree [data-act='folder'] {
+  margin-top: 10px;
+  font-weight: 600;
+  padding-left: 9px;
+  gap: 6px;
+}
+.icTree [aria-expanded='false'] svg:first-child {
+  transform: rotate(-90deg);
+}
+.icTree div {
+  position: relative;
+}
+.icTree div::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 17px;
+  border-left: 1px solid #363636;
+  pointer-events: none;
+}
+.icTree div button {
+  padding-left: 31px;
+}
+.icTree button:disabled svg {
+  color: #858585;
 }
 .icTree small {
-  min-width: 22px;
-  color: #97aed1;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  color: #aaa;
+  font-size: 11px;
+}
+.icTree small svg {
+  width: 14px;
+  color: #a7d8a1;
 }
 .icTree [aria-current='true'] {
-  background: #2a4159;
-  color: white;
-  box-shadow: inset 3px 0 var(--accent);
+  background: #343434;
+  color: #fff;
+  box-shadow: inset 2px 0 #dedede;
 }
 .icTree [aria-current='true'] small {
   color: var(--accent);
@@ -193,23 +244,25 @@ body:has(.ictLab[open]) {
 .icWork {
   grid-template-columns: minmax(0, 1fr);
   display: grid;
-  grid-template-rows: 54px minmax(0, 1fr) clamp(170px, 27vh, 355px);
+  grid-template-rows: 46px minmax(0, 1fr) clamp(170px, 27vh, 355px);
   min-width: 0;
   min-height: 0;
 }
 .icBar {
-  background: #121d30;
+  background: #181818;
   padding-right: 16px;
   border-bottom: 1px solid var(--edge);
   gap: 3px;
 }
 .icBar b {
-  background: #1b273c;
+  background: var(--bg);
   align-self: stretch;
   display: flex;
   align-items: center;
   gap: 9px;
-  border-top: 2px solid var(--accent);
+  border-top: 2px solid #ccc;
+  border-right: 1px solid var(--edge);
+  margin-bottom: -1px;
   padding: 0 20px;
   margin-right: auto;
   font:
@@ -223,19 +276,25 @@ body:has(.ictLab[open]) {
   white-space: nowrap;
 }
 .icBar b svg {
-  color: #f7cf68;
+  color: #dadada;
   flex: none;
 }
 .ictLab [data-act='run'],
 .ictLab [data-act='next'] {
   background: var(--accent);
-  color: #092c2c;
+  color: #181818;
   justify-content: center;
-  padding-inline: 16px;
+  padding-inline: 14px;
+  border-radius: 20px;
+  min-height: 31px;
+}
+.ictLab [data-act='run'] svg {
+  fill: currentColor;
+  width: 14px;
 }
 .ictLab [data-act='run']:enabled:hover,
 .ictLab [data-act='next']:enabled:hover {
-  background: #8af3db;
+  background: #d6d6d6;
 }
 .ictLab [data-act='run'].icStop {
   background: #ffac9a;
@@ -244,13 +303,13 @@ body:has(.ictLab[open]) {
 .icEditor {
   min-height: 0;
   overflow: hidden;
-  background: #1b273c;
+  background: var(--bg);
 }
 .icEditor .cm-editor,
 .icFallback {
   height: 100%;
   width: 100%;
-  background: #1b273c;
+  background: var(--bg);
   font-size: clamp(14px, 1.05vw, 18px);
 }
 .icEditor .cm-scroller,
@@ -262,9 +321,50 @@ body:has(.ictLab[open]) {
   line-height: 1.72;
 }
 .icEditor .cm-gutters {
-  background: #1b273c;
+  background: var(--bg);
   border: 0;
-  color: #8598b5;
+  color: #929292;
+}
+.icEditor .cm-panels {
+  max-height: 55%;
+  overflow: auto;
+}
+.icEditor .cm-panel {
+  padding: 7px 30px 7px 10px;
+  font:
+    12px/1.5 Inter,
+    sans-serif;
+}
+.icEditor .cm-panel :is(input, button, label) {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  min-height: 0;
+  margin: 2px;
+  font: inherit;
+  padding: 3px 6px;
+  border-radius: 4px;
+  box-shadow: none;
+  letter-spacing: 0;
+}
+.icEditor .cm-panel button {
+  border: 1px solid #505050;
+}
+.icEditor .cm-panel input[type='checkbox'] {
+  margin: 0 5px 0 0;
+}
+.icEditor .cm-panel input:focus {
+  outline: 1px solid #bbb;
+  outline-offset: 0;
+}
+.icEditor .cm-panel .cm-textfield {
+  background: #181818;
+  max-width: 100%;
+}
+.icEditor .cm-panel button[name='close'] {
+  border: none;
+  font-size: 16px;
+  padding: 4px;
 }
 .icEditor .cm-lineNumbers .cm-gutterElement {
   padding: 0 10px 0 14px;
@@ -277,10 +377,10 @@ body:has(.ictLab[open]) {
 }
 .icEditor .cm-activeLine,
 .icEditor .cm-activeLineGutter {
-  background: #263850;
+  background: #282828;
 }
 .icTerminal {
-  border-top: 1px solid #34455e;
+  border-top: 1px solid #393939;
   display: flex;
   flex-direction: column;
   padding: 16px 22px;
@@ -288,16 +388,19 @@ body:has(.ictLab[open]) {
   overflow: auto;
 }
 .icTerminal strong {
+  display: flex;
+  gap: 6px;
+  align-items: center;
   margin: 0;
-  color: #e8edf6;
-  border-bottom: 2px solid var(--accent);
+  color: #ececec;
+  border-bottom: 1px solid #ccc;
   padding-bottom: 5px;
 }
 .icTerminal pre,
 .icSide pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #e1eaf8;
+  color: #dedede;
   font-size: 14px;
   margin: 12px 0 0;
 }
@@ -310,7 +413,7 @@ body:has(.ictLab[open]) {
   color: #ffad91;
 }
 .icStatus[data-kind='ok'] {
-  color: var(--accent);
+  color: #a7d8a1;
 }
 .icSide {
   border-left: 1px solid var(--edge);
@@ -319,35 +422,36 @@ body:has(.ictLab[open]) {
 .icSide select {
   display: none;
   width: 100%;
-  background: #233553;
+  background: #303030;
   margin: 0 0 15px;
 }
 .icTag {
-  color: var(--accent);
+  color: var(--muted);
   margin-bottom: 8px;
 }
 .icSide h2 {
-  font-size: clamp(20px, 1.7vw, 28px);
+  font-size: clamp(20px, 1.5vw, 25px);
   line-height: 1.37;
   letter-spacing: -0.55px;
   margin: 0;
 }
 .icSide p,
 .icSide details div {
-  color: #d1dced;
+  color: #cecece;
+  font-size: 14px;
   line-height: 1.65;
   margin: 12px 0 18px;
   overflow-wrap: anywhere;
 }
 .icSide details {
-  border: 1px solid #414668;
-  background: #242e49;
+  border: 1px solid #393939;
+  background: #212121;
   border-radius: 9px;
   padding: 10px 13px;
   margin-bottom: 23px;
 }
 .icSide summary {
-  color: #cdbeff;
+  color: #e6e6e6;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -360,8 +464,8 @@ body:has(.ictLab[open]) {
 .icFallback {
   display: block;
   width: 100%;
-  background: #101928;
-  border: 1px solid #3c4e68;
+  background: #232323;
+  border: 1px solid #404040;
   color: white;
   font-size: 15px;
   padding: 9px 13px;
@@ -371,31 +475,63 @@ body:has(.ictLab[open]) {
 }
 .icSide pre {
   color: var(--accent);
-  border-style: dashed;
+  border-color: transparent;
+  background: #242424;
 }
 .icTest button {
   justify-content: center;
   width: 100%;
   min-height: 43px;
-  background: #7154db;
+  background: #f4f4f4;
+  color: #181818;
+  border-radius: 24px;
   margin-top: 12px;
 }
+.icTest button:disabled {
+  background: #393939;
+  color: #ccc;
+}
 .ictLab [data-act='test']:enabled:hover {
-  background: #8263ec;
+  background: #ddd;
 }
 .icFooter {
-  background: #302961;
+  border-top: 1px solid var(--edge);
+  background: #181818;
+  gap: 18px;
   font-size: 11px;
-  color: #ddd9f4;
+  color: #bbb;
+}
+.icPosition {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
 .icFooter a {
-  color: white;
-  margin-left: auto;
+  color: #ccc;
+}
+@media (min-width: 1041px) {
+  .icHide-tree {
+    --tree-width: 0px;
+  }
+  .icHide-tree .icTree {
+    display: none;
+  }
+  .icWork {
+    grid-column: 2;
+  }
+}
+@media (min-width: 761px) {
+  .icHide-task {
+    --side-width: 0px;
+  }
+  .icHide-task .icSide {
+    display: none;
+  }
 }
 @media (max-width: 1040px) {
   .icGrid {
-    grid-template-columns: minmax(0, 1fr) 315px;
+    grid-template-columns: minmax(0, 1fr) var(--side-width);
   }
+  .icHeader [data-act='tree'],
   .icTree {
     display: none;
   }
@@ -407,6 +543,14 @@ body:has(.ictLab[open]) {
   }
 }
 @media (max-width: 760px) {
+  .icHeader [data-act='task'],
+  .icPosition,
+  .icEncoding {
+    display: none;
+  }
+  .icFooter a {
+    margin-left: auto;
+  }
   .icGrid {
     display: flex;
     flex-direction: column;
@@ -428,6 +572,7 @@ body:has(.ictLab[open]) {
   }
   .icHeader strong {
     font-size: 11px;
+    margin-right: 4px;
   }
   .icSide {
     display: contents;
@@ -510,7 +655,7 @@ body:has(.ictLab[open]) {
   opacity: 1;
 }
 .ictLab .icTree button:disabled small {
-  color: #8094af;
+  color: #999;
 }
 .icGrid pre {
   font-weight: 400;
@@ -533,5 +678,19 @@ body:has(.ictLab[open]) {
   }
   .icGrid .icEditor .cm-content {
     font-size: 14px;
+  }
+}
+@media (max-width: 390px) {
+  .icBar b svg {
+    display: none;
+  }
+  .icHeader b {
+    gap: 6px;
+  }
+  .icHeader button {
+    padding: 5px;
+  }
+  .icFooter {
+    gap: 8px;
   }
 }
