@@ -316,12 +316,8 @@ export function subjectCampus(
             t,
             agIndex,
             t(
-              'Agricultural Science · 19 units and 82 lessons. Units 01–' +
-                String(agUnits.length).padStart(2, '0') +
-                ' are playable here. The other page numbers refer to your guide.',
-              'කෘෂි විද්‍යාව · ඒකක 19 යි. පාඩම් 82 යි. මෙහි 01–' +
-                String(agUnits.length).padStart(2, '0') +
-                ' ඒකක කළ හැකියි. අනෙක් පිටු අංක පොතට අදාළයි.',
+              'Agricultural Science · All 19 units and 82 lessons are playable. Page numbers match your guide.',
+              'කෘෂි විද්‍යාව · ඒකක 19 ම සහ පාඩම් 82 ම මෙහි කළ හැකියි. පිටු අංක ඔබේ පොතට අදාළයි.',
             ),
           )
         : contents(t);

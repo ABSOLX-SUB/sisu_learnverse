@@ -54,7 +54,7 @@ function bed(b, x) {
   for (let j = 0; j < 3; j++) b.box(x + (j - 1) * 0.84, 0.585, 0, 0.715, 0.067, 2.122, earth);
 }
 // Individual leaves, pods and ears keep the three crops recognisable at phone size.
-function plant(b, x, z, key, h) {
+export function plant(b, x, z, key, h) {
   const cabbage = key === 'cabbage',
     maize = key === 'maize';
   const top = 0.62 + h * (maize ? 1.315 : cabbage ? 0.341 : 0.834);

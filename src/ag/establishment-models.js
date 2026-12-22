@@ -170,7 +170,7 @@ function implement(b, i, x, z, y) {
   for (const s of [-1, 1]) b.box(x + s * 0.18, y + 0.83, z, 0.09, 0.74, 0.08, ink, -1, s * 0.56);
   b.box(x, y + 1.15, z, 0.25, 0.102, 0.1, gold);
 }
-function tractor(b, x, z) {
+export function tractor(b, x, z) {
   const y = 0.57;
   b.box(x, y + 0.35, z, 1.36, 0.24, 0.61, ink);
   b.box(x + 0.38, y + 0.63, z, 0.81, 0.49, 0.65, red);

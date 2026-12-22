@@ -79,6 +79,10 @@ import { safetyCourse, jobs as safetyJobs } from './safety.js';
 import { safetyModel, safetyCampus, safetyView } from './safety-models.js';
 import { safetyBank } from './safety-quiz.js';
 
+import { challengesCourse, jobs as challengesJobs } from './challenges.js';
+import { challengesModel, challengesCampus, challengesView } from './challenges-models.js';
+import { challengesBank } from './challenges-quiz.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -331,6 +335,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Plan a school visit. Spot four hazards on a model farm and decide how the adults in charge can protect visitors and workers.',
         'පාසල් සංචාරයක් සැලසුම් කරන්න. ආදර්ශ ගොවිපොළේ අනතුරු හතරක් සොයා අමුත්තන් හා සේවකයන් රැකීමට භාරකරුවන් කළ යුතු දේ තෝරන්න.',
+      ),
+    },
+    {
+      jobs: challengesJobs,
+      course: challengesCourse,
+      model: challengesModel,
+      view: challengesView,
+      campus: challengesCampus,
+      questions: (job) => lessonQuestions(challengesBank[job.id].questions, job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Replan a crop after late rain, investigate pollination and test what a faster tractor could mean for the soil.',
+        'වැසි පමාවට වගාව සැලසුම් කර පරාගණය විමසන්න. වේගවත් ට්‍රැක්ටරයක් පසට කෙසේ බලපායිදැයි සොයන්න.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));

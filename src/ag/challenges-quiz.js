@@ -1,0 +1,141 @@
+// Each item includes a prompt, answer, two distractors and feedback in both languages.
+export const challengesBank = {
+  rainCalendar: {
+    check: [
+      'Can one unusually dry season establish a long-term climate trend?~එක් අසාමාන්‍ය වියළි කන්නයකින් දිගුකාලීන දේශගුණ ප්‍රවණතාවක් තහවුරු කළ හැකිද?',
+      'No, compare many years of records at comparable sites~බැහැ. සමාන ස්ථානවල වසර ගණනාවක වාර්තා සසඳන්න',
+      'Yes, if the crop failed~ඔව්, වගාව අසාර්ථක වූ විට',
+      'Yes, if the rain was late~ඔව්, වැසි පමා වූ විට',
+      'A single season can be unusual. Look for persistent changes in rainfall and temperature over many years.~එක් කන්නයක් අසාමාන්‍ය විය හැකියි. වසර ගණනාවක වැසි හා උෂ්ණත්වයේ දිගටම පවතින වෙනස්කම් බලන්න.',
+    ],
+    questions: [
+      [
+        'Rain due in week 4 arrives three weeks late. When does a rain-dependent plan now start?~4 වන සතියේ ලැබිය යුතු වැසි සති තුනක් පමා වේ. වැසි මත රඳා පවතින සැලැස්ම දැන් ඇරඹෙන්නේ කවදාද?',
+        'Week 7~7 වන සතිය',
+        'Week 1~1 වන සතිය',
+        'Week 4~4 වන සතිය',
+        'Move forward three weeks from week 4. The new start is week 7.~4 වන සතියේ සිට සති තුනක් ඉදිරියට යන්න. නව ආරම්භය 7 වන සතියයි.',
+      ],
+      [
+        'A crop sown at the start of week 6 must be ready at the start of week 14. How many full weeks are available?~6 වන සතිය මුල වපුරන බෝගයක් 14 වන සතිය මුල සූදානම් විය යුතුයි. සම්පූර්ණ සති කීයක් තිබේද?',
+        '8',
+        '9',
+        '20',
+        '14 − 6 = 8. Count the intervals between the two dates.~14 − 6 = 8 යි. දින දෙක අතර කාල පරතර ගණන් කරන්න.',
+      ],
+      [
+        'A seed order was placed for the original sowing date. What should the farmer check after a delay?~මුල් දිනයට බීජ ඇණවුම් කර තිබුණා. වැපිරීම පමා වුවහොත් පරීක්ෂා කළ යුත්තේ කුමක්ද?',
+        'Whether suitable seed and water will be available together~සුදුසු බීජ හා ජලය එකම කාලයේ ලැබේද යන්න',
+        'Only the colour of the seed sack~බීජ මල්ලේ වර්ණය පමණයි',
+        'Only last year’s yield~ගිය වසරේ අස්වැන්න පමණයි',
+        'A revised calendar must match crop duration, seed supply and the water window.~සංශෝධිත දින දර්ශනයට බෝග කාලය, බීජ සැපයුම හා ජලය ලැබෙන කාලය ගැළපිය යුතුයි.',
+      ],
+      [
+        'Which record best shows how well a shorter variety coped with late rain?~වැසි පමාවට කෙටි කාලීන ප්‍රභේදයක් ගැළපුණේදැයි වඩා හොඳින් පෙන්වන වාර්තාව කුමක්ද?',
+        'Harvest dates and yields across comparable plots and seasons~සමාන බිම් හා කන්න අනුව අස්වනු දින සහ ඵලදාව',
+        'Only the earliest harvest date~මුල්ම අස්වනු දිනය පමණයි',
+        'A single seed price~එක් බීජ මිලක්',
+        'Check whether the crop both matured in time and maintained yield across seasons.~කන්න කිහිපයකදී නියමිත කාලයට පැසුණාද සහ ඵලදාව පවත්වා ගත්තාද බලන්න.',
+      ],
+      [
+        'Which pair gives adaptation first and mitigation second?~මුලින් අනුවර්තනයත් දෙවනුව අවම කිරීමත් දක්වන යුගලය කුමක්ද?',
+        'Store rainwater, reduce fuel waste~වැසි ජලය රැස් කිරීම, ඉන්ධන නාස්තිය අඩු කිරීම',
+        'Reduce fuel waste, store rainwater~ඉන්ධන නාස්තිය අඩු කිරීම, වැසි ජලය රැස් කිරීම',
+        'Shift sowing, choose a shorter variety~වැපිරීම මාරු කිරීම, කෙටි කාලීන ප්‍රභේදයක් තේරීම',
+        'Water storage helps cope with a dry spell. Using less fuel helps reduce emissions.~ජලය රැස් කිරීමෙන් වියළි කාලයට මුහුණ දිය හැකියි. ඉන්ධන අඩුවෙන් යෙදීමෙන් විමෝචන අඩු කළ හැකියි.',
+      ],
+    ],
+  },
+  fruitSetTrial: {
+    check: [
+      'Why count flower visits for ten minutes in each plot?~එක් එක් බිමේ මල් වෙත පැමිණීම් මිනිත්තු දහය බැගින් ගණන් කරන්නේ ඇයි?',
+      'Both plots get equal observation time~බිම් දෙකටම සමාන නිරීක්ෂණ කාලයක් ලැබේ',
+      'Every visit produces a fruit~සෑම පැමිණීමකින්ම ඵලයක් හටගනී',
+      'The two plots will have equal temperatures~බිම් දෙකේ උෂ්ණත්වය සමාන වේ',
+      'Equal periods make visit counts comparable. Also match the time of day, weather and number of flowers observed.~සමාන කාල නිසා පැමිණීම් සසඳන්න පුළුවන්. දවසේ වේලාව, කාලගුණය හා නිරීක්ෂිත මල් ගණනත් ගළපන්න.',
+    ],
+    questions: [
+      [
+        '24 fruits formed from 40 tagged flowers. What was fruit set?~ලකුණු කළ මල් 40 කින් ඵල 24 ක් හටගත්තා. ඵල බැඳීම කීයද?',
+        '60%',
+        '24%',
+        '40%',
+        '24 ÷ 40 × 100 = 60%. Start with all tagged flowers.~24 ÷ 40 × 100 = 60% යි. මුලින් ලකුණු කළ සියලු මල් ගණන ගන්න.',
+      ],
+      [
+        'Open and covered groups show 70% and 30% fruit set. What is the gap in percentage points?~විවෘත හා ආවරණය කළ කාණ්ඩවල ඵල බැඳීම 70% හා 30% යි. වෙනස ප්‍රතිශතාංක කීයද?',
+        '40',
+        '20',
+        '100',
+        'Subtract the percentages. The counts differ by 20 when each group has 50 flowers.~ප්‍රතිශත දෙක අඩු කරන්න. එක් කාණ්ඩයක මල් 50 බැගින් විට ඵල ගණනේ වෙනස 20 යි.',
+      ],
+      [
+        'An open group has 18 fruits from 30 flowers. A covered group has 20 from 50. Which has the higher fruit set rate?~විවෘත කාණ්ඩයේ මල් 30 කින් ඵල 18 යි. ආවරණය කළ කාණ්ඩයේ මල් 50 කින් ඵල 20 යි. වැඩි ඵල බැඳීමේ අනුපාතය කුමන කාණ්ඩයේද?',
+        'Open~විවෘත',
+        'Covered~ආවරණය කළ',
+        'Equal~සමානයි',
+        '18/30 is 60% and 20/50 is 40%. Different sample sizes make raw counts misleading.~18/30 යනු 60% යි. 20/50 යනු 40% යි. නියැදි ප්‍රමාණ වෙනස් විට ඵල ගණන් පමණක් බැලීම නොමඟ යවයි.',
+      ],
+      [
+        'The mesh group was warmer. How does this affect your conclusion?~දැල යට උෂ්ණත්වය වැඩියි. එය නිගමනයට බලපාන්නේ කෙසේද?',
+        'Temperature could explain part of the gap~වෙනසට උෂ්ණත්වයත් බලපාන්න පුළුවන්',
+        'All the difference must be due to insects~මුළු වෙනසටම හේතුව කෘමීන්මයි',
+        'Temperature proves more bees visited~උෂ්ණත්වයෙන් මී මැස්සන් වැඩියෙන් ආ බව තහවුරු වේ',
+        'Both insect access and temperature differed. Repeat with better matched conditions.~කෘමි ප්‍රවේශයත් උෂ්ණත්වයත් වෙනස් වී තිබේ. වඩා සමාන තත්ත්ව යටතේ යළි පරීක්ෂා කරන්න.',
+      ],
+      [
+        'A hedge flowers for only one month. How could the farm extend food availability for pollinators?~වැටක මල් පිපෙන්නේ එක් මාසයක පමණයි. පරාගකාරකයන්ට ආහාර ලැබෙන කාලය දිගු කරන්නේ කෙසේද?',
+        'Keep plants with different flowering times~විවිධ කාලවල මල් පිපෙන ශාක තබාගන්න',
+        'Keep only plants flowering that month~එම මාසයේ පමණක් මල් පිපෙන ශාක තබන්න',
+        'Remove all flowering plants~මල් පිපෙන සියලු ශාක ඉවත් කරන්න',
+        'Overlapping flowering periods help provide pollen and nectar across seasons.~මල් පිපෙන කාල එකිනෙක යා වීමෙන් කන්න කිහිපයකදී පරාග හා මල් පැණි ලැබේ.',
+      ],
+    ],
+  },
+  machineTrial: {
+    check: [
+      'The work took less time and infiltration fell. What can the farm conclude from this one comparison?~වැඩ කාලයත් කාන්දු වේගයත් අඩු වුණා. මේ එක් සැසඳීමකින් නිගමනය කළ හැක්කේ කුමක්ද?',
+      'Both changed, but the cause of slower infiltration needs testing~දෙකම වෙනස් වුණත් කාන්දු වේගය අඩුවීමට හේතුව පරීක්ෂා කළ යුතුයි',
+      'Every machine damages every soil equally~සෑම යන්ත්‍රයක්ම සෑම පසකටම එක සේ හානි කරයි',
+      'Saving time guarantees healthier soil~කාලය ඉතිරි වීමෙන් පස යහපත් බව තහවුරු වෙයි',
+      'A before-and-after comparison suggests a question. Repeat measurements with similar soil and initial moisture to investigate it.~පෙර හා පසු සැසඳීමෙන් විමසිය යුතු කරුණක් මතු වේ. සමාන පස හා මුල් තෙතමනය යටතේ නැවත මනින්න.',
+    ],
+    questions: [
+      [
+        'A machine cuts work from 15 hours to 12. What fraction of the original time is saved as a percentage?~යන්ත්‍රයකින් වැඩ කාලය පැය 15 සිට 12 ට අඩු කරයි. මුල් කාලයෙන් ඉතිරි වූ ප්‍රතිශතය කීයද?',
+        '20%',
+        '25%',
+        '80%',
+        'The saving is 3 hours. 3 ÷ 15 × 100 = 20%.~පැය 3 ක් ඉතිරියි. 3 ÷ 15 × 100 = 20% යි.',
+      ],
+      [
+        'Which baseline gives the percentage reduction from 30 to 18 mm/h?~30 සිට 18 mm/h දක්වා අඩුවීමේ ප්‍රතිශතය ගණනය කිරීමට ගන්නා මුල් අගය කුමක්ද?',
+        '30 mm/h',
+        '18 mm/h',
+        '12 mm/h',
+        'Divide the loss of 12 by the starting rate of 30 to obtain 40%.~අඩුව වූ 12 මුල් වේගය වූ 30 න් බෙදූ විට 40% ලැබේ.',
+      ],
+      [
+        'Infiltration falls by 40% from 30 mm/h. How much remains?~30 mm/h ක කාන්දු වේගය 40% කින් අඩු වේ. ඉතිරි වේගය කීයද?',
+        '18 mm/h',
+        '12 mm/h',
+        '42 mm/h',
+        '60% remains. 0.60 × 30 = 18 mm/h.~60% ක් ඉතිරියි. 0.60 × 30 = 18 mm/h යි.',
+      ],
+      [
+        'What should be similar when comparing wheel lanes and untouched strips?~රෝද ගිය හා නොගිය තීරු සසඳන විට සමාන විය යුත්තේ කුමක්ද?',
+        'Soil texture and starting moisture~පාංශු වයනය හා මුල් තෙතමනය',
+        'The measured infiltration rates~මැනගත් කාන්දු වේග',
+        'The final soil densities~අවසන් පස් ඝනත්ව',
+        'Match the starting conditions and measure density and infiltration as outcomes.~ආරම්භක තත්ත්ව ගළපා ප්‍රතිඵල ලෙස ඝනත්වය හා කාන්දු වේගය මනින්න.',
+      ],
+      [
+        'Which records test whether a fixed-lane plan retains the benefit and limits soil change?~නියමිත මං සැලැස්ම වාසිය රකිමින් පසේ වෙනස සීමා කරයිදැයි පරීක්ෂා කිරීමට ගත යුතු වාර්තා මොනවාද?',
+        'Job time, soil density and infiltration~වැඩ කාලය, පස් ඝනත්වය හා කාන්දු වේගය',
+        'Only job time~වැඩ කාලය පමණයි',
+        'Only wheel width~රෝද පළල පමණයි',
+        'Time tracks the benefit. Repeated soil measurements help test for a side effect.~කාලයෙන් වාසිය මැනේ. නැවත ගත් පස් මිනුම්වලින් අතුරු බලපෑමක් තිබේද බලන්න පුළුවන්.',
+      ],
+    ],
+  },
+};

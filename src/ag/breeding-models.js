@@ -31,7 +31,7 @@ function progress(id, n, v, p) {
   return v === q.answer ? p * p * (3 - 2 * p) : 0;
 }
 
-function flower(b, x, y, z, c, size = 1) {
+export function flower(b, x, y, z, c, size = 1) {
   b.tube(x, y + 0.42 * size, z, 0.062 * size, 0.84 * size, pine);
   for (const s of [-1, 1]) {
     b.box(
