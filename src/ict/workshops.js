@@ -1,3 +1,6 @@
+import { jobs as evolutionJobs, evolutionCourse } from './evolution.js';
+import { evolutionModel, evolutionView } from './evolution-models.js';
+import { bank as evolutionBank } from './evolution-quiz.js';
 import { ictUnits } from './guide.js';
 import { jobs, foundationsCourse } from './foundations.js';
 import { foundationsModel, foundationsView } from './foundations-models.js';
@@ -18,6 +21,20 @@ export function ictWorkshops(t) {
       intro: t(
         'Run a school open day. Count visitors, update a timetable and check quiz scores before sharing the results.',
         'පාසල් විවෘත දිනයක් පවත්වන්න. අමුත්තන් ගණන් කර කාලසටහන යාවත්කාලීන කරන්න. ප්‍රතිඵල පළ කිරීමට පෙර ලකුණු පරීක්ෂා කරන්න.',
+      ),
+    },
+    {
+      name: ictUnits[1].en + '~' + ictUnits[1].si,
+      jobs: evolutionJobs,
+      course: evolutionCourse,
+      model: evolutionModel,
+      view: evolutionView,
+      questions: (job) => lessonQuestions(evolutionBank[job.id].questions, job.topic, t),
+      timing: { duration: 2.4, frame: 48 },
+      scrub: true,
+      intro: t(
+        'Open a computer museum. Try an abacus, scan tickets, follow an instruction through a CPU and save the visitor log before a power cut.',
+        'පරිගණක කෞතුකාගාරය විවෘත කරමු. ඇබකසය භාවිත කරන්න. ටිකට්පත් කියවා සකසනයේ උපදෙසක් ක්‍රියාත්මක වන අයුරු බලන්න. විදුලිය විසන්ධි වීමට පෙර වාර්තාව සුරකින්න.',
       ),
     },
   ];

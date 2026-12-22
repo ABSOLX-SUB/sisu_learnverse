@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node model/split-faculty.mjs && esbuild src/main.js --bundle --loader:.glb=file --asset-names=assets/[name] --minify --outfile=public/sisu.js",
+    "build": "node model/ict.mjs && node model/split-faculty.mjs && esbuild src/main.js --bundle --loader:.glb=file --asset-names=assets/[name] --minify --outfile=public/sisu.js",
     "start": "node preview.cjs",
     "model": "node model/download.mjs"
   },
@@ -18,6 +18,12 @@
     "youtube-transcript-plus": "^2.0.5"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/theme-one-dark": "6.1.3",
+    "@codemirror/view": "6.44.4",
+    "codemirror": "6.0.2",
+    "esbuild": "0.28.2",
+    "pyodide": "0.27.7"
   }
 }

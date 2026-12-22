@@ -1,4 +1,4 @@
-// Local A/L ICT, Grade 12 teacher guide, printed pp. 1–6, and Sinhala reference notes 1.1–1.7.
+// Local A/L ICT, Grade 12 teacher guide, printed pp. 1–11, and Sinhala reference notes 1.1–2.4.
 export const ictUnits = [
   {
     unit: 1,
@@ -15,6 +15,21 @@ export const ictUnits = [
       ['scoreAudit', 4, 'Catch a scoring error~ලකුණු දෝෂයක් සොයමු'],
       ['gardenLink', 5, 'Read a smart garden~සුහුරු උයන නිරීක්ෂණය කරමු'],
       ['fairAccess', 6, 'Share results responsibly~වගකීමෙන් ප්‍රතිඵල බෙදමු'],
+    ],
+  },
+  {
+    unit: 2,
+    grade: 12,
+    first: 12,
+    last: 15,
+    source: 'ICT Theory & Practice',
+    en: 'Evolution of Computing Devices',
+    si: 'පරිගණක උපකරණවල පරිණාමය',
+    stations: [
+      ['chipTrail', 12, 'From beads to microprocessors~පබළුවල සිට ක්ෂුද්‍ර සකසනය දක්වා'],
+      ['ticketDesk', 13, 'Build a museum ticket desk~කෞතුකාගාරයට ටිකට් කවුළුවක් සකසමු'],
+      ['cpuTrace', 14, 'Follow one CPU instruction~සකසනයේ එක් උපදෙසක් හඹා යමු'],
+      ['memoryVault', 15, 'Rescue a file before power loss~විදුලිය බිඳ වැටීමට පෙර ගොනුව සුරකිමු'],
     ],
   },
 ];

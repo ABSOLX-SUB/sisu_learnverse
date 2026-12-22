@@ -1,0 +1,537 @@
+.sft .etQuizLinks .icLaunch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #162a43;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font:
+    600 14px Inter,
+    Noto,
+    sans-serif;
+}
+.icLaunch svg {
+  color: #59efd1;
+}
+dialog.ictLab {
+  border-radius: 0;
+  --bg: #101827;
+  --panel: #162237;
+  --edge: #2b3950;
+  --muted: #acbcd4;
+  --accent: #5fe2c4;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: var(--bg);
+  color: #ebf0fc;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font:
+    14px/1.6 Inter,
+    Noto,
+    sans-serif;
+  overflow: hidden;
+  color-scheme: dark;
+  text-align: left;
+}
+body:has(.ictLab[open]) {
+  overflow: hidden;
+}
+.ictLab button,
+.ictLab select {
+  color: inherit;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  font:
+    600 13px/1.5 Inter,
+    Noto,
+    sans-serif;
+  cursor: pointer;
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+}
+.ictLab [hidden] {
+  display: none !important;
+}
+.ictLab button:enabled:hover {
+  background: #31415b;
+}
+.ictLab button:disabled {
+  cursor: default;
+  color: #8797b0;
+}
+.ictLab button:focus-visible,
+.ictLab select:focus-visible,
+.ictLab textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.icGrid {
+  display: grid;
+  height: 100%;
+  grid-template-columns: clamp(200px, 16vw, 266px) minmax(0, 1fr) clamp(320px, 25vw, 440px);
+  grid-template-rows: 60px minmax(0, 1fr) 30px;
+}
+.icHeader,
+.icFooter,
+.icBar,
+.icTerminal > div,
+.icTree h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.icHeader,
+.icFooter {
+  grid-column: 1/-1;
+  padding: 0 20px;
+}
+.icHeader {
+  border-bottom: 1px solid var(--edge);
+  background: #10192b;
+}
+.icHeader b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+.icHeader i {
+  display: grid;
+  place-items: center;
+  background: #6946cf;
+  border-radius: 9px;
+  width: 32px;
+  height: 32px;
+}
+.icHeader span {
+  font-size: 13px;
+  color: var(--muted);
+  border-left: 1px solid #435371;
+  padding-left: 20px;
+  margin-left: 10px;
+}
+.icHeader em {
+  margin: 0 8px;
+  color: #768ba9;
+}
+.icHeader strong {
+  color: #ffcf74;
+  font-size: 13px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.icTree,
+.icSide {
+  overflow: auto;
+  scrollbar-width: thin;
+  background: var(--panel);
+}
+.icTree {
+  border-right: 1px solid var(--edge);
+  padding: 17px 10px;
+}
+.icTree h3,
+.icTree h4,
+.icSide label,
+.icTag,
+.icTerminal strong {
+  display: block;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font:
+    700 11px/1.7 Inter,
+    Noto,
+    sans-serif;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.icTree h3 {
+  display: flex;
+  margin-left: 10px;
+}
+.icTree h4 {
+  margin: 16px 10px 8px;
+}
+.icTree button {
+  width: 100%;
+  font:
+    13px/1.4 Consolas,
+    monospace;
+  min-height: 38px;
+}
+.icTree button svg {
+  color: var(--accent);
+}
+.icTree div button svg {
+  margin-left: auto;
+}
+.icTree small {
+  min-width: 22px;
+  color: #97aed1;
+}
+.icTree [aria-current='true'] {
+  background: #2a4159;
+  color: white;
+  box-shadow: inset 3px 0 var(--accent);
+}
+.icTree [aria-current='true'] small {
+  color: var(--accent);
+}
+.icWork {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  grid-template-rows: 54px minmax(0, 1fr) clamp(170px, 27vh, 355px);
+  min-width: 0;
+  min-height: 0;
+}
+.icBar {
+  background: #121d30;
+  padding-right: 16px;
+  border-bottom: 1px solid var(--edge);
+  gap: 3px;
+}
+.icBar b {
+  background: #1b273c;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-top: 2px solid var(--accent);
+  padding: 0 20px;
+  margin-right: auto;
+  font:
+    14px Consolas,
+    monospace;
+  min-width: 0;
+}
+.icBar b span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.icBar b svg {
+  color: #f7cf68;
+  flex: none;
+}
+.ictLab [data-act='run'],
+.ictLab [data-act='next'] {
+  background: var(--accent);
+  color: #092c2c;
+  justify-content: center;
+  padding-inline: 16px;
+}
+.ictLab [data-act='run']:enabled:hover,
+.ictLab [data-act='next']:enabled:hover {
+  background: #8af3db;
+}
+.ictLab [data-act='run'].icStop {
+  background: #ffac9a;
+  color: #3f161a;
+}
+.icEditor {
+  min-height: 0;
+  overflow: hidden;
+  background: #1b273c;
+}
+.icEditor .cm-editor,
+.icFallback {
+  height: 100%;
+  width: 100%;
+  background: #1b273c;
+  font-size: clamp(14px, 1.05vw, 18px);
+}
+.icEditor .cm-scroller,
+.icTerminal pre,
+.icSide pre,
+.icSide textarea,
+.icFallback {
+  font-family: Consolas, 'Courier New', monospace;
+  line-height: 1.72;
+}
+.icEditor .cm-gutters {
+  background: #1b273c;
+  border: 0;
+  color: #8598b5;
+}
+.icEditor .cm-lineNumbers .cm-gutterElement {
+  padding: 0 10px 0 14px;
+}
+.icEditor .cm-content {
+  padding-top: 16px;
+}
+.icEditor .cm-line {
+  padding-inline: 10px;
+}
+.icEditor .cm-activeLine,
+.icEditor .cm-activeLineGutter {
+  background: #263850;
+}
+.icTerminal {
+  border-top: 1px solid #34455e;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 22px;
+  min-height: 0;
+  overflow: auto;
+}
+.icTerminal strong {
+  margin: 0;
+  color: #e8edf6;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 5px;
+}
+.icTerminal pre,
+.icSide pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #e1eaf8;
+  font-size: 14px;
+  margin: 12px 0 0;
+}
+.icStatus {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.icStatus[data-kind='error'] {
+  color: #ffad91;
+}
+.icStatus[data-kind='ok'] {
+  color: var(--accent);
+}
+.icSide {
+  border-left: 1px solid var(--edge);
+  padding: clamp(18px, 2vw, 34px);
+}
+.icSide select {
+  display: none;
+  width: 100%;
+  background: #233553;
+  margin: 0 0 15px;
+}
+.icTag {
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.icSide h2 {
+  font-size: clamp(20px, 1.7vw, 28px);
+  line-height: 1.37;
+  letter-spacing: -0.55px;
+  margin: 0;
+}
+.icSide p,
+.icSide details div {
+  color: #d1dced;
+  line-height: 1.65;
+  margin: 12px 0 18px;
+  overflow-wrap: anywhere;
+}
+.icSide details {
+  border: 1px solid #414668;
+  background: #242e49;
+  border-radius: 9px;
+  padding: 10px 13px;
+  margin-bottom: 23px;
+}
+.icSide summary {
+  color: #cdbeff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.icSide details div {
+  margin-bottom: 4px;
+}
+.icSide textarea,
+.icSide pre,
+.icFallback {
+  display: block;
+  width: 100%;
+  background: #101928;
+  border: 1px solid #3c4e68;
+  color: white;
+  font-size: 15px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  resize: vertical;
+  margin: 0 0 20px;
+}
+.icSide pre {
+  color: var(--accent);
+  border-style: dashed;
+}
+.icTest button {
+  justify-content: center;
+  width: 100%;
+  min-height: 43px;
+  background: #7154db;
+  margin-top: 12px;
+}
+.ictLab [data-act='test']:enabled:hover {
+  background: #8263ec;
+}
+.icFooter {
+  background: #302961;
+  font-size: 11px;
+  color: #ddd9f4;
+}
+.icFooter a {
+  color: white;
+  margin-left: auto;
+}
+@media (max-width: 1040px) {
+  .icGrid {
+    grid-template-columns: minmax(0, 1fr) 315px;
+  }
+  .icTree {
+    display: none;
+  }
+  .icSide select {
+    display: block;
+  }
+  .icHeader span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .icGrid {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    height: 100%;
+  }
+  .icHeader {
+    order: 0;
+    flex: none;
+    min-height: 54px;
+    padding: 0 9px;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .icHeader b {
+    font-size: 15px;
+  }
+  .icHeader strong {
+    font-size: 11px;
+  }
+  .icSide {
+    display: contents;
+  }
+  .icSide > * {
+    order: 1;
+    margin: 0 15px 10px;
+  }
+  .icSide select {
+    width: calc(100% - 30px);
+    margin: 14px 15px 10px;
+    flex: none;
+  }
+  .icSide p,
+  .icSide details {
+    font-size: 13px;
+    margin: 0 15px 12px;
+  }
+  .icSide h2 {
+    margin-inline: 15px;
+    font-size: 19px;
+    margin-bottom: 5px;
+  }
+  .icTag {
+    margin-bottom: 3px;
+  }
+  .icWork {
+    grid-template-columns: minmax(0, 1fr);
+    order: 2;
+    grid-template-rows: 46px 310px 159px;
+    flex: none;
+    border-block: 1px solid var(--edge);
+  }
+  .icSide > label,
+  .icSide textarea,
+  .icTest {
+    order: 3;
+    margin: 10px 15px;
+  }
+  .icSide textarea {
+    margin-top: 0;
+    width: calc(100% - 30px);
+    flex: none;
+  }
+  .icFooter {
+    order: 4;
+    font-size: 10px;
+    padding: 7px 12px;
+  }
+  .icBar {
+    padding-right: 7px;
+    gap: 0;
+  }
+  .icBar b {
+    font-size: 12px;
+    padding: 0 8px;
+    gap: 5px;
+  }
+  .icBar button {
+    padding: 6px;
+  }
+  .icBar [data-act='reset'] span {
+    display: none;
+  }
+  .icBar [data-act='run'] {
+    padding: 5px 10px;
+  }
+  .icEditor .cm-lineNumbers .cm-gutterElement {
+    padding-inline: 5px;
+  }
+  .icTerminal {
+    padding: 11px 14px;
+  }
+  .icTerminal pre {
+    font-size: 13px;
+  }
+}
+
+.ictLab .icTree button:disabled {
+  opacity: 1;
+}
+.ictLab .icTree button:disabled small {
+  color: #8094af;
+}
+.icGrid pre {
+  font-weight: 400;
+}
+.icGrid .icEditor .cm-content {
+  caret-color: white;
+}
+.ictLab .icBar button {
+  flex: none;
+}
+.ictLab .icSide details summary {
+  min-height: 21px;
+}
+@media (max-width: 760px) {
+  .icGrid .icSide h2 {
+    margin-inline: 15px;
+  }
+  .icGrid .icSide > label {
+    margin: 13px 15px 5px;
+  }
+  .icGrid .icEditor .cm-content {
+    font-size: 14px;
+  }
+}

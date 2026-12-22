@@ -1,3 +1,4 @@
+import { ictUnits } from './src/ict/guide.js';
 import test from 'node:test';
 import { unlocked, award, totals } from './src/sft/progress.js';
 import assert from 'node:assert/strict';
@@ -30,7 +31,7 @@ test('ICT gate totals, validated scores and moisture gap match their readings', 
   ]);
   assert.equal(course.scoreAudit.steps[1].answer, 14);
   assert.equal(course.gardenLink.steps[1].answer, 6);
-  assert.equal(subjectWorkshops('it', en).length, 8);
+  assert.equal(subjectWorkshops('it', en).length, ictUnits.length + 7);
 });
 test('ICT 01 has bilingual demos, corrections and 35 unique MCQs', () => {
   for (const t of [en, si]) {
@@ -127,7 +128,7 @@ test('All seven models animate with working labels and selection pins in all eig
 
 test('ICT Unit 1 unlocks in order and retains existing workshop scores', () => {
   const labs = subjectWorkshops('it', en);
-  const earlier = labs.slice(1).flatMap((l) => l.jobs);
+  const earlier = labs.slice(ictUnits.length).flatMap((l) => l.jobs);
   const scores = Object.fromEntries(earlier.map((j) => [j.id, 2]));
   assert.equal(earlier.length, 7);
   assert.equal(award(jobs[1], scores, 0, jobs), null);

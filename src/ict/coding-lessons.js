@@ -1,0 +1,317 @@
+// One original coding challenge per lesson in ICT Theory & Practice, pp. 62–77.
+// Cases run the student's code with different data, including boundary values.
+export function codingLessons(t) {
+  const tr = (s) => t(...s.split('~'));
+  function file(page, name, title, goal, hint, code, cases) {
+    return {
+      page,
+      name: name + '.py',
+      title: tr(title),
+      goal: tr(goal),
+      hint: tr(hint),
+      code,
+      cases: cases.map(([x, y]) => [String(x), String(y)]),
+    };
+  }
+  return [
+    file(
+      62,
+      'pass_rate',
+      'Plan a pass rate~සමත් ප්‍රතිශතය සොයමු',
+      'The list already excludes marks outside 0–100. Count 40 as a pass. Fix the comparison and print the percentage rounded to two decimal places. Print 0 if no marks are valid.~0–100 පරාසයෙන් පිටත ලකුණු දැනටමත් ඉවත් කර ඇත. 40 ද සමත් ලෙස ගන්න. සැසඳීම නිවැරදි කර ප්‍රතිශතය දශම ස්ථාන දෙකකට වට කරන්න. වලංගු ලකුණු නැති විට 0 මුද්‍රණය කරන්න.',
+      'The > operator skips exactly 40. Use >= to include the boundary. Divide only by the number of valid marks.~> යෙදූ විට 40 මඟ හැරේ. සීමාව ඇතුළත් කිරීමට >= යොදන්න. වලංගු ලකුණු ගණනින් පමණක් බෙදන්න.',
+      `marks = list(map(int, input().split()))
+valid = [m for m in marks if 0 <= m <= 100]
+
+passed = 0
+for mark in valid:
+    if mark > 40:
+        passed += 1
+
+if valid:
+    print(round(100 * passed / len(valid), 2))
+else:
+    print(0)`,
+      [
+        ['35 40 60 105', 66.67],
+        ['40 0 100 -1', 66.67],
+        ['105 -5', 0],
+        ['41 35', 50],
+      ],
+    ),
+    file(
+      63,
+      'modules',
+      'Build a small module~කුඩා මොඩියුලයක් ලියමු',
+      'Complete valid_marks. Return a list of marks from 0 through 100. The reporting module prints its length and sum.~valid_marks ශ්‍රිතයෙන් 0 සිට 100 දක්වා වලංගු ලකුණු ලැයිස්තුවක් ආපසු දෙන්න. ඊළඟ කොටස ගණන සහ එකතුව මුද්‍රණය කරයි.',
+      'Inside the loop use if 0 <= m <= 100 and append m to the result. Return after the loop.~ලූපය තුළ if 0 <= m <= 100 යොදා result.append(m) කරන්න. ලූපයෙන් පසු ලැයිස්තුව ආපසු දෙන්න.',
+      `def valid_marks(values):
+    result = []
+    for m in values:
+        result.append(m)
+    return result
+
+marks = list(map(int, input().split()))
+clean = valid_marks(marks)
+print(len(clean), sum(clean))`,
+      [
+        ['35 40 105', '2 75'],
+        ['0 100 -1', '2 100'],
+        ['102', '0 0'],
+      ],
+    ),
+    file(
+      64,
+      'sentinel',
+      'Stop at a sentinel~නැවතුම් අගය හඳුනාගනිමු',
+      'Add the numbers before the first -1. The sentinel ends the sequence and must be excluded.~පළමු -1 ට පෙර සංඛ්‍යා එකතු කරන්න. -1 යනු අවසාන සංඥාවයි. එය එකතුවට නොගන්න.',
+      'Check if x == -1 and break before adding x. The running totals for 3, 1, 5 are 3, 4, 9.~x එකතු කිරීමට පෙර if x == -1 යටතේ break යොදන්න. 3, 1, 5 සඳහා එකතුව 3, 4, 9 ලෙස වෙනස් වේ.',
+      `total = 0
+for x in map(int, input().split()):
+    total += x
+print(total)`,
+      [
+        ['3 1 5 -1', 9],
+        ['-1 8', 0],
+        ['5 2 -1 12', 7],
+      ],
+    ),
+    file(
+      65,
+      'student',
+      'Give an object behaviour~වස්තුවක ක්‍රියාව ලියමු',
+      'Complete the Student method. Return True for a mark of 40 or higher and False otherwise.~Student වස්තුවේ ක්‍රමය සම්පූර්ණ කරන්න. ලකුණු 40 හෝ වැඩි විට True ද අනෙක් විට False ද ආපසු දෙන්න.',
+      'self.mark belongs to this student. Return the result of comparing it with 40.~self.mark අදාළ සිසුවාගේ ලකුණයි. එය 40 සමඟ සැසඳීමේ ප්‍රතිඵලය ආපසු දෙන්න.',
+      `class Student:
+    def __init__(self, mark):
+        self.mark = mark
+
+    def passed(self):
+        return False
+
+student = Student(int(input()))
+print(student.passed())`,
+      [
+        [40, 'True'],
+        [39, 'False'],
+        [75, 'True'],
+      ],
+    ),
+    file(
+      66,
+      'errors',
+      'Repair two errors~දෝෂ දෙකක් විසඳමු',
+      'Run the program. Fix the missing bracket, then handle zero by printing Invalid. For other inputs print 8 divided by the input.~වැඩසටහන ධාවනය කරන්න. වරහන් දෝෂය නිවැරදි කරන්න. ආදානය 0 නම් Invalid ද නැතිනම් 8 ආදානයෙන් බෙදූ අගය ද මුද්‍රණය කරන්න.',
+      'Python checks syntax before executing. Close print with ) and use if d == 0 before division.~Python මුලින් වාක්‍ය රීති පරීක්ෂා කරයි. print වරහන වසා බෙදීමට පෙර if d == 0 පරීක්ෂා කරන්න.',
+      `d = int(input())
+print(8 / d`,
+      [
+        [2, 4],
+        [0, 'Invalid'],
+        [5, 1.6],
+      ],
+    ),
+    file(
+      67,
+      'debug',
+      'Debug a running total~එකතුවේ දෝෂය සොයමු',
+      'The program keeps only the last value. Accumulate all numbers and print the sum once.~දැනට අවසන් අගය පමණක් ඉතිරි වේ. සියලු අගයන් එකතු කර එකතුව එක් වරක් මුද්‍රණය කරන්න.',
+      'total = value replaces the previous total. Try total += value to carry the previous result forward.~total = value පෙර එකතුව මකයි. පෙර එකතුවට එකතු කිරීමට total += value යොදන්න.',
+      `total = 0
+for value in map(int, input().split()):
+    total = value
+print(total)`,
+      [
+        ['2 3 4', 9],
+        ['8 -3 1', 6],
+        ['0 5 0', 5],
+      ],
+    ),
+    file(
+      68,
+      'groups',
+      'Make teams of six~හය දෙනාගේ කණ්ඩායම්',
+      'Print the number of complete teams of six, followed by the number of students left over. Separate them with a space.~හය දෙනා බැගින් සම්පූර්ණ කණ්ඩායම් ගණන හා ඉතිරි සිසුන් ගණන අතර හිස්තැනක් තබා මුද්‍රණය කරන්න.',
+      'Integer division // gives full teams. The % operator returns the remainder.~සම්පූර්ණ කණ්ඩායම් සඳහා // ද ඉතිරිය සඳහා % ද යොදන්න.',
+      `students = int(input())
+teams = students / 6
+left = 0
+print(teams, left)`,
+      [
+        [25, '4 1'],
+        [12, '2 0'],
+        [5, '0 5'],
+      ],
+    ),
+    file(
+      69,
+      'grades',
+      'Check the boundaries~සීමා අගයන් පරීක්ෂා කරමු',
+      'Print Invalid outside 0–100, High for 75–100, Pass for 40–74 or Retry for 0–39.~0–100 න් පිටත Invalid, 75–100 සඳහා High, 40–74 සඳහා Pass සහ 0–39 සඳහා Retry මුද්‍රණය කරන්න.',
+      'Reject invalid values first. Python takes the first matching branch, so test 75 before 40.~මුලින් වලංගු නොවන අගයන් ඉවත් කරන්න. පළමු ගැළපෙන කොටස ක්‍රියාත්මක වන නිසා 40 ට පෙර 75 පරීක්ෂා කරන්න.',
+      `m = int(input())
+if m >= 40:
+    print("Pass")
+else:
+    print("Retry")`,
+      [
+        [75, 'High'],
+        [74, 'Pass'],
+        [40, 'Pass'],
+        [39, 'Retry'],
+        [101, 'Invalid'],
+        [-1, 'Invalid'],
+        [100, 'High'],
+      ],
+    ),
+    file(
+      70,
+      'odd_sum',
+      'Trace a loop~ලූපයක ගමන් මඟ',
+      'Add all positive odd numbers up to and including n. Print the total.~n ද ඇතුළුව එතෙක් ඇති ධන ඔත්තේ සංඛ්‍යාවල එකතුව මුද්‍රණය කරන්න.',
+      'range stops before its end value. Start at 1, stop at n + 1 and move in steps of 2.~range හි අවසන් අගය ඇතුළත් නැත. 1 න් අරඹා n + 1 දක්වා 2 බැගින් යන්න.',
+      `n = int(input())
+total = 0
+for i in range(1, n):
+    total += i
+print(total)`,
+      [
+        [7, 16],
+        [8, 16],
+        [1, 1],
+        [0, 0],
+      ],
+    ),
+    file(
+      71,
+      'fees',
+      'Parameters and scope~පරාමිති හා විෂය පථය',
+      'Set the default fee to 50 per visitor. Return the cost using the local rate. Keep the global rate at 90.~පෙරනිමි ගාස්තුව 50 කරන්න. ශ්‍රිතයේ rate භාවිතයෙන් වියදම ආපසු දෙන්න. ගෝලීය rate අගය 90 ලෙස තබන්න.',
+      'Use rate=50 in the function header. A supplied second argument overrides that default.~ශ්‍රිත ශීර්ෂයේ rate=50 යොදන්න. දෙවන අගයක් ලබා දුන් විට එය පෙරනිමි අගය වෙනුවට යෙදේ.',
+      `rate = 90
+def fee(n, rate=0):
+    return n + rate
+
+n = int(input())
+print(fee(n), fee(n, 20), rate)`,
+      [
+        [3, '150 60 90'],
+        [1, '50 20 90'],
+        [0, '0 0 90'],
+      ],
+    ),
+    file(
+      72,
+      'copies',
+      'Preserve a list~ලැයිස්තුවේ පිටපතක් ගනිමු',
+      'Keep a snapshot before changing the first item. Print the original first, new first and last value.~පළමු අගය වෙනස් කිරීමට පෙර පිටපතක් තබන්න. මුල් පළමු අගය, නව පළමු අගය සහ අවසන් අගය මුද්‍රණය කරන්න.',
+      'Assignment shares the list. Use items[:] or items.copy() to copy these integers.~පැවරීමෙන් එකම ලැයිස්තුව බෙදා ගනී. මෙම පූර්ණ සංඛ්‍යා පිටපත් කිරීමට items[:] හෝ items.copy() යොදන්න.',
+      `items = list(map(int, input().split()))
+before = items
+items[0] = 9
+print(before[0], items[0], items[-1])`,
+      [
+        ['2 4 6', '2 9 6'],
+        ['8 3', '8 9 3'],
+        ['1', '1 9 9'],
+      ],
+    ),
+    file(
+      73,
+      'records',
+      'Look up a student~සිසු වාර්තාව සොයමු',
+      'Keep the latest mark for each ID. Print the requested mark or NA for an unknown ID.~එක් හැඳුනුම් අංකයකට නවතම ලකුණ තබන්න. ඉල්ලූ අංකයේ ලකුණ හෝ නොදන්නා අංකයකට NA මුද්‍රණය කරන්න.',
+      'Assign marks[sid] = score in the loop. Use marks.get(key, "NA") for a missing key.~ලූපයේ marks[sid] = score යොදන්න. නැති යතුරකට marks.get(key, "NA") භාවිත කරන්න.',
+      `marks = {}
+for sid, score in [(1, 35), (2, 60), (1, 50)]:
+    marks[score] = sid
+key = int(input())
+print(marks[key])`,
+      [
+        [1, 50],
+        [2, 60],
+        [3, 'NA'],
+      ],
+    ),
+    file(
+      74,
+      'file_sum',
+      'Read a CSV file~CSV ගොනුවක් කියවමු',
+      'The input box supplies marks.csv in a temporary folder. Skip the header, add column two and print the total. Each line contains a simple ID and mark.~ආදාන කොටුවෙන් තාවකාලික marks.csv ගොනුව සෑදේ. ශීර්ෂය මඟ හැර දෙවන තීරුවේ ලකුණු එකතු කර මුද්‍රණය කරන්න.',
+      'Use next(rows) before the loop. The mark is at index 1 after splitting on the comma.~ලූපයට පෙර next(rows) යොදන්න. කොමාවෙන් බෙදූ විට ලකුණේ දර්ශකය 1 යි.',
+      `total = 0
+with open("marks.csv", encoding="utf-8") as rows:
+    for row in rows:
+        fields = row.strip().split(",")
+        total += int(fields[0])
+print(total)`,
+      [
+        ['id,mark\n1,35\n2,60', 95],
+        ['id,mark\n3,40', 40],
+        ['id,mark', 0],
+      ],
+    ),
+    file(
+      75,
+      'results',
+      'Query SQLite~SQLite විමසුමක් ලියමු',
+      'The in-memory db has Result(mark) with 35, 40, 60, 85. Use the bound limit to select marks at or above it and print them in ascending order.~තාවකාලික db හි Result(mark) වගුවේ 35, 40, 60, 85 ඇත. ලබා දුන් සීමාවට සමාන හෝ වැඩි ලකුණු ආරෝහණ පිළිවෙළට මුද්‍රණය කරන්න.',
+      'Use WHERE mark >= ? ORDER BY mark. Keep (limit,) as the separate parameter tuple.~WHERE mark >= ? ORDER BY mark යොදන්න. පරාමිති ටියුපලය (limit,) වෙනම තබන්න.',
+      `limit = int(input())
+sql = "SELECT mark FROM Result WHERE mark < ?"
+rows = db.execute(sql, (limit,))
+print(*(row[0] for row in rows))`,
+      [
+        [40, '40 60 85'],
+        [60, '60 85'],
+        [30, '35 40 60 85'],
+        [90, ''],
+      ],
+    ),
+    file(
+      76,
+      'search',
+      'Find the first match~පළමු ගැළපීම සොයමු',
+      'Return the first zero-based index of the target or -1 if it is missing.~ඉලක්කයේ පළමු දර්ශකය බිංදුවෙන් අරඹා සොයන්න. නැතිනම් -1 ආපසු දෙන්න.',
+      'Return i as soon as the values match. Return -1 only after the loop has checked every item.~ගැළපුණු විගස i ආපසු දෙන්න. -1 ආපසු දෙන්නේ සියලු අගයන් පරීක්ෂා කළ පසුවයි.',
+      `def find(values, target):
+    for i, x in enumerate(values):
+        if x == target:
+            return x
+    return 0
+
+print(find([7, 3, 7, 9], int(input())))`,
+      [
+        [9, 3],
+        [7, 0],
+        [4, -1],
+        [3, 1],
+      ],
+    ),
+    file(
+      77,
+      'bubble',
+      'Trace bubble sort~බුබුළු තේරීම අනුගමනය කරමු',
+      'Sort in ascending order. Print the list after each full pass. Each pass should move the largest remaining value to the right.~ආරෝහණ පිළිවෙළට සකසන්න. සෑම වටයකට පසු ලැයිස්තුව මුද්‍රණය කරන්න. ඉතිරි විශාලතම අගය දකුණට ගෙන යන්න.',
+      'Swap when the left value is greater. Keep print inside the outer loop and outside the inner loop.~වම විශාල විට අගයන් හුවමාරු කරන්න. print ඇතුළු ලූපයෙන් පිටතත් පිටත ලූපය තුළත් තබන්න.',
+      `a = list(map(int, input().split()))
+for end in range(len(a) - 1, 0, -1):
+    for j in range(end):
+        if a[j] < a[j + 1]:
+            a[j], a[j + 1] = a[j + 1], a[j]
+    print(a)`,
+      [
+        ['5 2 4 1', '[2, 4, 1, 5]\n[2, 1, 4, 5]\n[1, 2, 4, 5]'],
+        ['3 1 3', '[1, 3, 3]\n[1, 3, 3]'],
+        ['2 1', '[1, 2]'],
+      ],
+    ),
+  ];
+}
+export function matches(actual, expected) {
+  const a = actual.trim(),
+    b = expected.trim();
+  return (
+    a === b || (/^-?\d+(\.\d+)?$/.test(a) && /^-?\d+(\.\d+)?$/.test(b) && Number(a) === Number(b))
+  );
+}

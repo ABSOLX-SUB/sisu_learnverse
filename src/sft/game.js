@@ -1,3 +1,4 @@
+import { codeLab } from '../ict/code-lab.js';
 import { ictUnits } from '../ict/guide.js';
 import { agIndex, agUnits } from '../ag/guide.js';
 import { fieldLab } from '../bst/field-lab.js';
@@ -78,7 +79,7 @@ export function subjectCampus(
   const gradeLabel = (g) => t('Grade ' + g, g + ' ශ්‍රේණිය');
   page.innerHTML = `<section class="shelf et bst sft" lang="${medium}">
  <div class="etTopLine"><a href="#game" class="etBack">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
- <div class="etQuizLinks">${book ? '<button data-index>' + guideTitle + '</button>' : ''}<button class="etMcq" data-quiz-list>${quizTitle}</button>${tourButton(t)}</div></div>
+ <div class="etQuizLinks">${subject.source === 'it' ? '<button class="icLaunch" data-code><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg> Python Code Lab</button>' : ''}${book ? '<button data-index>' + guideTitle + '</button>' : ''}<button class="etMcq" data-quiz-list>${quizTitle}</button>${tourButton(t)}</div></div>
  <div class="etHead"><h1>${subject.name}</h1><div class="etStats"></div></div>
  <div class="etLayout"><div class="etScene etMap"><div class="etViewport">
  <div class="btArt"><canvas width="1092" height="832" role="img"></canvas><div class="etPins"></div></div>
@@ -234,7 +235,7 @@ export function subjectCampus(
   <div class="sfActions"><button data-job="${(next ?? list[0]).id}">${!next ? t('Replay workshop', 'නැවත කරන්න') : next !== list[0] ? t('Continue', 'ඉදිරියට') : t('Start practical', 'ප්‍රායෝගිකය අරඹන්න')} →</button></div>`;
     if (ict && ref) {
       $('footer').textContent =
-        t('ICT teacher guide', 'තොරතුරු තාක්ෂණ ගුරු මාර්ගෝපදේශය') +
+        (ref.source ?? t('ICT teacher guide', 'තොරතුරු තාක්ෂණ ගුරු මාර්ගෝපදේශය')) +
         ' · ' +
         gradeLabel(ref.grade) +
         ' · ' +
@@ -329,16 +330,15 @@ export function subjectCampus(
       if (ict) {
         host.innerHTML =
           '<p>' +
-          t(
-            'Grade 12 ICT · Learning outcomes and printed teacher guide pages',
-            '12 ශ්‍රේණිය · ඉගෙනුම් ඵල හා ගුරු මාර්ගෝපදේශයේ මුද්‍රිත පිටු',
-          ) +
+          t('ICT · Printed pages by source', 'ICT · මූලාශ්‍ර අනුව මුද්‍රිත පිටු') +
           '</p><div class="sfIndex">' +
           ictUnits
             .map(
               (u, i) =>
                 '<section><h3>' +
                 t(u.en, u.si) +
+                ' · ' +
+                (u.source ?? t('Teacher guide', 'ගුරු මාර්ගෝපදේශය')) +
                 '</h3>' +
                 groups[i]
                   .map(
@@ -356,6 +356,14 @@ export function subjectCampus(
             )
             .join('') +
           '</div>';
+        host.insertAdjacentHTML(
+          'beforeend',
+          '<button class="etMcq" data-lab>09 · Python Code Lab · ICT Theory &amp; Practice · 62–77 →</button>',
+        );
+        host.querySelector('[data-lab]').onclick = () => {
+          extra.close();
+          launchCode();
+        };
         extra.scrollTop = 0;
         return;
       }
@@ -382,10 +390,31 @@ export function subjectCampus(
     e.preventDefault();
     close();
   };
+  let closeCode;
+  function launchCode() {
+    if (subject.source !== 'it' || closeCode) return;
+    const url = new URL(location.href);
+    url.searchParams.set('coding', '9');
+    history.replaceState(history.state, '', url);
+    closeCode = codeLab({
+      t,
+      save,
+      persist,
+      storage,
+      back() {
+        closeCode = null;
+        const url = new URL(location.href);
+        url.searchParams.delete('coding');
+        history.replaceState(history.state, '', url);
+        $('[data-code]').focus();
+      },
+    });
+  }
   root.onclick = (e) => {
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
     const a = btn.dataset;
+    if ('code' in a) launchCode();
     if ('unit' in a) select(+a.unit);
     if ('home' in a) select(-1);
     if ('tab' in a) {
@@ -445,11 +474,14 @@ export function subjectCampus(
   };
   const requested = book ? Number(new URLSearchParams(location.search).get(book)) - 1 : -1;
   select(workshops[requested] ? requested : -1, false);
+  if (new URLSearchParams(location.search).get('coding') === '9') launchCode();
   return () => {
+    closeCode?.();
     // Avoid carrying a workshop deep link across hash navigation.
-    if (book && location.hash !== '#game/' + subject.id) {
+    if ((book || closeCode) && location.hash !== '#game/' + subject.id) {
       const url = new URL(location.href);
-      url.searchParams.delete(book);
+      if (book) url.searchParams.delete(book);
+      if (closeCode) url.searchParams.delete('coding');
       history.replaceState(history.state, '', url);
     }
     stop?.();
