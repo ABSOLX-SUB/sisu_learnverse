@@ -39,6 +39,10 @@ import { breedingCourse, jobs as breedingJobs } from './breeding.js';
 import { breedingBank } from './breeding-quiz.js';
 import { breedingModel, breedingView, breedingCampus } from './breeding-models.js';
 
+import { greenhouseCourse, jobs as greenhouseJobs } from './greenhouse.js';
+import { greenhouseBank } from './greenhouse-quiz.js';
+import { greenhouseModel, greenhouseView, greenhouseCampus } from './greenhouse-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -165,6 +169,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Predict flower colours in 40 draws, compare harvests across seasons and explore a seed bank.',
         'වාර 40ක මල් වර්ණ ගැන අනාවැකි කියමු. කන්න දෙකක අස්වැන්න සසඳා බීජ බැංකුවක් බලමු.',
+      ),
+    },
+    {
+      jobs: greenhouseJobs,
+      course: greenhouseCourse,
+      model: greenhouseModel,
+      view: greenhouseView,
+      campus: greenhouseCampus,
+      questions: (job) => lessonQuestions(greenhouseBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Open the roof vent and compare temperatures. How much closer does the greenhouse get to the air outside?',
+        'වහලයේ කවුළුව විවෘත කර උෂ්ණත්ව සසඳමු. ගෘහය ඇතුළත හා පිටත උෂ්ණත්ව වෙනස කොපමණ අඩු වේද?',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));

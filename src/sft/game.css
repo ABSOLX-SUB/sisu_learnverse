@@ -416,3 +416,15 @@
     height: 28px;
   }
 }
+
+@media (max-width: 380px) {
+  /* Keep five demonstration steps together above the timeline. */
+  .sft .slFooter:has([data-slide="4"]):not(:has([data-slide="5"])) {
+    column-gap: 4px;
+    padding-inline: 8px;
+  }
+  .sft .slFooter:has([data-slide="4"]):not(:has([data-slide="5"])) button {
+    min-width: 32px;
+    padding-inline: 6px;
+  }
+}
