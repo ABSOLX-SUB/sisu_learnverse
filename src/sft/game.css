@@ -31,6 +31,11 @@
 .sft .agWorkshop .sfJobs .etRow {
   padding-block: 11px;
 }
+@media (min-width: 851px) {
+  .sft .agWorkshop .sfJobs:has(.etRow:nth-child(7)) .etRow {
+    padding-block: 7px;
+  }
+}
 .sft .sfJobs .etRow:disabled {
   color: #647084;
   background: #fbfcfe;

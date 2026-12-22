@@ -7,6 +7,10 @@ import { lessonQuestions } from '../sft/quiz.js';
 import { climateCourse, jobs as climateJobs } from './climate.js';
 import { climateBank } from './climate-quiz.js';
 import { climateModel, climateView, climateCampus } from './climate-models.js';
+import { soilCourse, jobs as soilJobs } from './soil.js';
+import { soilBank } from './soil-quiz.js';
+import { soilModel, soilCampus, soilView } from './soil-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -35,6 +39,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Compare rainfall patterns, test how wind dries a cloth, measure rain and choose land for rice and pepper.',
         'වැසි රටා සසඳමු. සුළඟින් රෙදි වියළෙන හැටි බලමු. වැසි මැන වී හා ගම්මිරිස් සඳහා සුදුසු බිම් තෝරමු.',
+      ),
+    },
+    {
+      jobs: soilJobs,
+      course: soilCourse,
+      model: soilModel,
+      view: soilView,
+      campus: soilCampus,
+      questions: (job) => lessonQuestions(soilBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Look beneath the surface. Compress a soil core, refill a root zone and test how mulch protects a slope.',
+        'පස තුළ බලමු. පස් නියැදියක් තද කර මුල් කලාපයට ජලය සපයමු. වසුනෙන් බෑවුම රැකෙන හැටි බලමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
