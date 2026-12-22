@@ -55,6 +55,10 @@ import { foodCourse, jobs as foodJobs } from './food.js';
 import { foodBank } from './food-quiz.js';
 import { foodModel, foodView, foodCampus } from './food-models.js';
 
+import { postharvestCourse, jobs as postharvestJobs } from './postharvest.js';
+import { postharvestBank } from './postharvest-quiz.js';
+import { postharvestModel, postharvestView, postharvestCampus } from './postharvest-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -237,6 +241,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Read a food label, watch two apple slices change colour and choose packaging for dried fruit and fresh tomatoes.',
         'ආහාර ලේබලයක් කියවමු. ඇපල් කොටස් දෙකක වර්ණ වෙනස බලා වියළි පලතුරු හා නැවුම් තක්කාලි සඳහා ඇසුරුම් තෝරමු.',
+      ),
+    },
+    {
+      jobs: postharvestJobs,
+      course: postharvestCourse,
+      model: postharvestModel,
+      view: postharvestView,
+      campus: postharvestCampus,
+      questions: (job) => lessonQuestions(postharvestBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Choose fruit for near and distant markets. Then follow a tomato truck and measure the losses at each stage.',
+        'ළඟ හා දුර වෙළෙඳපොළ සඳහා පලතුරු තෝරන්න. ඉන්පසු තක්කාලි ලොරියේ ගමන අනුව එක් එක් අදියරේ හානිය මනින්න.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
