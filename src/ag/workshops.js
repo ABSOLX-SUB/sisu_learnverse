@@ -23,6 +23,10 @@ import {
   establishmentCampus,
 } from './establishment-models.js';
 
+import { irrigationCourse, jobs as irrigationJobs } from './irrigation.js';
+import { irrigationBank } from './irrigation-quiz.js';
+import { irrigationModel, irrigationView, irrigationCampus } from './irrigation-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -93,6 +97,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Prepare a seedbed, compare tools and plan a field. How many seedlings will you need, and how many will take root?',
         'බීජ යහනක් සකසා උපකරණ සසඳමු. බිමට අවශ්‍ය පැළ ගණන හා සිටුවීමෙන් පසු පැළ පිහිටීම ගණනය කරමු.',
+      ),
+    },
+    {
+      jobs: irrigationJobs,
+      course: irrigationCourse,
+      model: irrigationModel,
+      view: irrigationView,
+      campus: irrigationCampus,
+      questions: (job) => lessonQuestions(irrigationBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Time a tap, plan irrigation for a crop, find the low-flow dripper and see what happens when water cannot drain.',
+        'කරාමයක ප්‍රවාහය මැන බෝගයට ජලය සැලසුම් කරමු. ජලය අඩුවෙන් ලැබෙන බිංදු විවරය සොයා ජලය නොබසින විට සිදුවන දේ බලමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
