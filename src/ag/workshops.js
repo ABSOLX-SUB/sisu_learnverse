@@ -75,6 +75,10 @@ import {
   sustainabilityCampus,
 } from './sustainability-models.js';
 
+import { safetyCourse, jobs as safetyJobs } from './safety.js';
+import { safetyModel, safetyCampus, safetyView } from './safety-models.js';
+import { safetyBank } from './safety-quiz.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -313,6 +317,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Compare two farms by the water they use. Then plan three seasons of crops, water and labour on two plots.',
         'ජල භාවිතය අනුව ගොවිපොළ දෙකක් සසඳන්න. ඉන්පසු බිම් දෙකක කන්න තුනක් සඳහා බෝග, ජලය හා ශ්‍රමය සැලසුම් කරන්න.',
+      ),
+    },
+    {
+      jobs: safetyJobs,
+      course: safetyCourse,
+      model: safetyModel,
+      view: safetyView,
+      campus: safetyCampus,
+      questions: (job) => lessonQuestions(safetyBank[job.id].questions, job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Plan a school visit. Spot four hazards on a model farm and decide how the adults in charge can protect visitors and workers.',
+        'පාසල් සංචාරයක් සැලසුම් කරන්න. ආදර්ශ ගොවිපොළේ අනතුරු හතරක් සොයා අමුත්තන් හා සේවකයන් රැකීමට භාරකරුවන් කළ යුතු දේ තෝරන්න.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));

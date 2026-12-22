@@ -477,3 +477,24 @@
     margin: 0;
   }
 }
+
+.sft .agPlan {
+  width: min(100%, 510px);
+  border-collapse: collapse;
+  color: #19394c;
+  line-height: 1.35;
+}
+.sft .agPlan :is(th, td) {
+  padding: 4px;
+  overflow-wrap: anywhere;
+}
+.sft .agPlan thead {
+  color: #075b53;
+  background: #d9f6ed;
+}
+.sft .agPlan tbody tr {
+  border-top: 1px solid #d3e3ee;
+}
+.sft .agPlan tbody th {
+  color: #075b53;
+}
