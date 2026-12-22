@@ -137,3 +137,22 @@
     display: none;
   }
 }
+.svStrip .netStrip span {
+  background: #e3f4f1;
+  padding: 6px 10px;
+  color: #104c54;
+}
+.svStrip .netStrip b {
+  font:
+    600 14px/1.45 Inter,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 550px) {
+  .svStrip .netStrip b {
+    font-size: 12px;
+  }
+  .svStrip .netStrip span {
+    padding: 4px 6px;
+  }
+}

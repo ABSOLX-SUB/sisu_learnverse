@@ -1,3 +1,6 @@
+import { jobs as netJobs, netCourse } from './network.js';
+import { netModel, netView } from './net-models.js';
+import { bank as netBank } from './net-quiz.js';
 import { jobs as systemJobs, systemCourse } from './systems.js';
 import { systemModel, systemView } from './system-models.js';
 import { bank as systemBank } from './system-quiz.js';
@@ -86,6 +89,20 @@ export function ictWorkshops(t) {
       intro: t(
         'Run a school computer lab. Watch apps share memory, place a file on disk and decide how long each process gets the CPU.',
         'පාසලේ පරිගණක විද්‍යාගාරය පාලනය කරමු. යෙදුම් මතකය බෙදාගන්නා අයුරු බලන්න. ගොනුවක් තැටියේ තබා එක් එක් ක්‍රියාවලියට CPU කාලය වෙන් කරන්න.',
+      ),
+    },
+    {
+      name: ictUnits[5].en + '~' + ictUnits[5].si,
+      jobs: netJobs,
+      course: netCourse,
+      model: netModel,
+      view: netView,
+      questions: (job) => lessonQuestions(netBank[job.id].questions, job.topic, t),
+      timing: { duration: 3, frame: 50 },
+      scrub: true,
+      intro: t(
+        'Connect the school network. Tune a signal, follow a packet across a router and find out why a page loads without its logo.',
+        'පාසල් ජාලය සම්බන්ධ කරමු. සංඥාවක් සකසා මාර්ගකයක් හරහා පැකට්ටුවක් යන අයුරු බලන්න. වෙබ් පිටුවේ ලාංඡනය නොපෙනෙන හේතුව සොයන්න.',
       ),
     },
   ];
