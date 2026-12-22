@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as biomoleculesJobs, biomoleculesCourse } from './biomolecules.js';
+import { biomoleculesModel, biomoleculesView, biomoleculesCampus } from './biomolecules-models.js';
 import { jobs as kineticsJobs, kineticsCourse } from './kinetics.js';
 import { kineticsModel, kineticsView, kineticsExhibits } from './kinetics-models.js';
 import { jobs as thermochemistryJobs, thermochemistryCourse } from './thermochemistry.js';
@@ -179,6 +181,19 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Compare fizzing tablets, measure gas production and test a catalyst. Finish each experiment to unlock the next.',
         'බුබුළු පිට කරන පෙති සසඳා වායු නිපදවීම මනිමු. උත්ප්‍රේරකයක බලපෑම බලමු. එකක් නිම කර ඊළඟ පරීක්ෂණය විවෘත කරගන්න.',
+      ),
+    },
+    {
+      jobs: biomoleculesJobs,
+      course: biomoleculesCourse,
+      model: biomoleculesModel,
+      view: biomoleculesView,
+      campus: biomoleculesCampus,
+      scrub: true,
+      timing: { duration: 3, frame: 48 },
+      intro: t(
+        'Explore five molecules, read food test results and build a peptide. Then compare enzyme data and watch oil droplets separate.',
+        'අණු පහක් හඳුනාගෙන ආහාර පරීක්ෂණවල ප්‍රතිඵල කියවා පෙප්ටයිඩයක් සාදමු. එන්සයිම දත්ත සසඳා තෙල් බිඳිති වෙන් වන අයුරු බලමු.',
       ),
     },
   ];
