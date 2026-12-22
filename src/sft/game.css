@@ -271,3 +271,13 @@
     padding: 4px;
   }
 }
+
+.sft .slFooter [data-scrub] {
+  min-width: 0;
+  flex: 1;
+  margin: 0 4px;
+  padding: 0;
+  height: 40px;
+  accent-color: #67e3cf;
+  cursor: ew-resize;
+}

@@ -2,6 +2,12 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as thermochemistryJobs, thermochemistryCourse } from './thermochemistry.js';
+import {
+  thermochemistryModel,
+  thermochemistryView,
+  thermochemistryExhibits,
+} from './thermochemistry-models.js';
 import { jobs as thermalJobs, thermalCourse } from './thermal.js';
 import { thermalModel, thermalView, thermalExhibits } from './thermal-models.js';
 import { jobs as electricityJobs, electricityCourse } from './electricity.js';
@@ -147,6 +153,19 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
         'පාලමක පරතරය පරීක්ෂා කර, අයිස් දිය කර, සිසිලන වක්‍ර දෙකක් සසඳමු. එක් පරීක්ෂණයක් නිම කර ඊළඟ එක විවෘත කරගන්න.',
       ),
     },
+    {
+      jobs: thermochemistryJobs,
+      course: thermochemistryCourse,
+      model: thermochemistryModel,
+      view: thermochemistryView,
+      exhibits: thermochemistryExhibits,
+      scrub: true,
+      timing: { duration: 3, frame: 40 },
+      intro: t(
+        'Trace the drops on a cold bottle, explore water molecules and measure the heat of a reaction. Finish each experiment to unlock the next.',
+        'සීතල බෝතලයක් මත ජල බිඳු ඇති වන අයුරු බලා ජල අණු අධ්‍යයනය කරමු. ප්‍රතික්‍රියාවක තාපය මනිමු. එකක් නිම කර ඊළඟ පරීක්ෂණය විවෘත කරගන්න.',
+      ),
+    },
   ];
 
   const unitTitle = (i) => t(index[i].en, index[i].si);
@@ -272,7 +291,7 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
           t('Page ', 'පිටුව ') +
           index[i].first
         : t('Lessons ', 'පාඩම් ') +
-          jobs[0].code +
+          jobs[0].code.replace(/[A-Z]$/, '') +
           '–' +
           jobs.at(-1).code +
           ' · ' +
@@ -331,6 +350,7 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       },
     });
     modal.querySelector('[data-begin]').focus({ preventScroll: true });
+    modal.scrollTop = 0;
   }
   function showExtra(isGuide) {
     extra.innerHTML = `<div class="sfHeading"><h2 id="sfExtraTitle">${isGuide ? guideTitle : solarTitle}</h2><button data-dismiss aria-label="${t('Close', 'වසන්න')}">×</button></div><div class="sfBody"></div>`;

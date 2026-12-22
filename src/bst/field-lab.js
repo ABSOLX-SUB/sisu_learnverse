@@ -60,7 +60,19 @@ const labs = {
 };
 export function fieldLab(
   modal,
-  { workshopJobs, job, t, tr, still, quizButton, award, rate, guide, customLab, diagramButton = '' },
+  {
+    workshopJobs,
+    job,
+    t,
+    tr,
+    still,
+    quizButton,
+    award,
+    rate,
+    guide,
+    customLab,
+    diagramButton = '',
+  },
 ) {
   const id = job?.id ?? 0,
     zone = job?.zone ?? 1,
@@ -103,7 +115,8 @@ export function fieldLab(
     accepted = false,
     auto = null,
     animation = null,
-    clock = 0;
+    clock = 0,
+    demoPosition = null;
   const scanned = new Set();
   const weather = t('Weather', 'කාලගුණය');
   const fmt = (v, d) =>
@@ -122,7 +135,13 @@ export function fieldLab(
     const [n, v] = pose();
     const duration = lab.timing?.duration ?? (auto ? 1.65 : current()?.tools ? 0.72 : 1.35);
     const progress =
-      hasStrip && (auto || animation) && !still() ? Math.min(1, clock / duration) : 1;
+      mode === 'demo' && demoPosition !== null
+        ? demoPosition
+        : hasStrip && (auto || animation) && !still()
+          ? Math.min(1, clock / duration)
+          : 1;
+    const scrub = lab.scrub && mode === 'demo' && $('[data-scrub]');
+    if (scrub) scrub.value = Math.round(progress * 100);
     const { parts, pins, lettering } = hasStrip
       ? lab.model(id, n, v, angle, progress)
       : lab.model(id, n, v, angle, clock, move);
@@ -196,6 +215,7 @@ export function fieldLab(
     }, 70);
   }
   function pause() {
+    if (lab.scrub && auto && mode === 'demo') demoPosition = Number($('[data-scrub]').value) / 100;
     clearInterval(transition);
     if (move) {
       move = null;
@@ -212,20 +232,17 @@ export function fieldLab(
   function motion() {
     if (still() || animation || !(hasStrip || id === 0 || (id === 4 && pose()[0] === 1))) return;
     const frame = hasStrip ? (lab.timing?.frame ?? 90) : 160;
-    animation = setInterval(
-      () => {
-        if (!document.hidden) {
-          if (hasStrip && clock >= (lab.timing?.duration ?? 1.65)) {
-            clearInterval(animation);
-            animation = null;
-            return;
-          }
-          clock += frame / 1000;
-          draw();
+    animation = setInterval(() => {
+      if (!document.hidden) {
+        if (hasStrip && clock >= (lab.timing?.duration ?? 1.65)) {
+          clearInterval(animation);
+          animation = null;
+          return;
         }
-      },
-      frame,
-    );
+        clock += frame / 1000;
+        draw();
+      }
+    }, frame);
   }
   const btn = (key, text) => `<button class="cyAction" data-${key}>${text}</button>`;
   const quiz = () => (job ? quizButton() : '');
@@ -233,9 +250,13 @@ export function fieldLab(
     `<div class="slInfo"><span>${id ? job.code + ' · ' + t('Grade ' + job.grade, job.grade + ' ශ්‍රේණිය') : weather}</span><button data-reset>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>`;
   function demo() {
     clock = 0;
+    demoPosition = null;
+    const timeline = lab.scrub
+      ? `<input data-scrub type="range" min="0" max="100" value="100" aria-label="${t('Explore the demonstration', 'දර්ශනය ඉදිරියට හෝ පසුපසට ගෙන යන්න')}">`
+      : '';
     const d = course.demo[step];
     $('.slFooter').innerHTML =
-      `<button data-watch>${auto ? 'Ⅱ ' + t('Pause', 'නවතන්න') : '▶ ' + t('Watch demo', 'නරඹන්න')}</button>${course.demo.map((_, i) => `<button data-slide="${i}" aria-pressed="${step === i}">${i + 1}</button>`).join('')}`;
+      `<button data-watch>${auto ? 'Ⅱ ' + t('Pause', 'නවතන්න') : '▶ ' + t('Watch demo', 'නරඹන්න')}</button>${timeline}${course.demo.map((_, i) => `<button data-slide="${i}" aria-pressed="${step === i}">${i + 1}</button>`).join('')}`;
     task.innerHTML = `<div class="btKicker">${t('Lesson', 'පාඩම')} · ${step + 1} / ${course.demo.length}</div><h2>${course.name}</h2><p>${course.intro}</p><div class="btNote">${d[2]}</div>
  ${btn('begin', t('Start practical', 'ප්‍රායෝගිකය අරඹන්න') + ' →')}${diagramButton}${quiz()}`;
     draw();
@@ -372,6 +393,13 @@ export function fieldLab(
   main.oninput = (e) => {
     e.stopPropagation();
     if (!e.target.matches('input[type=range]')) return;
+    if (e.target.hasAttribute('data-scrub')) {
+      const position = e.target.valueAsNumber / 100;
+      pause();
+      demoPosition = position;
+      draw();
+      return;
+    }
     value = e.target.valueAsNumber;
     if (current().stopOnInput && animation) pause();
     $('output').textContent = fmt(value, current().dial);

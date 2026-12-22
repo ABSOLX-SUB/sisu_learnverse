@@ -18,7 +18,15 @@ export function bench(angle, customBase = false) {
   function tag(x, y, z, label) {
     pins.push([...project(pos(x, y, z)).slice(0, 2), label]);
   }
-  if (customBase) return { parts, pins, box, tube, tag };
+  const apparatus = {
+    parts,
+    pins,
+    box,
+    tube,
+    tag,
+    projectPoint: (x, y, z) => project(pos(x, y, z)),
+  };
+  if (customBase) return apparatus;
   const ink = '20394e',
     metal = '91a9ba';
   box(0, -0.17, 0, 6.15, 0.27, 3.45, ink);
@@ -26,7 +34,7 @@ export function bench(angle, customBase = false) {
   box(0, 0.015, 0, 6.04, 0.045, 3.32, 'def0ee');
   for (const x of [-2.92, 2.92])
     for (const z of [-1.56, 1.56]) tube(x, 0.055, z, 0.095, 0.04, metal);
-  return { parts, pins, box, tube, tag, projectPoint: (x, y, z) => project(pos(x, y, z)) };
+  return apparatus;
 }
 
 export function labelledBench(b) {
