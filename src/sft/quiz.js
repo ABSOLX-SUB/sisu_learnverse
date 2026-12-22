@@ -164,12 +164,15 @@ const bank = [
   ...environmentBank,
 ];
 export function questions(i, t) {
+  return lessonQuestions(bank[i], jobs[i].code, t);
+}
+export function lessonQuestions(rows, code, t) {
   const tr = (s) => {
     const [en, si = en] = s.split('~');
     return t(en, si);
   };
-  return bank[i].map(([q, a, b, c, why]) => ({
-    type: t('Lesson', 'පාඩම') + ' ' + jobs[i].code,
+  return rows.map(([q, a, b, c, why]) => ({
+    type: t('Lesson', 'පාඩම') + ' ' + code,
     prompt: tr(q),
     answer: tr(a),
     options: shuffled([a, b, c].map(tr)),

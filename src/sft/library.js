@@ -1,3 +1,4 @@
+import { agricultureWorkshops } from '../ag/workshops.js';
 import { jobs as environmentJobs, environmentCourse } from './environment.js';
 import { environmentModel, environmentView, environmentCampus } from './environment-models.js';
 import { jobs as internetJobs, internetCourse } from './internet.js';
@@ -381,5 +382,6 @@ export function subjectWorkshops(source, t) {
     labFor: (job) => lessons.get(job.id).lab,
   }));
   if (extra) groups.push(extra);
+  if (source === 'agriculture') return [...agricultureWorkshops(t), ...groups];
   return groups;
 }

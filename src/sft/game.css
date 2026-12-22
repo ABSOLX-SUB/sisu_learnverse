@@ -28,6 +28,9 @@
   padding: 19px;
   grid-template-columns: 34px 1fr auto auto;
 }
+.sft .agWorkshop .sfJobs .etRow {
+  padding-block: 11px;
+}
 .sft .sfJobs .etRow:disabled {
   color: #647084;
   background: #fbfcfe;

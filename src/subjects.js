@@ -188,7 +188,7 @@ const advanced = [
   },
   {
     id: 'agriculture',
-    name: 'Agriculture',
+    name: 'Agricultural Science',
     title: 'Water use',
     question:
       'Two garden beds each use 6 litres of water per day. How much water do they use together over five days?',
