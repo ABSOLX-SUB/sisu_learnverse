@@ -1,6 +1,7 @@
 import { shuffled } from '../et/course.js';
 import { allJobs as jobs } from './progress.js';
 import { pythagorasBank } from './pythagoras-quiz.js';
+import { elasticityBank } from './elasticity-quiz.js';
 import { polymersBank } from './polymers-quiz.js';
 import { biomoleculesBank } from './biomolecules-quiz.js';
 import { kineticsBank } from './kinetics-quiz.js';
@@ -140,6 +141,7 @@ const bank = [
   ...kineticsBank,
   ...biomoleculesBank,
   ...polymersBank,
+  ...elasticityBank,
 ];
 export function questions(i, t) {
   const tr = (s) => {

@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as elasticityJobs, elasticityCourse } from './elasticity.js';
+import { elasticityModel, elasticityView, elasticityExhibits } from './elasticity-models.js';
 import { jobs as polymersJobs, polymersCourse } from './polymers.js';
 import { polymersModel, polymersView, polymersExhibits } from './polymers-models.js';
 import { jobs as biomoleculesJobs, biomoleculesCourse } from './biomolecules.js';
@@ -209,6 +211,19 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Build a chain from ethene, sort plastics in water and test how a plasticiser changes the way PVC bends.',
         'එතීන්වලින් දාමයක් සාදා ජලයේදී ප්ලාස්ටික් වෙන් කරමු. සුනම්‍යකාරකයක් නිසා PVC නැමෙන ආකාරය වෙනස් වන සැටි බලමු.',
+      ),
+    },
+    {
+      jobs: elasticityJobs,
+      course: elasticityCourse,
+      model: elasticityModel,
+      view: elasticityView,
+      exhibits: elasticityExhibits,
+      scrub: true,
+      timing: { duration: 3, frame: 48 },
+      intro: t(
+        'Stretch a wire and compare two different diameters. Then load a spring and use the area under its graph to find the energy stored.',
+        'කම්බියක් ඇද විෂ්කම්භ දෙකක බලපෑම සසඳමු. ඉන්පසු දුන්නකට භාරයක් යොදා ප්‍රස්තාරය යට වර්ගඵලයෙන් ගබඩා වූ ශක්තිය සොයමු.',
       ),
     },
   ];
