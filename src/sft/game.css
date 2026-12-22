@@ -343,3 +343,28 @@
 .sfCampus .etDeck .etRow:focus-visible {
   outline-offset: -3px;
 }
+
+.sfEntry {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+.sfEntry input {
+  width: 6ch;
+  padding: 8px;
+  font: 700 22px monospace;
+  text-align: center;
+  color: #163a50;
+  background: #f6fbfc;
+  border: 1px solid #aac8ce;
+  border-radius: 10px;
+}
+.sfEntry input:focus-visible {
+  outline: 3px solid #108478;
+  outline-offset: 2px;
+}
+.btGame .sfEntry .cyAction {
+  transition: none;
+  margin: 0;
+  flex: 1;
+}

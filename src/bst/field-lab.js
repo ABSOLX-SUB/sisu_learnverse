@@ -262,6 +262,9 @@ export function fieldLab(
     draw();
   }
   function controls(q) {
+    if (q.entry)
+      return `<div class="sfEntry"><input data-entry aria-label="${q.prompt}" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00">
+      <button class="cyAction" data-record disabled>${t('Check answer', 'පිළිතුර බලන්න')}</button></div>`;
     if (q.tools)
       return (
         observationGrid(t, q, scanned, value) +
@@ -303,7 +306,7 @@ export function fieldLab(
     const q = current();
     accepted = false;
     value =
-      q.dial?.start ?? (q.scan || q.tools || q.marked ? -1 : id === 1 ? (step === 1 ? 2 : 1) : 0);
+      q.dial?.start ?? (q.scan || q.tools || q.marked || q.entry ? -1 : id === 1 ? (step === 1 ? 2 : 1) : 0);
     track();
     task.innerHTML = `${tag()}<h2>${q.check ? t('Knowledge check', 'දැනුම පරීක්ෂාව') : course.name}</h2>
  ${q.scan ? `<div class="slLimit">pH 6.0 – 7.0 &nbsp; · &nbsp; EC &lt; 2 mS/cm</div>` : ''}
@@ -389,8 +392,21 @@ export function fieldLab(
     $('[data-advance]').focus({ preventScroll: true });
     $('[data-advance]').scrollIntoView({ block: 'nearest' });
   }
+  main.onkeydown = (e) => {
+    if (e.key === 'Enter' && e.target.matches('[data-entry]') && !e.isComposing) {
+      e.preventDefault();
+      $('[data-record]').click();
+    }
+  };
   main.oninput = (e) => {
     e.stopPropagation();
+    if (e.target.matches('[data-entry]')) {
+      e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 2);
+      value = e.target.value === '' ? -1 : Number(e.target.value);
+      $('[data-record]').disabled = value < 0;
+      draw();
+      return;
+    }
     if (!e.target.matches('input[type=range]')) return;
     if (e.target.hasAttribute('data-scrub')) {
       const position = e.target.valueAsNumber / 100;

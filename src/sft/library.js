@@ -1,3 +1,5 @@
+import { jobs as hardwareJobs, hardwareCourse } from './hardware.js';
+import { hardwareModel, hardwareView, hardwareCampus } from './hardware-models.js';
 import { jobs as statisticsJobs, statisticsCourse } from './statistics.js';
 import { statisticsModel, statisticsView, statisticsCampus } from './statistics-models.js';
 import { jobs as coordinatesJobs, coordinatesCourse } from './coordinates.js';
@@ -291,6 +293,19 @@ export function subjectWorkshops(source, t) {
       intro: t(
         'Change one machine time and watch the mean move. Group 20 cycles, plot cumulative percentages and measure the spread of the middle half.',
         'යන්ත්‍රයේ එක් කාලයක් වෙනස් කර මධ්‍යන්‍යය වෙනස් වන හැටි බලමු. වාර 20 ක් කාණ්ඩ කර සමුච්චිත ප්‍රතිශත ප්‍රස්තාරයෙන් මැද 50% හි විසිරීම මනිමු.',
+      ),
+    },
+    {
+      jobs: hardwareJobs,
+      course: hardwareCourse,
+      model: hardwareModel,
+      view: hardwareView,
+      campus: hardwareCampus,
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Fit the parts of a computer, trace a mark from the keyboard to a file and choose devices for a ticket counter.',
+        'පරිගණකයේ කොටස් සවි කර ලකුණක් යතුරු පුවරුවෙන් ගොනුවකට යන හැටි බලමු. ප්‍රවේශපත් කවුළුවකට උපකරණ තෝරමු.',
       ),
     },
   ];
