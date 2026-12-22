@@ -31,7 +31,12 @@ export function subjectCampus(
   const save = sft ? (learner.sft ??= {}) : ((learner.practicalCampuses ??= {})[subject.id] ??= {});
   const scores = (save.scores ??= {});
   save.mcq ??= {};
-  const workshops = subjectWorkshops(subject.source, t);
+  const workshops = subjectWorkshops(subject.source, t, (page) =>
+    codeLab({
+      t, save, persist, storage, page,
+      back: () => modal.querySelector('[data-lab-tool]')?.focus({ preventScroll: true }),
+    }),
+  );
   const groups = workshops.map((w) => w.jobs);
   const jobs = groups.flat();
   const labFor = (i, j) => workshops[i].labFor?.(j) ?? workshops[i];

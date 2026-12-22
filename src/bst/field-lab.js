@@ -142,8 +142,9 @@ export function fieldLab(
           : 1;
     const scrub = lab.scrub && mode === 'demo' && $('[data-scrub]');
     if (scrub) scrub.value = Math.round(progress * 100);
+    const reveal = mode !== 'play' || accepted || !!current()?.check;
     const { parts, pins, lettering } = hasStrip
-      ? lab.model(id, n, v, angle, progress)
+      ? lab.model(id, n, v, angle, progress, reveal)
       : lab.model(id, n, v, angle, clock, move);
     paint(parts);
     lettering?.($('canvas'), t);
@@ -165,7 +166,7 @@ export function fieldLab(
       .join('');
     let reading = '';
     if (hasStrip) {
-      const view = lab.view(id, n, v, t, course, progress);
+      const view = lab.view(id, n, v, t, course, progress, reveal);
       reading = view.title;
       $('.svStrip').innerHTML = view.content;
     }
@@ -446,7 +447,7 @@ export function fieldLab(
       button.querySelector('b').textContent = Number(on);
     }
     if (current().stopOnInput && animation) pause();
-    $('output').textContent = fmt(value, current().dial);
+    $('.slControls output').textContent = fmt(value, current().dial);
     if (current().animateInput) {
       clock = 0;
       motion();

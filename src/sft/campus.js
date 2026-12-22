@@ -19,7 +19,7 @@ export function town(angle, exhibits) {
   const columns =
     exhibits.length === 1
       ? 1
-      : exhibits.length > 12
+      : exhibits.length > 12 && exhibits.length !== 16
         ? 5
         : exhibits.length > 9
           ? 4

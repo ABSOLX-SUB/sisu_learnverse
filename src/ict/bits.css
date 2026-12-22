@@ -358,3 +358,30 @@
 .dbSql .dbOutput {
   scroll-margin-block: 14px;
 }
+
+.pyTrace {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  background: #222325;
+  border: 1px solid #38393b;
+  color: #f5f4ed;
+  width: 100%;
+  max-width: 570px;
+  min-width: 0;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font:
+    600 clamp(12px, 1.1vw, 15px) / 1.5 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pyTrace code {
+  color: #ffdb88;
+  font: inherit;
+}
+.pyTrace output {
+  color: #80edc1;
+  font: inherit;
+}

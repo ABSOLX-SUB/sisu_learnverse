@@ -1,3 +1,6 @@
+import { jobs as programJobs, programmingCourse } from './programming.js';
+import { programmingModel, programmingView } from './programming-models.js';
+import { bank as programBank } from './programming-quiz.js';
 import { jobs as databaseJobs, databaseCourse } from './database.js';
 import { databaseModel, databaseView } from './database-models.js';
 import { bank as databaseBank } from './database-quiz.js';
@@ -26,7 +29,7 @@ import { foundationsModel, foundationsView } from './foundations-models.js';
 import { bank } from './foundations-quiz.js';
 import { lessonQuestions } from '../sft/quiz.js';
 
-export function ictWorkshops(t) {
+export function ictWorkshops(t, openPython) {
   return [
     {
       name: ictUnits[0].en + '~' + ictUnits[0].si,
@@ -139,6 +142,24 @@ export function ictWorkshops(t) {
       intro: t(
         'Build the database behind the school booking system. Link students to workshops, stop duplicate bookings and run SQL on sample records.',
         'පාසලේ වෙන් කිරීමේ පද්ධතියට දත්ත සමුදායක් සාදන්න. සිසුන් හා වැඩමුළු සම්බන්ධ කර ද්විත්ව වෙන් කිරීම් වළක්වා නියැදි දත්ත මත SQL ධාවනය කරන්න.',
+      ),
+    },
+    {
+      name: ictUnits[8].en + '~' + ictUnits[8].si,
+      jobs: programJobs,
+      course: programmingCourse,
+      model: programmingModel,
+      view: programmingView,
+      questions: (job) => lessonQuestions(programBank[job.id].questions, job.topic, t),
+      tool: openPython && {
+        label: t('Try Python', 'Python අත්හදා බලන්න'),
+        open: (id) => openPython(programJobs.find((j) => j.id === id).page),
+      },
+      timing: { duration: 2.8, frame: 50 },
+      scrub: true,
+      intro: t(
+        'Trace the code, predict the output and fix the matching Python file. Start with school marks and finish by building a sorting algorithm.',
+        'කේතය හඹා ගොස් ප්‍රතිදානය අනුමාන කර අදාළ Python ගොනුව නිවැරදි කරන්න. ලකුණු ගණනයෙන් අරඹා අවසානයේ තේරීමේ ඇල්ගොරිතමයක් සාදන්න.',
       ),
     },
   ];

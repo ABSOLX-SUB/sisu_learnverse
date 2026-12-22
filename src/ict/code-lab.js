@@ -1,4 +1,5 @@
 import { codingLessons, matches } from './coding-lessons.js';
+import { ictUnits } from './guide.js';
 import { runner } from './runtime.js';
 import './coding.css';
 const paths = {
@@ -20,8 +21,9 @@ const paths = {
 const icon = (k) =>
   `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 const pad = (i) => String(i).padStart(2, '0');
-export function codeLab({ t, save, persist, storage, back }) {
+export function codeLab({ t, save, persist, storage, back, page }) {
   const list = codingLessons(t);
+  const topic = (file) => ictUnits[8].stations.find(([, p]) => p === file.page)[3];
   const scratch = {
     name: 'playground.py',
     page: 0,
@@ -122,7 +124,8 @@ export function codeLab({ t, save, persist, storage, back }) {
   function refresh() {
     $('.icScore').textContent = count() + ' / ' + list.length + '　★ ' + count() * 100 + ' XP';
     const last = current();
-    const locked = (i) => i > last && !done(list[i]);
+    // A station also opens its own file for practice. Keep other locks intact.
+    const locked = (i) => i > last && list[i].page !== page && !done(list[i]);
     $('.icTree div').innerHTML = list
       .map(
         (l, i) =>
@@ -136,11 +139,11 @@ export function codeLab({ t, save, persist, storage, back }) {
       list
         .map(
           (l, i) =>
-            `<option value="${i}" ${locked(i) ? 'disabled' : ''}>${done(l) ? '✓ ' : locked(i) ? '🔒 ' : ''}9.${i + 1} · ${l.title}</option>`,
+            `<option value="${i}" ${locked(i) ? 'disabled' : ''}>${done(l) ? '✓ ' : locked(i) ? '🔒 ' : ''}${topic(l)} · ${l.title}</option>`,
         )
         .join('');
     select.value = String(index);
-    action('next').hidden = index < 0 || !done(lesson);
+    action('next').hidden = index < 0 || !done(lesson) || (index + 1 < list.length && locked(index + 1));
     action('next').textContent =
       index === list.length - 1
         ? t('Open playground', 'පුහුණු පිටියට')
@@ -169,8 +172,7 @@ export function codeLab({ t, save, persist, storage, back }) {
     $('.icTag').textContent =
       i < 0
         ? t('Free practice', 'නිදහස් පුහුණුව')
-        : '9.' +
-          (i + 1) +
+        : topic(lesson) +
           '　·　' +
           t('Grade 13', '13 ශ්‍රේණිය') +
           '　·　' +
@@ -403,7 +405,8 @@ export function codeLab({ t, save, persist, storage, back }) {
   };
   dialog.showModal();
   dialog.focus();
-  open(current());
+  const target = list.findIndex((file) => file.page === page);
+  open(target >= 0 ? target : current());
   import(new URL('assets/ict/editor.js?v=2', location.href).href)
     .then((api) => {
       editorApi = api;

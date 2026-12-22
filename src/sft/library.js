@@ -59,9 +59,9 @@ import { index } from './guide.js';
 import { outcomeWorkshop } from './outcome-lab.js';
 import { digitalWorkshops } from './digital.js';
 
-export function subjectWorkshops(source, t) {
+export function subjectWorkshops(source, t, openPython) {
   const extra = outcomeWorkshop(source, t);
-  if (source === 'it') return [...ictWorkshops(t), ...digitalWorkshops(t), extra];
+  if (source === 'it') return [...ictWorkshops(t, openPython), ...digitalWorkshops(t), extra];
   const workshops = [
     {
       jobs: areaJobs,
