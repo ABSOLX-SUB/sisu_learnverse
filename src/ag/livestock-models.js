@@ -45,7 +45,7 @@ function pad(b, x, width, c, k = 0) {
 function pin(tag, x, i, y = 0.5) {
   tag(x, y, 1.22, 'ABC'[i]);
 }
-function cow(b, x, y, z, s, colour = black, head = 0) {
+export function cow(b, x, y, z, s, colour = black, head = 0) {
   const box = (a, h, d, w, l, r, c, tilt = 0) =>
     b.box(x + a * s, y + h * s, z + d * s, w * s, l * s, r * s, c, -1, tilt);
   box(0, 0.876, 0, 1.62, 0.755, 0.739, ivory);
