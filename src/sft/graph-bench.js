@@ -80,11 +80,11 @@ export function graphBench(models, graph, id, n, v, angle = 0, p = 1) {
   return {
     parts: b.parts,
     pins: [],
-    lettering(canvas) {
+    lettering(canvas, t) {
       const ctx = canvas.getContext('2d');
       ctx.save();
       ctx.scale(canvas.width / 840, canvas.height / 640);
-      graph(ctx, id, n, v, p);
+      graph(ctx, id, n, v, p, t);
       ctx.restore();
     },
   };

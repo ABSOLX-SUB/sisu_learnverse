@@ -1,3 +1,5 @@
+import { jobs as environmentJobs, environmentCourse } from './environment.js';
+import { environmentModel, environmentView, environmentCampus } from './environment-models.js';
 import { jobs as internetJobs, internetCourse } from './internet.js';
 import { internetModel, internetView, internetCampus } from './internet-models.js';
 import { jobs as applicationsJobs, applicationsCourse } from './applications.js';
@@ -351,6 +353,19 @@ export function subjectWorkshops(source, t) {
       intro: t(
         'Trace a web request, verify a pump measurement and prepare a class email. All addresses and messages are simulated.',
         'වෙබ් ඉල්ලීමක් ගමන් කරන හැටි බලමු. පොම්පයේ මිනුම පරීක්ෂා කර පන්තියට විද්‍යුත් ලිපියක් සකසමු. ලිපින හා පණිවිඩ සියල්ල ආදර්ශ පමණි.',
+      ),
+    },
+    {
+      jobs: environmentJobs,
+      course: environmentCourse,
+      model: environmentModel,
+      view: environmentView,
+      campus: environmentCampus,
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Follow water through a forest, compare samples and investigate air and soil. Read rain gauges and measure how much waste a school can prevent.',
+        'වනාන්තරයේ ජල චක්‍රය බලමු. ජලය, වාතය හා පස විමසා වැසි මාන කියවමු. පාසලේ අපද්‍රව්‍ය අඩු කළ හැකි ප්‍රමාණය ගණනය කරමු.',
       ),
     },
   ];
