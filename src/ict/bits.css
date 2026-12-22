@@ -110,3 +110,30 @@
     font-size: 13px;
   }
 }
+.slControls .ictBits:has(> button:nth-child(10)) {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.slControls .ictWord {
+  overflow-wrap: anywhere;
+}
+.svStrip .osTime .osP {
+  background: #c8f4e8;
+  color: #064d48;
+}
+.svStrip .osTime .osQ {
+  background: #ffe4b5;
+  color: #743608;
+}
+.svStrip .osTime b {
+  color: inherit;
+}
+@media (max-width: 550px) {
+  .svStrip .osTime {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .svStrip .osTime span:first-child {
+    display: none;
+  }
+}

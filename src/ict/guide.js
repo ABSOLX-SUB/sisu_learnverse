@@ -64,5 +64,26 @@ export const ictUnits = [
       ['carryClock', 25, 'Add bits and store a result~බිටු එකතු කර ප්‍රතිඵලයක් සුරකිමු', '4.4'],
     ],
   },
+  {
+    unit: 5,
+    grade: 12,
+    first: 26,
+    last: 30,
+    source: 'ICT Theory & Practice',
+    en: 'Operating Systems',
+    si: 'මෙහෙයුම් පද්ධති',
+    stations: [
+      ['taskDesk', 26, 'Manage apps and memory~යෙදුම් හා මතකය කළමනාකරණය කරමු', '5.1'],
+      ['blockStore', 27, 'Store a file in blocks~ගොනුවක් බ්ලොක්වල ගබඩා කරමු', '5.2'],
+      ['processRail', 28, 'Track a process~ක්‍රියාවලියක තත්ත්ව මාරුව බලමු', '5.3'],
+      ['timeSlice', 29, 'Share CPU time~CPU කාලය බෙදමු', '5.3'],
+      [
+        'pageBridge',
+        30,
+        'Translate an address and queue a print job~ලිපිනයක් පරිවර්තනය කර මුද්‍රණ කාර්යයක් පෝලිමට යවමු',
+        '5.4',
+      ],
+    ],
+  },
 ];
 export const ictCount = ictUnits.reduce((total, u) => total + u.stations.length, 0);

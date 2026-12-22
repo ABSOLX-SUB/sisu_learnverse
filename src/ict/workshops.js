@@ -1,3 +1,6 @@
+import { jobs as systemJobs, systemCourse } from './systems.js';
+import { systemModel, systemView } from './system-models.js';
+import { bank as systemBank } from './system-quiz.js';
 import { jobs as circuitJobs, circuitCourse } from './circuits.js';
 import { circuitModel, circuitView } from './circuit-models.js';
 import { bank as circuitBank } from './circuit-quiz.js';
@@ -69,6 +72,20 @@ export function ictWorkshops(t) {
       intro: t(
         'Switch inputs and follow the signals. Simplify a circuit, test a lamp controller and capture a sum on a clock edge.',
         'ආදාන මාරු කර සංඥා ගමන් කරන අයුරු බලන්න. පරිපථයක් සරල කර පහනක පාලකයක් පරීක්ෂා කරන්න. ස්පන්දන දාරයකදී එකතුව සුරකින්න.',
+      ),
+    },
+    {
+      name: ictUnits[4].en + '~' + ictUnits[4].si,
+      jobs: systemJobs,
+      course: systemCourse,
+      model: systemModel,
+      view: systemView,
+      questions: (job) => lessonQuestions(systemBank[job.id].questions, job.topic, t),
+      timing: { duration: 2.8, frame: 48 },
+      scrub: true,
+      intro: t(
+        'Run a school computer lab. Watch apps share memory, place a file on disk and decide how long each process gets the CPU.',
+        'පාසලේ පරිගණක විද්‍යාගාරය පාලනය කරමු. යෙදුම් මතකය බෙදාගන්නා අයුරු බලන්න. ගොනුවක් තැටියේ තබා එක් එක් ක්‍රියාවලියට CPU කාලය වෙන් කරන්න.',
       ),
     },
   ];
