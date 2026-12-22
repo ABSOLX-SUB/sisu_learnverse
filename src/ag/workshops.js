@@ -27,6 +27,30 @@ import { irrigationCourse, jobs as irrigationJobs } from './irrigation.js';
 import { irrigationBank } from './irrigation-quiz.js';
 import { irrigationModel, irrigationView, irrigationCampus } from './irrigation-models.js';
 
+import { physiologyCourse, jobs as physiologyJobs } from './physiology.js';
+import { physiologyBank } from './physiology-quiz.js';
+import { physiologyModel, physiologyView, physiologyCampus } from './physiology-models.js';
+
+import { propagationCourse, jobs as propagationJobs } from './propagation.js';
+import { propagationBank } from './propagation-quiz.js';
+import { propagationModel, propagationView, propagationCampus } from './propagation-models.js';
+
+import { breedingCourse, jobs as breedingJobs } from './breeding.js';
+import { breedingBank } from './breeding-quiz.js';
+import { breedingModel, breedingView, breedingCampus } from './breeding-models.js';
+
+import { greenhouseCourse, jobs as greenhouseJobs } from './greenhouse.js';
+import { greenhouseBank } from './greenhouse-quiz.js';
+import { greenhouseModel, greenhouseView, greenhouseCampus } from './greenhouse-models.js';
+
+import { soillessCourse, jobs as soillessJobs } from './soilless.js';
+import { soillessBank } from './soilless-quiz.js';
+import { soillessModel, soillessView, soillessCampus } from './soilless-models.js';
+
+import { protectionCourse, jobs as protectionJobs } from './protection.js';
+import { protectionBank } from './protection-quiz.js';
+import { protectionModel, protectionView, protectionCampus } from './protection-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -111,6 +135,90 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Time a tap, plan irrigation for a crop, find the low-flow dripper and see what happens when water cannot drain.',
         'කරාමයක ප්‍රවාහය මැන බෝගයට ජලය සැලසුම් කරමු. ජලය අඩුවෙන් ලැබෙන බිංදු විවරය සොයා ජලය නොබසින විට සිදුවන දේ බලමු.',
+      ),
+    },
+    {
+      jobs: physiologyJobs,
+      course: physiologyCourse,
+      model: physiologyModel,
+      view: physiologyView,
+      campus: physiologyCampus,
+      questions: (job) => lessonQuestions(physiologyBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Balance carbon under three lamps, trace water and sugars, compare shoot tips and read a crop growth curve.',
+        'ආලෝක මට්ටම් තුනකදී කාබන් තුලනය සොයමු. ජලය හා සීනි යන මඟ බලමු. අග්‍ර අංකුර සසඳා බෝග වර්ධන වක්‍රයක් කියවමු.',
+      ),
+    },
+    {
+      jobs: propagationJobs,
+      course: propagationCourse,
+      model: propagationModel,
+      view: propagationView,
+      campus: propagationCampus,
+      questions: (job) => lessonQuestions(propagationBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Open a seed, test germination and align a graft in seven nursery activities.',
+        'බීජයක කොටස් බලමු. බීජ කාණ්ඩ පරීක්ෂා කර බද්ධයක් ගළපමු. ස්ථාන හතකදී ප්‍රරෝහණය හා පැවැත්ම සසඳමු.',
+      ),
+    },
+    {
+      jobs: breedingJobs,
+      course: breedingCourse,
+      model: breedingModel,
+      view: breedingView,
+      campus: breedingCampus,
+      questions: (job) => lessonQuestions(breedingBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 3, frame: 48 },
+      intro: t(
+        'Predict flower colours in 40 draws, compare harvests across seasons and explore a seed bank.',
+        'වාර 40ක මල් වර්ණ ගැන අනාවැකි කියමු. කන්න දෙකක අස්වැන්න සසඳා බීජ බැංකුවක් බලමු.',
+      ),
+    },
+    {
+      jobs: greenhouseJobs,
+      course: greenhouseCourse,
+      model: greenhouseModel,
+      view: greenhouseView,
+      campus: greenhouseCampus,
+      questions: (job) => lessonQuestions(greenhouseBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Open the roof vent and compare temperatures. How much closer does the greenhouse get to the air outside?',
+        'වහලයේ කවුළුව විවෘත කර උෂ්ණත්ව සසඳමු. ගෘහය ඇතුළත හා පිටත උෂ්ණත්ව වෙනස කොපමණ අඩු වේද?',
+      ),
+    },
+    {
+      jobs: soillessJobs,
+      course: soillessCourse,
+      model: soillessModel,
+      view: soillessView,
+      campus: soillessCampus,
+      questions: (job) => lessonQuestions(soillessBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Follow a thin film of nutrient solution past five plants. Compare how much water two growing media hold.',
+        'පැළ පහක මුල් අසලින් පෝෂක ද්‍රාවණය ගලා යන හැටි බලමු. වගා මාධ්‍ය දෙකක් රඳවා ගන්නා ජල ප්‍රමාණ සසඳමු.',
+      ),
+    },
+    {
+      jobs: protectionJobs,
+      course: protectionCourse,
+      model: protectionModel,
+      view: protectionView,
+      campus: protectionCampus,
+      questions: (job) => lessonQuestions(protectionBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Inspect leaves and insects, survey weeds and compare field records. Finish with a simulated water flow check.',
+        'පත්‍ර හා කෘමීන් බලමු. වල් පැළ ගණන් කර ක්ෂේත්‍ර වාර්තා සසඳමු. අවසානයේ අතථ්‍ය ජල ප්‍රවාහය පරීක්ෂා කරමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));

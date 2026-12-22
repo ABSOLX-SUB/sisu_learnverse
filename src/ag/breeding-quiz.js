@@ -1,0 +1,76 @@
+export const breedingBank = {
+  alleleDraw: [
+    [
+      'Which card could a parent with genotype aa contribute?~aa ප්‍රවේණි දර්ශය ඇති ජනකයකුගෙන් ලැබිය හැකි කාඩ්පත කුමක්ද?',
+      'a',
+      'A',
+      'Aa',
+      'A card represents one allele. Both copies in aa are a, so either choice gives a.~කාඩ්පතකින් එක් ඇලීලයක් නිරූපණය කරයි. aa හි පිටපත් දෙකම a නිසා දෙකෙන් කුමක් ගත්තත් ලැබෙන්නේ a යි.',
+    ],
+    [
+      'How often would you expect Aa from two Aa parents?~Aa ජනකයන් දෙදෙනකුගෙන් Aa ලැබීමේ අපේක්ෂිත සම්භාවිතාව කීයද?',
+      '50%',
+      '25%',
+      '75%',
+      'A can come from either parent while the other contributes a. That gives two Aa cells out of four.~A ඕනෑම ජනකයකුගෙන් ලැබී අනෙක් ජනකයාගෙන් a ලැබිය හැකියි. එබැවින් කොටු හතරෙන් දෙකක් Aa යි.',
+    ],
+    [
+      'A purple flower has at least one A. What can its colour alone tell you?~දම් මලකට අවම වශයෙන් එක් A ඇලීලයක් ඇත. වර්ණයෙන් පමණක් කුමක් කිව හැකිද?',
+      'AA or Aa~AA හෝ Aa',
+      'Only AA~AA පමණයි',
+      'Only Aa~Aa පමණයි',
+      'With complete dominance, AA and Aa have the same visible colour. Colour alone cannot distinguish them.~පූර්ණ ප්‍රමුඛතාවේදී AA හා Aa දෙකේම පෙනෙන වර්ණය එකයි. වර්ණයෙන් පමණක් ඒවා වෙන් කළ නොහැකියි.',
+    ],
+    [
+      'For Aa × Aa, how many aa outcomes do you expect in 80 draws?~Aa × Aa සඳහා වාර 80කදී අපේක්ෂිත aa ප්‍රතිඵල ගණන කීයද?',
+      '20',
+      '40',
+      '60',
+      'One of four equally likely pairs is aa. Multiplying 80 by ¼ gives 20 on average.~සමාන ඉඩක් ඇති යුගල හතරෙන් එකක් aa යි. 80 × ¼ අනුව සාමාන්‍යයෙන් 20ක් ලැබේ.',
+    ],
+    [
+      'Three draws in a row gave aa. Both cards went back each time. What is the chance of aa next for Aa × Aa?~පිට පිට වාර තුනක aa ලැබී සෑම විටම කාඩ්පත් නැවත තැබුවා. Aa × Aa සඳහා ඊළඟ වාරයේ aa ලැබීමේ ඉඩ කීයද?',
+      '25%',
+      '0%',
+      '100%',
+      'The same four pairs are possible on each independent draw. The earlier results do not change the next chance.~ස්වාධීන සෑම වාරයකම එකම යුගල හතර ලැබිය හැකියි. කලින් ප්‍රතිඵල නිසා ඊළඟ වාරයේ ඉඩ වෙනස් නොවේ.',
+    ],
+  ],
+  seasonYields: [
+    [
+      'In the wet season A yields 5 and B yields 4 t/ha. How much more does A yield?~තෙත් කන්නයේ A හා B පිළිවෙළින් 5 හා 4 t/ha ලබා දෙයි. A හි අස්වැන්න කොපමණ වැඩිද?',
+      '1 t/ha',
+      '0.2 t/ha',
+      '3 t/ha',
+      'Compare both varieties in the same season. The wet-season difference is 5 − 4 = 1 t/ha.~එකම කන්නයේ ප්‍රභේද දෙක සසඳන්න. තෙත් කන්නයේ වෙනස 5 − 4 = 1 t/ha යි.',
+    ],
+    [
+      'Dry yields are 2 t/ha for A and 3.8 t/ha for B. How much more would B produce on 2 ha at those rates?~වියළි කන්නයේ A හි අස්වැන්න 2 t/ha හා B හි 3.8 t/ha යි. එම අනුපාත අනුව හෙක්ටයාර 2කදී B ගෙන් අමතරව ලැබෙන්නේ ටොන් කීයද?',
+      '3.6 t',
+      '1.8 t',
+      '7.6 t',
+      'B yields 1.8 extra tonnes per hectare. Across two hectares that gives 1.8 × 2 = 3.6 extra tonnes.~හෙක්ටයාරයකට B ගෙන් වැඩිපුර ටොන් 1.8ක් ලැබේ. හෙක්ටයාර දෙකක අමතර අස්වැන්න 1.8 × 2 = ටොන් 3.6 යි.',
+    ],
+    [
+      'A variety drops from 4 to 3.8 t/ha. What percentage of its wet yield is lost?~ප්‍රභේදයක අස්වැන්න 4 සිට 3.8 t/ha දක්වා අඩු වේ. තෙත් කන්නයේ අස්වැන්නෙන් අහිමි වූ ප්‍රතිශතය කීයද?',
+      '5%',
+      '20%',
+      '95%',
+      'Use the starting yield as the base. (4 − 3.8) ÷ 4 × 100 = 5%. The remaining share is 95%.~මුල් අස්වැන්න පදනම ලෙස ගන්න. (4 − 3.8) ÷ 4 × 100 = 5% යි. ඉතිරි කොටස 95% යි.',
+    ],
+    [
+      'B was more stable in two seasons at one farm. Which evidence would strengthen a regional recommendation?~එක් ගොවිපොළක කන්න දෙකකදී B වඩා ස්ථාවර විය. ප්‍රදේශයට නිර්දේශ කිරීමට වඩා සුදුසු අමතර දත්ත මොනවාද?',
+      'Comparable records across sites and seasons~ස්ථාන හා කන්න රැසක සැසඳිය හැකි වාර්තා',
+      'Only the highest yield~උපරිම අස්වැන්න පමණයි',
+      'Only one wet season~එක තෙත් කන්නයක් පමණයි',
+      'Different soils and weather can change the ranking. Repeated comparisons show whether the pattern holds.~පස හා කාලගුණය අනුව ප්‍රතිඵල වෙනස් විය හැකියි. නැවත සැසඳීමෙන් රටාව පවතීදැයි බලන්න පුළුවන්.',
+    ],
+    [
+      'Which example conserves a local variety in situ?~දේශීය ප්‍රභේදයක ස්වස්ථානික සංරක්ෂණයට උදාහරණය කුමක්ද?',
+      'Farmers maintain it in its traditional area~ගොවීන් සාම්ප්‍රදායික වගා ප්‍රදේශයේම එය පවත්වා ගැනීම',
+      'A distant seed bank stores it~දුර බැහැර බීජ බැංකුවක ගබඩා කිරීම',
+      'Only a photograph is kept~ඡායාරූපයක් පමණක් තබා ගැනීම',
+      'In situ means maintaining the variety in its original setting. A seed bank elsewhere provides a complementary backup.~ස්වස්ථානික යනු මුල් පරිසරයේම ප්‍රභේදය රැකීමයි. වෙනත් තැනක බීජ බැංකුවක් අමතර ආරක්ෂාවක් සපයයි.',
+    ],
+  ],
+};
