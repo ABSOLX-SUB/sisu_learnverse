@@ -15,6 +15,14 @@ import { nutritionCourse, jobs as nutritionJobs } from './nutrition.js';
 import { nutritionBank } from './nutrition-quiz.js';
 import { nutritionModel, nutritionView, nutritionCampus } from './nutrition-models.js';
 
+import { establishmentCourse, jobs as establishmentJobs } from './establishment.js';
+import { establishmentBank } from './establishment-quiz.js';
+import {
+  establishmentModel,
+  establishmentView,
+  establishmentCampus,
+} from './establishment-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -71,6 +79,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Compare leaf symptoms, read a fertiliser label and balance the nitrogen needs of a crop.',
         'පත්‍ර ලක්ෂණ සසඳමු. පොහොර ලේබලයක් කියවා බෝගයක නයිට්‍රජන් අවශ්‍යතාව ගණනය කරමු.',
+      ),
+    },
+    {
+      jobs: establishmentJobs,
+      course: establishmentCourse,
+      model: establishmentModel,
+      view: establishmentView,
+      campus: establishmentCampus,
+      questions: (job) => lessonQuestions(establishmentBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Prepare a seedbed, compare tools and plan a field. How many seedlings will you need, and how many will take root?',
+        'බීජ යහනක් සකසා උපකරණ සසඳමු. බිමට අවශ්‍ය පැළ ගණන හා සිටුවීමෙන් පසු පැළ පිහිටීම ගණනය කරමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
