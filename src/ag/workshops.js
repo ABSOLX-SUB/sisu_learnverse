@@ -11,6 +11,10 @@ import { soilCourse, jobs as soilJobs } from './soil.js';
 import { soilBank } from './soil-quiz.js';
 import { soilModel, soilCampus, soilView } from './soil-models.js';
 
+import { nutritionCourse, jobs as nutritionJobs } from './nutrition.js';
+import { nutritionBank } from './nutrition-quiz.js';
+import { nutritionModel, nutritionView, nutritionCampus } from './nutrition-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -53,6 +57,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Look beneath the surface. Compress a soil core, refill a root zone and test how mulch protects a slope.',
         'පස තුළ බලමු. පස් නියැදියක් තද කර මුල් කලාපයට ජලය සපයමු. වසුනෙන් බෑවුම රැකෙන හැටි බලමු.',
+      ),
+    },
+    {
+      jobs: nutritionJobs,
+      course: nutritionCourse,
+      model: nutritionModel,
+      view: nutritionView,
+      campus: nutritionCampus,
+      questions: (job) => lessonQuestions(nutritionBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Compare leaf symptoms, read a fertiliser label and balance the nitrogen needs of a crop.',
+        'පත්‍ර ලක්ෂණ සසඳමු. පොහොර ලේබලයක් කියවා බෝගයක නයිට්‍රජන් අවශ්‍යතාව ගණනය කරමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
