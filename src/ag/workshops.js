@@ -47,6 +47,10 @@ import { soillessCourse, jobs as soillessJobs } from './soilless.js';
 import { soillessBank } from './soilless-quiz.js';
 import { soillessModel, soillessView, soillessCampus } from './soilless-models.js';
 
+import { protectionCourse, jobs as protectionJobs } from './protection.js';
+import { protectionBank } from './protection-quiz.js';
+import { protectionModel, protectionView, protectionCampus } from './protection-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -201,6 +205,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Follow a thin film of nutrient solution past five plants. Compare how much water two growing media hold.',
         'පැළ පහක මුල් අසලින් පෝෂක ද්‍රාවණය ගලා යන හැටි බලමු. වගා මාධ්‍ය දෙකක් රඳවා ගන්නා ජල ප්‍රමාණ සසඳමු.',
+      ),
+    },
+    {
+      jobs: protectionJobs,
+      course: protectionCourse,
+      model: protectionModel,
+      view: protectionView,
+      campus: protectionCampus,
+      questions: (job) => lessonQuestions(protectionBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Inspect leaves and insects, survey weeds and compare field records. Finish with a simulated water flow check.',
+        'පත්‍ර හා කෘමීන් බලමු. වල් පැළ ගණන් කර ක්ෂේත්‍ර වාර්තා සසඳමු. අවසානයේ අතථ්‍ය ජල ප්‍රවාහය පරීක්ෂා කරමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
