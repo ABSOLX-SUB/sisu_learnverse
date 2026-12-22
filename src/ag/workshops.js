@@ -51,6 +51,10 @@ import { protectionCourse, jobs as protectionJobs } from './protection.js';
 import { protectionBank } from './protection-quiz.js';
 import { protectionModel, protectionView, protectionCampus } from './protection-models.js';
 
+import { foodCourse, jobs as foodJobs } from './food.js';
+import { foodBank } from './food-quiz.js';
+import { foodModel, foodView, foodCampus } from './food-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -219,6 +223,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Inspect leaves and insects, survey weeds and compare field records. Finish with a simulated water flow check.',
         'පත්‍ර හා කෘමීන් බලමු. වල් පැළ ගණන් කර ක්ෂේත්‍ර වාර්තා සසඳමු. අවසානයේ අතථ්‍ය ජල ප්‍රවාහය පරීක්ෂා කරමු.',
+      ),
+    },
+    {
+      jobs: foodJobs,
+      course: foodCourse,
+      model: foodModel,
+      view: foodView,
+      campus: foodCampus,
+      questions: (job) => lessonQuestions(foodBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Read a food label, watch two apple slices change colour and choose packaging for dried fruit and fresh tomatoes.',
+        'ආහාර ලේබලයක් කියවමු. ඇපල් කොටස් දෙකක වර්ණ වෙනස බලා වියළි පලතුරු හා නැවුම් තක්කාලි සඳහා ඇසුරුම් තෝරමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
