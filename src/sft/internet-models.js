@@ -307,7 +307,8 @@ export function internetModel(id, n, v, angle = 0, p = 1) {
   if (lessons[id].steps[n].marked) frame.pins = xs.map((x, i) => [x, 231, 'ABC'[i]]);
   return frame;
 }
-export function internetView(id, n, v, t, lesson, p = 1) {
+// While a question is open (asking), the value it asks for shows as “?”.
+export function internetView(id, n, v, t, lesson, p = 1, asking = false) {
   const show = (...rows) => ({
     title: lesson.steps[n].label,
     content: rows
@@ -317,7 +318,7 @@ export function internetView(id, n, v, t, lesson, p = 1) {
   const k = stage(id, n, v, p);
   if (id === 'webRoute')
     return show(
-      [t('Host', 'සත්කාරකය'), 'example.org'],
+      [t('Host', 'සත්කාරකය'), asking && n < 2 ? '?' : 'example.org'],
       ['IP', n > 2 || (n === 2 && k > 0.5) ? '192.0.2.24' : '—'],
       [t('File', 'ගොනුව'), n === 3 && k > 0.93 ? 'flow.pdf' : '—'],
     );

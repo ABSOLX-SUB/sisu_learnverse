@@ -355,13 +355,33 @@
 @media (max-width: 700px) {
   /* On a phone, keep the question and all its answers on the first screen. */
   .sft .btGame .slStage {
-    height: min(41vw, 25dvh);
+    height: min(38vw, 23dvh);
   }
   .sft .btGame .slLab [data-replay].btAgain {
     margin-bottom: 6px;
   }
   .sft .btGame .cyTask > p {
+    margin-top: 6px;
     margin-bottom: 8px;
+  }
+  /* Longer Sinhala prompts push the slider's answer button off a phone
+     screen, so tighten the spacing around the stage and the task. */
+  .sft .btGame .cyTools,
+  .sft .btGame .slFooter {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+  .sft .btGame .cyTask {
+    padding-top: 10px;
+  }
+  .sft .btGame .cyTask > h2 {
+    margin-bottom: 8px;
+  }
+  .sft .btGame .btDial input[type="range"] {
+    margin-top: 6px;
+  }
+  .sft .btGame .slControls .cyAction {
+    margin-top: 8px;
   }
 }
 

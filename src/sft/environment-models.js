@@ -514,7 +514,8 @@ export function environmentModel(id, n, v, angle = 0, p = 1) {
   if (q.marked) frame.pins = columns(q.choices.length).map((x, i) => [x, 219, 'ABC'[i]]);
   return frame;
 }
-export function environmentView(id, n, v, t, lesson, p = 1) {
+// While a question is open (asking), the value it asks for shows as “?”.
+export function environmentView(id, n, v, t, lesson, p = 1, asking = false) {
   const q = lesson.steps[n];
   const show = (...rows) => ({
     title: q.label,
@@ -524,7 +525,7 @@ export function environmentView(id, n, v, t, lesson, p = 1) {
   if (id === 'forestCycles')
     return show(
       [t('Water', 'ජලය'), 'H₂O'],
-      [t('Carbon', 'කාබන්'), 'CO₂'],
+      [t('Carbon', 'කාබන්'), asking && n < 2 ? '?' : 'CO₂'],
       [t('Nitrogen', 'නයිට්‍රජන්'), 'N₂'],
     );
   if (id === 'skyWatch')

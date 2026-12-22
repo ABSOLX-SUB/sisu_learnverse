@@ -268,7 +268,8 @@ export function osModel(id, n, v, angle = 0, p = 1) {
   };
   return frame;
 }
-export function osView(id, n, v, t, lesson, p = 1) {
+// While a question is open (asking), the value it asks for shows as “?”.
+export function osView(id, n, v, t, lesson, p = 1, asking = false) {
   const show = (rows) => ({
     title: lesson.steps[n].label,
     content: rows.map(([label, val]) => '<span>' + label + '<b>' + val + '</b></span>').join(''),
@@ -286,7 +287,7 @@ export function osView(id, n, v, t, lesson, p = 1) {
     return show([
       ['CPU', cpu + '%'],
       [t('Photos', 'ඡායාරූප'), photos],
-      [t('Free RAM', 'හිස් RAM'), free + ' GB'],
+      [t('Free RAM', 'හිස් RAM'), asking && n === 0 ? '?' : free + ' GB'],
     ]);
   }
   const f = fileLayout(n, v, p);
