@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as naturalJobs, naturalCourse } from './natural.js';
+import { naturalModel, naturalView, naturalCampus } from './natural-models.js';
 import { jobs as industryJobs, industryCourse } from './industry.js';
 import { industryModel, industryView, industryCampus } from './industry-models.js';
 import { jobs as fluidsJobs, fluidsCourse } from './fluids.js';
@@ -254,6 +256,19 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Organise a workbench and spot a temperature outside the target range. Test soap in hard water, compare fuel blends and press a sheet of recycled paper.',
         'වැඩබිම සකසා ඉලක්ක පරාසයෙන් පිටත උෂ්ණත්වය සොයමු. තද ජලයේ සබන් පරීක්ෂා කර ඉන්ධන මිශ්‍රණ සසඳමු. පල්පය තෙරපා කඩදාසි පත්‍රයක් සාදමු.',
+      ),
+    },
+    {
+      jobs: naturalJobs,
+      course: naturalCourse,
+      model: naturalModel,
+      view: naturalView,
+      campus: naturalCampus,
+      scrub: true,
+      timing: { duration: 3, frame: 48 },
+      intro: t(
+        'Match four plants to everyday products. Compare tea samples, measure the yield from dry peel and follow two colours as they separate on paper.',
+        'ශාක හතරක් එදිනෙදා නිෂ්පාදන සමඟ ගළපමු. තේ සාම්පල සසඳා වියළි පොතුවල නිස්සාරණ ප්‍රතිශතය මනිමු. කඩදාසිය මත වර්ණ දෙකක් වෙන් වන හැටි බලමු.',
       ),
     },
   ];
