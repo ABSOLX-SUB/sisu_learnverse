@@ -84,7 +84,7 @@ export function irrigationCourse(t) {
     );
   const budget = waterBudget(field);
   const methods = ['Furrow~ඇළි', 'Sprinkler~විසුරුම්', 'Drip~බිංදු'];
-  const drains = ['Open~විවෘත', 'Blocked~වසා ඇත'];
+  const drains = ['Container A~බඳුන A', 'Container B~බඳුන B'];
   return {
     tapFlow: station(
       0,

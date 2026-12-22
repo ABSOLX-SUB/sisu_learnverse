@@ -424,7 +424,7 @@ export function irrigationModel(id, n, v, angle = 0, p = 1) {
   }
   return frame;
 }
-export function irrigationView(id, n, v, t, course, p = 1) {
+export function irrigationView(id, n, v, t, course, p = 1, asking = false) {
   const strip = (...pairs) => ({
     title: course.steps[n].label,
     content: pairs.map(([a, b]) => '<span>' + a + '<b>' + b + '</b></span>').join(''),
@@ -458,8 +458,8 @@ export function irrigationView(id, n, v, t, course, p = 1) {
           [t('Mean', 'මධ්‍යන්‍යය'), (n === 2 ? k : mean(catches)) + ' mL'],
         );
   return strip(
-    ['A', course.steps[0].choices[0]],
-    ['B', course.steps[0].choices[1]],
+    ['A', asking && n < 2 ? '?' : t('Open', 'විවෘත')],
+    ['B', asking && n < 2 ? '?' : t('Blocked', 'වසා ඇත')],
     [
       n === 3 ? t('Later', 'පසුව') : t('Each', 'බඳුනකට'),
       n === 3 ? (k > 0 ? t('Salt', 'ලවණ') : '?') : '100 mL',

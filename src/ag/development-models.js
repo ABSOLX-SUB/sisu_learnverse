@@ -299,7 +299,7 @@ export function developmentModel(id, n, v, angle = 0, p = 1) {
   if (q.marked) frame.pins = positions(q.choices.length).map((x, i) => [x, 218, 'ABC'[i]]);
   return frame;
 }
-export function developmentView(id, n, v, t, course, p = 1) {
+export function developmentView(id, n, v, t, course, p = 1, asking = false) {
   const strip = (...pairs) => ({
     title: course.steps[n].label,
     content: pairs.map(([a, b]) => '<span>' + a + '<b>' + b + '</b></span>').join(''),
@@ -336,7 +336,7 @@ export function developmentView(id, n, v, t, course, p = 1) {
         ];
   return strip(
     [t('Stop', 'ස්ථානය'), n + 1 + ' / 4'],
-    [t('Focus', 'අවධානය'), names[n]],
+    [t('Focus', 'අවධානය'), asking && id === 'tankVillage' && n === 0 ? '?' : names[n]],
     [t('Route', 'ගමන් මඟ'), Math.round(100 * phase(id, n, v, p)) + '%'],
   );
 }

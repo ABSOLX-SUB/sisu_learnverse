@@ -386,7 +386,7 @@ export function nutritionModel(id, n, v, angle = 0, p = 1) {
   if (q.marked) frame.pins = positions(q.choices.length).map((x, i) => [x, 218, 'ABC'[i]]);
   return frame;
 }
-export function nutritionView(id, n, v, t, course, p = 1) {
+export function nutritionView(id, n, v, t, course, p = 1, asking = false) {
   const strip = (...pairs) => ({
     title: course.steps[n].label,
     content: pairs.map(([a, b]) => '<span>' + a + '<b>' + b + '</b></span>').join(''),
@@ -413,7 +413,7 @@ export function nutritionView(id, n, v, t, course, p = 1) {
         );
   if (id === 'organicCards')
     return n < 2
-      ? strip(['A + B', t('Organic matter', 'කාබනික ද්‍රව්‍ය')], ['C', t('Bacteria', 'බැක්ටීරියා')])
+      ? strip(['A + B', t('Organic matter', 'කාබනික ද්‍රව්‍ය')], ['C', asking && n === 0 ? '?' : t('Bacteria', 'බැක්ටීරියා')])
       : strip(
           [t('Wet', 'තෙත්'), samples[n - 2].wet + ' kg'],
           [t('Water', 'ජලය'), samples[n - 2].water + '%'],

@@ -337,7 +337,7 @@ export function climateModel(id, n, v, angle = 0, p = 1) {
   if (q.marked) frame.pins = positions(q.choices.length).map((x, i) => [x, 218, 'ABC'[i]]);
   return frame;
 }
-export function climateView(id, n, v, t, course, p = 1) {
+export function climateView(id, n, v, t, course, p = 1, asking = false) {
   const strip = (...pairs) => ({
     title: course.steps[n].label,
     content: pairs.map(([a, b]) => '<span>' + a + '<b>' + b + '</b></span>').join(''),
@@ -366,7 +366,7 @@ export function climateView(id, n, v, t, course, p = 1) {
       ]),
     );
   return strip(
-    ['A', t('Lowland', 'පහත් බිම')],
+    ['A', asking && n === 0 ? t('Flat', 'තැනිතලාව') : t('Lowland', 'පහත් බිම')],
     ['B', t('Slope', 'බෑවුම')],
     [t('Rain', 'වැසි'), t('Similar', 'සමානයි')],
   );

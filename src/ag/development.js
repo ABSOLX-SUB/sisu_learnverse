@@ -133,7 +133,7 @@ export function developmentCourse(t) {
       'Explore three ways of farming in Sri Lanka. Match a village paddy field, an export tea garden and a greenhouse to the resources each needs.~ශ්‍රී ලංකාවේ ගොවිතැන් ක්‍රම තුනක් සසඳමු. කුඹුරකට, අපනයන තේ වත්තකට හා ආවරණ ගෘහයකට අවශ්‍ය සම්පත් තෝරන්න.',
       [
         mark(
-          'Tank~වැව',
+          'Storage~ජල ගබඩාව',
           'Which structure stores monsoon water for the dry season?~වියළි සමයට මෝසම් වැසි ජලය රැස් කරන්නේ කුමකද?',
           ['Mill~මෝල', 'Road~මාර්ගය', 'Tank~වැව'],
           2,

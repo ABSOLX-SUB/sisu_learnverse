@@ -425,7 +425,7 @@ export function establishmentModel(id, n, v, angle = 0, p = 1) {
   if (q.marked) frame.pins = positions(q.choices.length).map((x, i) => [x, 218, 'ABC'[i]]);
   return frame;
 }
-export function establishmentView(id, n, v, t, course, p = 1) {
+export function establishmentView(id, n, v, t, course, p = 1, asking = false) {
   const strip = (...pairs) => ({
     title: course.steps[n].label,
     content: pairs.map(([a, b]) => '<span>' + a + '<b>' + b + '</b></span>').join(''),
@@ -434,7 +434,11 @@ export function establishmentView(id, n, v, t, course, p = 1) {
   if (id === 'seedbed')
     return n === 3
       ? strip([t('Green', 'කොළ'), t('Plants', 'පැළ')], [t('Gold', 'රන්'), t('Residue', 'අවශේෂ')])
-      : strip(...course.steps[n].choices.map((label, i) => ['ABC'[i], label]));
+      : strip(
+          ...[t('Large clods', 'ලොකු කැට'), t('Crumbs', 'කුඩා කැට'), t('Pressed', 'තද කළ පස')].map(
+            (label, i) => ['ABC'[i], asking ? '?' : label],
+          ),
+        );
   if (id === 'fieldPass')
     return n < 2
       ? strip(...course.steps[n].choices.map((label, i) => ['ABC'[i], label]))

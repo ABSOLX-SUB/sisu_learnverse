@@ -76,7 +76,8 @@ export function establishmentCourse(t) {
       steps.map((q) => ({ ...q, animateAnswer: !q.dial })),
       steps.map((_, j) => j),
     );
-  const textures = ['Large clods~ලොකු කැට', 'Crumbs~කුඩා කැට', 'Pressed~තද කළ පස'];
+  // The trays are named only by letter so that students read the soil itself.
+  const textures = ['Tray A~තැටිය A', 'Tray B~තැටිය B', 'Tray C~තැටිය C'];
   const tools = ['Plough~නගුල', 'Harrow~හැරෝව', 'Rotavator~රොටවේටරය'];
   const trayRate = percentage(trial.tray, trial.planted),
     bedRate = percentage(trial.bed, trial.planted);

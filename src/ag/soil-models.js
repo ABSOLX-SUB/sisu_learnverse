@@ -522,13 +522,15 @@ export function soilModel(id, n, v, angle = 0, p = 1) {
     ]);
   return frame;
 }
-export function soilView(id, n, v, t, course, p = 1) {
+export function soilView(id, n, v, t, course, p = 1, asking = false) {
   const strip = (...pairs) => ({
     title: course.steps[n].label,
     content: pairs.map(([a, b]) => '<span>' + a + '<b>' + b + '</b></span>').join(''),
   });
   if (id === 'soilProfile')
-    return strip(['1', t('Deep rock', 'ගැඹුරු ගල')], ['2', t('Shallow rock', 'නොගැඹුරු ගල')]);
+    return asking && n === 3
+      ? strip(['1', '?'], ['2', '?'])
+      : strip(['1', t('Deep rock', 'ගැඹුරු ගල')], ['2', t('Shallow rock', 'නොගැඹුරු ගල')]);
   if (id === 'mineralMix')
     return strip(
       ...[t('Sand', 'වැලි'), t('Silt', 'රොන්මඩ'), t('Clay', 'මැටි')].map((s, i) => [

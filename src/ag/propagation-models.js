@@ -519,7 +519,7 @@ export function propagationModel(id, n, v, angle = 0, p = 1) {
   }
   return frame;
 }
-export function propagationView(id, n, v, t, course, p = 1) {
+export function propagationView(id, n, v, t, course, p = 1, asking = false) {
   const k = progress(id, n, v, p);
   const strip = (...pairs) => ({
     title: course.steps[n].label,
@@ -543,7 +543,7 @@ export function propagationView(id, n, v, t, course, p = 1) {
   if (id === 'pureSeed')
     return strip(
       [t('Sample', 'සාම්පලය'), '100 g'],
-      n === 2 ? [t('Germination', 'ප්‍රරෝහණය'), '80%'] : [t('Target', 'ඉලක්ක බීජ'), '95 g'],
+      n === 2 ? [t('Germination', 'ප්‍රරෝහණය'), '80%'] : [t('Target', 'ඉලක්ක බීජ'), asking && n === 0 ? '?' : '95 g'],
     );
   if (id === 'seedLabels')
     return strip([

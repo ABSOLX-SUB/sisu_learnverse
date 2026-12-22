@@ -447,7 +447,7 @@ export function protectionModel(id, n, v, angle = 0, p = 1) {
     },
   };
 }
-export function protectionView(id, n, v, t, c, p = 1) {
+export function protectionView(id, n, v, t, c, p = 1, asking = false) {
   const q = c.steps[n],
     s = state(id, n, v, p);
   let pairs;
@@ -460,7 +460,7 @@ export function protectionView(id, n, v, t, c, p = 1) {
       break;
     case 'pestTrend':
       pairs = [
-        ['ETL', '5'],
+        ['ETL', asking && n === 0 ? '?' : '5'],
         ['EIL', '8'],
       ];
       break;

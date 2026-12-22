@@ -232,7 +232,7 @@ export function climateCourse(t) {
         mark(
           'Pepper~ගම්මිරිස්',
           'Which site gives pepper roots better drainage after rain?~වැස්සෙන් පසු ගම්මිරිස් මුල් අවට ජලය හොඳින් බැස යන්නේ කුමන බිමේද?',
-          ['A · Wet~A · තෙත් බිම', 'B · Drained~B · ජලය බසී'],
+          ['A · Lowland~A · පහත් බිම', 'B · Slope~B · බෑවුම'],
           1,
           'B drains freely. When water fills soil pores for too long, less air is available to the roots of pepper vines.~B හි ජලය හොඳින් බැස යයි. පසෙහි සිදුරු දිගු කාලයක් ජලයෙන් පිරුණු විට ගම්මිරිස් මුල්වලට වාතය අඩුවෙන් ලැබේ.',
         ),
