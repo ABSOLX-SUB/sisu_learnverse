@@ -43,6 +43,10 @@ import { greenhouseCourse, jobs as greenhouseJobs } from './greenhouse.js';
 import { greenhouseBank } from './greenhouse-quiz.js';
 import { greenhouseModel, greenhouseView, greenhouseCampus } from './greenhouse-models.js';
 
+import { soillessCourse, jobs as soillessJobs } from './soilless.js';
+import { soillessBank } from './soilless-quiz.js';
+import { soillessModel, soillessView, soillessCampus } from './soilless-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -183,6 +187,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Open the roof vent and compare temperatures. How much closer does the greenhouse get to the air outside?',
         'වහලයේ කවුළුව විවෘත කර උෂ්ණත්ව සසඳමු. ගෘහය ඇතුළත හා පිටත උෂ්ණත්ව වෙනස කොපමණ අඩු වේද?',
+      ),
+    },
+    {
+      jobs: soillessJobs,
+      course: soillessCourse,
+      model: soillessModel,
+      view: soillessView,
+      campus: soillessCampus,
+      questions: (job) => lessonQuestions(soillessBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Follow a thin film of nutrient solution past five plants. Compare how much water two growing media hold.',
+        'පැළ පහක මුල් අසලින් පෝෂක ද්‍රාවණය ගලා යන හැටි බලමු. වගා මාධ්‍ය දෙකක් රඳවා ගන්නා ජල ප්‍රමාණ සසඳමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
