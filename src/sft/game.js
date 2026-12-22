@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as kineticsJobs, kineticsCourse } from './kinetics.js';
+import { kineticsModel, kineticsView, kineticsExhibits } from './kinetics-models.js';
 import { jobs as thermochemistryJobs, thermochemistryCourse } from './thermochemistry.js';
 import {
   thermochemistryModel,
@@ -164,6 +166,19 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Trace the drops on a cold bottle, explore water molecules and measure the heat of a reaction. Finish each experiment to unlock the next.',
         'සීතල බෝතලයක් මත ජල බිඳු ඇති වන අයුරු බලා ජල අණු අධ්‍යයනය කරමු. ප්‍රතික්‍රියාවක තාපය මනිමු. එකක් නිම කර ඊළඟ පරීක්ෂණය විවෘත කරගන්න.',
+      ),
+    },
+    {
+      jobs: kineticsJobs,
+      course: kineticsCourse,
+      model: kineticsModel,
+      view: kineticsView,
+      exhibits: kineticsExhibits,
+      scrub: true,
+      timing: { duration: 3, frame: 40 },
+      intro: t(
+        'Compare fizzing tablets, measure gas production and test a catalyst. Finish each experiment to unlock the next.',
+        'බුබුළු පිට කරන පෙති සසඳා වායු නිපදවීම මනිමු. උත්ප්‍රේරකයක බලපෑම බලමු. එකක් නිම කර ඊළඟ පරීක්ෂණය විවෘත කරගන්න.',
       ),
     },
   ];

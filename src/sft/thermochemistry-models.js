@@ -1,3 +1,4 @@
+import { ellipse, ball, badge } from './lab-art.js';
 import { bench } from '../bst/bench.js';
 const { sin, cos, PI } = Math;
 const tau = 2 * PI,
@@ -278,21 +279,6 @@ export const thermochemistryExhibits = [
   (b) => cup(b, 1, 0, 1),
 ];
 
-function ellipse(ctx, x, y, rx, ry, fill) {
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, tau);
-  ctx.fillStyle = fill;
-  ctx.fill();
-}
-function ball(ctx, x, y, r, light, mid, dark) {
-  const g = ctx.createRadialGradient(x - 0.35 * r, y - 0.43 * r, 0, x, y, r);
-  g.addColorStop(0, light);
-  g.addColorStop(0.36, mid);
-  g.addColorStop(0.9, dark);
-  g.addColorStop(1, mid);
-  ellipse(ctx, x, y, r, r, g);
-  ellipse(ctx, x - r * 0.32, y - r * 0.42, r * 0.18, r * 0.105, '#ffffffaf');
-}
 function arrow(ctx, x, y, dx, dy, color, p) {
   const len = Math.hypot(dx, dy);
   ctx.save();
@@ -314,18 +300,6 @@ function arrow(ctx, x, y, dx, dy, color, p) {
   ctx.fill();
   ellipse(ctx, (0.08 + 0.71 * ((p * 2) % 1)) * len, 0, 4, 4, '#fff9e1');
   ctx.restore();
-}
-function badge(ctx, x, y, text, color) {
-  ctx.font = 'bold 26px system-ui, sans-serif';
-  const w = ctx.measureText(text).width + 34;
-  ctx.beginPath();
-  ctx.roundRect(x - w / 2, y - 23, w, 46, 15);
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, x, y + 1);
 }
 function bottleDetail(ctx, n, v, p, angle, t) {
   const { open, isolated, dew } = bottleState(n, v, p);
