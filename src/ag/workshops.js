@@ -59,6 +59,10 @@ import { postharvestCourse, jobs as postharvestJobs } from './postharvest.js';
 import { postharvestBank } from './postharvest-quiz.js';
 import { postharvestModel, postharvestView, postharvestCampus } from './postharvest-models.js';
 
+import { livestockCourse, jobs as livestockJobs } from './livestock.js';
+import { livestockBank } from './livestock-quiz.js';
+import { livestockModel, livestockView, livestockCampus } from './livestock-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -255,6 +259,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Choose fruit for near and distant markets. Then follow a tomato truck and measure the losses at each stage.',
         'ළඟ හා දුර වෙළෙඳපොළ සඳහා පලතුරු තෝරන්න. ඉන්පසු තක්කාලි ලොරියේ ගමන අනුව එක් එක් අදියරේ හානිය මනින්න.',
+      ),
+    },
+    {
+      jobs: livestockJobs,
+      course: livestockCourse,
+      model: livestockModel,
+      view: livestockView,
+      campus: livestockCampus,
+      questions: (job) => lessonQuestions(livestockBank[job.id].questions, job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Visit the dairy and poultry farms. Compare feed, track growth and spot changes in production records.',
+        'කිරි හා කුකුළු ගොවිපොළ වෙත යමු. ආහාර සසඳා වර්ධනය හා නිෂ්පාදන වාර්තාවල වෙනස්කම් බලමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
