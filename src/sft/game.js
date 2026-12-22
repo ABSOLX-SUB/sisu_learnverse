@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as industryJobs, industryCourse } from './industry.js';
+import { industryModel, industryView, industryCampus } from './industry-models.js';
 import { jobs as fluidsJobs, fluidsCourse } from './fluids.js';
 import { fluidsModel, fluidsView, fluidsCampus } from './fluids-models.js';
 import { jobs as elasticityJobs, elasticityCourse } from './elasticity.js';
@@ -239,6 +241,19 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Compare pressure in water and oil. Lift a load, float a boat and track water as it speeds up in a narrow pipe.',
         'ජලයේ හා තෙල්වල පීඩනය සසඳමු. භාරයක් ඔසවා බෝට්ටුවක් පා කරමු. නළය පටු වන විට ජලයේ වේගය වැඩි වන හැටි බලමු.',
+      ),
+    },
+    {
+      jobs: industryJobs,
+      course: industryCourse,
+      model: industryModel,
+      view: industryView,
+      campus: industryCampus,
+      scrub: true,
+      timing: { duration: 3, frame: 48 },
+      intro: t(
+        'Organise a workbench and spot a temperature outside the target range. Test soap in hard water, compare fuel blends and press a sheet of recycled paper.',
+        'වැඩබිම සකසා ඉලක්ක පරාසයෙන් පිටත උෂ්ණත්වය සොයමු. තද ජලයේ සබන් පරීක්ෂා කර ඉන්ධන මිශ්‍රණ සසඳමු. පල්පය තෙරපා කඩදාසි පත්‍රයක් සාදමු.',
       ),
     },
   ];
