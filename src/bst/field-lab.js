@@ -245,7 +245,9 @@ export function fieldLab(
     }, frame);
   }
   const btn = (key, text) => `<button class="cyAction" data-${key}>${text}</button>`;
-  const quiz = () => (job ? quizButton() : '');
+  let closeTool;
+  const quiz = () => (job ? quizButton() : '') +
+    (lab.tool ? `<button class="btAgain" data-lab-tool>${lab.tool.label} →</button>` : '');
   const tag = () =>
     `<div class="slInfo"><span>${id ? job.code + ' · ' + t('Grade ' + job.grade, job.grade + ' ශ්‍රේණිය') : weather}</span><button data-reset>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>`;
   function demo() {
@@ -460,6 +462,11 @@ export function fieldLab(
       return;
     }
     e.stopPropagation();
+    if ('labTool' in a && lab.tool) {
+      pause();
+      closeTool = lab.tool.open(id, t);
+      return;
+    }
     if ('replay' in a) {
       clock = 0;
       motion();
@@ -549,5 +556,5 @@ export function fieldLab(
     }
   };
   demo();
-  return pause;
+  return () => { pause(); closeTool?.(); };
 }

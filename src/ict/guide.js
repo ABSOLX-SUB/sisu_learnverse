@@ -130,5 +130,24 @@ export const ictUnits = [
       ['packageFit', 53, 'Evaluate a software package~මෘදුකාංග පැකේජයක් ඇගයීම', '7.10'],
     ],
   },
+  {
+    unit: 8,
+    grade: 13,
+    first: 54,
+    last: 61,
+    source: 'ICT Theory & Practice',
+    en: 'Database Management',
+    si: 'දත්ත සමුදා කළමනාකරණය',
+    stations: [
+      ['flatRepair', 54, 'Fix repeated student records~පුනරාවර්තන සිසු දත්ත නිවැරදි කරමු', '8.1'],
+      ['enrolGraph', 55, 'Map students to workshops~සිසුන් හා වැඩමුළු සම්බන්ධ කරමු', '8.2'],
+      ['keyFinder', 56, 'Choose candidate keys~අපේක්ෂක යතුරු තෝරමු', '8.3'],
+      ['enrolBridge', 57, 'Build a linking table~සම්බන්ධක වගුවක් සාදමු', '8.4'],
+      ['rowGate', 58, 'Check data integrity~දත්ත අඛණ්ඩතාව පරීක්ෂා කරමු', '8.5'],
+      ['seatQuery', 59, 'Create and update a table~වගුවක් සාදා යාවත්කාලීන කරමු', '8.6'],
+      ['joinCounts', 60, 'Join tables and count bookings~වගු සම්බන්ධ කර වෙන් කිරීම් ගණිමු', '8.6'],
+      ['normalForms', 61, 'Normalise the results table~ප්‍රතිඵල වගුව ප්‍රමත කරමු', '8.7'],
+    ],
+  },
 ];
 export const ictCount = ictUnits.reduce((total, u) => total + u.stations.length, 0);

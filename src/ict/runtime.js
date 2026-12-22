@@ -115,7 +115,7 @@ function pythonWorker() {
         indexURL: 'https://runtime.invalid/',
         jsglobals: Object.create(null),
       });
-      if (page === 75) await py.loadPackage('sqlite3');
+      if (page === 75 || page === 'sql') await py.loadPackage('sqlite3');
       py.globals.set('_source', code);
       py.globals.set('_page', page);
       py.globals.set('_inputs', JSON.stringify(inputs));

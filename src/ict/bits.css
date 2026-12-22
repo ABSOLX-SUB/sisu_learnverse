@@ -156,3 +156,205 @@
     padding: 4px 6px;
   }
 }
+.dbSql {
+  color: #f6f5f3;
+  background: #1e1e1e;
+  border: 1px solid #505050;
+  border-radius: 16px;
+  width: min(690px, 94vw);
+  padding: 0;
+  max-height: 91dvh;
+  margin: auto;
+  box-shadow: 0 20px 75px #0005;
+}
+.dbSql::backdrop {
+  background: #0e1119a8;
+}
+.dbSql .dbHead,
+.dbSql .dbButtons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dbSql .dbHead {
+  position: sticky;
+  top: 0;
+  justify-content: space-between;
+  padding: 9px 18px;
+  background: #292929;
+  border-bottom: 1px solid #434343;
+}
+.dbSql button {
+  cursor: pointer;
+  color: #f9f9f9;
+  background: #393939;
+  border-radius: 8px;
+  border: 0;
+  min-height: 40px;
+  padding: 7px 14px;
+  font: inherit;
+  font-weight: 600;
+}
+.dbSql button:disabled {
+  opacity: 0.62;
+}
+.dbSql button[data-close] {
+  font-size: 22px;
+  line-height: 1;
+}
+.dbSql button[data-run] {
+  color: #10261c;
+  background: #86e7bc;
+}
+.dbBody {
+  padding: clamp(12px, 3vw, 24px);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.dbBody p {
+  margin: 0 0 4px;
+}
+.dbBody small {
+  color: #d1ceca;
+  font-size: 13px;
+}
+.dbSql summary {
+  cursor: pointer;
+  color: #94e5c2;
+  margin-top: 12px;
+}
+.dbSql pre,
+.dbOutput {
+  overflow: auto;
+  max-height: 26dvh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dbSql label {
+  display: block;
+  color: #ffcf86;
+  margin: 15px 0 5px;
+  font:
+    14px Consolas,
+    monospace;
+}
+.dbSql textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 180px;
+  background: #141414;
+  color: #f8f6f2;
+  border: 1px solid #535353;
+  border-radius: 8px;
+  padding: 12px;
+  font:
+    15px/1.5 Consolas,
+    monospace;
+}
+.dbSql :focus-visible {
+  outline: 2px solid #86e7bc;
+  outline-offset: 2px;
+}
+.dbButtons {
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.dbOutput {
+  font:
+    14px/1.55 Consolas,
+    monospace;
+  color: #e4e2de;
+}
+.dbOutput table,
+.dbData table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.dbOutput th,
+.dbOutput td {
+  padding: 6px 10px;
+  text-align: left;
+  border: 1px solid #454545;
+}
+.dbOutput th {
+  background: #343434;
+  color: #a0efce;
+}
+.dbOutput table {
+  margin-top: 7px;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.dbData {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 590px;
+  justify-content: center;
+}
+.dbData table {
+  flex: 1 1 auto;
+  width: auto;
+  border: 1px solid #d6e3e7;
+  background: white;
+  border-radius: 6px;
+  font:
+    600 13px/1.35 system-ui,
+    sans-serif;
+}
+.dbData th,
+.dbData td {
+  padding: 4px 6px;
+  border-bottom: 1px solid #dae6eb;
+}
+.dbData th {
+  background: #183647;
+  color: white;
+}
+.dbData tr[data-on] td {
+  background: #d5f6e9;
+  color: #075647;
+}
+.dbData .dbWarn td {
+  background: #ffebd8;
+  color: #88380e;
+}
+.dbData code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: #ebf2f5;
+  color: #263c49;
+  border-radius: 6px;
+  padding: 5px 8px;
+  width: 100%;
+  font:
+    600 13px/1.5 Consolas,
+    monospace;
+}
+@media (max-width: 520px) {
+  .dbData {
+    gap: 4px;
+  }
+  .dbData th,
+  .dbData td {
+    padding: 3px 4px;
+  }
+  .dbData table,
+  .dbData code {
+    font-size: 12px;
+  }
+  .dbSql textarea {
+    font-size: 16px;
+  }
+}
+.cyTask .btAgain[data-lab-tool] {
+  margin-inline-start: 6px;
+  background: #252526;
+  color: #fff;
+}
+.dbSql .dbOutput {
+  scroll-margin-block: 14px;
+}

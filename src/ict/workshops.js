@@ -1,3 +1,7 @@
+import { jobs as databaseJobs, databaseCourse } from './database.js';
+import { databaseModel, databaseView } from './database-models.js';
+import { bank as databaseBank } from './database-quiz.js';
+import { openSql } from './database-sql.js';
 import { jobs as analysisJobs, analysisCourse } from './analysis.js';
 import { analysisModel, analysisView } from './analysis-models.js';
 import { bank as analysisBank } from './analysis-quiz.js';
@@ -120,6 +124,21 @@ export function ictWorkshops(t) {
       intro: t(
         'Design a booking system for your school workshops. Try a prototype, catch a missing seat and check every record before launch.',
         'පාසලේ වැඩමුළු සඳහා ආසන වෙන් කිරීමේ පද්ධතියක් සැලසුම් කරන්න. මූලාකෘතිය අත්හදා බලා අහිමි වූ ආසනය සොයා ආරම්භයට පෙර වාර්තා සසඳන්න.',
+      ),
+    },
+    {
+      name: ictUnits[7].en + '~' + ictUnits[7].si,
+      jobs: databaseJobs,
+      course: databaseCourse,
+      model: databaseModel,
+      view: databaseView,
+      questions: (job) => lessonQuestions(databaseBank[job.id].questions, job.topic, t),
+      tool: { label: t('Try SQL', 'SQL අත්හදා බලන්න'), open: openSql },
+      timing: { duration: 2.7, frame: 50 },
+      scrub: true,
+      intro: t(
+        'Build the database behind the school booking system. Link students to workshops, stop duplicate bookings and run SQL on sample records.',
+        'පාසලේ වෙන් කිරීමේ පද්ධතියට දත්ත සමුදායක් සාදන්න. සිසුන් හා වැඩමුළු සම්බන්ධ කර ද්විත්ව වෙන් කිරීම් වළක්වා නියැදි දත්ත මත SQL ධාවනය කරන්න.',
       ),
     },
   ];
