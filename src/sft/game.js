@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as fluidsJobs, fluidsCourse } from './fluids.js';
+import { fluidsModel, fluidsView, fluidsCampus } from './fluids-models.js';
 import { jobs as elasticityJobs, elasticityCourse } from './elasticity.js';
 import { elasticityModel, elasticityView, elasticityExhibits } from './elasticity-models.js';
 import { jobs as polymersJobs, polymersCourse } from './polymers.js';
@@ -224,6 +226,19 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Stretch a wire and compare two different diameters. Then load a spring and use the area under its graph to find the energy stored.',
         'කම්බියක් ඇද විෂ්කම්භ දෙකක බලපෑම සසඳමු. ඉන්පසු දුන්නකට භාරයක් යොදා ප්‍රස්තාරය යට වර්ගඵලයෙන් ගබඩා වූ ශක්තිය සොයමු.',
+      ),
+    },
+    {
+      jobs: fluidsJobs,
+      course: fluidsCourse,
+      model: fluidsModel,
+      view: fluidsView,
+      campus: fluidsCampus,
+      scrub: true,
+      timing: { duration: 3, frame: 48 },
+      intro: t(
+        'Compare pressure in water and oil. Lift a load, float a boat and track water as it speeds up in a narrow pipe.',
+        'ජලයේ හා තෙල්වල පීඩනය සසඳමු. භාරයක් ඔසවා බෝට්ටුවක් පා කරමු. නළය පටු වන විට ජලයේ වේගය වැඩි වන හැටි බලමු.',
       ),
     },
   ];
