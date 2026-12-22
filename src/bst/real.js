@@ -142,8 +142,26 @@ export function realStage(host, zone, job, t) {
     render();
   });
   watcher.observe(host);
-  const loop = () => {
+  // On slower devices, draw fewer pixels rather than drop frames.
+  let last = 0,
+    slow = 0,
+    counted = 0;
+  const loop = (now = 0) => {
     if (!alive) return;
+    const gap = now - last;
+    last = now;
+    if (gap > 0 && gap < 250) {
+      counted++;
+      if (gap > 40) slow++;
+      if (counted >= 45) {
+        const ratio = renderer.getPixelRatio();
+        if (slow > 30 && ratio > 1) {
+          renderer.setPixelRatio(Math.max(1, ratio * 0.75));
+          resize();
+        }
+        slow = counted = 0;
+      }
+    }
     render();
     frame = requestAnimationFrame(loop);
   };
@@ -154,7 +172,6 @@ export function realStage(host, zone, job, t) {
       f = value;
       const text = world.hud(f);
       if (hud.innerHTML !== text) hud.innerHTML = text;
-      render();
     },
     dispose() {
       alive = false;
