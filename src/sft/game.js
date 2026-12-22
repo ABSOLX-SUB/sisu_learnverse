@@ -26,6 +26,9 @@ export function subjectCampus(
   const groups = workshops.map((w) => w.jobs);
   const jobs = groups.flat();
   const labFor = (i, j) => workshops[i].labFor?.(j) ?? workshops[i];
+  const reference = (job) => job.outcome && subject.syllabus === 'local'
+    ? t('Learning outcome ', 'ඉගෙනුම් ඵලය ') + job.outcome
+    : '';
   const unitTitle = (i) => tr(workshops[i].name);
   const campusTitle = t('Campus map', 'පරිශ්‍ර සිතියම'),
     guideTitle = t('Guide contents', 'පොතේ පටුන'),
@@ -204,7 +207,7 @@ export function subjectCampus(
         j,
         i,
       ) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores, list) ? '' : 'disabled'}>
-  <i>${pad(i + 1)}</i><span><b>${tr(j.name)}</b>${sft ? '<small>' + t('Lesson ', 'පාඩම ') + j.code + ' · ' + t('Guide p. ', 'පිටුව ') + j.page + '</small>' : ''}</span>
+  <i>${pad(i + 1)}</i><span><b>${tr(j.name)}</b>${sft ? '<small>' + t('Lesson ', 'පාඩම ') + j.code + ' · ' + t('Guide p. ', 'පිටුව ') + j.page + '</small>' : reference(j) ? '<small>' + reference(j) + '</small>' : ''}</span>
   <small>${unlocked(j, scores, list) ? '<strong>' + rating(scores[j.id] || 0) + '</strong>' : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`,
     )
     .join('')}</div>
@@ -271,7 +274,7 @@ export function subjectCampus(
       customLab: labFor(selected, job),
       guide: sft
         ? gradeLabel(job.grade) + ' · ' + job.topic + ' · ' + t('Guide p. ', 'පිටුව ') + job.page
-        : subject.name + ' · ' + pad(selected + 1),
+        : reference(job) || subject.name + ' · ' + pad(selected + 1),
       quizButton: () =>
         `<button class="btAgain" data-mcq="${jobs.indexOf(job)}">${t('5 practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න 5ක්')} →</button>`,
       award(errors) {

@@ -44,10 +44,12 @@ import { jobs as areaJobs, areaCourse } from './area.js';
 import { areaModel, areaView } from './models.js';
 import { paths } from './subject-paths.js';
 import { index } from './guide.js';
+import { outcomeWorkshop } from './outcome-lab.js';
 import { digitalWorkshops } from './digital.js';
 
 export function subjectWorkshops(source, t) {
-  if (source === 'it') return digitalWorkshops(t);
+  const extra = outcomeWorkshop(source, t);
+  if (source === 'it') return [...digitalWorkshops(t), extra];
   const workshops = [
     {
       jobs: areaJobs,
@@ -298,9 +300,11 @@ export function subjectWorkshops(source, t) {
   const lessons = new Map(
     workshops.flatMap((lab) => lab.jobs.map((job) => [job.id, { job, lab }])),
   );
-  return paths[source].map(([name, ...ids]) => ({
+  const groups = paths[source].map(([name, ...ids]) => ({
     name,
     jobs: ids.map((id) => lessons.get(id).job),
     labFor: (job) => lessons.get(job.id).lab,
   }));
+  if (extra) groups.push(extra);
+  return groups;
 }

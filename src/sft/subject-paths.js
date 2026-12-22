@@ -1,3 +1,4 @@
+import { outcomes } from './outcomes.js';
 // Choose activities by concept, independent of their order in the SFT handbook.
 // Each row is a workshop. Its practicals unlock in the order shown here.
 export const paths = {
@@ -73,9 +74,10 @@ export const paths = {
 
 export function campusLabel(source, medium) {
   const path = paths[source];
-  const count = source === 'it' ? 6 : path?.length;
-  if (!count) return;
-  const practicals = path ? path.reduce((n, group) => n + group.length - 1, 0) : count;
+  if (!path && source !== 'it') return;
+  const extra = outcomes[source] ? 1 : 0;
+  const count = (path?.length ?? 6) + extra;
+  const practicals = path ? path.reduce((n, group) => n + group.length - 1, extra) : count;
   return medium === 'si'
     ? 'වැඩමුළු ' + count + ' · ප්‍රායෝගික ' + practicals
     : count + ' workshops · ' + practicals + ' practicals';

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { courses } from './src/subjects.js';
+import { outcomes } from './src/sft/outcomes.js';
+import { campusLabel } from './src/sft/subject-paths.js';
 import { subjectWorkshops } from './src/sft/library.js';
 import { exhibit, town } from './src/sft/campus.js';
 import { questions } from './src/sft/quiz.js';
@@ -69,3 +71,43 @@ test('a practical outside the active workshop cannot earn credit', () => {
   assert.equal(award(other, scores, 0, a.jobs), null);
   assert.equal(scores[other.id], undefined);
 });
+
+for (const [source, [number, id]] of Object.entries(outcomes)) {
+  test(
+    source + ' outcome ' + number + ' has reachable, animated settings and matching card totals',
+    () => {
+      for (const t of [en, si]) {
+        const labs = subjectWorkshops(source, t);
+        const lab = labs.find((l) => l.jobs.some((j) => j.id === id));
+        assert.equal(lab.jobs[0].outcome, number);
+        const count = labs.reduce((sum, l) => sum + l.jobs.length, 0);
+        assert.equal(
+          campusLabel(source, 'en'),
+          labs.length + ' workshops · ' + count + ' practicals',
+        );
+        const course = lab.course(t)[id];
+        assert.equal(course.steps.length, 3);
+        assert.equal(new Set(lab.questions().map((q) => q.prompt)).size, 5);
+        for (const [n, q] of course.steps.entries()) {
+          const { min, max, start, step } = q.dial;
+          assert.notEqual(start, q.answer);
+          assert.ok(q.answer >= min && q.answer <= max && (q.answer - min) % step === 0);
+          assert.ok(q.why && q.prompt);
+          for (let value = min; value <= max; value += step) {
+            const { content } = lab.view(id, n, value, t, course);
+            assert.doesNotMatch(content, /undefined|NaN|Infinity|~/);
+            for (const p of [0, 0.5, 1]) {
+              const model = lab.model(id, n, value, Math.PI / 3, p);
+              assert.ok(model.parts.length);
+              for (const part of model.parts) {
+                assert.ok(
+                  part.every((x, i) => (i === 6 ? /^[a-f0-9]{6}$/i.test(x) : Number.isFinite(x))),
+                );
+              }
+            }
+          }
+        }
+      }
+    },
+  );
+}
