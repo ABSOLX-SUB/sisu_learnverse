@@ -1,3 +1,5 @@
+import { jobs as internetJobs, internetCourse } from './internet.js';
+import { internetModel, internetView, internetCampus } from './internet-models.js';
 import { jobs as applicationsJobs, applicationsCourse } from './applications.js';
 import { applicationsModel, applicationsView, applicationsCampus } from './applications-models.js';
 import { jobs as osJobs, osCourse } from './os.js';
@@ -336,6 +338,19 @@ export function subjectWorkshops(source, t) {
       intro: t(
         'Turn 20 timing measurements into a report, a spreadsheet, a graph and a three-slide presentation.',
         'කාල මිනුම් 20 ක් ඇසුරෙන් වාර්තාවක්, පැතුරුම්පතක්, ප්‍රස්තාරයක් හා කදා තුනක ඉදිරිපත් කිරීමක් සාදමු.',
+      ),
+    },
+    {
+      jobs: internetJobs,
+      course: internetCourse,
+      model: internetModel,
+      view: internetView,
+      campus: internetCampus,
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Trace a web request, verify a pump measurement and prepare a class email. All addresses and messages are simulated.',
+        'වෙබ් ඉල්ලීමක් ගමන් කරන හැටි බලමු. පොම්පයේ මිනුම පරීක්ෂා කර පන්තියට විද්‍යුත් ලිපියක් සකසමු. ලිපින හා පණිවිඩ සියල්ල ආදර්ශ පමණි.',
       ),
     },
   ];

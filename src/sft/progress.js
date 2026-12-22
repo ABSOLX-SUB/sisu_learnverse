@@ -6,6 +6,7 @@ import { jobs as energy } from './energy.js';
 import { jobs as trig } from './trig.js';
 import { jobs as rotation } from './rotation.js';
 import { jobs as electricity } from './electricity.js';
+import { jobs as internet } from './internet.js';
 import { jobs as applications } from './applications.js';
 import { jobs as os } from './os.js';
 import { jobs as hardware } from './hardware.js';
@@ -46,6 +47,7 @@ export const workshops = [
   hardware,
   os,
   applications,
+  internet,
 ];
 export const allJobs = workshops.flat();
 const groupOf = (job) => workshops.find((list) => list.includes(job));
