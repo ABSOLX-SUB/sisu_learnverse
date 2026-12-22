@@ -1,3 +1,5 @@
+import { jobs as applicationsJobs, applicationsCourse } from './applications.js';
+import { applicationsModel, applicationsView, applicationsCampus } from './applications-models.js';
 import { jobs as osJobs, osCourse } from './os.js';
 import { osModel, osView, osCampus } from './os-models.js';
 import { jobs as hardwareJobs, hardwareCourse } from './hardware.js';
@@ -321,6 +323,19 @@ export function subjectWorkshops(source, t) {
       intro: t(
         'Start a Linux desktop, watch apps share memory and organise lab files with folders and commands.',
         'Linux වැඩතලය අරඹා යෙදුම් මතකය බෙදාගන්නා හැටි බලමු. ෆෝල්ඩර හා විධාන භාවිතයෙන් පරීක්ෂණ ගොනු සකසමු.',
+      ),
+    },
+    {
+      jobs: applicationsJobs,
+      course: applicationsCourse,
+      model: applicationsModel,
+      view: applicationsView,
+      campus: applicationsCampus,
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Turn 20 timing measurements into a report, a spreadsheet, a graph and a three-slide presentation.',
+        'කාල මිනුම් 20 ක් ඇසුරෙන් වාර්තාවක්, පැතුරුම්පතක්, ප්‍රස්තාරයක් හා කදා තුනක ඉදිරිපත් කිරීමක් සාදමු.',
       ),
     },
   ];

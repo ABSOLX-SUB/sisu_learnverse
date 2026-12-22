@@ -359,6 +359,23 @@
   border: 1px solid #aac8ce;
   border-radius: 10px;
 }
+.sfFormula label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 3;
+  min-width: 0;
+  color: #13695f;
+  font-weight: 700;
+}
+.sfFormula input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 5px;
+  font-size: clamp(15px, 4vw, 18px);
+  text-align: left;
+  border: 2px solid #0b9480;
+}
 .sfCommand input {
   flex: 2;
   min-width: 0;
@@ -378,4 +395,16 @@
   transition: none;
   margin: 0;
   flex: 1;
+}
+
+@media (max-width: 460px) {
+  .sft .slFooter:has([data-scrub]) {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .sft .slFooter [data-scrub] {
+    flex-basis: 100%;
+    order: 1;
+    height: 28px;
+  }
 }

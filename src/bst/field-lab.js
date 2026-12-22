@@ -262,6 +262,9 @@ export function fieldLab(
     draw();
   }
   function controls(q) {
+    if (q.formula)
+      return `<div class="sfEntry sfFormula"><label>${q.label}<input data-command aria-label="${q.label}" maxlength="40" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="="></label>
+      <button class="cyAction" data-record disabled>${t('Apply', 'යොදන්න')}</button></div>`;
     if (q.command)
       return `<div class="sfEntry sfCommand"><input data-command aria-label="${q.label}" maxlength="48" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="$">
       <button class="cyAction" data-record disabled>${t('Run', 'ක්‍රියාත්මක කරන්න')}</button></div>`;
@@ -309,7 +312,7 @@ export function fieldLab(
     const q = current();
     accepted = false;
     value =
-      q.dial?.start ?? (q.scan || q.tools || q.marked || q.entry || q.command ? -1 : id === 1 ? (step === 1 ? 2 : 1) : 0);
+      q.dial?.start ?? (q.scan || q.tools || q.marked || q.entry || q.command || q.formula ? -1 : id === 1 ? (step === 1 ? 2 : 1) : 0);
     track();
     task.innerHTML = `${tag()}<h2>${q.check ? t('Knowledge check', 'දැනුම පරීක්ෂාව') : course.name}</h2>
  ${q.scan ? `<div class="slLimit">pH 6.0 – 7.0 &nbsp; · &nbsp; EC &lt; 2 mS/cm</div>` : ''}
@@ -506,8 +509,10 @@ export function fieldLab(
     if ('record' in a) {
       // Compare text only. Never execute a command or touch the student's files.
       const command = $('[data-command]');
-      if (command) submit(command.value.trim().replace(/\s+/g, ' '));
-      else submit(current().tools ? scanned.size : value);
+      if (command) {
+        const input = command.value.trim();
+        submit(current().formula ? input.toUpperCase().replace(/\s*([=():/])\s*/g, '$1') : input.replace(/\s+/g, ' '));
+      } else submit(current().tools ? scanned.size : value);
     }
     if ('advance' in a) {
       // Finish the current pose before interpreting its value with the next step’s model.
