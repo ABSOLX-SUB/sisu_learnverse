@@ -35,6 +35,10 @@ import { propagationCourse, jobs as propagationJobs } from './propagation.js';
 import { propagationBank } from './propagation-quiz.js';
 import { propagationModel, propagationView, propagationCampus } from './propagation-models.js';
 
+import { breedingCourse, jobs as breedingJobs } from './breeding.js';
+import { breedingBank } from './breeding-quiz.js';
+import { breedingModel, breedingView, breedingCampus } from './breeding-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -147,6 +151,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Open a seed, test germination and align a graft in seven nursery activities.',
         'බීජයක කොටස් බලමු. බීජ කාණ්ඩ පරීක්ෂා කර බද්ධයක් ගළපමු. ස්ථාන හතකදී ප්‍රරෝහණය හා පැවැත්ම සසඳමු.',
+      ),
+    },
+    {
+      jobs: breedingJobs,
+      course: breedingCourse,
+      model: breedingModel,
+      view: breedingView,
+      campus: breedingCampus,
+      questions: (job) => lessonQuestions(breedingBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 3, frame: 48 },
+      intro: t(
+        'Predict flower colours in 40 draws, compare harvests across seasons and explore a seed bank.',
+        'වාර 40ක මල් වර්ණ ගැන අනාවැකි කියමු. කන්න දෙකක අස්වැන්න සසඳා බීජ බැංකුවක් බලමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
