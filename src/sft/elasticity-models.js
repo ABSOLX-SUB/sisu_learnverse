@@ -294,12 +294,12 @@ export function elasticityModel(id, n, v, angle = 0, p = 1) {
   return { parts: b.parts, pins: [], lettering };
 }
 
-function chart({ force, x, energy }) {
+function chart({ force, x, energy }, hide) {
   const u = 32 + 6000 * x,
     h = 77 - 11 * force;
   const values = [
     'F = ' + fmt(force, 1) + ' N',
-    'x = ' + fmt(x, 4) + ' m',
+    'x = ' + (hide ? '?' : fmt(x, 4)) + ' m',
     'E = ' + fmt(energy, 4) + ' J',
   ];
   return (
@@ -354,13 +354,14 @@ function chart({ force, x, energy }) {
     '</g></svg>'
   );
 }
-export function elasticityView(id, n, v, t, lesson, p = 1) {
+// While a question is open, the value it asks for shows as “?”.
+export function elasticityView(id, n, v, t, lesson, p = 1, asking = false) {
   const title = lesson.steps[n].label;
   const show = (...rows) => ({
     title,
     content: rows.map(([key, val]) => '<span>' + key + '<b>' + val + '</b></span>').join(''),
   });
-  if (id === 'springWork') return { title, content: chart(springState(n, v, p)) };
+  if (id === 'springWork') return { title, content: chart(springState(n, v, p), asking && n === 0) };
   if (id === 'wirePair') {
     const { b, ratio } = pairState(n, v, p);
     return show(
@@ -373,6 +374,6 @@ export function elasticityView(id, n, v, t, lesson, p = 1) {
   return show(
     [t('Pull', 'බලය'), fmt(s.force, 1) + ' N'],
     [t('Stress', 'ප්‍රත්‍යාබලය'), fmt(s.stress, 1) + ' MPa'],
-    [t('Strain', 'වික්‍රියාව'), fmt(s.strain, 6)],
+    [t('Strain', 'වික්‍රියාව'), asking && n === 3 ? '?' : fmt(s.strain, 6)],
   );
 }

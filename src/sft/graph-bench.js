@@ -67,7 +67,7 @@ export function chart(ctx, xMin, xMax, yMin, yMax, xStep, yStep, xLabel, yLabel,
   }
   return { line, dot, info, tx, ty, label };
 }
-export function graphBench(models, graph, id, n, v, angle = 0, p = 1) {
+export function graphBench(models, graph, id, n, v, angle = 0, p = 1, asking = false) {
   const yaw = angle - 0.16;
   const b = bench(0.66 + yaw, true);
   const k = Math.abs(sin(yaw)) < 0.3 ? 0.95 : 0.76;
@@ -84,7 +84,7 @@ export function graphBench(models, graph, id, n, v, angle = 0, p = 1) {
       const ctx = canvas.getContext('2d');
       ctx.save();
       ctx.scale(canvas.width / 840, canvas.height / 640);
-      graph(ctx, id, n, v, p);
+      graph(ctx, id, n, v, p, asking);
       ctx.restore();
     },
   };

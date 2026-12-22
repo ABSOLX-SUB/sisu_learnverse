@@ -142,8 +142,10 @@ export function fieldLab(
           : 1;
     const scrub = lab.scrub && mode === 'demo' && $('[data-scrub]');
     if (scrub) scrub.value = Math.round(progress * 100);
+    // True while a question is still open, so a lab can hide the value being asked for.
+    const asking = mode === 'play' && !accepted && !current().check;
     const { parts, pins, lettering } = hasStrip
-      ? lab.model(id, n, v, angle, progress)
+      ? lab.model(id, n, v, angle, progress, asking)
       : lab.model(id, n, v, angle, clock, move);
     paint(parts);
     lettering?.($('canvas'), t);
@@ -165,7 +167,7 @@ export function fieldLab(
       .join('');
     let reading = '';
     if (hasStrip) {
-      const view = lab.view(id, n, v, t, course, progress);
+      const view = lab.view(id, n, v, t, course, progress, asking);
       reading = view.title;
       $('.svStrip').innerHTML = view.content;
     }

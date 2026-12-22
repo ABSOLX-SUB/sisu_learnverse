@@ -105,7 +105,7 @@ export function liftState(n, v, p = 1) {
 function pipe(b, x, y, d, len, c, ratio = 1, opacity = 0) {
   b.box(x, y, 0, d, len, d, c, ratio, -Math.PI / 2, 0, opacity);
 }
-function hydraulicLift(b, n, v, p) {
+function hydraulicLift(b, n, v, p, asking) {
   tray(b);
   const { travel, rise, force, output } = liftState(n, v, p);
   pipe(b, -0.21, 0.72, 0.34, 3.3, steel);
@@ -144,7 +144,7 @@ function hydraulicLift(b, n, v, p) {
         point,
         x,
         a ? 4.48 - 0.18 * travel : 4.16 + 0.18 * rise,
-        (a ? 'A ↓ ' + force : 'B ↑ ' + output) + ' N',
+        (a ? 'A ↓ ' + force : 'B ↑ ' + (asking && n === 2 ? '?' : output)) + ' N',
         a ? amber : sea,
       );
     }
@@ -310,11 +310,11 @@ export function fluidsCampus(angle) {
     ['venturiFlow', 2, 0, 1.58, 1.41, 1],
   ]);
 }
-export function fluidsModel(id, n, v, angle = 0, p = 1) {
+export function fluidsModel(id, n, v, angle = 0, p = 1, asking = false) {
   const turn = ((Math.round((angle * 4) / Math.PI) % 8) + 8) % 8;
   const yaw = [9, -17, -33, -147, -171, -197, -213, -327][turn];
   const b = bench(0.66 - (yaw * Math.PI) / 180, true);
-  const draw = models[id](b, n, v, p);
+  const draw = models[id](b, n, v, p, asking);
   const lift = 1.23;
   for (const part of b.parts) part[1] -= lift;
   const point = (x, y, z) => b.projectPoint(x, y - lift, z);
@@ -327,8 +327,10 @@ export function fluidsModel(id, n, v, angle = 0, p = 1) {
   }
   return { parts: b.parts, pins: [], lettering };
 }
-export function fluidsView(id, n, v, t, lesson, p = 1) {
+// While a question is open, the value it asks for shows as “?”.
+export function fluidsView(id, n, v, t, lesson, p = 1, asking = false) {
   const title = lesson.steps[n].label;
+  const ask = (step, text) => (asking && n === step ? '?' : text);
   const show = (...rows) => ({
     title,
     content: rows.map(([key, val]) => '<span>' + key + '<b>' + val + '</b></span>').join(''),
@@ -346,7 +348,7 @@ export function fluidsView(id, n, v, t, lesson, p = 1) {
     return show(
       ['A ↓', num(travel) + ' cm'],
       n === 4
-        ? [t('Work', 'කාර්යය'), num(work) + ' J']
+        ? [t('Work', 'කාර්යය'), ask(4, num(work)) + ' J']
         : [t('Volume', 'පරිමාව'), num(volume) + ' cm³'],
       ['B ↑', num(rise) + ' cm'],
     );
@@ -355,10 +357,14 @@ export function fluidsView(id, n, v, t, lesson, p = 1) {
     const { boat, load, meter, displaced, up } = buoyancyState(n, v, p);
     return show(
       boat ? [t('Cargo', 'භාරය'), load + ' N'] : [t('Meter', 'මානය'), num(meter) + ' N'],
-      [t('Displaced', 'විස්ථාපිත'), num(displaced) + ' cm³'],
-      [t('Upthrust', 'තෙරපුම'), num(up) + ' N'],
+      [t('Displaced', 'විස්ථාපිත'), ask(2, num(displaced)) + ' cm³'],
+      [t('Upthrust', 'තෙරපුම'), ask(0, num(up)) + ' N'],
     );
   }
   const { a, b, delta } = flowState(n, v);
-  return show(['A', num(a) + ' m/s'], ['pA − pB', num(delta) + ' Pa'], ['B', num(b) + ' m/s']);
+  return show(
+    ['A', num(a) + ' m/s'],
+    ['pA − pB', ask(4, num(delta)) + ' Pa'],
+    ['B', ask(2, num(b)) + ' m/s'],
+  );
 }

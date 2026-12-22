@@ -283,7 +283,8 @@ export function electricityModel(id, n, v, angle = 0, p = 1) {
   for (const pin of b.pins) pin[1] += lift * 84.87;
   return labelledBench(b);
 }
-export function electricityView(id, n, v, t, lesson, p = 1) {
+// While a question is open (asking), the value it asks for shows as “?”.
+export function electricityView(id, n, v, t, lesson, p = 1, asking = false) {
   const title = lesson.steps[n].label;
   const show = (...rows) => ({
     title,
@@ -307,14 +308,14 @@ export function electricityView(id, n, v, t, lesson, p = 1) {
     const { r, amps, volts, upper, lower } = branchState(n, v);
     if (n === 3)
       return show(
-        ['6 Ω', upper.toFixed(2) + ' A'],
-        ['3 Ω', lower.toFixed(2) + ' A'],
+        ['6 Ω', asking ? '?' : upper.toFixed(2) + ' A'],
+        ['3 Ω', asking ? '?' : lower.toFixed(2) + ' A'],
         ['Σ I', amps.toFixed(2) + ' A'],
       );
     return show(
       ['r', r + ' Ω'],
       ['I', amps.toFixed(2) + ' A'],
-      ['V', n === 2 ? '?' : volts.toFixed(2) + ' V'],
+      ['V', n === 2 && asking ? '?' : volts.toFixed(2) + ' V'],
     );
   }
   if (id === 'energyBill') {
@@ -323,6 +324,7 @@ export function electricityView(id, n, v, t, lesson, p = 1) {
   }
   if (id === 'magneticDrive') {
     const state = driveState(n, v, p);
+    const settled = asking && n === 1 ? '?' : '0';
     if (n < 3)
       return show(
         [
@@ -333,8 +335,8 @@ export function electricityView(id, n, v, t, lesson, p = 1) {
               ? t('In', 'ඇතුළට')
               : t('Out', 'පිටතට'),
         ],
-        [t('During pass', 'ගමනේදී'), state.dir === 0 ? '0' : state.dir > 0 ? '→' : '←'],
-        [t('At rest', 'නැවතුණු විට'), '0'],
+        [t('During pass', 'ගමනේදී'), state.dir === 0 ? settled : state.dir > 0 ? '→' : '←'],
+        [t('At rest', 'නැවතුණු විට'), settled],
       );
     return show(
       ['I', state.amps + ' A'],

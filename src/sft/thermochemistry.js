@@ -89,7 +89,7 @@ export function thermochemistryCourse(t) {
           8,
           1,
           1,
-          t('intervals', 'පියවර'),
+          '× 5 g',
           4,
           'Half of 40 g is 20 g. After four intervals 4 × 5 g has melted. The liquid gains exactly the mass the ice loses.~40 g න් අඩක් 20 g යි. පියවර හතරකදී 4 × 5 g දිය වේ. අයිස්වලින් අඩු වූ ස්කන්ධයම ද්‍රවයට එකතු වේ.',
         ),

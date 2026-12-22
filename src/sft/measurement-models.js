@@ -197,7 +197,8 @@ function micrometerScale(t) {
       text(332, 47, 'mm'),
   );
 }
-export function measurementView(id, n, v, t, course, p = 1) {
+// While a question is open (asking), the value it asks for shows as “?”.
+export function measurementView(id, n, v, t, course, p = 1, asking = false) {
   const title = course.steps[n].label;
   const show = (...rows) => ({
     title,
@@ -258,6 +259,6 @@ export function measurementView(id, n, v, t, course, p = 1) {
   return show(
     [t('Start', 'ආරම්භය'), '→'],
     [t('Half', 'අර්ධය'), '←'],
-    [t('Full cycle', 'සම්පූර්ණ දෝලනය'), '→'],
+    [t('Full cycle', 'සම්පූර්ණ දෝලනය'), asking ? '?' : '→'],
   );
 }

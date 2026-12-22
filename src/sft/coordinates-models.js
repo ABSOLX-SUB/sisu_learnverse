@@ -249,7 +249,8 @@ const sea = '#4ef0cd',
   sun = '#ffca55',
   paper = '#f5fbff',
   blue = '#89bbff';
-function graph(ctx, id, n, v, p) {
+// While a question is open (asking), the value it asks for shows as “?”.
+function graph(ctx, id, n, v, p, asking = false) {
   const k = ease(p);
   if (id === 'pipeRoute') {
     const { y, dy, scale } = routeState(n, v);
@@ -282,8 +283,8 @@ function graph(ctx, id, n, v, p) {
     dot(x, y, sun, 10);
     info([
       ['A ' + pair(...a), sea],
-      ['M ' + pair(...m), sun],
-      ['B ' + pair(...b), blue],
+      [asking && n === 1 ? 'M (' + fmt(m[0]) + ', ?)' : 'M ' + pair(...m), sun],
+      [asking && n === 4 ? 'B (' + fmt(b[0]) + ', ?)' : 'B ' + pair(...b), blue],
     ]);
   } else if (id === 'sensorLine') {
     const { x, c, y, second } = sensorState(n, v, p);
@@ -330,7 +331,7 @@ function graph(ctx, id, n, v, p) {
     if (n === 1) dot(3, 21, paper);
     dot(w, area(w), sun, 10);
     info([
-      ['A = x(10 − x)', sea],
+      [asking && n === 3 ? 'A = ?' : 'A = x(10 − x)', sea],
       ['x = ' + fmt(w) + ' m', sun],
       [fmt(area(w)) + ' m²', paper],
     ]);
@@ -343,7 +344,8 @@ function animatedWidth(width, p) {
 export function coordinatesModel(...args) {
   return graphBench(models, graph, ...args);
 }
-export function coordinatesView(id, n, v, t, lesson, p = 1) {
+export function coordinatesView(id, n, v, t, lesson, p = 1, asking = false) {
+  const ask = (step, text) => (asking && n === step ? '?' : text);
   const show = (...rows) => ({
     title: lesson.steps[n].label,
     content: rows.map(([key, val]) => '<span>' + key + '<b>' + val + '</b></span>').join(''),
@@ -351,7 +353,7 @@ export function coordinatesView(id, n, v, t, lesson, p = 1) {
   if (id === 'pipeRoute') {
     const { dy, direct, grid, scale } = routeState(n, v);
     return n < 3
-      ? show(['Δx', 6], ['Δy', dy], [t('Scale', 'පරිමාණය'), scale + ' m'])
+      ? show(['Δx', ask(0, 6)], ['Δy', dy], [t('Scale', 'පරිමාණය'), scale + ' m'])
       : show(
           [t('Grid', 'ජාලය'), fmt(grid) + ' m'],
           [t('Direct', 'සෘජු'), fmt(direct) + ' m'],
@@ -360,14 +362,22 @@ export function coordinatesView(id, n, v, t, lesson, p = 1) {
   }
   if (id === 'bridgeCentre') {
     const { am, mb, m } = bridgeState(n, v, p);
-    return show(['AM', fmt(am)], ['M', pair(...m)], ['MB', fmt(mb)]);
+    return show(
+      ['AM', ask(2, fmt(am))],
+      ['M', asking && n === 1 ? '(' + fmt(m[0]) + ', ?)' : pair(...m)],
+      ['MB', ask(2, fmt(mb))],
+    );
   }
   if (id === 'sensorLine') {
     const { x, y, c, second } = sensorState(n, v, p);
     return show(
       [t('Input', 'ආදානය'), fmt(x)],
       [t('Output', 'ප්‍රතිදානය'), fmt(y)],
-      n === 3 ? [t('Sensor 2', 'සංවේදකය 2'), fmt(second)] : [t('Intercept', 'අන්තඃඛණ්ඩය'), c],
+      n === 3
+        ? [t('Sensor 2', 'සංවේදකය 2'), fmt(second)]
+        : n === 0
+          ? [t('Gradient', 'අනුක්‍රමණය'), ask(0, 2)]
+          : [t('Intercept', 'අන්තඃඛණ්ඩය'), c],
     );
   }
   const { width } = plotState(n, v),

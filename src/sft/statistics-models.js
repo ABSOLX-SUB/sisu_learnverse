@@ -182,7 +182,8 @@ const sea = '#' + mint,
   sun = '#ffca55',
   paper = '#' + white,
   blue = '#9bc7ff';
-function graph(ctx, id, n, v, p) {
+// While a question is open (asking), the value it asks for shows as “?”.
+function graph(ctx, id, n, v, p, asking = false) {
   if (id === 'cycleTimes') {
     const { times, sum, mean } = cycleState(n, v, p);
     const { line, tx, ty, label, info } = chart(ctx, 0, 6, 0, 40, 1, 10, 'i', 's');
@@ -192,16 +193,17 @@ function graph(ctx, id, n, v, p) {
       ctx.fillStyle = i === 4 ? '#' + coral : sea;
       ctx.fillRect(tx(i + 1) - 18, y, 36, ty(0) - y);
     });
-    line(0, mean * rise, 6, mean * rise, sun, 4, true);
+    const hideMean = asking && n === 0;
+    if (!hideMean) line(0, mean * rise, 6, mean * rise, sun, 4, true);
     times.forEach((a, i) => {
       const y = ty(a * rise);
-      const near = Math.abs(y - ty(mean * rise) - 16) < 13;
+      const near = !hideMean && Math.abs(y - ty(mean * rise) - 16) < 13;
       label(fmt(a), tx(i + 1), y - (near ? 42 : 16), paper, 22);
     });
     info([
       ['Σ = ' + seconds(sum), paper],
       ['n = 5', sea],
-      ['x̄ = ' + seconds(mean), sun],
+      ['x̄ = ' + (hideMean ? '?' : seconds(mean)), sun],
     ]);
     return;
   }
@@ -230,7 +232,7 @@ function graph(ctx, id, n, v, p) {
     info([
       [n === 4 ? 'Σfm ≈ ' + fmt(estimate * total) + ' s' : 'f   2 · 6 · 8 · 4', paper],
       ['t < ' + seconds(boundary), sea],
-      [count + ' / 20 = ' + 5 * count + '%', sun],
+      [asking && n === 0 ? '? / 20' : count + ' / 20 = ' + 5 * count + '%', sun],
     ]);
   } else if (n < 3) {
     const target = 25 * (n + 1);
@@ -251,7 +253,9 @@ function graph(ctx, id, n, v, p) {
 export function statisticsModel(...args) {
   return graphBench(models, graph, ...args);
 }
-export function statisticsView(id, n, v, t, lesson, p = 1) {
+export function statisticsView(id, n, v, t, lesson, p = 1, asking = false) {
+  // A value stays hidden until its own question has been answered.
+  const until = (step, text) => (n < step || (asking && n === step) ? '?' : text);
   const show = (...rows) => ({
     title: lesson.steps[n].label,
     content: rows.map(([key, val]) => '<span>' + key + '<b>' + val + '</b></span>').join(''),
@@ -259,17 +263,17 @@ export function statisticsView(id, n, v, t, lesson, p = 1) {
   if (id === 'cycleTimes') {
     const { mean, median, mode } = cycleState(n, v, p);
     return show(
-      [t('Mean', 'මධ්‍යන්‍යය'), seconds(mean)],
-      [t('Median', 'මධ්‍යස්ථය'), seconds(median)],
-      [t('Mode', 'මාතය'), seconds(mode)],
+      [t('Mean', 'මධ්‍යන්‍යය'), until(0, seconds(mean))],
+      [t('Median', 'මධ්‍යස්ථය'), until(1, seconds(median))],
+      [t('Mode', 'මාතය'), until(2, seconds(mode))],
     );
   }
   if (id === 'timeBins') {
     const { boundary, count } = binState(n, v, p);
     return show(
       [t('Below', 'අඩු'), seconds(boundary)],
-      [t('Cycles', 'වාර'), count + ' / ' + total],
-      [t('Cumulative', 'සමුච්චිත'), (100 * count) / total + '%'],
+      [t('Cycles', 'වාර'), (asking && n === 0 ? '?' : count) + ' / ' + total],
+      [t('Cumulative', 'සමුච්චිත'), asking && n === 0 ? '?' : (100 * count) / total + '%'],
     );
   }
   const { x, y, iqr } = gaugeState(n, v, p);
@@ -279,5 +283,5 @@ export function statisticsView(id, n, v, t, lesson, p = 1) {
         [t('Curve', 'වක්‍රය'), fmt(y) + '%'],
         [t('Target', 'ඉලක්කය'), 25 * (n + 1) + '%'],
       )
-    : show(['Q₁', seconds(q1)], ['Q₃', seconds(q3)], ['IQR', seconds(iqr)]);
+    : show(['Q₁', seconds(q1)], ['Q₃', seconds(q3)], ['IQR', asking && n === 3 ? '?' : seconds(iqr)]);
 }

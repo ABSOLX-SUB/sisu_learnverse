@@ -234,7 +234,8 @@ export function rotationModel(id, n, v, angle = 0, p = 1) {
   for (const part of b.parts) part[1] -= id === 'slidingMasses' ? 0.13 : 0.53;
   return labelledBench(b);
 }
-export function rotationView(id, n, v, t, lesson, p = 1) {
+// While a question is open (asking), the value it asks for shows as “?”.
+export function rotationView(id, n, v, t, lesson, p = 1, asking = false) {
   const title = lesson.steps[n].label;
   const show = (...rows) => ({
     title,
@@ -250,8 +251,8 @@ export function rotationView(id, n, v, t, lesson, p = 1) {
       );
     return show(
       [t('Time', 'කාලය'), time.toFixed(2) + ' s'],
-      [t('Turns', 'වට'), turns.toFixed(2)],
-      ['θ', (2 * turns).toFixed(2) + 'π'],
+      [t('Turns', 'වට'), asking && n === 2 ? '?' : turns.toFixed(2)],
+      ['θ', asking && (n === 2 || n === 4) ? '?' : (2 * turns).toFixed(2) + 'π'],
     );
   }
   if (id === 'slidingMasses') {

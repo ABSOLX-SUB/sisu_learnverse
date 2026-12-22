@@ -369,7 +369,7 @@ export function kineticsView(id, n, v, t, lesson, p = 1) {
   });
   if (id === 'tabletRace') {
     const { time, whole, pieces } = tabletState(n, v, p);
-    const value = (a) => Number(a.volume.toFixed(2)) + ' mL';
+    const value = (a) => a.volume.toFixed(1) + ' mL';
     return show(
       [t('A · Whole', 'A · පෙත්ත'), value(whole)],
       [t('Time', 'කාලය'), time.toFixed(1) + ' s'],

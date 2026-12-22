@@ -343,3 +343,26 @@
 .sfCampus .etDeck .etRow:focus-visible {
   outline-offset: -3px;
 }
+
+@media (max-width: 700px) {
+  /* On a phone, keep the question and all its answers on the first screen. */
+  .sft .btGame .slStage {
+    height: min(41vw, 25dvh);
+  }
+  .sft .btGame .slLab [data-replay].btAgain {
+    margin-bottom: 6px;
+  }
+  .sft .btGame .cyTask > p {
+    margin-bottom: 8px;
+  }
+}
+
+@media (min-width: 851px) and (max-height: 820px) {
+  /* On a short screen, fit three practicals above the start button. */
+  .sft .sfJobs .etRow {
+    padding-block: 11px;
+  }
+  .sft.sfCampus .etMenu {
+    padding: 13px 21px 9px;
+  }
+}

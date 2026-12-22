@@ -282,7 +282,8 @@ function coolingChart(time, t) {
  <text x="232" y="39" fill="#006e60">${cloth} · ${wrapped.toFixed(1)} °C</text>
  <text x="232" y="61" fill="#1968aa">${label} · ${bare.toFixed(1)} °C</text></svg>`;
 }
-export function thermalView(id, n, v, t, lesson, p = 1) {
+// While a question is open (asking), the value it asks for shows as “?”.
+export function thermalView(id, n, v, t, lesson, p = 1, asking = false) {
   const title = lesson.steps[n].label;
   const show = (...rows) => ({
     title,
@@ -292,7 +293,7 @@ export function thermalView(id, n, v, t, lesson, p = 1) {
     const { rise, extension, remaining, blocked } = bridgeState(n, v, p);
     return show(
       ['T', (20 + rise).toFixed(1) + ' °C'],
-      [t('Free ΔL', 'නිදහස් ΔL'), extension.toFixed(1) + ' mm'],
+      [t('Free ΔL', 'නිදහස් ΔL'), asking && n === 2 ? '?' : extension.toFixed(1) + ' mm'],
       [t('Gap', 'පරතරය'), blocked ? t('Blocked', 'වැසී ඇත') : remaining.toFixed(1) + ' mm'],
     );
   }
@@ -302,7 +303,7 @@ export function thermalView(id, n, v, t, lesson, p = 1) {
       return show(
         ['20 °C', '100 g'],
         ['40 °C', Math.round(poured) + ' g'],
-        [t('Mixture', 'මිශ්‍රණය'), temperature.toFixed(1) + ' °C'],
+        [t('Mixture', 'මිශ්‍රණය'), asking && n === 0 ? '?' : temperature.toFixed(1) + ' °C'],
       );
     }
     const { energy, ice, temperature } = meltState(v, p);

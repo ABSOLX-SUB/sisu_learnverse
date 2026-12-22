@@ -431,7 +431,8 @@ export function livingCampus(angle) {
   });
   return labelledBench(b);
 }
-export function livingView(id, n, v, t, lesson) {
+// While a question is open (asking), the value it asks for shows as “?”.
+export function livingView(id, n, v, t, lesson, p = 1, asking = false) {
   const show = (...rows) => ({
     title: lesson.steps[n].label,
     content: rows.map(([name, val]) => '<span>' + name + '<b>' + val + '</b></span>').join(''),
@@ -441,7 +442,7 @@ export function livingView(id, n, v, t, lesson) {
       return show(
         ['A', t('Leaf', 'පත්‍රය')],
         ['B', t('Animal', 'සත්ත්වයා')],
-        [t('Purple', 'දම්'), t('Nucleus', 'න්‍යෂ්ටිය')],
+        [t('Purple', 'දම්'), n < 4 || asking ? '?' : t('Nucleus', 'න්‍යෂ්ටිය')],
       );
     case 'sources':
       return show(
@@ -460,7 +461,10 @@ export function livingView(id, n, v, t, lesson) {
       );
     case 'stems':
       return n < 3
-        ? show(['A', t('Grass', 'තණ')], ['B', t('Mango', 'අඹ')])
+        ? show(
+            ['A', asking && n === 0 ? '?' : t('Grass', 'තණ')],
+            ['B', asking && n === 0 ? '?' : t('Mango', 'අඹ')],
+          )
         : show(
             [t('Pale', 'ලා පාට'), t('Sapwood', 'එළය')],
             [t('Dark', 'තද පාට'), t('Heartwood', 'අරටුව')],

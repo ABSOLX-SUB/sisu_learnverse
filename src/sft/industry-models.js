@@ -458,7 +458,8 @@ export function industryModel(id, n, v, angle = 0, p = 1) {
     lettering,
   };
 }
-export function industryView(id, n, v, t, lesson, p = 1) {
+// While a question is open, the value it asks for shows as “?”.
+export function industryView(id, n, v, t, lesson, p = 1, asking = false) {
   const title = lesson.steps[n].label;
   const show = (...rows) => ({
     title,
@@ -524,7 +525,7 @@ export function industryView(id, n, v, t, lesson, p = 1) {
     );
   if (n === 2)
     return show(
-      ['01', t('Spread', 'අතුරමු')],
+      ['01', asking ? '?' : t('Spread', 'අතුරමු')],
       ['02', t('Press', 'තෙරපමු')],
       ['03', t('Dry', 'වියළමු')],
     );

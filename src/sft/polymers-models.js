@@ -20,23 +20,26 @@ export function chainState(n, v, p = 1) {
   const count = n === 1 || n === 3 ? v : n === 2 ? 2 : 3;
   const merge = ease((p - 0.08) / 0.78),
     join = ease((p - 0.48) / 0.44);
+  // In step 1 the last ethene stays unjoined, so its double bond can be compared with the chain.
+  const free = n === 0 ? count - 1 : -1;
   const nodes = [];
   for (let i = 0; i < count; i++) {
-    const mid = (i - (count - 1) / 2) * (2.42 - 0.25 * merge);
+    const m = i === free ? 0 : merge;
+    const mid = (i - (count - 1) / 2) * (2.42 - 0.25 * m);
     for (const sign of [-1, 1])
       nodes.push({
-        x: mid + sign * (0.59 - 0.0475 * merge),
-        y: 2.23 + (i % 2 ? -0.73 : 0.6) * (1 - merge) + sign * 0.4 * merge,
+        x: mid + sign * (0.59 - 0.0475 * m),
+        y: 2.23 + (i % 2 ? -0.73 : 0.6) * (1 - m) + sign * 0.4 * m,
         label: 'CH₂',
         r: 0.42,
         color: [teal, blue, coral][i],
       });
   }
-  return { nodes, count, join, split: 0.142 * (1 - ease((p - 0.18) / 0.34)) };
+  return { nodes, count, join, free, split: 0.142 * (1 - ease((p - 0.18) / 0.34)) };
 }
 function chain(b, n, v, p) {
   tray(b);
-  const { nodes, count, join, split } = chainState(n, v, p);
+  const { nodes, count, join, free, split } = chainState(n, v, p);
   for (let i = 0; i < count; i++) {
     const a = nodes[i * 2],
       c = nodes[i * 2 + 1];
@@ -45,12 +48,13 @@ function chain(b, n, v, p) {
     b.tube(x, 0.42, 0, 1.6, 0.055, a.color);
     b.tube(x, 0.46, 0, 1.4, 0.045, steel);
     b.tube(x, 0.49, 0, 1.32, 0.035, navy);
-    for (const off of split > 0 ? [-split, split] : [0]) rod(b, a, c, 0.16, silver, off);
-    if (join > 0 && i > 0) rod(b, nodes[i * 2 - 1], a, 0.2 * join, gold);
+    const gap = i === free ? 0.142 : split;
+    for (const off of gap > 0 ? [-gap, gap] : [0]) rod(b, a, c, 0.16, silver, off);
+    if (join > 0 && i > 0 && i !== free) rod(b, nodes[i * 2 - 1], a, 0.2 * join, gold);
   }
   if (join > 0)
     for (const d of [-1, 1]) {
-      const edge = d < 0 ? nodes[0] : nodes.at(-1);
+      const edge = d < 0 ? nodes[0] : nodes.at(free < 0 ? -1 : -3);
       rod(b, edge, { x: edge.x + 0.75 * d, y: edge.y - 0.55 * d }, 0.18 * join, gold);
     }
   for (const node of nodes) bead(b, node);

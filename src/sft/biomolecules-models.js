@@ -361,15 +361,15 @@ function rateChart(b, n, v, p) {
   });
   return columns;
 }
-function drawChart(ctx, point, columns) {
+function drawChart(ctx, point, columns, hide) {
   for (const { temp, rate, x, y, focus } of columns) {
     const [u, h] = point(x, y, 0);
-    badge(ctx, u, Math.max(30, h - 66), String(rate), focus ? '#9a4309' : '#135569');
+    badge(ctx, u, Math.max(30, h - 66), hide && focus ? '?' : String(rate), focus ? '#9a4309' : '#135569');
     const [a, z] = point(x, 0.4, point(0, 0, 1)[2] > 0 ? 0.84 : -0.84);
     badge(ctx, a, z + 17, temp + '°C', focus ? '#9a4309' : '#214662');
   }
 }
-function rateGraph(n, v, t) {
+function rateGraph(n, v, t, hide) {
   const active = readingIndex(n, v),
     [temp, rate] = readings[active];
   const x = (a) => 14 + 3.7 * a,
@@ -383,7 +383,7 @@ function rateGraph(n, v, t) {
  <polyline points="${pts}" fill="none" stroke="#007b76" stroke-width="2.8"/>
  ${readings.map(([a, r], i) => `<circle cx="${x(a)}" cy="${y(r)}" r="${i === active ? 5.7 : 3.8}" fill="${i === active ? '#c14e0d' : '#007b76'}" stroke="white"/><text x="${x(a)}" y="92" text-anchor="middle">${a}°</text>`).join('')}
  ${n === 2 ? `<path d="M191 ${y(9)}h8V${y(9 - v)}h-8" fill="none" stroke="#c14e0d" stroke-width="2.4"/><text x="204" y="30" fill="#9a4309">${v}</text>` : ''}
- <g text-anchor="middle"><text x="302" y="25">${temp} °C</text><text x="302" y="48">${label}</text><text x="302" y="75" font-size="22" fill="#00695e">${rate}</text></g></svg>`;
+ <g text-anchor="middle"><text x="302" y="25">${temp} °C</text><text x="302" y="48">${label}</text><text x="302" y="75" font-size="22" fill="#00695e">${hide ? '?' : rate}</text></g></svg>`;
 }
 
 export function oilState(n, v, p = 1) {
@@ -496,7 +496,7 @@ export function biomoleculesCampus(angle = 0) {
     ['oilLayers', 0, 0, 1.65, 1.75, 1],
   ]);
 }
-export function biomoleculesModel(id, n, v, angle = 0, p = 1) {
+export function biomoleculesModel(id, n, v, angle = 0, p = 1, asking = false) {
   // Skip edge-on poses where one bead or tube would hide the entire row.
   const turn = ((Math.round((angle * 4) / PI) % 8) + 8) % 8;
   const yaw = [11, -22, -39, -141, -169, -202, -219, -321][turn];
@@ -510,14 +510,15 @@ export function biomoleculesModel(id, n, v, angle = 0, p = 1) {
     ctx.save();
     ctx.scale(canvas.width / 840, canvas.height / 640);
     if (id === 'sugarClues') drawTubes(ctx, point, items);
-    else if (id === 'rateChart') drawChart(ctx, point, items);
+    else if (id === 'rateChart') drawChart(ctx, point, items, asking && n === 0);
     else if (id === 'oilLayers' && n < 3) drawOil(ctx, point, items, n, v, p);
     else drawBeads(ctx, point, items);
     ctx.restore();
   }
   return { parts: b.parts, pins: [], lettering };
 }
-export function biomoleculesView(id, n, v, t, lesson, p = 1) {
+// While a question is open, the value it asks for shows as “?”.
+export function biomoleculesView(id, n, v, t, lesson, p = 1, asking = false) {
   const title = lesson.steps[n].label;
   const show = (...rows) => ({
     title,
@@ -528,7 +529,12 @@ export function biomoleculesView(id, n, v, t, lesson, p = 1) {
     return show(
       [t('Model', 'ආකෘතිය'), index + 1 + ' / 5'],
       [t('Formula', 'සූත්‍රය'), formula],
-      [t('Gold', 'රන් පැහැය'), ['–OH', '–COOH', '–CHO', 'C=O', '–NH₂ · –COOH'][index]],
+      [
+        t('Gold', 'රන් පැහැය'),
+        asking && [0, 1, 4].includes(n)
+          ? '?'
+          : ['–OH', '–COOH', '–CHO', 'C=O', '–NH₂ · –COOH'][index],
+      ],
     );
   }
   if (id === 'sugarClues') {
@@ -548,14 +554,14 @@ export function biomoleculesView(id, n, v, t, lesson, p = 1) {
   }
   if (id === 'peptideLinks') {
     const { units, links } = chainState(n, v, p);
-    if (n === 0) return show(['Gly', 'R = H'], ['Ala', 'R = CH₃']);
+    if (n === 0) return show(['Gly', 'R = H'], ['Ala', asking ? 'R = ?' : 'R = CH₃']);
     return show(
       [t('Units per row', 'පේළියක ඒකක'), units],
       [t('Links', 'බන්ධන'), links],
       ['H₂O', links],
     );
   }
-  if (id === 'rateChart') return { title, content: rateGraph(n, v, t) };
+  if (id === 'rateChart') return { title, content: rateGraph(n, v, t, asking && n === 0) };
   if (n === 3)
     return show(
       [t('Glycerol', 'ග්ලිසරෝල්'), 1],

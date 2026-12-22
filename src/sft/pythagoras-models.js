@@ -227,7 +227,8 @@ export function pythagorasModel(id, n, v, angle = 0, p = 1) {
   return labelledBench(b);
 }
 
-export function pythagorasView(id, n, v, t, lesson, p = 1) {
+// While a question is open (asking), the value it asks for shows as “?”.
+export function pythagorasView(id, n, v, t, lesson, p = 1, asking = false) {
   const title = lesson.steps[n].label;
   const show = (...rows) => ({
     title,
@@ -245,7 +246,7 @@ export function pythagorasView(id, n, v, t, lesson, p = 1) {
   if (id === 'squares')
     return show(
       ...grids.map(({ side }, i) => [
-        side + ' m × ' + side + ' m',
+        asking && n === 3 && i === 2 ? '? m × ? m' : side + ' m × ' + side + ' m',
         n < i ? '—' : (n === i ? Math.round(p * v) : side ** 2) + ' m²',
       ]),
     );

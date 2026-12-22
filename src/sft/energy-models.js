@@ -212,7 +212,8 @@ export function energyModel(id, n, v, angle = 0, p = 1) {
   return labelledBench(b);
 }
 
-export function energyView(id, n, v, t, lesson, p = 1) {
+// While a question is open (asking), the value it asks for shows as “?”.
+export function energyView(id, n, v, t, lesson, p = 1, asking = false) {
   const title = lesson.steps[n].label;
   const show = (...rows) => ({
     title,
@@ -225,7 +226,7 @@ export function energyView(id, n, v, t, lesson, p = 1) {
     return show(
       [t('Mass', 'ස්කන්ධය'), '0.5 kg'],
       [t('Height', 'උස'), height.toFixed(2) + ' m'],
-      n === 0 ? ['g', '10 m/s²'] : ['F ↑', '5 N · ' + angle + '°'],
+      n === 0 ? ['g', '10 m/s²'] : ['F ↑', '5 N · ' + (asking && n === 3 ? '?' : angle + '°')],
     );
   }
   if (id === 'twinHoists') {
@@ -244,10 +245,11 @@ export function energyView(id, n, v, t, lesson, p = 1) {
   const { time, potential, kinetic, height } = dropState(n, v, p);
   const bars = [
     [t('Potential', 'විභව'), potential, '#087e74'],
-    [t('Kinetic', 'චාලක'), kinetic, '#eda21c'],
+    [t('Kinetic', 'චාලක'), kinetic, '#eda21c', asking && (n === 2 || n === 3)],
   ];
-  const content = `<svg class="sfScale" viewBox="0 0 360 72" role="img" aria-label="${bars.map(([label, value]) => label + ' ' + value.toFixed(2) + ' J').join(', ')}" font-size="13" fill="#193954">
-    ${bars.map(([label, value, color], i) => `<g transform="translate(0 ${i * 32})"><text x="3" y="24">${label}</text><rect x="76" y="12" width="134" height="13" rx="3" fill="#d9e5ec"/><rect x="76" y="12" width="${(134 * value) / 5}" height="13" rx="3" fill="${color}"/><text x="218" y="24">${value.toFixed(2)} J</text></g>`).join('')}
+  const joules = (value, hide) => (hide ? '?' : value.toFixed(2)) + ' J';
+  const content = `<svg class="sfScale" viewBox="0 0 360 72" role="img" aria-label="${bars.map(([label, value, , hide]) => label + ' ' + joules(value, hide)).join(', ')}" font-size="13" fill="#193954">
+    ${bars.map(([label, value, color, hide], i) => `<g transform="translate(0 ${i * 32})"><text x="3" y="24">${label}</text><rect x="76" y="12" width="134" height="13" rx="3" fill="#d9e5ec"/><rect x="76" y="12" width="${hide ? 0 : (134 * value) / 5}" height="13" rx="3" fill="${color}"/><text x="218" y="24">${joules(value, hide)}</text></g>`).join('')}
     <text x="282" y="24">h = ${height.toFixed(2)} m</text><text x="282" y="56">t = ${time.toFixed(2)} s</text></svg>`;
   return { title, content };
 }
