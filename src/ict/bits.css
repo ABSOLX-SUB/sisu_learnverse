@@ -33,3 +33,80 @@
 .slControls .ictBits button:hover {
   box-shadow: 0 0 0 2px #eba83c;
 }
+.slControls .ictMapBits,
+.ictMapKey {
+  display: grid;
+  grid-template-columns: 32px repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+.ictMapKey {
+  color: #38546a;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+.ictMapBits::before,
+.ictMapBits::after {
+  font:
+    600 13px/1.4 Inter,
+    sans-serif;
+  grid-column: 1;
+  color: #38546a;
+}
+.ictMapBits::before {
+  content: 'A=0';
+  grid-row: 1;
+}
+.ictMapBits::after {
+  content: 'A=1';
+  grid-row: 2;
+}
+.slControls .ictWord {
+  display: block;
+  text-align: center;
+  margin: 8px 0 14px;
+  color: #183248;
+  font:
+    600 16px/1.4 Consolas,
+    monospace;
+}
+.svStrip .ictTable {
+  display: flex;
+  gap: 5px;
+  align-items: stretch;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.svStrip .ictTable span {
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #ebf2f3;
+  font:
+    500 12px/1.3 Consolas,
+    monospace;
+}
+.svStrip .ictTable b {
+  font:
+    700 15px/1.3 Consolas,
+    monospace;
+}
+.svStrip .ictTable .ictCurrent {
+  background: #16384a;
+  color: white;
+}
+.svStrip .ictCurrent b {
+  color: #66edc1;
+}
+@media (max-width: 550px) {
+  .svStrip .ictTable {
+    gap: 3px;
+  }
+  .svStrip .ictTable span {
+    font-size: 11px;
+    padding: 3px 4px;
+  }
+  .svStrip .ictTable b {
+    font-size: 13px;
+  }
+}

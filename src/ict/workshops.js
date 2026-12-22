@@ -1,3 +1,6 @@
+import { jobs as circuitJobs, circuitCourse } from './circuits.js';
+import { circuitModel, circuitView } from './circuit-models.js';
+import { bank as circuitBank } from './circuit-quiz.js';
 import { jobs as dataJobs, dataCourse } from './data.js';
 import { dataModel, dataView } from './data-models.js';
 import { bank as dataBank } from './data-quiz.js';
@@ -52,6 +55,20 @@ export function ictWorkshops(t) {
       intro: t(
         'Build a digital display for a school exhibition. Set the bits, encode a name and check how much space a colour photo needs.',
         'පාසල් ප්‍රදර්ශනයට ඩිජිටල් තිරයක් සකසමු. බිටු සකසා නමක් කේතනය කරන්න. වර්ණ ඡායාරූපයකට අවශ්‍ය ඉඩ ගණනය කරන්න.',
+      ),
+    },
+    {
+      name: ictUnits[3].en + '~' + ictUnits[3].si,
+      jobs: circuitJobs,
+      course: circuitCourse,
+      model: circuitModel,
+      view: circuitView,
+      questions: (job) => lessonQuestions(circuitBank[job.id].questions, job.topic, t),
+      timing: { duration: 2.4, frame: 48 },
+      scrub: true,
+      intro: t(
+        'Switch inputs and follow the signals. Simplify a circuit, test a lamp controller and capture a sum on a clock edge.',
+        'ආදාන මාරු කර සංඥා ගමන් කරන අයුරු බලන්න. පරිපථයක් සරල කර පහනක පාලකයක් පරීක්ෂා කරන්න. ස්පන්දන දාරයකදී එකතුව සුරකින්න.',
       ),
     },
   ];

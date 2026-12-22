@@ -120,7 +120,7 @@ export function fieldLab(
   const scanned = new Set();
   const weather = t('Weather', 'කාලගුණය');
   const fmt = (v, d) =>
-    water && d?.unit === 'pH'
+    d?.format ? d.format(v) : water && d?.unit === 'pH'
       ? 'pH ' + v.toFixed(1)
       : d
         ? `${d.step < 1 ? v.toFixed(survey ? 2 : String(d.step).split('.')[1].length) : v} ${d.unit}`
@@ -290,9 +290,14 @@ export function fieldLab(
     if (q.dial) {
       const d = q.dial;
       const bits = q.bitLabels?.map((label, i) => {
-        const mask = 2 ** (q.bitLabels.length - 1 - i);
+        const mask = 2 ** (q.bitOrder?.[i] ?? q.bitLabels.length - 1 - i);
         return `<button data-bit="${mask}" aria-pressed="${!!(value & mask)}"><small>${label}</small><b>${Number(!!(value & mask))}</b></button>`;
       }).join('');
+      if(q.switchOnly) {
+        const grid=q.bitOrder ? '<div class="ictMapKey"><small>BC</small><b>00</b><b>01</b><b>11</b><b>10</b></div>' : '';
+        return `${grid}<div class="ictBits ${grid?'ictMapBits':''}">${bits}</div>
+        <output class="ictWord">${fmt(value,d)}</output>${btn('record',t('Check answer','පිළිතුර බලන්න'))}`;
+      }
       return `${bits ? '<div class="ictBits">'+bits+'</div>' : ''}<div class="btDial"><div class="btControls"><button data-nudge="-1" aria-label="${t('Decrease', 'අඩු කරන්න')}">−</button><output>${fmt(value, d)}</output><button data-nudge="1" aria-label="${t('Increase', 'වැඩි කරන්න')}">+</button></div>
  <input type="range" aria-label="${q.prompt}" min="${d.min}" max="${d.max}" step="${d.step}" value="${value}"><div><span>${d.min}</span><span>${d.max}</span></div></div>${btn('record', hasStrip ? t('Check answer', 'පිළිතුර බලන්න') : t('Record reading', 'පාඨාංකය සටහන් කරන්න'))}`;
     }
@@ -429,7 +434,10 @@ export function fieldLab(
       draw();
       return;
     }
-    value = e.target.valueAsNumber;
+    changeReading(e.target.valueAsNumber);
+  };
+  function changeReading(reading) {
+    value = reading;
     if (current().bitLabels) for (const button of main.querySelectorAll('[data-bit]')) {
       const on = !!(value & Number(button.dataset.bit));
       button.setAttribute('aria-pressed', String(on));
@@ -442,7 +450,7 @@ export function fieldLab(
       motion();
     }
     draw();
-  };
+  }
   main.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
@@ -511,8 +519,9 @@ export function fieldLab(
     }
     if ('bit' in a) {
       const input = $('.slControls input[type=range]');
-      input.value = value ^ Number(a.bit);
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+      const next = value ^ Number(a.bit);
+      if (input) input.value = next;
+      changeReading(next);
     }
     if ('nudge' in a) {
       const input = $('input');

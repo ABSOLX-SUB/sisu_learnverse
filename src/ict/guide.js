@@ -48,5 +48,21 @@ export const ictUnits = [
       ['rasterSize', 20, 'Size an image for storage~රූපයක් ගබඩා කිරීමට අවශ්‍ය ඉඩ සොයමු', '3.1'],
     ],
   },
+  {
+    unit: 4,
+    grade: 12,
+    first: 21,
+    last: 25,
+    source: 'ICT Theory & Practice',
+    en: 'Digital Circuits',
+    si: 'අංකිත පරිපථවල මූලිකාංග',
+    stations: [
+      ['gateTester', 21, 'Test logic gates~තාර්කික ද්වාර පරීක්ෂා කරමු', '4.1'],
+      ['logicMatch', 22, 'Simplify a switching circuit~ස්විච පරිපථයක් සරල කරමු', '4.2'],
+      ['karnaughTiles', 23, 'Group a Karnaugh map~කානෝ සිතියමේ කොටු කාණ්ඩ කරමු', '4.2'],
+      ['signalLamp', 24, 'Trace a lamp controller~පහනක පාලන පරිපථය විමසමු', '4.3'],
+      ['carryClock', 25, 'Add bits and store a result~බිටු එකතු කර ප්‍රතිඵලයක් සුරකිමු', '4.4'],
+    ],
+  },
 ];
 export const ictCount = ictUnits.reduce((total, u) => total + u.stations.length, 0);
