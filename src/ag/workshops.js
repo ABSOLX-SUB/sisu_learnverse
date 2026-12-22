@@ -51,6 +51,30 @@ import { protectionCourse, jobs as protectionJobs } from './protection.js';
 import { protectionBank } from './protection-quiz.js';
 import { protectionModel, protectionView, protectionCampus } from './protection-models.js';
 
+import { foodCourse, jobs as foodJobs } from './food.js';
+import { foodBank } from './food-quiz.js';
+import { foodModel, foodView, foodCampus } from './food-models.js';
+
+import { postharvestCourse, jobs as postharvestJobs } from './postharvest.js';
+import { postharvestBank } from './postharvest-quiz.js';
+import { postharvestModel, postharvestView, postharvestCampus } from './postharvest-models.js';
+
+import { livestockCourse, jobs as livestockJobs } from './livestock.js';
+import { livestockBank } from './livestock-quiz.js';
+import { livestockModel, livestockView, livestockCampus } from './livestock-models.js';
+
+import { economicsCourse, jobs as economicsJobs } from './economics.js';
+import { economicsBank } from './economics-quiz.js';
+import { economicsModel, economicsView, economicsCampus } from './economics-models.js';
+
+import { sustainabilityCourse, jobs as sustainabilityJobs } from './sustainability.js';
+import { sustainabilityBank } from './sustainability-quiz.js';
+import {
+  sustainabilityModel,
+  sustainabilityView,
+  sustainabilityCampus,
+} from './sustainability-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -219,6 +243,76 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Inspect leaves and insects, survey weeds and compare field records. Finish with a simulated water flow check.',
         'පත්‍ර හා කෘමීන් බලමු. වල් පැළ ගණන් කර ක්ෂේත්‍ර වාර්තා සසඳමු. අවසානයේ අතථ්‍ය ජල ප්‍රවාහය පරීක්ෂා කරමු.',
+      ),
+    },
+    {
+      jobs: foodJobs,
+      course: foodCourse,
+      model: foodModel,
+      view: foodView,
+      campus: foodCampus,
+      questions: (job) => lessonQuestions(foodBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Read a food label, watch two apple slices change colour and choose packaging for dried fruit and fresh tomatoes.',
+        'ආහාර ලේබලයක් කියවමු. ඇපල් කොටස් දෙකක වර්ණ වෙනස බලා වියළි පලතුරු හා නැවුම් තක්කාලි සඳහා ඇසුරුම් තෝරමු.',
+      ),
+    },
+    {
+      jobs: postharvestJobs,
+      course: postharvestCourse,
+      model: postharvestModel,
+      view: postharvestView,
+      campus: postharvestCampus,
+      questions: (job) => lessonQuestions(postharvestBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Choose fruit for near and distant markets. Then follow a tomato truck and measure the losses at each stage.',
+        'ළඟ හා දුර වෙළෙඳපොළ සඳහා පලතුරු තෝරන්න. ඉන්පසු තක්කාලි ලොරියේ ගමන අනුව එක් එක් අදියරේ හානිය මනින්න.',
+      ),
+    },
+    {
+      jobs: livestockJobs,
+      course: livestockCourse,
+      model: livestockModel,
+      view: livestockView,
+      campus: livestockCampus,
+      questions: (job) => lessonQuestions(livestockBank[job.id].questions, job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Visit the dairy and poultry farms. Compare feed, track growth and spot changes in production records.',
+        'කිරි හා කුකුළු ගොවිපොළ වෙත යමු. ආහාර සසඳා වර්ධනය හා නිෂ්පාදන වාර්තාවල වෙනස්කම් බලමු.',
+      ),
+    },
+    {
+      jobs: economicsJobs,
+      course: economicsCourse,
+      model: economicsModel,
+      view: economicsView,
+      campus: economicsCampus,
+      questions: (job) => lessonQuestions(economicsBank[job.id].questions, job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Run a fruit stall, compare crop returns and find the sales needed to cover your costs.',
+        'පලතුරු කුටියක් පවත්වා බෝගවල ලැබීම් සසඳන්න. වියදම් පියවීමට අවශ්‍ය විකුණුම් සොයන්න.',
+      ),
+    },
+    {
+      jobs: sustainabilityJobs,
+      course: sustainabilityCourse,
+      model: sustainabilityModel,
+      view: sustainabilityView,
+      campus: sustainabilityCampus,
+      questions: (job) => lessonQuestions(sustainabilityBank[job.id].questions, job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Compare two farms by the water they use. Then plan three seasons of crops, water and labour on two plots.',
+        'ජල භාවිතය අනුව ගොවිපොළ දෙකක් සසඳන්න. ඉන්පසු බිම් දෙකක කන්න තුනක් සඳහා බෝග, ජලය හා ශ්‍රමය සැලසුම් කරන්න.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
