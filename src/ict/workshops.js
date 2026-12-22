@@ -1,3 +1,6 @@
+import { jobs as analysisJobs, analysisCourse } from './analysis.js';
+import { analysisModel, analysisView } from './analysis-models.js';
+import { bank as analysisBank } from './analysis-quiz.js';
 import { jobs as netJobs, netCourse } from './network.js';
 import { netModel, netView } from './net-models.js';
 import { bank as netBank } from './net-quiz.js';
@@ -103,6 +106,20 @@ export function ictWorkshops(t) {
       intro: t(
         'Connect the school network. Tune a signal, follow a packet across a router and find out why a page loads without its logo.',
         'පාසල් ජාලය සම්බන්ධ කරමු. සංඥාවක් සකසා මාර්ගකයක් හරහා පැකට්ටුවක් යන අයුරු බලන්න. වෙබ් පිටුවේ ලාංඡනය නොපෙනෙන හේතුව සොයන්න.',
+      ),
+    },
+    {
+      name: ictUnits[6].en + '~' + ictUnits[6].si,
+      jobs: analysisJobs,
+      course: analysisCourse,
+      model: analysisModel,
+      view: analysisView,
+      questions: (job) => lessonQuestions(analysisBank[job.id].questions, job.topic, t),
+      timing: { duration: 2.7, frame: 50 },
+      scrub: true,
+      intro: t(
+        'Design a booking system for your school workshops. Try a prototype, catch a missing seat and check every record before launch.',
+        'පාසලේ වැඩමුළු සඳහා ආසන වෙන් කිරීමේ පද්ධතියක් සැලසුම් කරන්න. මූලාකෘතිය අත්හදා බලා අහිමි වූ ආසනය සොයා ආරම්භයට පෙර වාර්තා සසඳන්න.',
       ),
     },
   ];

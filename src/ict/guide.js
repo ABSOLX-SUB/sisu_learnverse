@@ -109,5 +109,26 @@ export const ictUnits = [
       ['sharedLink', 43, 'Share an internet link~අන්තර්ජාල සබැඳියක් බෙදා ගනිමු', '6.12'],
     ],
   },
+  {
+    unit: 7,
+    grade: 12,
+    first: 44,
+    last: 53,
+    source: 'ICT Theory & Practice',
+    en: 'Systems Analysis and Design',
+    si: 'පද්ධති විශ්ලේෂණය හා පිරිසැලසුම',
+    stations: [
+      ['seatGate', 44, 'Model a booking system~වෙන් කිරීමේ පද්ධතියක් සාදමු', '7.1'],
+      ['reportDesk', 45, 'Choose an information system~තොරතුරු පද්ධතිය තෝරමු', '7.2'],
+      ['formTrial', 46, 'Prototype the sign-up form~පෝරමයේ මූලාකෘතිය හදමු', '7.3'],
+      ['releasePath', 47, 'Trace a rule through development~සංවර්ධනය පුරා නීතියක් හඹා යමු', '7.4'],
+      ['costPlan', 48, 'Check project feasibility~ව්‍යාපෘතියේ ශක්‍යතාව බලමු', '7.5'],
+      ['bookingFlow', 49, 'Map the data flows~දත්ත ගැලීම් දක්වමු', '7.6'],
+      ['fieldRules', 50, 'Design the data dictionary~දත්ත ශබ්දකෝෂය සකසමු', '7.7'],
+      ['edgeTests', 51, 'Find a boundary error~සීමා දෝෂයක් සොයමු', '7.8'],
+      ['rolloutDesk', 52, 'Move the school records~පාසල් වාර්තා මාරු කරමු', '7.9'],
+      ['packageFit', 53, 'Evaluate a software package~මෘදුකාංග පැකේජයක් ඇගයීම', '7.10'],
+    ],
+  },
 ];
 export const ictCount = ictUnits.reduce((total, u) => total + u.stations.length, 0);
