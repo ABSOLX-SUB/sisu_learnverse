@@ -31,6 +31,10 @@ import { physiologyCourse, jobs as physiologyJobs } from './physiology.js';
 import { physiologyBank } from './physiology-quiz.js';
 import { physiologyModel, physiologyView, physiologyCampus } from './physiology-models.js';
 
+import { propagationCourse, jobs as propagationJobs } from './propagation.js';
+import { propagationBank } from './propagation-quiz.js';
+import { propagationModel, propagationView, propagationCampus } from './propagation-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -129,6 +133,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Balance carbon under three lamps, trace water and sugars, compare shoot tips and read a crop growth curve.',
         'ආලෝක මට්ටම් තුනකදී කාබන් තුලනය සොයමු. ජලය හා සීනි යන මඟ බලමු. අග්‍ර අංකුර සසඳා බෝග වර්ධන වක්‍රයක් කියවමු.',
+      ),
+    },
+    {
+      jobs: propagationJobs,
+      course: propagationCourse,
+      model: propagationModel,
+      view: propagationView,
+      campus: propagationCampus,
+      questions: (job) => lessonQuestions(propagationBank[job.id], job.code, t),
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Open a seed, test germination and align a graft in seven nursery activities.',
+        'බීජයක කොටස් බලමු. බීජ කාණ්ඩ පරීක්ෂා කර බද්ධයක් ගළපමු. ස්ථාන හතකදී ප්‍රරෝහණය හා පැවැත්ම සසඳමු.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
