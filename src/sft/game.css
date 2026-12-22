@@ -541,3 +541,16 @@
 .sft .agPlan tbody th {
   color: #075b53;
 }
+
+@media (max-width: 700px) {
+  /* The four-row plan table is tall. Shrink the model so every answer stays on screen. */
+  .sft .btGame .slLab:has(.agPlan) .slStage {
+    height: min(28vw, 15dvh);
+  }
+  .sft .agPlan {
+    line-height: 1.2;
+  }
+  .sft .agPlan :is(th, td) {
+    padding: 2px 4px;
+  }
+}
