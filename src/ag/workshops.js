@@ -67,6 +67,14 @@ import { economicsCourse, jobs as economicsJobs } from './economics.js';
 import { economicsBank } from './economics-quiz.js';
 import { economicsModel, economicsView, economicsCampus } from './economics-models.js';
 
+import { sustainabilityCourse, jobs as sustainabilityJobs } from './sustainability.js';
+import { sustainabilityBank } from './sustainability-quiz.js';
+import {
+  sustainabilityModel,
+  sustainabilityView,
+  sustainabilityCampus,
+} from './sustainability-models.js';
+
 export function agricultureWorkshops(t) {
   return [
     {
@@ -291,6 +299,20 @@ export function agricultureWorkshops(t) {
       intro: t(
         'Run a fruit stall, compare crop returns and find the sales needed to cover your costs.',
         'පලතුරු කුටියක් පවත්වා බෝගවල ලැබීම් සසඳන්න. වියදම් පියවීමට අවශ්‍ය විකුණුම් සොයන්න.',
+      ),
+    },
+    {
+      jobs: sustainabilityJobs,
+      course: sustainabilityCourse,
+      model: sustainabilityModel,
+      view: sustainabilityView,
+      campus: sustainabilityCampus,
+      questions: (job) => lessonQuestions(sustainabilityBank[job.id].questions, job.code, t),
+      scrub: true,
+      timing: { duration: 2.6, frame: 48 },
+      intro: t(
+        'Compare two farms by the water they use. Then plan three seasons of crops, water and labour on two plots.',
+        'ජල භාවිතය අනුව ගොවිපොළ දෙකක් සසඳන්න. ඉන්පසු බිම් දෙකක කන්න තුනක් සඳහා බෝග, ජලය හා ශ්‍රමය සැලසුම් කරන්න.',
       ),
     },
   ].map((lab, i) => ({ ...lab, name: agUnits[i].en + '~' + agUnits[i].si }));
