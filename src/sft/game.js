@@ -2,6 +2,8 @@ import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
 import { guide, tourButton } from '../et/tour.js';
+import { jobs as coordinatesJobs, coordinatesCourse } from './coordinates.js';
+import { coordinatesModel, coordinatesView, coordinatesCampus } from './coordinates-models.js';
 import { jobs as naturalJobs, naturalCourse } from './natural.js';
 import { naturalModel, naturalView, naturalCampus } from './natural-models.js';
 import { jobs as industryJobs, industryCourse } from './industry.js';
@@ -269,6 +271,19 @@ export function science(page, { learner, medium, persist, tone, still, storage, 
       intro: t(
         'Match four plants to everyday products. Compare tea samples, measure the yield from dry peel and follow two colours as they separate on paper.',
         'ශාක හතරක් එදිනෙදා නිෂ්පාදන සමඟ ගළපමු. තේ සාම්පල සසඳා වියළි පොතුවල නිස්සාරණ ප්‍රතිශතය මනිමු. කඩදාසිය මත වර්ණ දෙකක් වෙන් වන හැටි බලමු.',
+      ),
+    },
+    {
+      jobs: coordinatesJobs,
+      course: coordinatesCourse,
+      model: coordinatesModel,
+      view: coordinatesView,
+      campus: coordinatesCampus,
+      scrub: true,
+      timing: { duration: 3, frame: 48 },
+      intro: t(
+        'Compare pipe routes, find the centre of a bridge and calibrate a sensor. Change the shape of a fence and follow the area on the graph.',
+        'නළ මාර්ග සසඳා පාලමක මැද ලක්ෂ්‍යය සොයමු. සංවේදකයක් ක්‍රමාංකනය කරමු. වැටක හැඩය වෙනස් කර වර්ගඵලය ප්‍රස්තාරයෙන් බලමු.',
       ),
     },
   ];
