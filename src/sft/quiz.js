@@ -1,6 +1,7 @@
 import { shuffled } from '../et/course.js';
 import { allJobs as jobs } from './progress.js';
 import { pythagorasBank } from './pythagoras-quiz.js';
+import { osBank } from './os-quiz.js';
 import { hardwareBank } from './hardware-quiz.js';
 import { statisticsBank } from './statistics-quiz.js';
 import { coordinatesBank } from './coordinates-quiz.js';
@@ -154,6 +155,7 @@ const bank = [
   ...coordinatesBank,
   ...statisticsBank,
   ...hardwareBank,
+  ...osBank,
 ];
 export function questions(i, t) {
   const tr = (s) => {

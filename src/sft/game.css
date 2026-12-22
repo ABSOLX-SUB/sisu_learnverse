@@ -359,6 +359,17 @@
   border: 1px solid #aac8ce;
   border-radius: 10px;
 }
+.sfCommand input {
+  flex: 2;
+  min-width: 0;
+  font-size: 17px;
+  text-align: left;
+  background: #112b40;
+  color: #8fffe1;
+}
+.sfCommand input::placeholder {
+  color: #8fffe1;
+}
 .sfEntry input:focus-visible {
   outline: 3px solid #108478;
   outline-offset: 2px;

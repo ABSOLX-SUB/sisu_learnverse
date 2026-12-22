@@ -1,3 +1,5 @@
+import { jobs as osJobs, osCourse } from './os.js';
+import { osModel, osView, osCampus } from './os-models.js';
 import { jobs as hardwareJobs, hardwareCourse } from './hardware.js';
 import { hardwareModel, hardwareView, hardwareCampus } from './hardware-models.js';
 import { jobs as statisticsJobs, statisticsCourse } from './statistics.js';
@@ -306,6 +308,19 @@ export function subjectWorkshops(source, t) {
       intro: t(
         'Fit the parts of a computer, trace a mark from the keyboard to a file and choose devices for a ticket counter.',
         'පරිගණකයේ කොටස් සවි කර ලකුණක් යතුරු පුවරුවෙන් ගොනුවකට යන හැටි බලමු. ප්‍රවේශපත් කවුළුවකට උපකරණ තෝරමු.',
+      ),
+    },
+    {
+      jobs: osJobs,
+      course: osCourse,
+      model: osModel,
+      view: osView,
+      campus: osCampus,
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Start a Linux desktop, watch apps share memory and organise lab files with folders and commands.',
+        'Linux වැඩතලය අරඹා යෙදුම් මතකය බෙදාගන්නා හැටි බලමු. ෆෝල්ඩර හා විධාන භාවිතයෙන් පරීක්ෂණ ගොනු සකසමු.',
       ),
     },
   ];
