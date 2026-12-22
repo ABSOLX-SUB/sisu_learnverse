@@ -1,3 +1,4 @@
+import { ictUnits } from '../ict/guide.js';
 import { agIndex, agUnits } from '../ag/guide.js';
 import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
@@ -21,8 +22,10 @@ export function subjectCampus(
     tr = (s) => t(...s.split('~'));
   const sft = subject.source === 'science';
   const agriculture = subject.source === 'agriculture';
-  const book = sft ? 'sft' : agriculture ? 'ag' : null;
-  const guideUnit = (i) => (sft ? index[i] : agriculture ? agUnits[i] : undefined);
+  const ict = subject.source === 'it' && subject.syllabus === 'local';
+  const book = sft ? 'sft' : agriculture ? 'ag' : ict ? 'ict' : null;
+  const guideUnit = (i) =>
+    sft ? index[i] : agriculture ? agUnits[i] : ict ? ictUnits[i] : undefined;
   const save = sft ? (learner.sft ??= {}) : ((learner.practicalCampuses ??= {})[subject.id] ??= {});
   const scores = (save.scores ??= {});
   save.mcq ??= {};
@@ -136,7 +139,7 @@ export function subjectCampus(
     const lab = workshops[selected];
     const scene = home
       ? town(angle, previews())
-      : guideUnit(selected)
+      : guideUnit(selected) && !ict
         ? (lab.campus ?? campusModel)(angle, lab.exhibits)
         : town(
             angle,
@@ -161,7 +164,7 @@ export function subjectCampus(
     `<i class="sfBadge" style="--roof:#${roofs[i % roofs.length]}">${pad(i + 1)}</i>`;
   function workshopLabel(i) {
     const title = '<b>' + unitTitle(i) + '</b>';
-    if (!agriculture) return title;
+    if (!agriculture && !ict) return title;
     const unit = guideUnit(i);
     const label = unit
       ? gradeLabel(unit.grade) + ' · ' + t('Unit ', 'ඒකකය ') + pad(unit.unit)
@@ -213,7 +216,7 @@ export function subjectCampus(
     stats(list);
     const ref = guideUnit(selected);
     const number = pad(selected + 1);
-    panel.classList.toggle('agWorkshop', agriculture && !!ref);
+    panel.classList.toggle('agWorkshop', (agriculture || ict) && !!ref);
     $('.etMode').textContent =
       (ref ? gradeLabel(ref.grade) + ' · ' : '') + t('Workshop ', 'වැඩමුළුව ') + number;
     $('.etCaption').textContent = t('Select a station', 'ස්ථානයක් තෝරන්න');
@@ -229,6 +232,18 @@ export function subjectCampus(
     )
     .join('')}</div>
   <div class="sfActions"><button data-job="${(next ?? list[0]).id}">${!next ? t('Replay workshop', 'නැවත කරන්න') : next !== list[0] ? t('Continue', 'ඉදිරියට') : t('Start practical', 'ප්‍රායෝගිකය අරඹන්න')} →</button></div>`;
+    if (ict && ref) {
+      $('footer').textContent =
+        t('ICT teacher guide', 'තොරතුරු තාක්ෂණ ගුරු මාර්ගෝපදේශය') +
+        ' · ' +
+        gradeLabel(ref.grade) +
+        ' · ' +
+        t('Pages ', 'පිටු ') +
+        ref.first +
+        '–' +
+        ref.last;
+      return;
+    }
     $('footer').textContent = ref
       ? book.toUpperCase() +
         ' Theory & Practice · ' +
@@ -311,6 +326,39 @@ export function subjectCampus(
     extra.classList.toggle('sfBonus', !isGuide);
     extra.showModal();
     if (isGuide) {
+      if (ict) {
+        host.innerHTML =
+          '<p>' +
+          t(
+            'Grade 12 ICT · Learning outcomes and printed teacher guide pages',
+            '12 ශ්‍රේණිය · ඉගෙනුම් ඵල හා ගුරු මාර්ගෝපදේශයේ මුද්‍රිත පිටු',
+          ) +
+          '</p><div class="sfIndex">' +
+          ictUnits
+            .map(
+              (u, i) =>
+                '<section><h3>' +
+                t(u.en, u.si) +
+                '</h3>' +
+                groups[i]
+                  .map(
+                    (j) =>
+                      '<div><small>' +
+                      j.topic +
+                      '</small>' +
+                      tr(j.name) +
+                      '<b>' +
+                      j.page +
+                      '</b></div>',
+                  )
+                  .join('') +
+                '</section>',
+            )
+            .join('') +
+          '</div>';
+        extra.scrollTop = 0;
+        return;
+      }
       host.innerHTML = agriculture
         ? contents(
             t,

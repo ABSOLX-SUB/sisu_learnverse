@@ -1,3 +1,4 @@
+import { ictUnits, ictCount } from '../ict/guide.js';
 import { agUnits, agCount } from '../ag/guide.js';
 import { outcomes } from './outcomes.js';
 // Choose activities by concept, independent of their order in the SFT handbook.
@@ -78,10 +79,10 @@ export function campusLabel(source, medium) {
   if (!path && source !== 'it') return;
   const extra = outcomes[source] ? 1 : 0;
   const ag = source === 'agriculture';
-  const count = (path?.length ?? 6) + extra + (ag ? agUnits.length : 0);
+  const count = (path?.length ?? 6 + ictUnits.length) + extra + (ag ? agUnits.length : 0);
   const practicals = path
     ? path.reduce((n, group) => n + group.length - 1, extra + (ag ? agCount : 0))
-    : count;
+    : count - ictUnits.length + ictCount;
   return medium === 'si'
     ? 'වැඩමුළු ' + count + ' · ප්‍රායෝගික ' + practicals
     : count + ' workshops · ' + practicals + ' practicals';

@@ -1,3 +1,4 @@
+import { ictWorkshops } from '../ict/workshops.js';
 import { agricultureWorkshops } from '../ag/workshops.js';
 import { jobs as environmentJobs, environmentCourse } from './environment.js';
 import { environmentModel, environmentView, environmentCampus } from './environment-models.js';
@@ -60,7 +61,7 @@ import { digitalWorkshops } from './digital.js';
 
 export function subjectWorkshops(source, t) {
   const extra = outcomeWorkshop(source, t);
-  if (source === 'it') return [...digitalWorkshops(t), extra];
+  if (source === 'it') return [...ictWorkshops(t), ...digitalWorkshops(t), extra];
   const workshops = [
     {
       jobs: areaJobs,
