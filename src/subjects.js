@@ -103,7 +103,7 @@ const advanced = [
       'Power tells you how quickly energy is supplied. Multiply 200 W by three hours to get 600 watt-hours.',
     lab: {
       name: 'Solar array',
-      workshop: 'SFT · 20 workshops · 73 practicals',
+      workshop: 'SFT · 25 workshops · 92 practicals',
       prompt: 'Choose enough panels to supply 4,000 Wh in five hours of steady sunshine.',
       control: 'Panels',
       unit: 'panels',
@@ -188,7 +188,7 @@ const advanced = [
   },
   {
     id: 'agriculture',
-    name: 'Agriculture',
+    name: 'Agricultural Science',
     title: 'Water use',
     question:
       'Two garden beds each use 6 litres of water per day. How much water do they use together over five days?',

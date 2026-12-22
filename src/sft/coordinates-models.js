@@ -250,7 +250,7 @@ const sea = '#4ef0cd',
   paper = '#f5fbff',
   blue = '#89bbff';
 // While a question is open (asking), the value it asks for shows as “?”.
-function graph(ctx, id, n, v, p, asking = false) {
+function graph(ctx, id, n, v, p, t, asking = false) {
   const k = ease(p);
   if (id === 'pipeRoute') {
     const { y, dy, scale } = routeState(n, v);

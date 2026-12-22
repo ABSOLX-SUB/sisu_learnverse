@@ -1,3 +1,14 @@
+import { agricultureWorkshops } from '../ag/workshops.js';
+import { jobs as environmentJobs, environmentCourse } from './environment.js';
+import { environmentModel, environmentView, environmentCampus } from './environment-models.js';
+import { jobs as internetJobs, internetCourse } from './internet.js';
+import { internetModel, internetView, internetCampus } from './internet-models.js';
+import { jobs as applicationsJobs, applicationsCourse } from './applications.js';
+import { applicationsModel, applicationsView, applicationsCampus } from './applications-models.js';
+import { jobs as osJobs, osCourse } from './os.js';
+import { osModel, osView, osCampus } from './os-models.js';
+import { jobs as hardwareJobs, hardwareCourse } from './hardware.js';
+import { hardwareModel, hardwareView, hardwareCampus } from './hardware-models.js';
 import { jobs as statisticsJobs, statisticsCourse } from './statistics.js';
 import { statisticsModel, statisticsView, statisticsCampus } from './statistics-models.js';
 import { jobs as coordinatesJobs, coordinatesCourse } from './coordinates.js';
@@ -293,6 +304,71 @@ export function subjectWorkshops(source, t) {
         'යන්ත්‍රයේ එක් කාලයක් වෙනස් කර මධ්‍යන්‍යය වෙනස් වන හැටි බලමු. වාර 20 ක් කාණ්ඩ කර සමුච්චිත ප්‍රතිශත ප්‍රස්තාරයෙන් මැද 50% හි විසිරීම මනිමු.',
       ),
     },
+    {
+      jobs: hardwareJobs,
+      course: hardwareCourse,
+      model: hardwareModel,
+      view: hardwareView,
+      campus: hardwareCampus,
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Fit the parts of a computer, trace a mark from the keyboard to a file and choose devices for a ticket counter.',
+        'පරිගණකයේ කොටස් සවි කර ලකුණක් යතුරු පුවරුවෙන් ගොනුවකට යන හැටි බලමු. ප්‍රවේශපත් කවුළුවකට උපකරණ තෝරමු.',
+      ),
+    },
+    {
+      jobs: osJobs,
+      course: osCourse,
+      model: osModel,
+      view: osView,
+      campus: osCampus,
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Start a Linux desktop, watch apps share memory and organise lab files with folders and commands.',
+        'Linux වැඩතලය අරඹා යෙදුම් මතකය බෙදාගන්නා හැටි බලමු. ෆෝල්ඩර හා විධාන භාවිතයෙන් පරීක්ෂණ ගොනු සකසමු.',
+      ),
+    },
+    {
+      jobs: applicationsJobs,
+      course: applicationsCourse,
+      model: applicationsModel,
+      view: applicationsView,
+      campus: applicationsCampus,
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Turn 20 timing measurements into a report, a spreadsheet, a graph and a three-slide presentation.',
+        'කාල මිනුම් 20 ක් ඇසුරෙන් වාර්තාවක්, පැතුරුම්පතක්, ප්‍රස්තාරයක් හා කදා තුනක ඉදිරිපත් කිරීමක් සාදමු.',
+      ),
+    },
+    {
+      jobs: internetJobs,
+      course: internetCourse,
+      model: internetModel,
+      view: internetView,
+      campus: internetCampus,
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Trace a web request, verify a pump measurement and prepare a class email. All addresses and messages are simulated.',
+        'වෙබ් ඉල්ලීමක් ගමන් කරන හැටි බලමු. පොම්පයේ මිනුම පරීක්ෂා කර පන්තියට විද්‍යුත් ලිපියක් සකසමු. ලිපින හා පණිවිඩ සියල්ල ආදර්ශ පමණි.',
+      ),
+    },
+    {
+      jobs: environmentJobs,
+      course: environmentCourse,
+      model: environmentModel,
+      view: environmentView,
+      campus: environmentCampus,
+      scrub: true,
+      timing: { duration: 2.4, frame: 48 },
+      intro: t(
+        'Follow water through a forest, compare samples and investigate air and soil. Read rain gauges and measure how much waste a school can prevent.',
+        'වනාන්තරයේ ජල චක්‍රය බලමු. ජලය, වාතය හා පස විමසා වැසි මාන කියවමු. පාසලේ අපද්‍රව්‍ය අඩු කළ හැකි ප්‍රමාණය ගණනය කරමු.',
+      ),
+    },
   ];
 
   if (source === 'science')
@@ -306,5 +382,6 @@ export function subjectWorkshops(source, t) {
     labFor: (job) => lessons.get(job.id).lab,
   }));
   if (extra) groups.push(extra);
+  if (source === 'agriculture') return [...agricultureWorkshops(t), ...groups];
   return groups;
 }

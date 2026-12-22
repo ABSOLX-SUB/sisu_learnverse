@@ -34,13 +34,14 @@ export const index = [
   unit: i + 1,
 }));
 export const pad = (i) => String(i).padStart(2, '0');
-export function contents(t) {
+export function contents(t, entries = index, intro) {
   return (
     '<p>' +
-    t(
-      'SFT Theory & Practice · 79 lessons. Units 01–20 are playable here. The other entries are page references for your guide.',
-      'SFT Theory & Practice · පාඩම් 79 යි. මෙහි 01–20 ඒකකවල ක්‍රියාකාරකම් කළ හැකියි. අනෙක් ඒකක සඳහා පොතේ පිටු අංක දක්වා ඇත.',
-    ) +
+    (intro ??
+      t(
+        'SFT Theory & Practice · All 25 units are playable. Find the guide pages for each of the 79 lessons below.',
+        'SFT Theory & Practice · ඒකක 25 ටම ක්‍රියාකාරකම් ඇත. පාඩම් 79 ට අදාළ පොතේ පිටු අංක පහත දැක්වේ.',
+      )) +
     '</p><div class="sfIndex">' +
     [12, 13]
       .map(
@@ -48,7 +49,7 @@ export function contents(t) {
           '<section><h3>' +
           t('Grade ' + g, g + ' ශ්‍රේණිය') +
           '</h3>' +
-          index
+          entries
             .filter((x) => x.grade === g)
             .map(
               (x) =>

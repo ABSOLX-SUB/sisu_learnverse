@@ -1,3 +1,4 @@
+import { agIndex, agUnits } from '../ag/guide.js';
 import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
 import { practicalQuiz } from '../et/quiz.js';
@@ -19,6 +20,9 @@ export function subjectCampus(
     t = (a, b = a) => (si ? b : a),
     tr = (s) => t(...s.split('~'));
   const sft = subject.source === 'science';
+  const agriculture = subject.source === 'agriculture';
+  const book = sft ? 'sft' : agriculture ? 'ag' : null;
+  const guideUnit = (i) => (sft ? index[i] : agriculture ? agUnits[i] : undefined);
   const save = sft ? (learner.sft ??= {}) : ((learner.practicalCampuses ??= {})[subject.id] ??= {});
   const scores = (save.scores ??= {});
   save.mcq ??= {};
@@ -26,9 +30,10 @@ export function subjectCampus(
   const groups = workshops.map((w) => w.jobs);
   const jobs = groups.flat();
   const labFor = (i, j) => workshops[i].labFor?.(j) ?? workshops[i];
-  const reference = (job) => job.outcome && subject.syllabus === 'local'
-    ? t('Learning outcome ', 'ඉගෙනුම් ඵලය ') + job.outcome
-    : '';
+  const reference = (job) =>
+    job.outcome && subject.syllabus === 'local'
+      ? t('Learning outcome ', 'ඉගෙනුම් ඵලය ') + job.outcome
+      : '';
   const unitTitle = (i) => tr(workshops[i].name);
   const campusTitle = t('Campus map', 'පරිශ්‍ර සිතියම'),
     guideTitle = t('Guide contents', 'පොතේ පටුන'),
@@ -45,14 +50,15 @@ export function subjectCampus(
     stop;
   const missions = jobs.map((entry, id) => {
     const [title, si] = entry.name.split('~');
+    const zone = groups.findIndex((group) => group.includes(entry));
     return {
       id,
       title,
       si,
       entry,
       key: entry.id,
-      zone: groups.findIndex((group) => group.includes(entry)),
-      code: sft ? entry.code : pad(id + 1),
+      zone,
+      code: guideUnit(zone) ? entry.code : pad(id + 1),
     };
   });
   const isOpen = ({ zone, entry }) => unlocked(entry, scores, groups[zone]);
@@ -65,11 +71,11 @@ export function subjectCampus(
     code: '★',
   };
   const setFor = ({ entry, zone }) =>
-    workshops[zone].questions?.() ?? questions(allJobs.indexOf(entry), t);
+    workshops[zone].questions?.(entry) ?? questions(allJobs.indexOf(entry), t);
   const gradeLabel = (g) => t('Grade ' + g, g + ' ශ්‍රේණිය');
   page.innerHTML = `<section class="shelf et bst sft" lang="${medium}">
  <div class="etTopLine"><a href="#game" class="etBack">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
- <div class="etQuizLinks">${sft ? '<button data-index>' + guideTitle + '</button>' : ''}<button class="etMcq" data-quiz-list>${quizTitle}</button>${tourButton(t)}</div></div>
+ <div class="etQuizLinks">${book ? '<button data-index>' + guideTitle + '</button>' : ''}<button class="etMcq" data-quiz-list>${quizTitle}</button>${tourButton(t)}</div></div>
  <div class="etHead"><h1>${subject.name}</h1><div class="etStats"></div></div>
  <div class="etLayout"><div class="etScene etMap"><div class="etViewport">
  <div class="btArt"><canvas width="1092" height="832" role="img"></canvas><div class="etPins"></div></div>
@@ -130,7 +136,7 @@ export function subjectCampus(
     const lab = workshops[selected];
     const scene = home
       ? town(angle, previews())
-      : sft
+      : guideUnit(selected)
         ? (lab.campus ?? campusModel)(angle, lab.exhibits)
         : town(
             angle,
@@ -153,6 +159,15 @@ export function subjectCampus(
   }
   const badge = (i) =>
     `<i class="sfBadge" style="--roof:#${roofs[i % roofs.length]}">${pad(i + 1)}</i>`;
+  function workshopLabel(i) {
+    const title = '<b>' + unitTitle(i) + '</b>';
+    if (!agriculture) return title;
+    const unit = guideUnit(i);
+    const label = unit
+      ? gradeLabel(unit.grade) + ' · ' + t('Unit ', 'ඒකකය ') + pad(unit.unit)
+      : t('Extra practice', 'අමතර පුහුණුව');
+    return '<span>' + title + '<small>' + label + '</small></span>';
+  }
   function deck() {
     for (const btn of panel.querySelectorAll('[data-tab]'))
       btn.setAttribute('aria-pressed', String(+btn.dataset.tab === tab));
@@ -161,7 +176,7 @@ export function subjectCampus(
       list.innerHTML = groups
         .map(
           (group, i) =>
-            `<button class="etRow" data-unit="${i}">${badge(i)}<b>${unitTitle(i)}</b><small><strong>★ ${totals(scores, group).stars}/${3 * group.length}</strong></small><span>›</span></button>`,
+            `<button class="etRow" data-unit="${i}">${badge(i)}${workshopLabel(i)}<small><strong>★ ${totals(scores, group).stars}/${3 * group.length}</strong></small><span>›</span></button>`,
         )
         .join('');
     else
@@ -177,6 +192,7 @@ export function subjectCampus(
     list.scrollTop = 0;
   }
   function homePanel() {
+    panel.classList.remove('agWorkshop');
     stats(jobs);
     $('.etMode').textContent = t('◇ 3D campus', '◇ 3D පරිශ්‍රය');
     $('.etCaption').textContent = t('Choose a building', 'ගොඩනැගිල්ලක් තෝරන්න');
@@ -195,10 +211,11 @@ export function subjectCampus(
     const { jobs: list, intro } = workshops[selected],
       next = list.find((j) => !scores[j.id]);
     stats(list);
-    const ref = index[selected];
+    const ref = guideUnit(selected);
     const number = pad(selected + 1);
+    panel.classList.toggle('agWorkshop', agriculture && !!ref);
     $('.etMode').textContent =
-      (sft ? gradeLabel(ref.grade) + ' · ' : '') + t('Workshop ', 'වැඩමුළුව ') + number;
+      (ref ? gradeLabel(ref.grade) + ' · ' : '') + t('Workshop ', 'වැඩමුළුව ') + number;
     $('.etCaption').textContent = t('Select a station', 'ස්ථානයක් තෝරන්න');
     panel.innerHTML = `<div class="etMenu"><button class="etBack" data-home>← ${campusTitle}</button><h2>${unitTitle(selected)}</h2>${intro ? '<p>' + intro + '</p>' : ''}</div>
   <div class="sfJobs etDeck">${list
@@ -207,13 +224,14 @@ export function subjectCampus(
         j,
         i,
       ) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores, list) ? '' : 'disabled'}>
-  <i>${pad(i + 1)}</i><span><b>${tr(j.name)}</b>${sft ? '<small>' + t('Lesson ', 'පාඩම ') + j.code + ' · ' + t('Guide p. ', 'පිටුව ') + j.page + '</small>' : reference(j) ? '<small>' + reference(j) + '</small>' : ''}</span>
+  <i>${pad(i + 1)}</i><span><b>${tr(j.name)}</b>${ref ? '<small>' + t('Lesson ', 'පාඩම ') + j.code + ' · ' + t('Guide p. ', 'පිටුව ') + j.page + '</small>' : reference(j) ? '<small>' + reference(j) + '</small>' : ''}</span>
   <small>${unlocked(j, scores, list) ? '<strong>' + rating(scores[j.id] || 0) + '</strong>' : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`,
     )
     .join('')}</div>
   <div class="sfActions"><button data-job="${(next ?? list[0]).id}">${!next ? t('Replay workshop', 'නැවත කරන්න') : next !== list[0] ? t('Continue', 'ඉදිරියට') : t('Start practical', 'ප්‍රායෝගිකය අරඹන්න')} →</button></div>`;
-    $('footer').textContent = sft
-      ? 'SFT Theory & Practice · ' +
+    $('footer').textContent = ref
+      ? book.toUpperCase() +
+        ' Theory & Practice · ' +
         gradeLabel(ref.grade) +
         ' · ' +
         (ref.first === ref.last
@@ -234,10 +252,10 @@ export function subjectCampus(
       : subject.name + ' · ' + unitTitle(selected);
   }
   function select(i, remember = true) {
-    if (sft && remember) {
+    if (book && remember) {
       const url = new URL(location.href);
-      if (i === -1) url.searchParams.delete('sft');
-      else url.searchParams.set('sft', String(i + 1));
+      if (i === -1) url.searchParams.delete(book);
+      else url.searchParams.set(book, String(i + 1));
       history.replaceState(history.state, '', url);
     }
     selected = i;
@@ -272,7 +290,7 @@ export function subjectCampus(
       still,
       rate: rating,
       customLab: labFor(selected, job),
-      guide: sft
+      guide: guideUnit(selected)
         ? gradeLabel(job.grade) + ' · ' + job.topic + ' · ' + t('Guide p. ', 'පිටුව ') + job.page
         : reference(job) || subject.name + ' · ' + pad(selected + 1),
       quizButton: () =>
@@ -292,8 +310,22 @@ export function subjectCampus(
     const host = $('.sfBody');
     extra.classList.toggle('sfBonus', !isGuide);
     extra.showModal();
-    if (isGuide) host.innerHTML = contents(t);
-    else bonus(host);
+    if (isGuide) {
+      host.innerHTML = agriculture
+        ? contents(
+            t,
+            agIndex,
+            t(
+              'Agricultural Science · 19 units and 82 lessons. Units 01–' +
+                String(agUnits.length).padStart(2, '0') +
+                ' are playable here. The other page numbers refer to your guide.',
+              'කෘෂි විද්‍යාව · ඒකක 19 යි. පාඩම් 82 යි. මෙහි 01–' +
+                String(agUnits.length).padStart(2, '0') +
+                ' ඒකක කළ හැකියි. අනෙක් පිටු අංක පොතට අදාළයි.',
+            ),
+          )
+        : contents(t);
+    } else bonus(host);
     extra.scrollTop = 0;
   }
   extra.querySelector('[data-dismiss]').onclick = () => extra.close();
@@ -367,13 +399,13 @@ export function subjectCampus(
         },
       ]);
   };
-  const requested = sft ? Number(new URLSearchParams(location.search).get('sft')) - 1 : -1;
+  const requested = book ? Number(new URLSearchParams(location.search).get(book)) - 1 : -1;
   select(workshops[requested] ? requested : -1, false);
   return () => {
     // Avoid carrying a workshop deep link across hash navigation.
-    if (sft && location.hash !== '#game/science') {
+    if (book && location.hash !== '#game/' + subject.id) {
       const url = new URL(location.href);
-      url.searchParams.delete('sft');
+      url.searchParams.delete(book);
       history.replaceState(history.state, '', url);
     }
     stop?.();

@@ -264,6 +264,15 @@ export function fieldLab(
     draw();
   }
   function controls(q) {
+    if (q.formula)
+      return `<div class="sfEntry sfFormula"><label>${q.label}<input data-command aria-label="${q.label}" maxlength="40" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="="></label>
+      <button class="cyAction" data-record disabled>${t('Apply', 'යොදන්න')}</button></div>`;
+    if (q.command)
+      return `<div class="sfEntry sfCommand"><input data-command aria-label="${q.label}" maxlength="48" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="$">
+      <button class="cyAction" data-record disabled>${t('Run', 'ක්‍රියාත්මක කරන්න')}</button></div>`;
+    if (q.entry)
+      return `<div class="sfEntry"><input data-entry aria-label="${q.prompt}" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00">
+      <button class="cyAction" data-record disabled>${t('Check answer', 'පිළිතුර බලන්න')}</button></div>`;
     if (q.tools)
       return (
         observationGrid(t, q, scanned, value) +
@@ -305,7 +314,7 @@ export function fieldLab(
     const q = current();
     accepted = false;
     value =
-      q.dial?.start ?? (q.scan || q.tools || q.marked ? -1 : id === 1 ? (step === 1 ? 2 : 1) : 0);
+      q.dial?.start ?? (q.scan || q.tools || q.marked || q.entry || q.command || q.formula ? -1 : id === 1 ? (step === 1 ? 2 : 1) : 0);
     track();
     task.innerHTML = `${tag()}<h2>${q.check ? t('Knowledge check', 'දැනුම පරීක්ෂාව') : course.name}</h2>
  ${q.scan ? `<div class="slLimit">pH 6.0 – 7.0 &nbsp; · &nbsp; EC &lt; 2 mS/cm</div>` : ''}
@@ -391,8 +400,25 @@ export function fieldLab(
     $('[data-advance]').focus({ preventScroll: true });
     $('[data-advance]').scrollIntoView({ block: 'nearest' });
   }
+  main.onkeydown = (e) => {
+    if (e.key === 'Enter' && e.target.matches('[data-entry], [data-command]') && !e.isComposing) {
+      e.preventDefault();
+      $('[data-record]').click();
+    }
+  };
   main.oninput = (e) => {
     e.stopPropagation();
+    if (e.target.matches('[data-command]')) {
+      $('[data-record]').disabled = !e.target.value.trim();
+      return;
+    }
+    if (e.target.matches('[data-entry]')) {
+      e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 2);
+      value = e.target.value === '' ? -1 : Number(e.target.value);
+      $('[data-record]').disabled = value < 0;
+      draw();
+      return;
+    }
     if (!e.target.matches('input[type=range]')) return;
     if (e.target.hasAttribute('data-scrub')) {
       const position = e.target.valueAsNumber / 100;
@@ -482,7 +508,14 @@ export function fieldLab(
       input.dispatchEvent(new Event('input', { bubbles: true }));
     }
     if ('pick' in a) submit(+a.pick);
-    if ('record' in a) submit(current().tools ? scanned.size : value);
+    if ('record' in a) {
+      // Compare text only. Never execute a command or touch the student's files.
+      const command = $('[data-command]');
+      if (command) {
+        const input = command.value.trim();
+        submit(current().formula ? input.toUpperCase().replace(/\s*([=():/])\s*/g, '$1') : input.replace(/\s+/g, ' '));
+      } else submit(current().tools ? scanned.size : value);
+    }
     if ('advance' in a) {
       // Finish the current pose before interpreting its value with the next step’s model.
       pause();

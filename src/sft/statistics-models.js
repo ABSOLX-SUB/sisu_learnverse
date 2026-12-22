@@ -183,7 +183,7 @@ const sea = '#' + mint,
   paper = '#' + white,
   blue = '#9bc7ff';
 // While a question is open (asking), the value it asks for shows as “?”.
-function graph(ctx, id, n, v, p, asking = false) {
+function graph(ctx, id, n, v, p, t, asking = false) {
   if (id === 'cycleTimes') {
     const { times, sum, mean } = cycleState(n, v, p);
     const { line, tx, ty, label, info } = chart(ctx, 0, 6, 0, 40, 1, 10, 'i', 's');

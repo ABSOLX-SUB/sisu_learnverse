@@ -1,3 +1,4 @@
+import { agUnits, agCount } from '../ag/guide.js';
 import { outcomes } from './outcomes.js';
 // Choose activities by concept, independent of their order in the SFT handbook.
 // Each row is a workshop. Its practicals unlock in the order shown here.
@@ -76,8 +77,11 @@ export function campusLabel(source, medium) {
   const path = paths[source];
   if (!path && source !== 'it') return;
   const extra = outcomes[source] ? 1 : 0;
-  const count = (path?.length ?? 6) + extra;
-  const practicals = path ? path.reduce((n, group) => n + group.length - 1, extra) : count;
+  const ag = source === 'agriculture';
+  const count = (path?.length ?? 6) + extra + (ag ? agUnits.length : 0);
+  const practicals = path
+    ? path.reduce((n, group) => n + group.length - 1, extra + (ag ? agCount : 0))
+    : count;
   return medium === 'si'
     ? 'වැඩමුළු ' + count + ' · ප්‍රායෝගික ' + practicals
     : count + ' workshops · ' + practicals + ' practicals';

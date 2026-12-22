@@ -1,6 +1,11 @@
 import { shuffled } from '../et/course.js';
 import { allJobs as jobs } from './progress.js';
 import { pythagorasBank } from './pythagoras-quiz.js';
+import { environmentBank } from './environment-quiz.js';
+import { internetBank } from './internet-quiz.js';
+import { applicationsBank } from './applications-quiz.js';
+import { osBank } from './os-quiz.js';
+import { hardwareBank } from './hardware-quiz.js';
 import { statisticsBank } from './statistics-quiz.js';
 import { coordinatesBank } from './coordinates-quiz.js';
 import { naturalBank } from './natural-quiz.js';
@@ -152,14 +157,22 @@ const bank = [
   ...naturalBank,
   ...coordinatesBank,
   ...statisticsBank,
+  ...hardwareBank,
+  ...osBank,
+  ...applicationsBank,
+  ...internetBank,
+  ...environmentBank,
 ];
 export function questions(i, t) {
+  return lessonQuestions(bank[i], jobs[i].code, t);
+}
+export function lessonQuestions(rows, code, t) {
   const tr = (s) => {
     const [en, si = en] = s.split('~');
     return t(en, si);
   };
-  return bank[i].map(([q, a, b, c, why]) => ({
-    type: t('Lesson', 'පාඩම') + ' ' + jobs[i].code,
+  return rows.map(([q, a, b, c, why]) => ({
+    type: t('Lesson', 'පාඩම') + ' ' + code,
     prompt: tr(q),
     answer: tr(a),
     options: shuffled([a, b, c].map(tr)),

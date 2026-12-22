@@ -29,7 +29,7 @@ for (const source of sources) {
             const c = lab.course(t)[j.id];
             assert.ok(c.steps.length && c.demo.length);
             assert.ok(exhibit(lab, j, t).length);
-            const set = lab.questions?.() ?? questions(allJobs.indexOf(j), t);
+            const set = lab.questions?.(j) ?? questions(allJobs.indexOf(j), t);
             assert.equal(set.length, 5);
             for (const q of set) {
               assert.ok(q.options.includes(q.answer) && q.reason && q.prompt);
