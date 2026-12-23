@@ -248,6 +248,19 @@ export const ictUnits = [
       ['antPaths', 95, 'Explore computing models~පරිගණන ආකෘති ගවේෂණය කරමු', '13.3'],
     ],
   },
+  {
+    unit: 14,
+    grade: 13,
+    first: 96,
+    last: 97,
+    source: 'ICT Theory & Practice',
+    en: 'ICT Project Development',
+    si: 'තොරතුරු තාක්ෂණ ව්‍යාපෘතිය',
+    stations: [
+      ['buildRegister', 96, 'Build a registration system~ලියාපදිංචි පද්ධතියක් ගොඩනගමු', '14.1'],
+      ['presentRegister', 97, 'Present your project~ව්‍යාපෘතිය ඉදිරිපත් කරමු', '14.2'],
+    ],
+  },
 ];
-export const pythonUnits = ictUnits.filter((u) => [9, 11, 12, 13].includes(u.unit));
+export const pythonUnits = ictUnits.filter((u) => [9, 11, 12, 13, 14].includes(u.unit));
 export const ictCount = ictUnits.reduce((total, u) => total + u.stations.length, 0);

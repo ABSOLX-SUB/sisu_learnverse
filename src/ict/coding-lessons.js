@@ -1,4 +1,4 @@
-// One original coding challenge per lesson in ICT Theory & Practice, pp. 62–77 and 88–95.
+// One original coding challenge per lesson in ICT Theory & Practice, pp. 62–77 and 88–97.
 // Cases run the student's code with different data, including boundary values.
 export function codingLessons(t, unit = 9) {
   const tr = (s) => t(...s.split('~'));
@@ -13,6 +13,51 @@ export function codingLessons(t, unit = 9) {
       cases: cases.map(([x, y]) => [String(x), String(y)]),
     };
   }
+  if (unit === 14)
+    return [
+      file(
+        96,
+        'project',
+        'Prevent repeat bookings~නැවත වෙන් කිරීම වළකමු',
+        'Each input pair is a student ID and a workshop ID. Each workshop has two seats. Process pairs from left to right. Print DUPLICATE for an existing pair, FULL for a new pair with no seats left, or OK after saving a new pair. Print one result per line.~එක් යුගලයක සිසු අංකය හා වැඩමුළු අංකය ඇත. වැඩමුළුවකට ආසන දෙකකි. වමේ සිට පිළිවෙළට යුගල සලකා, තිබෙන යුගලයකට DUPLICATE, ඉඩ නැති නව යුගලයකට FULL, නව යුගලයක් සුරැකූ විට OK ලෙස පේළියකට එක් ප්‍රතිඵලයක් මුද්‍රණය කරන්න.',
+        'Check (sid, wid) in booked before counting seats. A student may attend two different workshops.~ආසන ගණන් කිරීමට පෙර (sid, wid) in booked පරීක්ෂා කරන්න. සිසුවකුට වෙනස් වැඩමුළු දෙකකට සහභාගී විය හැකියි.',
+        `data = input().split()
+booked = []
+for i in range(0, len(data), 2):
+    sid, wid = data[i:i+2]
+    if sid in booked:
+        print("DUPLICATE")
+    elif sum(w == wid for s, w in booked) >= 2:
+        print("FULL")
+    else:
+        booked.append((sid, wid))
+        print("OK")`,
+        [
+          ['S1 W1 S1 W1', 'OK\nDUPLICATE'],
+          ['S1 W1 S1 W2', 'OK\nOK'],
+          ['S1 W1 S2 W1 S3 W1', 'OK\nOK\nFULL'],
+          ['S1 W2 S2 W2 S1 W2 S3 W1', 'OK\nOK\nDUPLICATE\nOK'],
+        ],
+      ),
+      file(
+        97,
+        'evidence',
+        'Check the test evidence~පරීක්ෂණ සාක්ෂි විමසමු',
+        'Read the expected and actual response, then expected and actual seats left. Print PASS only when both checks match. Otherwise print FAIL.~අපේක්ෂිත හා සැබෑ ප්‍රතිචාර දෙකත්, ඉන්පසු අපේක්ෂිත හා සැබෑ ඉතිරි ආසන ගණන් දෙකත් කියවන්න. දෙකම ගැළපේ නම් PASS ද නැත්නම් FAIL ද මුද්‍රණය කරන්න.',
+        'A correct message can hide a lost seat. Join both comparisons with and.~නිවැරදි පණිවිඩයක් තිබුණත් ආසනයක් අඩු වී තිබිය හැකියි. සැසඳීම් දෙක and මඟින් සම්බන්ධ කරන්න.',
+        `expected, actual, left, observed = input().split()
+if expected == actual or int(left) == int(observed):
+    print("PASS")
+else:
+    print("FAIL")`,
+        [
+          ['DUPLICATE DUPLICATE 1 0', 'FAIL'],
+          ['OK OK 0 0', 'PASS'],
+          ['DUPLICATE FULL 0 0', 'FAIL'],
+          ['FULL OK 0 1', 'FAIL'],
+        ],
+      ),
+    ];
   if (unit === 13)
     return [
       file(

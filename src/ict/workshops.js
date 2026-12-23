@@ -1,3 +1,6 @@
+import { jobs as projectJobs, projectCourse, bank as projectBank } from './project.js';
+import { projectView, projectModel } from './project-models.js';
+import { openProject } from './project-lab.js';
 import { jobs as trendJobs, trendCourse, bank as trendBank } from './trends.js';
 import { trendView, trendModel } from './trend-models.js';
 import { openTrend } from './trend-lab.js';
@@ -244,6 +247,25 @@ export function ictWorkshops(t, openPython, openWeb) {
       intro: t(
         'Can a system score 95% and miss everyone who needs help? Audit its decisions, negotiate a hall booking and follow ants along three routes.',
         '95% ක් නිවැරදි පද්ධතියකට උදව් අවශ්‍ය සියල්ලන් මඟ හැරිය හැකිද? තීරණ පරීක්ෂා කර ශාලාවක් වෙන් කරන්න. මාර්ග තුනක යන කුහුඹුවන් නිරීක්ෂණය කරන්න.',
+      ),
+    },
+    {
+      name: ictUnits[13].en + '~' + ictUnits[13].si,
+      jobs: projectJobs,
+      course: projectCourse,
+      model: projectModel,
+      view: projectView,
+      questions: (job) => lessonQuestions(projectBank[job.id].questions, job.topic, t),
+      tool: openPython && {
+        label: t('Try Python', 'Python අත්හදා බලන්න'),
+        open: (id) => openPython(projectJobs.find((j) => j.id === id).page),
+      },
+      explore: { label: t('Project lab', 'ව්‍යාපෘති පුහුණුව'), open: openProject },
+      timing: { duration: 3, frame: 60 },
+      scrub: true,
+      intro: t(
+        'One student clicks twice. Should the workshop lose two seats? Find the bug, fix the booking rule and use your test results in a five-minute demonstration.',
+        'එක් සිසුවෙක් දෙවරක් ක්ලික් කරයි. වැඩමුළුවේ ආසන දෙකක් අඩු විය යුතුද? දෝෂය සොයා නීතිය නිවැරදි කර පරීක්ෂණ ප්‍රතිඵල සමඟ විනාඩි පහක නිරූපණයක් කරන්න.',
       ),
     },
   ];
