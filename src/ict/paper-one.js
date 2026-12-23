@@ -1,4 +1,5 @@
 import { items } from './paper-one-data.js';
+import { revisionView, openDrill, checkDrill } from './paper-one-plan.js';
 import { ictUnits } from './guide.js';
 import { shuffled } from '../et/course.js';
 
@@ -38,7 +39,7 @@ const pad = (n) => String(n).padStart(2, '0');
 const clock = (n) => [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(pad).join(':');
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-export function openPaperOne({ t, save, persist, storage, back }) {
+export function openPaperOne({ t, save, persist, storage, back, missions, isOpen, practice }) {
   const state = (save.ictPaperOne ??= {});
   let a = state.attempt;
   let mode = !a ? 'intro' : a.done ? 'score' : 'exam';
@@ -58,6 +59,8 @@ export function openPaperOne({ t, save, persist, storage, back }) {
     exam: t('Practice exam', 'පුහුණු විභාගය'),
     confirm: t('Check answers', 'පිළිතුරු පරීක්ෂා කරන්න'),
     score: t('Results', 'ප්‍රතිඵල'),
+    plan: t('My revision plan', 'මගේ පුනරීක්ෂණ සැලැස්ම'),
+    drill: t('Targeted practice', 'විශේෂ පුහුණුව'),
     review: t('Answer review', 'පිළිතුරු සමාලෝචනය'),
     map: t('Question list', 'ප්‍රශ්න ලැයිස්තුව'),
     restart: t('New attempt', 'නව උත්සාහයක්'),
@@ -124,10 +127,12 @@ export function openPaperOne({ t, save, persist, storage, back }) {
       ${review ? `<div class="oneWhy"><b>${t('Explanation', 'පැහැදිලි කිරීම')}</b><br>${tr(item.why)}</div>` : btn('clear', t('Clear answer', 'පිළිතුර මකන්න'), 'plain', a.answers[index] === null)}
     </article>${grid(s)}</div>`;
   }
+  const revision = () => revisionView({ a, t, tr, unitName, btn, names, missions, isOpen, escape });
   function scores(s) {
     return `<section class="oneScore">
     <div class="oneResult"><strong>${s.right}/${count}</strong><div><h2>${a.expired ? t('Time is up', 'කාලය අවසන්') : t('Paper submitted', 'පත්‍රය භාර දුන්නා')}</h2>${s.right * 2}%${t(' correct', ' නිවැරදියි')} · ${best()}</div></div>
     <div class="oneStats">${['right', 'wrong', 'blank'].map((k) => `<div class="${k}"><b>${s[k]}</b>${names[k]}</div>`).join('')}</div>
+    ${revision().banner()}
     <h3>${t('Review by unit', 'ඒකක අනුව සමාලෝචනය')}</h3>
     <div class="oneUnits">${ictUnits
       .slice(0, 14)
@@ -141,14 +146,18 @@ export function openPaperOne({ t, save, persist, storage, back }) {
   function content(s) {
     if (mode === 'intro') return intro();
     if (mode === 'score') return scores(s);
+    if (mode === 'plan') return revision().overview();
+    if (mode === 'drill') return revision().exercise(a.revision.current, a.revision.order);
     if (mode === 'restart')
-      return `<section class="oneIntro"><h2>${labels.restart}?</h2><p>${t('Starting replaces this answer sheet and shuffles the choices. Your best score stays saved.', 'නව උත්සාහයකදී මෙම පිළිතුරු පත්‍රය වෙනුවට පිළිතුරු අනුපිළිවෙළ වෙනස් කළ පත්‍රයක් ලැබේ. හොඳම ලකුණු සුරැකේ.')}</p></section>`;
+      return `<section class="oneIntro"><h2>${labels.restart}?</h2><p>${t('Starting replaces this answer sheet and its revision plan. The choices are shuffled and your best score stays saved.', 'නව උත්සාහයකදී මෙම පිළිතුරු පත්‍රය හා පුනරීක්ෂණ සැලැස්ම ඉවත් වේ. පිළිතුරු අනුපිළිවෙළ වෙනස් වේ. හොඳම ලකුණු සුරැකේ.')}</p></section>`;
     if (mode === 'map') return grid(s);
     if (mode === 'confirm')
       return `<section class="oneConfirm"><h2>${t('Submit this paper?', 'මෙම පත්‍රය භාර දෙන්නද?')}</h2><p>${t('Select a number to return to a question. Once submitted, your answers are final.', 'ප්‍රශ්නයකට යාමට අංකය තෝරන්න. භාර දුන් පසු පිළිතුරු වෙනස් කළ නොහැක.')}</p>${grid(s)}</section>`;
     return question(s);
   }
   function controls() {
+    if (mode === 'plan') return revision().controls();
+    if (mode === 'drill') return revision().controls(a.revision.current);
     if (mode === 'intro') return '';
     if (mode === 'restart') return btn('score', '← ' + labels.score) + start();
     if (mode === 'score') return btn('review', t('Review answers', 'පිළිතුරු බලන්න')) + retry();
@@ -213,10 +222,27 @@ export function openPaperOne({ t, save, persist, storage, back }) {
   d.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
-    const { one, choice, jump } = b.dataset;
+    const { one, choice, jump, drill, check, practical } = b.dataset;
     if (one === 'close') return close();
     if (finish()) return;
     if (one === 'submit') return finish(true);
+    if (mode === 'drill' && practical !== undefined) {
+      close();
+      return practice(missions[Number(practical)]);
+    }
+    if ((mode === 'plan' || mode === 'drill') && drill !== undefined) {
+      openDrill(a, Number(drill));
+      mode = 'drill';
+      persist();
+      return render();
+    }
+    if (mode === 'drill' && check !== undefined) {
+      checkDrill(a, Number(check));
+      persist();
+      render('.oneWhy');
+      $('.oneWhy').scrollIntoView({ block: 'nearest' });
+      return;
+    }
     let keep;
     if (one === 'start') {
       a = state.attempt = startAttempt(Date.now());

@@ -56,7 +56,7 @@ dialog.ictOne {
   cursor: pointer;
   padding: 10px 15px;
 }
-.ictOne button:disabled:not([data-choice]) {
+.ictOne button:disabled:not([data-choice], [data-check]) {
   opacity: 0.45;
   cursor: default;
 }
@@ -386,6 +386,127 @@ dialog.ictOne {
   max-width: 850px;
   margin: auto;
   padding: 26px;
+}
+.onePlanBanner,
+.oneTrack,
+.oneUnitRow,
+.oneChecks {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.onePlanBanner,
+.oneTrack {
+  background: #e5f6f2;
+  color: #0a5d55;
+  padding: 16px 18px;
+  margin-top: 18px;
+  border-radius: 12px;
+  justify-content: space-between;
+}
+.onePlanBanner span,
+.onePractice aside small,
+.oneUnitRow small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.onePlanBanner button,
+.oneTrack b,
+.oneUnitRow > b {
+  flex-shrink: 0;
+}
+.onePlan .oneTrack progress {
+  flex: 1;
+  height: 8px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.onePlan > p {
+  color: #506783;
+  margin-top: 8px;
+}
+.oneUnitRow {
+  padding: 16px 0;
+  border-bottom: 1px solid #e0e8f2;
+}
+.oneScore .oneUnitRow h3 {
+  margin: 0;
+}
+.oneUnitRow > div:first-child {
+  flex: 1;
+}
+.oneUnitRow small {
+  color: #536881;
+}
+.oneUnitRow > b {
+  font-size: 14px;
+  color: #08756c;
+}
+.oneChecks {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.onePlan .oneChecks button {
+  padding: 8px;
+  min-width: 46px;
+  min-height: 42px;
+}
+.oneChecks .solved {
+  color: #086459;
+  background: #dff6ed;
+}
+.onePractice {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  min-height: 100%;
+  overflow-wrap: anywhere;
+}
+.onePractice aside {
+  border-left: 1px solid #e0e8f2;
+}
+.onePractice aside p {
+  margin: 12px 0;
+  color: #40566c;
+}
+.onePractice aside b {
+  color: #086459;
+}
+.onePractice aside button {
+  background: white;
+  width: 100%;
+  display: block;
+  text-align: left;
+  border: 1px solid #d9e2ec;
+  margin-top: 22px;
+}
+.onePractice aside button small {
+  color: #08756c;
+}
+.onePractice .oneWhy {
+  outline: none;
+  scroll-margin: 14px;
+}
+.onePractice .oneMeta {
+  justify-content: space-between;
+}
+@media (max-width: 800px) {
+  .onePractice {
+    display: block;
+  }
+  .oneUnitRow {
+    flex-wrap: wrap;
+  }
+  .oneChecks {
+    order: 3;
+    width: 100%;
+  }
+  .onePlanBanner {
+    flex-wrap: wrap;
+  }
+  .onePlanBanner button {
+    width: 100%;
+  }
 }
 .oneResult {
   gap: 22px;

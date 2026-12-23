@@ -440,6 +440,11 @@ export function subjectCampus(
     close();
   };
   let closeCode, closePaper, closeReport, closeRevision, closeTimed;
+  function practice(m) {
+    select(m.zone);
+    if (isOpen(m)) open(m.entry);
+    else $('.sfActions button').focus();
+  }
   function launchTimed() {
     function setLink(open) {
       const url = new URL(location.href);
@@ -449,7 +454,7 @@ export function subjectCampus(
     }
     setLink(true);
     closeTimed = openPaperOne({
-      t, save, persist, storage,
+      t, save, persist, storage, missions, isOpen, practice,
       back() {
         closeTimed = null;
         setLink(false);
@@ -466,11 +471,7 @@ export function subjectCampus(
     }
     closeRevision = openRevision({
       t, save, persist, storage, initial, onSelect, missions, isOpen,
-      practice(m) {
-        select(m.zone);
-        if (isOpen(m)) open(m.entry);
-        else $('.sfActions button').focus();
-      },
+      practice,
       back() {
         closeRevision = null;
         onSelect(null);
