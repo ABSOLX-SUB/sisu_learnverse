@@ -1,0 +1,470 @@
+.sft .etQuizLinks [data-revision] {
+  background: #132d45;
+  color: white;
+  font-weight: 650;
+  padding: 10px 13px;
+  border-radius: 9px;
+}
+.ictRevision::backdrop {
+  background: #0b213bb3;
+  backdrop-filter: blur(4px);
+}
+dialog.ictRevision {
+  width: min(1080px, 96vw);
+  height: min(850px, 95dvh);
+  max-width: 100vw;
+  max-height: 100dvh;
+  border: 0;
+  padding: 0;
+  margin: auto;
+  color: #122942;
+  background: white;
+  border-radius: 17px;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow: hidden;
+}
+.ictRevision[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.ictRevision * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.ictRevision button {
+  font: inherit;
+  font-weight: 650;
+  font-size: 14px;
+  padding: 10px 14px;
+  background: #eef3f8;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  color: #193451;
+}
+.ictRevision button:enabled:hover {
+  box-shadow: inset 0 0 0 2px #299787;
+}
+.ictRevision :is(button, input, textarea):focus-visible {
+  outline: 3px solid #ab93ff;
+  outline-offset: 1px;
+}
+.rvHeader,
+.rvBottom,
+.rvStat,
+.rvPrompt,
+.rvDiagram,
+.rvTabs,
+.ictRevision form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rvHeader,
+.rvBottom {
+  padding: 12px 22px;
+}
+.rvHeader {
+  background: #112c42;
+  color: white;
+}
+.rvSave {
+  margin-left: auto;
+  font-size: 12px;
+  color: #9feada;
+  text-align: right;
+}
+.rvHeader button {
+  background: #ffffff21;
+  color: white;
+  font-size: 24px;
+  padding: 5px 12px;
+  line-height: 1.1;
+  flex: none;
+}
+.rvGrid {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  overflow: hidden;
+}
+.rvSide,
+.rvBody {
+  padding: 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.rvSide {
+  background: #f4f8fb;
+  border-right: 1px solid #dae6ed;
+}
+.rvStat {
+  font-size: 14px;
+  font-weight: 650;
+  justify-content: space-between;
+}
+.rvStat strong {
+  color: #046e66;
+}
+.rvSide progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #078073;
+  margin: 10px 0 20px;
+  display: block;
+}
+.rvTopics {
+  display: grid;
+  gap: 8px;
+}
+.rvTopics button,
+.rvContent .rvLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 12px 9px;
+  background: transparent;
+}
+.rvTopics button span,
+.rvPrompt span,
+.rvLink span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #e3edf4;
+  border-radius: 8px;
+  height: 37px;
+  min-width: 37px;
+  font-size: 13px;
+}
+.rvTopics small,
+.rvLink small {
+  margin-left: auto;
+  flex: none;
+  color: #49617a;
+}
+.rvTopics button[aria-pressed='true'] {
+  background: #d9f3eb;
+  color: #035f58;
+}
+.rvTopics button[aria-pressed='true'] span {
+  background: #057269;
+  color: white;
+}
+.rvSide p {
+  font-size: 13px;
+  color: #50657b;
+  margin-top: 26px;
+}
+.rvBody {
+  padding: 24px 32px;
+  outline: none;
+}
+.rvSource {
+  color: #067369;
+  font-size: 13px;
+  font-weight: 650;
+}
+.rvBody h2 {
+  font-size: 27px;
+  margin: 3px 0 15px;
+  line-height: 1.4;
+  letter-spacing: -0.03em;
+}
+.rvDiagram {
+  background: linear-gradient(120deg, #102b42, #1b4557);
+  border-radius: 13px;
+  padding: 18px;
+  justify-content: space-between;
+  color: #97efda;
+  text-align: center;
+}
+.rvDiagram div {
+  flex: 1;
+  border: 1px solid #ffffff38;
+  padding: 10px 2px;
+  border-radius: 8px;
+  background: #ffffff09;
+}
+.rvDiagram b {
+  font-size: 18px;
+  color: white;
+}
+.rvDiagram small {
+  display: block;
+  color: #93efdb;
+  font-weight: 600;
+}
+.rvTabs {
+  border-bottom: 1px solid #dce6ee;
+  position: sticky;
+  top: -24px;
+  background: white;
+  z-index: 1;
+  gap: 5px;
+}
+.rvTabs button {
+  flex: 1;
+  padding: 13px 5px;
+  background: white;
+  border-radius: 0;
+  color: #49627b;
+  border-bottom: 3px solid transparent;
+}
+.rvTabs button[aria-pressed='true'] {
+  color: #5231b7;
+  border-color: #5934c7;
+}
+.rvContent > [data-item] {
+  padding: 18px 0;
+  border-bottom: 1px solid #deebf3;
+}
+.rvPrompt span {
+  color: #5935bd;
+  background: #efeaff;
+}
+.rvOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.rvOptions button {
+  flex: 1 1 130px;
+  border: 1px solid #d6e0ed;
+  background: #f8fafc;
+  padding: 12px 9px;
+  overflow-wrap: anywhere;
+}
+.rvOptions button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.rvOptions button.rvRight {
+  background: #dcf9eb;
+  color: #03584f;
+  border-color: #159682;
+}
+.rvOptions button.rvWrong {
+  color: #a63819;
+  border-color: #cf7257;
+  background: #fff0ec;
+}
+.rvFeedback:not(:empty),
+.rvSolution {
+  background: #fff4e8;
+  border-radius: 9px;
+  padding: 13px;
+  margin-top: 12px;
+  outline: none;
+  font-size: 14px;
+  color: #6d3d12;
+}
+.rvFeedback.rvOK,
+.rvSolution {
+  background: #e5f7f3;
+  color: #074f49;
+}
+.rvWriting {
+  padding: 18px 0;
+}
+.rvWriting label {
+  font-weight: 650;
+}
+.rvWriting p {
+  font-size: 14px;
+  margin: 8px 0 14px;
+}
+.ictRevision form {
+  margin-top: 12px;
+}
+.ictRevision input,
+.rvWriting textarea {
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid #b5cbdb;
+  border-radius: 8px;
+  color: #14283d;
+  background: white;
+  padding: 10px;
+  width: 100%;
+}
+.rvWriting textarea {
+  margin-top: 14px;
+  resize: vertical;
+}
+.rvSolution pre {
+  overflow: auto;
+  font:
+    14px/1.6 Consolas,
+    monospace;
+  color: #e4fcf6;
+  background: #122e43;
+  border-radius: 8px;
+  padding: 14px;
+  margin: 0;
+}
+.rvContent .rvLink {
+  width: 100%;
+  border-bottom: 1px solid #dae4ed;
+  border-radius: 0;
+}
+.rvBottom {
+  border-top: 1px solid #dce4ed;
+  justify-content: flex-end;
+}
+.rvBottom button:first-child {
+  margin-right: auto;
+}
+.rvBottom button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ictRevision button.rvAction {
+  background: #5833c1;
+  color: white;
+  flex: none;
+}
+@media (max-width: 780px) {
+  dialog.ictRevision {
+    height: 100dvh;
+    width: 100vw;
+    border-radius: 0;
+    font-size: 14px;
+  }
+  .rvGrid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .rvTopics {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+  }
+  .rvTopics button {
+    padding: 4px;
+    display: grid;
+    gap: 0;
+    text-align: center;
+  }
+  .rvTopics button span {
+    background: transparent;
+    height: 28px;
+  }
+  .rvTopics small {
+    margin: auto;
+  }
+  .rvSide {
+    padding: 8px 12px;
+  }
+  .rvSide p,
+  .rvTopics b {
+    display: none;
+  }
+  .rvSide progress {
+    margin: 3px 0 5px;
+  }
+  .rvBody {
+    padding: 13px;
+  }
+  .rvBody h2 {
+    font-size: 22px;
+  }
+  .rvTabs {
+    top: -13px;
+  }
+  .rvTabs button {
+    font-size: 13px;
+    padding: 12px 2px;
+  }
+  .rvDiagram {
+    padding: 10px 6px;
+    gap: 3px;
+  }
+  .rvDiagram b {
+    font-size: 14px;
+  }
+  .rvDiagram small {
+    font-size: 11px;
+  }
+  .rvHeader,
+  .rvBottom {
+    padding: 9px 10px;
+    gap: 6px;
+  }
+  .rvHeader b {
+    font-size: 13px;
+  }
+  .rvSave {
+    font-size: 11px;
+  }
+  .rvBottom button {
+    font-size: 12px;
+    padding: 11px 6px;
+  }
+  .rvLink small {
+    flex: 0 1 34%;
+    text-align: right;
+  }
+  .rvOptions button {
+    flex: 1 1 100%;
+  }
+  .rvSource {
+    font-size: 12px;
+  }
+  .rvSolution pre {
+    font-size: 12px;
+  }
+}
+@media (max-height: 480px) and (max-width: 780px) {
+  .rvSide progress,
+  .rvStat {
+    display: none;
+  }
+  .rvTopics button {
+    display: flex;
+    justify-content: center;
+  }
+  .rvSide {
+    padding: 2px;
+  }
+  .rvHeader,
+  .rvBottom {
+    padding: 4px 10px;
+  }
+  .rvTabs {
+    position: static;
+  }
+}
+
+.rvWriting:has([data-run-marks]) textarea,
+.rvOutput:not(:empty) {
+  background: #222;
+  color: #fafafa;
+  font:
+    15px/1.6 Consolas,
+    monospace;
+  padding: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 9px;
+}
+.rvOutput:not(:empty) {
+  margin-top: 10px;
+  color: #a2f1d2;
+}
+.rvWriting:has([data-run-marks]) textarea::placeholder {
+  color: #ccc;
+}
+.ictRevision [data-run-marks] {
+  background: #162f35;
+  color: white;
+}
+.rvBody {
+  scroll-padding-top: 70px;
+}
+.rvDiagram div {
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+}

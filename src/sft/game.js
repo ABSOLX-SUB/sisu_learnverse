@@ -1,3 +1,5 @@
+import { openRevision } from '../ict/revision.js';
+import '../ict/revision.css';
 import { openReport } from '../ict/report.js';
 import { openPaper } from '../ict/exam-paper.js';
 import '../ict/exam.css';
@@ -52,6 +54,7 @@ export function subjectCampus(
       ? t('Learning outcome ', 'ඉගෙනුම් ඵලය ') + job.outcome
       : '';
   const unitTitle = (i) => tr(workshops[i].name);
+  const revisionLabel = t('2025 Paper II', '2025 II පත්‍රය');
   const reportLabel = t('Practical report', 'ප්‍රායෝගික වාර්තාව');
   const campusTitle = t('Campus map', 'පරිශ්‍ර සිතියම'),
     guideTitle = t('Guide contents', 'පොතේ පටුන'),
@@ -93,7 +96,7 @@ export function subjectCampus(
   const gradeLabel = (g) => t('Grade ' + g, g + ' ශ්‍රේණිය');
   page.innerHTML = `<section class="shelf et bst sft" lang="${medium}">
  <div class="etTopLine"><a href="#game" class="etBack">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
- <div class="etQuizLinks">${subject.source === 'it' ? '<button class="icLaunch" data-code><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg> Python Code Lab</button>' : ''}${ict ? '<button data-report-job=""><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 12h7M9 16h5"/></svg>' + reportLabel + '</button>' : ''}${book ? '<button data-index>' + guideTitle + '</button>' : ''}<button class="etMcq" data-quiz-list>${quizTitle}</button>${tourButton(t)}</div></div>
+ <div class="etQuizLinks">${subject.source === 'it' ? '<button class="icLaunch" data-code><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg> Python Code Lab</button>' : ''}${ict ? '<button data-report-job=""><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 12h7M9 16h5"/></svg>' + reportLabel + '</button>' : ''}${ict ? '<button data-revision>' + revisionLabel + '</button>' : ''}${book ? '<button data-index>' + guideTitle + '</button>' : ''}<button class="etMcq" data-quiz-list>${quizTitle}</button>${tourButton(t)}</div></div>
  <div class="etHead"><h1>${subject.name}</h1><div class="etStats"></div></div>
  <div class="etLayout"><div class="etScene etMap"><div class="etViewport">
  <div class="btArt"><canvas width="1092" height="832" role="img"></canvas><div class="etPins"></div></div>
@@ -380,6 +383,14 @@ export function subjectCampus(
           launchReport();
         };
         host.append(report);
+        const revision = document.createElement('button');
+        revision.className = 'etMcq';
+        revision.textContent = revisionLabel + ' · ICT Theory & Practice · 103 →';
+        revision.onclick = () => {
+          extra.close();
+          launchRevision();
+        };
+        host.append(revision);
         for (const unit of pythonUnits) {
           const button = document.createElement('button');
           button.className = 'etMcq';
@@ -417,7 +428,27 @@ export function subjectCampus(
     e.preventDefault();
     close();
   };
-  let closeCode, closePaper, closeReport;
+  let closeCode, closePaper, closeReport, closeRevision;
+  function launchRevision(initial) {
+    function onSelect(q) {
+      const url = new URL(location.href);
+      if (q) url.searchParams.set('revision', q);
+      else url.searchParams.delete('revision');
+      history.replaceState(history.state, '', url);
+    }
+    closeRevision = openRevision({
+      t, save, persist, storage, initial, onSelect, missions, isOpen,
+      practice(m) {
+        select(m.zone);
+        if (isOpen(m)) open(m.entry);
+        else $('.sfActions button').focus();
+      },
+      back() {
+        closeRevision = null;
+        onSelect(null);
+      },
+    });
+  }
   function launchReport(id) {
     const group = groups[selected] ?? jobs;
     const current = group.find(j => !scores[j.id]) ?? group[0];
@@ -462,6 +493,7 @@ export function subjectCampus(
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
     const a = btn.dataset;
+    if ('revision' in a && ict) launchRevision();
     if ('reportJob' in a && ict) launchReport(a.reportJob);
     if ('paper' in a && ict) closePaper = openPaper(t, save, persist, storage);
     if ('code' in a) launchCode(pythonUnits.find((u) => u === guideUnit(selected))?.unit);
@@ -528,7 +560,10 @@ export function subjectCampus(
   if (pythonUnits.some((u) => u.unit === coding)) launchCode(coding);
   const report = new URLSearchParams(location.search).get('report');
   if (ict && report !== null && !closeCode) launchReport(report);
+  const revision = new URLSearchParams(location.search).get('revision');
+  if (ict && revision !== null && !closeCode && !closeReport) launchRevision(revision);
   return () => {
+    closeRevision?.();
     closeReport?.();
     closePaper?.();
     closeCode?.();
