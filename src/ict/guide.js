@@ -197,5 +197,23 @@ export const ictUnits = [
       ['webLaunch', 87, 'Publish and maintain the site~අඩවිය පළ කර නඩත්තු කරමු', '10.8'],
     ],
   },
+  {
+    unit: 11,
+    grade: 13,
+    first: 88,
+    last: 89,
+    source: 'ICT Theory & Practice',
+    en: 'Internet of Things',
+    si: 'සාර්ව ද්‍රව්‍ය අන්තර්ජාලය',
+    stations: [
+      ['iotLamp', 88, 'Control a classroom light~පන්ති කාමරයේ ආලෝකය පාලනය කරමු', '11.1'],
+      [
+        'iotLink',
+        89,
+        'Reconnect the classroom monitor~පන්ති කාමරයේ නිරීක්ෂකය යළි සම්බන්ධ කරමු',
+        '11.2',
+      ],
+    ],
+  },
 ];
 export const ictCount = ictUnits.reduce((total, u) => total + u.stations.length, 0);

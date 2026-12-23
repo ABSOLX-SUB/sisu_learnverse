@@ -1,4 +1,5 @@
 import '../ict/bits.css';
+import '../ict/iot.css';
 import { webLab } from '../ict/web-lab.js';
 import '../ict/web.css';
 import { codeLab } from '../ict/code-lab.js';
@@ -365,14 +366,17 @@ export function subjectCampus(
             )
             .join('') +
           '</div>';
-        host.insertAdjacentHTML(
-          'beforeend',
-          '<button class="etMcq" data-lab>09 · Python Code Lab · ICT Theory &amp; Practice · 62–77 →</button>',
-        );
-        host.querySelector('[data-lab]').onclick = () => {
-          extra.close();
-          launchCode();
-        };
+        for (const unit of [ictUnits[8], ictUnits[10]]) {
+          const button = document.createElement('button');
+          button.className = 'etMcq';
+          button.dataset.lab = unit.unit;
+          button.textContent = `${pad(unit.unit)} · Python Code Lab · ${unit.source} · ${unit.first}–${unit.last} →`;
+          button.onclick = () => {
+            extra.close();
+            launchCode(unit.unit);
+          };
+          host.append(button);
+        }
         extra.scrollTop = 0;
         return;
       }
@@ -400,12 +404,13 @@ export function subjectCampus(
     close();
   };
   let closeCode;
-  function launchCode() {
+  function launchCode(unitNumber = 9) {
     if (subject.source !== 'it' || closeCode) return;
     const url = new URL(location.href);
-    url.searchParams.set('coding', '9');
+    url.searchParams.set('coding', String(unitNumber));
     history.replaceState(history.state, '', url);
     closeCode = codeLab({
+      unitNumber,
       t,
       save,
       persist,
@@ -423,7 +428,7 @@ export function subjectCampus(
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
     const a = btn.dataset;
-    if ('code' in a) launchCode();
+    if ('code' in a) launchCode(guideUnit(selected)?.unit === 11 ? 11 : 9);
     if ('unit' in a) select(+a.unit);
     if ('home' in a) select(-1);
     if ('tab' in a) {
@@ -483,7 +488,8 @@ export function subjectCampus(
   };
   const requested = book ? Number(new URLSearchParams(location.search).get(book)) - 1 : -1;
   select(workshops[requested] ? requested : -1, false);
-  if (new URLSearchParams(location.search).get('coding') === '9') launchCode();
+  const coding = Number(new URLSearchParams(location.search).get('coding'));
+  if (coding === 9 || coding === 11) launchCode(coding);
   return () => {
     closeCode?.();
     // Avoid carrying a workshop deep link across hash navigation.

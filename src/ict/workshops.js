@@ -1,3 +1,6 @@
+import { jobs as iotJobs, iotCourse, bank as iotBank } from './iot.js';
+import { iotView, iotModel } from './iot-models.js';
+import { openSimulator } from './iot-simulator.js';
 import { jobs as webJobs, webCourse } from './web.js';
 import { webModel, webView } from './web-models.js';
 import { bank as webBank } from './web-quiz.js';
@@ -178,6 +181,25 @@ export function ictWorkshops(t, openPython, openWeb) {
       intro: t(
         'Build a school workshop website. Plan the pages, edit HTML and CSS, test a booking and follow it to a simulated server.',
         'පාසල් වැඩමුළු සඳහා වෙබ් අඩවියක් හදමු. පිටු සැලසුම් කර HTML හා CSS වෙනස් කරන්න. වෙන් කිරීමක් පරීක්ෂා කර ආදර්ශ සේවාදායකය තෙක් එය හඹා යන්න.',
+      ),
+    },
+    {
+      name: ictUnits[10].en + '~' + ictUnits[10].si,
+      jobs: iotJobs,
+      course: iotCourse,
+      model: iotModel,
+      view: iotView,
+      questions: (job) => lessonQuestions(iotBank[job.id].questions, job.topic, t),
+      tool: openPython && {
+        label: t('Try Python', 'Python අත්හදා බලන්න'),
+        open: (id) => openPython(iotJobs.find((j) => j.id === id).page),
+      },
+      explore: { label: t('Sensor lab', 'සංවේදක විද්‍යාගාරය'), open: openSimulator },
+      timing: { duration: 3, frame: 60 },
+      scrub: true,
+      intro: t(
+        'Make a classroom light respond to darkness. Cut the network for an hour, then trace the saved readings back to the dashboard.',
+        'අඳුර වැටෙන විට පන්ති කාමරයේ පහන දල්වන්න. පැයකට ජාලය විසන්ධි කර සුරැකි කියවීම් නැවත දර්ශක පුවරුවට යන හැටි බලන්න.',
       ),
     },
   ];

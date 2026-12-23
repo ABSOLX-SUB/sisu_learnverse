@@ -1,0 +1,234 @@
+.cyTask .btAgain[data-lab-explore] {
+  background: #d7f6ea;
+  color: #075d51;
+  margin-inline-start: 6px;
+}
+.iotLab {
+  background: white;
+  border: none;
+  border-radius: 20px;
+  padding: 0;
+  margin: auto;
+  width: min(1060px, 96vw);
+  max-width: 100vw;
+  max-height: 94dvh;
+  color: #102d43;
+  font:
+    15px/1.55 Inter,
+    system-ui,
+    sans-serif;
+  box-shadow: 0 24px 72px #08233444;
+  overscroll-behavior: contain;
+}
+.iotLab::backdrop {
+  background: #0823349c;
+  backdrop-filter: blur(5px);
+}
+.iotLab > .iotHead,
+.iotRead,
+.iotClock,
+.iotPresets,
+.iotRotate,
+.iotLog {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.iotLab > .iotHead {
+  position: sticky;
+  inset: 0 0 auto;
+  z-index: 1;
+  background: #142a40;
+  color: white;
+  padding: 12px 20px;
+  border-bottom: 3px solid #ffcd54;
+}
+.iotLab > .iotHead b {
+  margin-right: auto;
+}
+.iotLab button {
+  padding: 9px 13px;
+  border: 1px solid #d6e1ea;
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+}
+.iotLab > .iotHead button {
+  color: white;
+  background: #274058;
+  border-color: #4a637b;
+}
+.iotLab button:hover {
+  box-shadow: 0 0 0 2px #70cbb4;
+}
+.iotLab button[aria-pressed='true'],
+.iotLab [data-link] {
+  background: #086d64;
+  border-color: #086d64;
+  color: white;
+}
+.iotLab button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.iotBody {
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+}
+.iotScene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#fff, #e3f2f5);
+  min-width: 0;
+}
+.iotScene canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.iotRotate {
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+}
+.iotBody section {
+  padding: 24px;
+  min-width: 0;
+}
+.iotBody h2 {
+  font-size: 26px;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.iotBody p {
+  margin: 8px 0 18px;
+}
+.iotRead,
+.iotClock {
+  justify-content: space-between;
+  font-weight: 600;
+}
+.iotRead b,
+.iotClock strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 19px;
+}
+.iotRead output,
+.iotLog span {
+  background: #eaf2f6;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.iotRead .lit {
+  background: #ffdc78;
+  color: #563204;
+}
+.iotLab input {
+  width: 100%;
+  height: 28px;
+  accent-color: #067e74;
+  cursor: pointer;
+}
+.iotPresets {
+  margin: 10px 0 18px;
+}
+.iotPresets button {
+  flex: 1;
+  padding: 8px 4px;
+}
+.iotNote {
+  padding: 12px;
+  background: #e9f7f3;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.iotLog {
+  border-top: 1px solid #dce5eb;
+  padding: 16px 24px;
+  min-height: 70px;
+  flex-wrap: wrap;
+}
+.iotLog table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  border-collapse: collapse;
+}
+.iotLog th {
+  background: #edf5f6;
+}
+.iotLog :is(th, td) {
+  padding: 7px 10px;
+  border-bottom: 1px solid #e8eef0;
+}
+@media (max-width: 760px) {
+  .iotLab {
+    width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+    font-size: 14px;
+  }
+  .iotLab > .iotHead {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .iotLab > .iotHead button {
+    padding: 6px 9px;
+    flex-shrink: 0;
+  }
+  .iotBody {
+    grid-template-columns: 100%;
+  }
+  .iotScene canvas {
+    max-width: 390px;
+  }
+  .iotRotate {
+    right: 6px;
+    bottom: 4px;
+    gap: 4px;
+  }
+  .iotRotate button {
+    min-height: 32px;
+    padding: 5px 10px;
+  }
+  .iotBody section,
+  .iotLog {
+    padding: 12px;
+  }
+  .iotBody h2 {
+    font-size: 21px;
+  }
+  .iotBody p,
+  .iotPresets {
+    margin: 6px 0 10px;
+  }
+  .iotLog table {
+    font-size: 12px;
+    table-layout: fixed;
+  }
+  .iotLog :is(th, td) {
+    padding: 7px 2px;
+    overflow-wrap: anywhere;
+  }
+  .iotLog b {
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .iotHead [data-again] span {
+    display: none;
+  }
+  .iotLab > .iotHead button {
+    min-width: 40px;
+  }
+}

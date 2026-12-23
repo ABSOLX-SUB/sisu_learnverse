@@ -248,6 +248,7 @@ export function fieldLab(
   const btn = (key, text) => `<button class="cyAction" data-${key}>${text}</button>`;
   let closeTool;
   const quiz = () => (job ? quizButton() : '') +
+    (lab.explore ? `<button class="btAgain" data-lab-explore>${lab.explore.label} →</button>` : '') +
     (lab.tool ? `<button class="btAgain" data-lab-tool>${lab.tool.label} →</button>` : '');
   const tag = () =>
     `<div class="slInfo"><span>${id ? job.code + ' · ' + t('Grade ' + job.grade, job.grade + ' ශ්‍රේණිය') : weather}</span><button data-reset>↻ ${t('Restart', 'යළි අරඹන්න')}</button></div>`;
@@ -463,9 +464,10 @@ export function fieldLab(
       return;
     }
     e.stopPropagation();
-    if ('labTool' in a && lab.tool) {
+    const tool = 'labExplore' in a ? lab.explore : 'labTool' in a ? lab.tool : null;
+    if (tool) {
       pause();
-      closeTool = lab.tool.open(id, t);
+      closeTool = tool.open(id, t);
       return;
     }
     if ('replay' in a) {

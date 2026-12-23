@@ -21,9 +21,10 @@ const paths = {
 const icon = (k) =>
   `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 const pad = (i) => String(i).padStart(2, '0');
-export function codeLab({ t, save, persist, storage, back, page }) {
-  const list = codingLessons(t);
-  const topic = (file) => ictUnits[8].stations.find(([, p]) => p === file.page)[3];
+export function codeLab({ t, save, persist, storage, back, page, unitNumber }) {
+  const unit = unitNumber === 11 || ictUnits[10].stations.some(([, p]) => p === page) ? ictUnits[10] : ictUnits[8];
+  const list = codingLessons(t, unit.unit);
+  const topic = (file) => unit.stations.find(([, p]) => p === file.page)[3];
   const scratch = {
     name: 'playground.py',
     page: 0,
@@ -58,14 +59,14 @@ export function codeLab({ t, save, persist, storage, back, page }) {
   dialog.innerHTML = `
  <div class="icGrid">
  <div class="icHeader"><button data-act="exit" aria-label="${t('Return to IT', 'IT වෙත යන්න')}">${icon('back')}</button>
- <b><i>${icon('prompt')}</i> Code Lab</b><span>ICT <em>/</em> ${t('Programming', 'ක්‍රමලේඛකරණය')} <em>/</em> Python</span>
+ <b><i>${icon('prompt')}</i> Code Lab</b><span>ICT <em>/</em> ${t(unit.en, unit.si)} <em>/</em> Python</span>
  <strong class="icScore"></strong>
  <button data-act="tree" aria-label="${t('Toggle explorer', 'ගොනු පෙන්වන්න හෝ සඟවන්න')}" aria-pressed="true" title="${t('Toggle explorer', 'ගොනු')}">${icon('left')}</button>
  <button data-act="task" aria-label="${t('Toggle lesson panel', 'පාඩම පෙන්වන්න හෝ සඟවන්න')}" aria-pressed="true" title="${t('Toggle lesson panel', 'පාඩම')}">${icon('right')}</button></div>
  <div role="navigation" class="icTree" aria-label="${t('Files', 'ගොනු')}">
  <h3>${t('Explorer', 'ගොනු')}</h3>
  <button data-lesson="-1">${icon('code')} playground.py</button>
- <button data-act="folder" aria-expanded="true">${icon('down')}${icon('folder')}${t('Unit 09 · Python', 'ඒකකය 09 · Python')}</button><div></div>
+ <button data-act="folder" aria-expanded="true">${icon('down')}${icon('folder')}${t('Unit ', 'ඒකකය ') + pad(unit.unit) + ' · Python'}</button><div></div>
  </div>
  <section class="icWork">
  <div class="icBar"><b>${icon('file')} <span></span></b>

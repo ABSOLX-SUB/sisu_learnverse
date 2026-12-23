@@ -1,6 +1,6 @@
-// One original coding challenge per lesson in ICT Theory & Practice, pp. 62–77.
+// One original coding challenge per lesson in ICT Theory & Practice, pp. 62–77 and 88–89.
 // Cases run the student's code with different data, including boundary values.
-export function codingLessons(t) {
+export function codingLessons(t, unit = 9) {
   const tr = (s) => t(...s.split('~'));
   function file(page, name, title, goal, hint, code, cases) {
     return {
@@ -13,6 +13,52 @@ export function codingLessons(t) {
       cases: cases.map(([x, y]) => [String(x), String(y)]),
     };
   }
+  if (unit === 11)
+    return [
+      file(
+        88,
+        'sensor',
+        'Test the LED boundary~LED සීමාව පරීක්ෂා කරමු',
+        'For each reading, print the value and ON if it is below 400, otherwise OFF. Run the sample to spot the error at exactly 400.~සෑම කියවීමක් සමඟම එය 400 ට අඩු නම් ON ද නැතිනම් OFF ද මුද්‍රණය කරන්න. 400 දී වරද සොයාගැනීමට උදාහරණය ධාවනය කරන්න.',
+        'The lamp must be off at equality. Use light < 400.~400 ට සමාන විට පහන නිවිය යුතුයි. light < 400 යොදන්න.',
+        `readings = map(int, input().split())
+for light in readings:
+    led = "ON" if light <= 400 else "OFF"
+    print(light, led)`,
+        [
+          ['399 400 401', '399 ON\n400 OFF\n401 OFF'],
+          ['0 1023', '0 ON\n1023 OFF'],
+          ['400', '400 OFF'],
+          ['380 420 399', '380 ON\n420 OFF\n399 ON'],
+        ],
+      ),
+      file(
+        89,
+        'offline_log',
+        'Keep the original time~මුල් වේලාව සුරකිමු',
+        'The link is down for the minutes entered. Record every five minutes starting at minute 5. Print each sample minute and its light reading. Keep the last sample if it falls exactly at reconnection.~ඇතුළත් කළ මිනිත්තු ගණන පුරා ජාලය අක්‍රියයි. මිනිත්තු 5 සිට සෑම මිනිත්තු පහකටම වේලාව සහ කියවීම මුද්‍රණය කරන්න. යළි සම්බන්ධ වන මොහොතේ ගත් කියවීමත් ඇතුළත් කරන්න.',
+        'The stop in range is excluded. Use minutes + 1, and keep minute as the measurement time.~range හි අවසාන සීමාව ඇතුළත් නොවේ. minutes + 1 යොදා මිනුම ගත් වේලාව ලෙස minute තබන්න.',
+        `minutes = int(input())
+queue = []
+for minute in range(5, minutes, 5):
+    light = 430 - minute
+    queue.append((minute, light))
+
+for measured, light in queue:
+    print(measured, light)`,
+        [
+          [15, '5 425\n10 420\n15 415'],
+          [4, ''],
+          [12, '5 425\n10 420'],
+          [
+            60,
+            Array.from({ length: 12 }, (_, i) => [5 * (i + 1), 430 - 5 * (i + 1)].join(' ')).join(
+              '\n',
+            ),
+          ],
+        ],
+      ),
+    ];
   return [
     file(
       62,
