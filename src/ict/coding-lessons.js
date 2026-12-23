@@ -1,4 +1,4 @@
-// One original coding challenge per lesson in ICT Theory & Practice, pp. 62–77 and 88–92.
+// One original coding challenge per lesson in ICT Theory & Practice, pp. 62–77 and 88–95.
 // Cases run the student's code with different data, including boundary values.
 export function codingLessons(t, unit = 9) {
   const tr = (s) => t(...s.split('~'));
@@ -13,6 +13,65 @@ export function codingLessons(t, unit = 9) {
       cases: cases.map(([x, y]) => [String(x), String(y)]),
     };
   }
+  if (unit === 13)
+    return [
+      file(
+        93,
+        'audit',
+        'Count missed requests~මඟ හැරුණු ඉල්ලීම් ගණනය',
+        'Read total requests and how many need help. All are marked routine. Print the percentage correct rounded to one decimal and the number missed. Total is positive.~මුළු ඉල්ලීම් ගණන සහ උදව් අවශ්‍ය ගණන කියවන්න. සියල්ල සාමාන්‍ය ලෙස නම් කර ඇත. නිවැරදි ප්‍රතිශතය එක් දශම ස්ථානයකට හා මඟ හැරුණු ගණන මුද්‍රණය කරන්න. එකතුව ධන වේ.',
+        'Only routine requests were classified correctly. Subtract need from total.~නිවැරදිව වර්ග කළේ සාමාන්‍ය ඉල්ලීම් පමණි. total වෙතින් need අඩු කරන්න.',
+        `total, need = map(int, input().split())
+correct = need
+print(round(100 * correct / total, 1), need)`,
+        [
+          ['100 5', '95.0 5'],
+          ['3 1', '66.7 1'],
+          ['20 0', '100.0 0'],
+          ['8 8', '0.0 8'],
+        ],
+      ),
+      file(
+        94,
+        'reserve',
+        'Find the next free hour~ඊළඟ හිස් පැය සොයමු',
+        'Read three space-separated flags for 09:00, 10:00 and 11:00. 1 means occupied and 0 means free. Print the earliest free hour as an integer or WAIT if all are taken.~09:00, 10:00, 11:00 සඳහා හිස්තැන්වලින් වෙන් කළ අගයන් තුන කියවන්න. 1 වෙන් කර ඇත. 0 හිස් වේ. මුල්ම හිස් පැය පූර්ණ සංඛ්‍යාවක් ලෙස හෝ සියල්ල වෙන් කර ඇත්නම් WAIT මුද්‍රණය කරන්න.',
+        'Stop on the first zero. The loop’s else runs if there is no break.~පළමු බිංදුව හමු වූ විට නවතින්න. break ක්‍රියාත්මක නොවූ විට ලූපයේ else කොටස ක්‍රියා කරයි.',
+        `slots = list(map(int, input().split()))
+for i in range(3):
+    if slots[i] == 1:
+        print(9 + i)
+        break
+else:
+    print("WAIT")`,
+        [
+          ['1 0 0', '10'],
+          ['0 1 1', '9'],
+          ['1 1 0', '11'],
+          ['1 1 1', 'WAIT'],
+        ],
+      ),
+      file(
+        95,
+        'trails',
+        'Reward all shortest routes~සියලු කෙටිම මාර්ගවලට ලකුණු දෙමු',
+        'Read three route lengths in metres. Print all letters tied for the minimum in A B C order, with no spaces.~මාර්ග තුනේ දුර මීටරවලින් කියවන්න. අවම දුර ඇති සියලු මාර්ගවල අකුරු A B C අනුපිළිවෙළින් හිස්තැන් රහිතව මුද්‍රණය කරන්න.',
+        'Compare every distance with min(lengths). Keep scanning after the first match.~සෑම දුරක්ම min(lengths) සමඟ සසඳන්න. පළමු ගැළපීමෙන් පසුවත් සොයන්න.',
+        `lengths = list(map(int, input().split()))
+best = max(lengths)
+winners = ""
+for i in range(3):
+    if lengths[i] == best:
+        winners += "ABC"[i]
+print(winners)`,
+        [
+          ['25 18 22', 'B'],
+          ['16 22 16', 'AC'],
+          ['20 20 20', 'ABC'],
+          ['24 22 17', 'C'],
+        ],
+      ),
+    ];
   if (unit === 12)
     return [
       file(

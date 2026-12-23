@@ -1,3 +1,6 @@
+import { jobs as trendJobs, trendCourse, bank as trendBank } from './trends.js';
+import { trendView, trendModel } from './trend-models.js';
+import { openTrend } from './trend-lab.js';
 import { jobs as businessJobs, businessCourse, bank as businessBank } from './business.js';
 import { businessView, businessModel } from './business-models.js';
 import { openShop } from './business-lab.js';
@@ -222,6 +225,25 @@ export function ictWorkshops(t, openPython, openWeb) {
       intro: t(
         'Run a school bookshop. Compare two suppliers, follow a book from seller to buyer and measure how many ad clicks lead to sales.',
         'පාසල් පොත්හලක් පවත්වාගෙන යමු. සැපයුම්කරුවන් දෙදෙනකු සසඳා පොතක් විකුණුම්කරුගෙන් ගැනුම්කරුට යන හැටි බලන්න. දැන්වීමේ ක්ලික් කීයක් මිලදී ගැනීම් බවට පත්වේදැයි සොයන්න.',
+      ),
+    },
+    {
+      name: ictUnits[12].en + '~' + ictUnits[12].si,
+      jobs: trendJobs,
+      course: trendCourse,
+      model: trendModel,
+      view: trendView,
+      questions: (job) => lessonQuestions(trendBank[job.id].questions, job.topic, t),
+      tool: openPython && {
+        label: t('Try Python', 'Python අත්හදා බලන්න'),
+        open: (id) => openPython(trendJobs.find((j) => j.id === id).page),
+      },
+      explore: { label: t('Explore lab', 'අත්හදා බලන්න'), open: openTrend },
+      timing: { duration: 3, frame: 60 },
+      scrub: true,
+      intro: t(
+        'Can a system score 95% and miss everyone who needs help? Audit its decisions, negotiate a hall booking and follow ants along three routes.',
+        '95% ක් නිවැරදි පද්ධතියකට උදව් අවශ්‍ය සියල්ලන් මඟ හැරිය හැකිද? තීරණ පරීක්ෂා කර ශාලාවක් වෙන් කරන්න. මාර්ග තුනක යන කුහුඹුවන් නිරීක්ෂණය කරන්න.',
       ),
     },
   ];

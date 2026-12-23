@@ -229,6 +229,25 @@ export const ictUnits = [
       ['shopAds', 92, 'Measure an online campaign~මාර්ගගත දැන්වීමක ප්‍රතිඵල මනිමු', '12.3'],
     ],
   },
+  {
+    unit: 13,
+    grade: 13,
+    first: 93,
+    last: 95,
+    source: 'ICT Theory & Practice',
+    en: 'New Trends in ICT',
+    si: 'නව නැඹුරු හා අනාගත දිශානති',
+    stations: [
+      ['auditAI', 93, 'Check an AI decision~කෘත්‍රිම බුද්ධියේ තීරණ පරීක්ෂා කරමු', '13.1'],
+      [
+        'hallAgents',
+        94,
+        'Coordinate two booking agents~වෙන්කිරීමේ කාරක දෙකක් සම්බන්ධ කරමු',
+        '13.2',
+      ],
+      ['antPaths', 95, 'Explore computing models~පරිගණන ආකෘති ගවේෂණය කරමු', '13.3'],
+    ],
+  },
 ];
-export const pythonUnits = ictUnits.filter((u) => [9, 11, 12].includes(u.unit));
+export const pythonUnits = ictUnits.filter((u) => [9, 11, 12, 13].includes(u.unit));
 export const ictCount = ictUnits.reduce((total, u) => total + u.stations.length, 0);
