@@ -1,3 +1,5 @@
+import { openPaperOne } from '../ict/paper-one.js';
+import '../ict/paper-one.css';
 import { openRevision } from '../ict/revision.js';
 import '../ict/revision.css';
 import { openReport } from '../ict/report.js';
@@ -54,6 +56,7 @@ export function subjectCampus(
       ? t('Learning outcome ', 'ඉගෙනුම් ඵලය ') + job.outcome
       : '';
   const unitTitle = (i) => tr(workshops[i].name);
+  const timedLabel = t('Timed Paper I', 'I පත්‍රය · පැය 2');
   const revisionLabel = t('2025 Paper II', '2025 II පත්‍රය');
   const reportLabel = t('Practical report', 'ප්‍රායෝගික වාර්තාව');
   const campusTitle = t('Campus map', 'පරිශ්‍ර සිතියම'),
@@ -96,7 +99,7 @@ export function subjectCampus(
   const gradeLabel = (g) => t('Grade ' + g, g + ' ශ්‍රේණිය');
   page.innerHTML = `<section class="shelf et bst sft" lang="${medium}">
  <div class="etTopLine"><a href="#game" class="etBack">← ${t('Practical World', 'ප්‍රායෝගික ලෝකය')}</a>
- <div class="etQuizLinks">${subject.source === 'it' ? '<button class="icLaunch" data-code><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg> Python Code Lab</button>' : ''}${ict ? '<button data-report-job=""><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 12h7M9 16h5"/></svg>' + reportLabel + '</button>' : ''}${ict ? '<button data-revision>' + revisionLabel + '</button>' : ''}${book ? '<button data-index>' + guideTitle + '</button>' : ''}<button class="etMcq" data-quiz-list>${quizTitle}</button>${tourButton(t)}</div></div>
+ <div class="etQuizLinks">${subject.source === 'it' ? '<button class="icLaunch" data-code><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg> Python Code Lab</button>' : ''}${ict ? '<button data-report-job=""><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 12h7M9 16h5"/></svg>' + reportLabel + '</button>' : ''}${ict ? '<button data-timed>' + timedLabel + '</button><button data-revision>' + revisionLabel + '</button>' : ''}${book ? '<button data-index>' + guideTitle + '</button>' : ''}<button class="etMcq" data-quiz-list>${quizTitle}</button>${tourButton(t)}</div></div>
  <div class="etHead"><h1>${subject.name}</h1><div class="etStats"></div></div>
  <div class="etLayout"><div class="etScene etMap"><div class="etViewport">
  <div class="btArt"><canvas width="1092" height="832" role="img"></canvas><div class="etPins"></div></div>
@@ -383,6 +386,14 @@ export function subjectCampus(
           launchReport();
         };
         host.append(report);
+        const timed = document.createElement('button');
+        timed.className = 'etMcq';
+        timed.textContent = timedLabel + ' · 50 MCQ →';
+        timed.onclick = () => {
+          extra.close();
+          launchTimed();
+        };
+        host.append(timed);
         const revision = document.createElement('button');
         revision.className = 'etMcq';
         revision.textContent = revisionLabel + ' · ICT Theory & Practice · 103 →';
@@ -428,7 +439,24 @@ export function subjectCampus(
     e.preventDefault();
     close();
   };
-  let closeCode, closePaper, closeReport, closeRevision;
+  let closeCode, closePaper, closeReport, closeRevision, closeTimed;
+  function launchTimed() {
+    function setLink(open) {
+      const url = new URL(location.href);
+      if (open) url.searchParams.set('paper1', '1');
+      else url.searchParams.delete('paper1');
+      history.replaceState(history.state, '', url);
+    }
+    setLink(true);
+    closeTimed = openPaperOne({
+      t, save, persist, storage,
+      back() {
+        closeTimed = null;
+        setLink(false);
+        $('[data-timed]')?.focus({ preventScroll: true });
+      },
+    });
+  }
   function launchRevision(initial) {
     function onSelect(q) {
       const url = new URL(location.href);
@@ -493,6 +521,7 @@ export function subjectCampus(
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
     const a = btn.dataset;
+    if ('timed' in a && ict) launchTimed();
     if ('revision' in a && ict) launchRevision();
     if ('reportJob' in a && ict) launchReport(a.reportJob);
     if ('paper' in a && ict) closePaper = openPaper(t, save, persist, storage);
@@ -562,7 +591,9 @@ export function subjectCampus(
   if (ict && report !== null && !closeCode) launchReport(report);
   const revision = new URLSearchParams(location.search).get('revision');
   if (ict && revision !== null && !closeCode && !closeReport) launchRevision(revision);
+  if (ict && new URLSearchParams(location.search).has('paper1') && !closeCode && !closeReport && !closeRevision) launchTimed();
   return () => {
+    closeTimed?.();
     closeRevision?.();
     closeReport?.();
     closePaper?.();
