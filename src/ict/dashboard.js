@@ -1,4 +1,5 @@
 import { rewards } from './rewards.js';
+import { mockScore } from './mock-data.js';
 import { dashboardData } from './dashboard-data.js';
 import { finishAttempt } from './paper-one.js';
 import { items } from './paper-one-data.js';
@@ -157,11 +158,20 @@ export function openDashboard({
   }
   function links() {
     const { coding: c, paperTwo: r, plan: p } = data;
+    const exam = mockScore(save.ictMock);
+    const detail = !save.ictMock
+      ? 'I + II'
+      : !exam
+        ? t('Resume', 'ඉදිරියට')
+        : exam.pending >= 0
+          ? t('Self-assess', 'ඇගයීම')
+          : exam.total + '/100';
     const row = (id, label, detail) =>
       `<button data-do="${id}"><span>${label}</span><b>${detail}</b>${chevron}</button>`;
     return `<section class="idPanel idLinks"><h3>${t('Practice & revision', 'පුහුණුව හා පුනරීක්ෂණය')}</h3>
       ${p?.queue.length ? row('plan', plan, p.completed + '/' + p.queue.length) : ''}
       ${row('coding', 'Python Code Lab', c.done + '/' + c.total)}
+      ${row('mock', t('Mock exam', 'ආදර්ශ විභාගය'), detail)}
       ${row('revision', second, r.done + '/' + r.total)}
       ${row('integrated', integrated, data.integrated == null ? '—' : best + ' ' + data.integrated + '/40')}
       ${row('quiz', t('Practical MCQs', 'ප්‍රායෝගික බහුවරණ ප්‍රශ්න'), '')}

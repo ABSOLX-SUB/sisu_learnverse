@@ -3,7 +3,7 @@ import { runner } from './runtime.js';
 import { topics, completed, isCorrect } from './revision-data.js';
 import './revision.css';
 
-function diagram(q, t) {
+export function diagram(q, t) {
   const tile = (a, b) => '<div><b>' + a + '</b><small>' + b + '</small></div>';
   const arrow = '<span aria-hidden="true">↔</span>';
   switch (q) {

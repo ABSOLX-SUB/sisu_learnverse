@@ -49,7 +49,8 @@ export function finishAttempt(state, now, submit = false) {
   return true;
 }
 const pad = (n) => String(n).padStart(2, '0');
-const clock = (n) => [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(pad).join(':');
+export const clock = (n) =>
+  [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(pad).join(':');
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 export function openPaperOne({
@@ -62,14 +63,21 @@ export function openPaperOne({
   isOpen,
   practice,
   showPlan,
+  mockPaper,
 }) {
-  const state = (save.ictPaperOne ??= {});
+  const state = mockPaper ?? (save.ictPaperOne ??= {});
   let a = state.attempt;
   let mode = !a ? 'intro' : a.done ? (showPlan ? 'plan' : 'score') : 'exam';
   let index = a?.index ?? 0;
+  if (mockPaper && a.done) {
+    mode = 'review';
+    index = 0;
+  }
   const tr = (s) => escape(t(...s.split('~')));
   const unitName = (n) => ictUnits[n - 1][t('en', 'si')];
-  const title = t('ICT · Paper I', 'ICT · I පත්‍රය');
+  const title = mockPaper
+    ? t('Mock · Paper I', 'ආදර්ශ · I පත්‍රය')
+    : t('ICT · Paper I', 'ICT · I පත්‍රය');
   const names = {
     right: t('Correct', 'නිවැරදි'),
     wrong: t('Incorrect', 'වැරදි'),
@@ -227,7 +235,8 @@ export function openPaperOne({
     if (!finishAttempt(state, Date.now(), submit)) return false;
     mode = 'score';
     persist();
-    render();
+    if (mockPaper) close();
+    else render();
     return true;
   }
   function close() {
@@ -246,7 +255,7 @@ export function openPaperOne({
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const { one, choice, jump, drill, check, practical } = b.dataset;
-    if (one === 'close') return close();
+    if (one === 'close' || (mockPaper && one === 'score')) return close();
     if (finish()) return;
     if (one === 'submit') return finish(true);
     if (mode === 'drill' && practical !== undefined) {
@@ -292,9 +301,9 @@ export function openPaperOne({
     }
     render(keep);
   };
-  if (!finish()) render();
-  d.showModal();
   const timer = setInterval(updateClock, 1000);
   document.addEventListener('visibilitychange', updateClock);
+  if (!finish()) render();
+  if (d.isConnected) d.showModal();
   return close;
 }

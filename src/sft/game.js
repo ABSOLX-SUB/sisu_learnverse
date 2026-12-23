@@ -4,6 +4,8 @@ import '../ict/dashboard.css';
 import '../ict/rewards.css';
 import { openPaperOne } from '../ict/paper-one.js';
 import '../ict/paper-one.css';
+import { openMock } from '../ict/mock.js';
+import '../ict/mock.css';
 import { openRevision } from '../ict/revision.js';
 import '../ict/revision.css';
 import { openReport } from '../ict/report.js';
@@ -186,7 +188,7 @@ export function subjectCampus(
     $('.etStats').innerHTML =
       `${count} / ${list.length} ${t('complete', 'සම්පූර්ණයි')} <progress value="${count}" max="${list.length}"></progress><b>★ ${stars}/${list.length * 3} · ${xp} XP</b>${storage() ? '' : t('Session only', 'මෙම සැසියට පමණි')}`;
     if (ict) $('.etStats').insertAdjacentHTML('beforeend',
-      `<button data-dashboard><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V9M8 13V3M13 13V6" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>${t('My progress','මගේ ප්‍රගතිය')}</button>`);
+      `<button data-mock-exam>${t('Mock exam','ආදර්ශ විභාගය')} · I + II</button><button data-dashboard><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V9M8 13V3M13 13V6" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>${t('My progress','මගේ ප්‍රගතිය')}</button>`);
   }
   const badge = (i) =>
     `<i class="sfBadge" style="--roof:#${roofs[i % roofs.length]}">${pad(i + 1)}</i>`;
@@ -447,7 +449,21 @@ export function subjectCampus(
     e.preventDefault();
     close();
   };
-  let closeCode, closePaper, closeReport, closeRevision, closeTimed, closeDashboard;
+  let closeCode, closePaper, closeReport, closeRevision, closeTimed, closeDashboard, closeMock;
+  function launchMock() {
+    const link = (show) => {
+      const url = new URL(location.href);
+      if (show) url.searchParams.set('mock', 'ict');
+      else url.searchParams.delete('mock');
+      history.replaceState(history.state, '', url);
+    };
+    link(true);
+    closeMock = openMock({ t, save, persist, storage, safe, back() {
+      closeMock = null;
+      link(false);
+      $('[data-mock-exam]')?.focus({ preventScroll: true });
+    }});
+  }
   function practice(m) {
     select(m.zone);
     if (isOpen(m)) open(m.entry);
@@ -471,6 +487,7 @@ export function subjectCampus(
           case 'coding': return launchCode(target);
           case 'revision': return launchRevision(target);
           case 'paper': return launchTimed();
+          case 'mock': return launchMock();
           case 'plan': return launchTimed(true);
           case 'integrated': closePaper = openPaper(t, save, persist, storage); break;
         }
@@ -560,6 +577,7 @@ export function subjectCampus(
     if (!btn || btn.disabled) return;
     const a = btn.dataset;
     if ('dashboard' in a && ict) launchDashboard();
+    if ('mockExam' in a && ict) launchMock();
     if ('timed' in a && ict) launchTimed();
     if ('revision' in a && ict) launchRevision();
     if ('reportJob' in a && ict) launchReport(a.reportJob);
@@ -633,7 +651,9 @@ export function subjectCampus(
   if (ict && new URLSearchParams(location.search).has('paper1') && !closeCode && !closeReport && !closeRevision) launchTimed();
   const progress = new URLSearchParams(location.search).get('progress');
   if (ict && ['ict','daily','badges'].includes(progress) && !closeCode && !closeReport && !closeRevision && !closeTimed) launchDashboard(progress);
+  if (ict && new URLSearchParams(location.search).get('mock') === 'ict' && !closeCode && !closeReport && !closeRevision && !closeTimed && !closeDashboard) launchMock();
   return () => {
+    closeMock?.();
     closeDashboard?.();
     closeTimed?.();
     closeRevision?.();
