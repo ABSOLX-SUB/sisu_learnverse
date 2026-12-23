@@ -9,6 +9,8 @@
     "model": "node model/download.mjs"
   },
   "dependencies": {
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-html": "6.4.12",
     "@wllama/wllama": "4.1.0",
     "fflate": "^0.8.4",
     "google-auth-library": "^11.4.1",

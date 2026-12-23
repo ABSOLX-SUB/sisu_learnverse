@@ -1,3 +1,6 @@
+import { jobs as webJobs, webCourse } from './web.js';
+import { webModel, webView } from './web-models.js';
+import { bank as webBank } from './web-quiz.js';
 import { jobs as programJobs, programmingCourse } from './programming.js';
 import { programmingModel, programmingView } from './programming-models.js';
 import { bank as programBank } from './programming-quiz.js';
@@ -29,7 +32,7 @@ import { foundationsModel, foundationsView } from './foundations-models.js';
 import { bank } from './foundations-quiz.js';
 import { lessonQuestions } from '../sft/quiz.js';
 
-export function ictWorkshops(t, openPython) {
+export function ictWorkshops(t, openPython, openWeb) {
   return [
     {
       name: ictUnits[0].en + '~' + ictUnits[0].si,
@@ -160,6 +163,21 @@ export function ictWorkshops(t, openPython) {
       intro: t(
         'Trace the code, predict the output and fix the matching Python file. Start with school marks and finish by building a sorting algorithm.',
         'කේතය හඹා ගොස් ප්‍රතිදානය අනුමාන කර අදාළ Python ගොනුව නිවැරදි කරන්න. ලකුණු ගණනයෙන් අරඹා අවසානයේ තේරීමේ ඇල්ගොරිතමයක් සාදන්න.',
+      ),
+    },
+    {
+      name: ictUnits[9].en + '~' + ictUnits[9].si,
+      jobs: webJobs,
+      course: webCourse,
+      model: webModel,
+      view: webView,
+      questions: (job) => lessonQuestions(webBank[job.id].questions, job.topic, t),
+      tool: openWeb && { label: t('Web Lab', 'වෙබ් විද්‍යාගාරය'), open: openWeb },
+      timing: { duration: 2.6, frame: 50 },
+      scrub: true,
+      intro: t(
+        'Build a school workshop website. Plan the pages, edit HTML and CSS, test a booking and follow it to a simulated server.',
+        'පාසල් වැඩමුළු සඳහා වෙබ් අඩවියක් හදමු. පිටු සැලසුම් කර HTML හා CSS වෙනස් කරන්න. වෙන් කිරීමක් පරීක්ෂා කර ආදර්ශ සේවාදායකය තෙක් එය හඹා යන්න.',
       ),
     },
   ];

@@ -1,4 +1,6 @@
 import '../ict/bits.css';
+import { webLab } from '../ict/web-lab.js';
+import '../ict/web.css';
 import { codeLab } from '../ict/code-lab.js';
 import { ictUnits } from '../ict/guide.js';
 import { agIndex, agUnits } from '../ag/guide.js';
@@ -36,6 +38,7 @@ export function subjectCampus(
       t, save, persist, storage, page,
       back: () => modal.querySelector('[data-lab-tool]')?.focus({ preventScroll: true }),
     }),
+    (id) => webLab({ id, t, save, persist, storage }),
   );
   const groups = workshops.map((w) => w.jobs);
   const jobs = groups.flat();

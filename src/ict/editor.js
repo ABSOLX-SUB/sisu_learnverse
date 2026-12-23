@@ -1,6 +1,8 @@
 import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
+import { html } from '@codemirror/lang-html';
+import { css } from '@codemirror/lang-css';
 import { python } from '@codemirror/lang-python';
 import { HighlightStyle, syntaxHighlighting, indentUnit } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
@@ -32,6 +34,8 @@ const charcoal = EditorView.theme(
 );
 
 const tokens = HighlightStyle.define([
+  { tag: [t.tagName, t.typeName], color: '#ff9d83' },
+  { tag: [t.attributeName, t.propertyName], color: '#f6d275' },
   { tag: [t.keyword, t.controlKeyword, t.bool, t.null], color: '#f29c9c' },
   {
     tag: [
@@ -49,7 +53,7 @@ const tokens = HighlightStyle.define([
   { tag: t.invalid, textDecoration: 'underline wavy #ff8877' },
 ]);
 
-export function mount(parent, doc, onChange, onPosition) {
+export function mount(parent, doc, onChange, onPosition, mode = 'Python') {
   function reportPosition(state) {
     const head = state.selection.main.head;
     const line = state.doc.lineAt(head);
@@ -60,13 +64,13 @@ export function mount(parent, doc, onChange, onPosition) {
     doc,
     extensions: [
       basicSetup,
-      python(),
+      mode === 'HTML' ? html() : mode === 'CSS' ? css() : python(),
       charcoal,
       syntaxHighlighting(tokens),
-      indentUnit.of('    '),
+      indentUnit.of(mode === 'Python' ? '    ' : '  '),
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({
-        'aria-label': 'Python editor',
+        'aria-label': mode + ' editor',
         autocorrect: 'off',
         spellcheck: 'false',
       }),

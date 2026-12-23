@@ -176,5 +176,26 @@ export const ictUnits = [
       ['bubbleTrack', 77, 'Sort with adjacent swaps~යාබද අගයන් හුවමාරුවෙන් සකසමු', '9.13'],
     ],
   },
+  {
+    unit: 10,
+    grade: 13,
+    first: 78,
+    last: 87,
+    source: 'ICT Theory & Practice',
+    en: 'Web Development',
+    si: 'වෙබ් අඩවි සංවර්ධනය',
+    stations: [
+      ['webBrief', 78, 'Plan the workshop site~වැඩමුළු අඩවිය සැලසුම් කරමු', '10.1'],
+      ['webRoute', 79, 'Map the booking route~වෙන් කිරීමේ මාර්ගය අඳිමු', '10.2'],
+      ['webDocument', 80, 'Build an HTML page~HTML පිටුවක් සාදමු', '10.3'],
+      ['webLinks', 81, 'Connect links, images and lists~සබැඳි, රූප හා ලැයිස්තු යොදමු', '10.4'],
+      ['webSchedule', 82, 'Build an accessible timetable~සැමට පහසු කාලසටහනක් සාදමු', '10.4'],
+      ['webStyles', 83, 'Trace the CSS cascade~CSS ප්‍රමුඛතාව විමසමු', '10.5'],
+      ['webInspect', 84, 'Test the mobile layout~ජංගම තිරයේ සැකසුම පරීක්ෂා කරමු', '10.6'],
+      ['webSubmit', 85, 'Inspect a booking form~වෙන් කිරීමේ පෝරමය විමසමු', '10.7'],
+      ['webServer', 86, 'Follow a PHP and MySQL request~PHP හා MySQL ඉල්ලීමක් හඹා යමු', '10.7'],
+      ['webLaunch', 87, 'Publish and maintain the site~අඩවිය පළ කර නඩත්තු කරමු', '10.8'],
+    ],
+  },
 ];
 export const ictCount = ictUnits.reduce((total, u) => total + u.stations.length, 0);
