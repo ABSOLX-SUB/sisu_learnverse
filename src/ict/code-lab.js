@@ -68,7 +68,7 @@ export function codeLab({ t, save, persist, storage, back, page, unitNumber }) {
  <div role="navigation" class="icTree" aria-label="${t('Files', 'ගොනු')}">
  <h3>${t('Explorer', 'ගොනු')}</h3>
  <button data-lesson="-1">${icon('code')} playground.py</button>
- <button data-act="folder" aria-expanded="true">${icon('down')}${icon('folder')}${t('Unit ', 'ඒකකය ') + pad(unit.unit) + ' · Python'}</button><div></div>
+ <button data-act="folder" aria-expanded="true">${icon('down')}${icon('folder')}${(unit.exam?t('Exam','විභාගය'):t('Unit ', 'ඒකකය ') + pad(unit.unit)) + ' · Python'}</button><div></div>
  </div>
  <section class="icWork">
  <div class="icBar"><b>${icon('file')} <span></span></b>

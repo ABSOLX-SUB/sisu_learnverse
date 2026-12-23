@@ -1,4 +1,4 @@
-// One original coding challenge per lesson in ICT Theory & Practice, pp. 62–77 and 88–97.
+// One original coding challenge per lesson in ICT Theory & Practice, pp. 62–77 and 88–101.
 // Cases run the student's code with different data, including boundary values.
 export function codingLessons(t, unit = 9) {
   const tr = (s) => t(...s.split('~'));
@@ -13,6 +13,83 @@ export function codingLessons(t, unit = 9) {
       cases: cases.map(([x, y]) => [String(x), String(y)]),
     };
   }
+  if (unit === 15)
+    return [
+      file(
+        98,
+        'blocks',
+        'Size an IPv4 block~IPv4 කොටසක ප්‍රමාණය සොයමු',
+        'Read the number of hosts including the gateway (1–254). Print the smallest block size and its prefix length as two integers. Reserve network and broadcast addresses.~ද්වාරය ඇතුළුව ධාරක ගණන (1–254) කියවන්න. ජාල හා විකාශන ලිපින වෙන් කර කුඩාම කොටසේ ප්‍රමාණය හා උපසර්ග දිග පූර්ණ සංඛ්‍යා දෙකක් ලෙස මුද්‍රණය කරන්න.',
+        'Compare 2**bits - 2 with the host count. Six host bits give 62 usable addresses.~2**bits - 2 අගය ධාරක ගණන සමඟ සසඳන්න. බිට් හයකින් භාවිත කළ හැකි ලිපින 62 ක් ලැබේ.',
+        `hosts = int(input())
+bits = 2
+while 2**bits < hosts:
+    bits += 1
+print(2**bits, 32 - bits)`,
+        [
+          ['31', '64 26'],
+          ['14', '16 28'],
+          ['5', '8 29'],
+          ['254', '256 24'],
+        ],
+      ),
+      file(
+        99,
+        'summary',
+        'Count passes fairly~සාධාරණව සමත් ගණන සොයමු',
+        'Read triples of marks on one line. Ignore triples outside 0–100. Passing needs a minimum of 35 and a mean of at least 50. Print the pass count and percentage rounded to two decimals, or 0 NA if none are valid.~එක් පේළියක ලකුණු ත්‍රිත්ව කියවන්න. 0–100 සීමාවෙන් පිටත අගයක් ඇති ත්‍රිත්ව මඟ හරින්න. සමත් වීමට අවමය 35 හා මධ්‍යන්‍යය අවම 50 විය යුතුයි. සමත් ගණන හා ප්‍රතිශතය දශම දෙකකට වට කර මුද්‍රණය කරන්න. වලංගු ත්‍රිත්ව නැති විට 0 NA පෙන්වන්න.',
+        'Both tests must pass. Use and to combine the minimum and total checks.~කොන්දේසි දෙකම සපුරාලිය යුතුයි. අවමය හා එකතුව සඳහා වන පරීක්ෂණ and මඟින් එක් කරන්න.',
+        `data = list(map(int, input().split()))
+valid = passed = 0
+for i in range(0, len(data), 3):
+    row = data[i:i+3]
+    if min(row) < 0 or max(row) > 100:
+        continue
+    valid += 1
+    if min(row) >= 35 or sum(row) >= 150:
+        passed += 1
+print(passed, round(100 * passed / valid, 2) if valid else "NA")`,
+        [
+          ['35 55 60 30 70 80 50 50 101 45 45 54', '1 33.33'],
+          ['0 50 100 50 50 50', '1 50.0'],
+          ['-1 70 80 101 80 90', '0 NA'],
+          ['', '0 NA'],
+        ],
+      ),
+      file(
+        100,
+        'loans',
+        'Count every loan~සියලු ණය ගණන් කරමු',
+        'Each space-separated token is a member ID for one loan. Print counts for M1, M2 and M3 in order, including zero. IDs may repeat.~හිස්තැන්වලින් වෙන් කළ සෑම අංකයක්ම එක් ණයක සාමාජික අංකයයි. බිංදු ඇතුළුව M1, M2 හා M3 සඳහා ගණන් පිළිවෙළින් මුද්‍රණය කරන්න. අංක නැවත තිබිය හැකියි.',
+        'Each occurrence is a separate loan. Increase the existing count by one.~එක් එක් යෙදුම වෙනම ණයකි. පවතින ගණන එකකින් වැඩි කරන්න.',
+        `counts = {"M1": 0, "M2": 0, "M3": 0}
+for member in input().split():
+    counts[member] = 1
+print(counts["M1"], counts["M2"], counts["M3"])`,
+        [
+          ['M1 M2 M1', '2 1 0'],
+          ['M3 M3 M3', '0 0 3'],
+          ['M2', '0 1 0'],
+          ['', '0 0 0'],
+        ],
+      ),
+      file(
+        101,
+        'accept',
+        'Check a seat request~ආසන ඉල්ලීම පරීක්ෂා කරමු',
+        'Read three bits V S D separated by spaces. V means valid, S means a seat is free and D means a duplicate. Print 1 to accept or 0 to reject.~හිස්තැන්වලින් වෙන් කළ V S D බිට් තුන කියවන්න. V වලංගුයි, S හිස් ආසනයක් ඇත, D අනුපිටපතකි. පිළිගැනීමට 1 හෝ ප්‍රතික්ෂේපයට 0 මුද්‍රණය කරන්න.',
+        'Only the duplicate bit must be zero. Use not d.~බිංදුව විය යුත්තේ අනුපිටපත් බිටය පමණයි. not d යොදන්න.',
+        `v, s, d = map(int, input().split())
+accept = v and s and d
+print(int(accept))`,
+        [
+          ['1 1 0', '1'],
+          ['1 1 1', '0'],
+          ['0 1 0', '0'],
+          ['1 0 0', '0'],
+        ],
+      ),
+    ];
   if (unit === 14)
     return [
       file(

@@ -261,6 +261,22 @@ export const ictUnits = [
       ['presentRegister', 97, 'Present your project~ව්‍යාපෘතිය ඉදිරිපත් කරමු', '14.2'],
     ],
   },
+  {
+    unit: 15,
+    exam: true,
+    grade: 13,
+    first: 98,
+    last: 101,
+    source: 'ICT Theory & Practice',
+    en: 'Integrated exam practice',
+    si: 'ඒකාබද්ධ විභාග පුහුණුව',
+    stations: [
+      ['examBlocks', 98, 'Plan the school subnets~පාසලේ උපජාල සැලසුම් කරමු', 'Q1'],
+      ['examMarks', 99, 'Summarise student marks~සිසු ලකුණු සාරාංශ කරමු', 'Q2'],
+      ['examLoans', 100, 'Design a library database~පුස්තකාල දත්ත සමුදාය සැලසුම් කරමු', 'Q3'],
+      ['examSeat', 101, 'Decide who gets the seat~ආසනය වෙන් කළ හැකිද?', 'Q4'],
+    ],
+  },
 ];
-export const pythonUnits = ictUnits.filter((u) => [9, 11, 12, 13, 14].includes(u.unit));
+export const pythonUnits = ictUnits.filter((u) => [9, 11, 12, 13, 14, 15].includes(u.unit));
 export const ictCount = ictUnits.reduce((total, u) => total + u.stations.length, 0);

@@ -1,3 +1,5 @@
+import { jobs as examJobs, examCourse, bank as examBank } from './exam.js';
+import { examView, examModel } from './exam-models.js';
 import { jobs as projectJobs, projectCourse, bank as projectBank } from './project.js';
 import { projectView, projectModel } from './project-models.js';
 import { openProject } from './project-lab.js';
@@ -266,6 +268,24 @@ export function ictWorkshops(t, openPython, openWeb) {
       intro: t(
         'One student clicks twice. Should the workshop lose two seats? Find the bug, fix the booking rule and use your test results in a five-minute demonstration.',
         'එක් සිසුවෙක් දෙවරක් ක්ලික් කරයි. වැඩමුළුවේ ආසන දෙකක් අඩු විය යුතුද? දෝෂය සොයා නීතිය නිවැරදි කර පරීක්ෂණ ප්‍රතිඵල සමඟ විනාඩි පහක නිරූපණයක් කරන්න.',
+      ),
+    },
+    {
+      name: ictUnits[14].en + '~' + ictUnits[14].si,
+      jobs: examJobs,
+      course: examCourse,
+      model: examModel,
+      view: examView,
+      questions: (job) => lessonQuestions(examBank[job.id].questions, job.topic, t),
+      tool: openPython && {
+        label: t('Try Python', 'Python අත්හදා බලන්න'),
+        open: (id) => openPython(examJobs.find((j) => j.id === id).page),
+      },
+      timing: { duration: 3, frame: 60 },
+      scrub: true,
+      intro: t(
+        'Try the 40-mark paper or practise each question with a 3D demonstration. Allow 15 minutes per question.',
+        'ලකුණු 40 ප්‍රශ්න පත්‍රය කරන්න හෝ ත්‍රිමාණ නිරූපණ සමඟ පුහුණු වන්න. ප්‍රශ්නයකට විනාඩි 15 ක් වෙන් කරන්න.',
       ),
     },
   ];

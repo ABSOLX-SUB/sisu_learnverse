@@ -1,3 +1,5 @@
+import { openPaper } from '../ict/exam-paper.js';
+import '../ict/exam.css';
 import '../ict/bits.css';
 import '../ict/iot.css';
 import { webLab } from '../ict/web-lab.js';
@@ -177,7 +179,7 @@ export function subjectCampus(
     const title = '<b>' + unitTitle(i) + '</b>';
     if (!agriculture && !ict) return title;
     const unit = guideUnit(i);
-    const label = unit
+    const label = unit?.exam ? t('4 questions · 40 marks', 'ප්‍රශ්න 4 · ලකුණු 40') : unit
       ? gradeLabel(unit.grade) + ' · ' + t('Unit ', 'ඒකකය ') + pad(unit.unit)
       : t('Extra practice', 'අමතර පුහුණුව');
     return '<span>' + title + '<small>' + label + '</small></span>';
@@ -231,14 +233,15 @@ export function subjectCampus(
     $('.etMode').textContent =
       (ref ? gradeLabel(ref.grade) + ' · ' : '') + t('Workshop ', 'වැඩමුළුව ') + number;
     $('.etCaption').textContent = t('Select a station', 'ස්ථානයක් තෝරන්න');
-    panel.innerHTML = `<div class="etMenu"><button class="etBack" data-home>← ${campusTitle}</button><h2>${unitTitle(selected)}</h2>${intro ? '<p>' + intro + '</p>' : ''}</div>
+    panel.innerHTML = `<div class="etMenu"><button class="etBack" data-home>← ${campusTitle}</button><h2>${unitTitle(selected)}</h2>${intro ? '<p>' + intro + '</p>' : ''}
+  ${ref?.exam ? '<button class="ictTakePaper" data-paper>' + t('Open practice paper', 'පුහුණු ප්‍රශ්න පත්‍රය විවෘත කරන්න') + ' →</button>' : ''}</div>
   <div class="sfJobs etDeck">${list
     .map(
       (
         j,
         i,
       ) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores, list) ? '' : 'disabled'}>
-  <i>${pad(i + 1)}</i><span><b>${tr(j.name)}</b>${ref ? '<small>' + t('Lesson ', 'පාඩම ') + j.code + ' · ' + t('Guide p. ', 'පිටුව ') + j.page + '</small>' : reference(j) ? '<small>' + reference(j) + '</small>' : ''}</span>
+  <i>${pad(i + 1)}</i><span><b>${tr(j.name)}</b>${ref ? '<small>' + (ref.exam ? '' : t('Lesson ', 'පාඩම ')) + j.code + ' · ' + t('Guide p. ', 'පිටුව ') + j.page + '</small>' : reference(j) ? '<small>' + reference(j) + '</small>' : ''}</span>
   <small>${unlocked(j, scores, list) ? '<strong>' + rating(scores[j.id] || 0) + '</strong>' : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`,
     )
     .join('')}</div>
@@ -403,7 +406,7 @@ export function subjectCampus(
     e.preventDefault();
     close();
   };
-  let closeCode;
+  let closeCode, closePaper;
   function launchCode(unitNumber = 9) {
     if (subject.source !== 'it' || closeCode) return;
     const url = new URL(location.href);
@@ -428,6 +431,7 @@ export function subjectCampus(
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
     const a = btn.dataset;
+    if ('paper' in a && ict) closePaper = openPaper(t, save, persist, storage);
     if ('code' in a) launchCode(pythonUnits.find((u) => u === guideUnit(selected))?.unit);
     if ('unit' in a) select(+a.unit);
     if ('home' in a) select(-1);
@@ -491,6 +495,7 @@ export function subjectCampus(
   const coding = Number(new URLSearchParams(location.search).get('coding'));
   if (pythonUnits.some((u) => u.unit === coding)) launchCode(coding);
   return () => {
+    closePaper?.();
     closeCode?.();
     // Avoid carrying a workshop deep link across hash navigation.
     if ((book || closeCode) && location.hash !== '#game/' + subject.id) {
