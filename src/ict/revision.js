@@ -1,3 +1,4 @@
+import { recordStudy } from './activity.js';
 import { runner } from './runtime.js';
 import { topics, completed, isCorrect } from './revision-data.js';
 import './revision.css';
@@ -144,6 +145,7 @@ export function openRevision({
   function choose(i, value) {
     if (isCorrect(active.checks[i], record.answers[i])) return;
     record.answers[i] = value;
+    if (isCorrect(active.checks[i], value)) recordStudy(save);
     change();
     flush();
     check(i);

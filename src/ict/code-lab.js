@@ -1,3 +1,4 @@
+import { recordStudy } from './activity.js';
 import { openReport } from './report.js';
 import { codingLessons, matches } from './coding-lessons.js';
 import { pythonUnits } from './guide.js';
@@ -299,6 +300,7 @@ export function codeLab({ t, save, persist, storage, back, page, unitNumber, wor
       } else if (test) {
         const gained = !done(lesson);
         state.done[lesson.name] = true;
+        recordStudy(save);
         refresh();
         flush();
         write(

@@ -12,7 +12,8 @@ function quizStats(jobs, mcq, scores) {
   const weakest = attempted.filter((j) => mcq[j.id] < 5).sort((a, b) => mcq[a.id] - mcq[b.id])[0];
   const fresh = jobs.filter((j) => mcq[j.id] == null);
   const target = weakest ?? fresh.find((j) => scores[j.id]) ?? fresh[0] ?? jobs[0];
-  return { count: attempted.length, points, possible: 5 * attempted.length, target, weakest };
+  const top = Math.max(0, ...attempted.map(job => mcq[job.id]));
+  return { count: attempted.length, points, possible: 5 * attempted.length, target, weakest, top };
 }
 
 export function dashboardData(save, workshops) {

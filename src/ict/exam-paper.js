@@ -1,3 +1,4 @@
+import { recordStudy } from './activity.js';
 import { sections, jobs } from './exam.js';
 
 export function scorePaper(answers) {
@@ -108,6 +109,7 @@ export function openPaper(t, save, persist, storage) {
   dialog.onchange = (e) => {
     if (paper.done || e.target.type !== 'radio') return;
     paper.answers[e.target.name] = Number(e.target.value);
+    recordStudy(save);
     write();
     if (confirming) {
       confirming = false;

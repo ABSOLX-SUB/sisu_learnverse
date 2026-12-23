@@ -1,3 +1,4 @@
+import { recordStudy } from './activity.js';
 import { items } from './paper-one-data.js';
 import { revisionView, openDrill, checkDrill } from './paper-one-plan.js';
 import { ictUnits } from './guide.js';
@@ -260,6 +261,7 @@ export function openPaperOne({
     }
     if (mode === 'drill' && check !== undefined) {
       checkDrill(a, Number(check));
+      if (a.revision.answers[a.revision.current] === 0) recordStudy(save);
       persist();
       render('.oneWhy');
       $('.oneWhy').scrollIntoView({ block: 'nearest' });
@@ -272,6 +274,7 @@ export function openPaperOne({
       mode = 'exam';
     } else if (choice !== undefined || one === 'flag' || one === 'clear') {
       if (mode !== 'exam') return;
+      if (choice !== undefined) recordStudy(save);
       if (one === 'flag') a.flags[index] = !a.flags[index];
       else a.answers[index] = one === 'clear' ? null : a.order[index][Number(choice)];
       keep = choice !== undefined ? '[data-choice="' + choice + '"]' : '[data-one="flag"]';

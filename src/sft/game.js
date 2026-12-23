@@ -1,5 +1,7 @@
+import { recordStudy } from '../ict/activity.js';
 import { openDashboard } from '../ict/dashboard.js';
 import '../ict/dashboard.css';
+import '../ict/rewards.css';
 import { openPaperOne } from '../ict/paper-one.js';
 import '../ict/paper-one.css';
 import { openRevision } from '../ict/revision.js';
@@ -131,6 +133,7 @@ export function subjectCampus(
         : setFor(missions[id]),
     best: (m) => save.mcq[m.key],
     saveQuiz(_, m, n) {
+      if (ict) recordStudy(save);
       save.mcq[m.key] = Math.max(n, save.mcq[m.key] ?? 0);
       if (m === mixed && selected === -1)
         $('[data-challenge] strong').textContent = save.mcq[m.key] + '/5';
@@ -339,6 +342,7 @@ export function subjectCampus(
         (ict ? '<button class="btAgain" data-report-job="' + job.id + '">' + reportLabel + '</button>' : ''),
       award(errors) {
         const result = award(job, scores, errors, group);
+        if (ict && result) recordStudy(save);
         persist();
         tone(2);
         return result;
@@ -449,16 +453,16 @@ export function subjectCampus(
     if (isOpen(m)) open(m.entry);
     else $('.sfActions button').focus();
   }
-  function launchDashboard() {
-    function setLink(open) {
+  function launchDashboard(initial = 'ict') {
+    function setLink(tab) {
       const url = new URL(location.href);
-      if (open) url.searchParams.set('progress', 'ict');
+      if (tab) url.searchParams.set('progress', tab);
       else url.searchParams.delete('progress');
       history.replaceState(history.state, '', url);
     }
-    setLink(true);
+    setLink(initial);
     closeDashboard = openDashboard({
-      save, workshops, t, persist, storage,
+      save, workshops, t, persist, storage, safe, initial, setLink,
       launch(action, target) {
         switch (action) {
           case 'unit': return select(target);
@@ -627,7 +631,8 @@ export function subjectCampus(
   const revision = new URLSearchParams(location.search).get('revision');
   if (ict && revision !== null && !closeCode && !closeReport) launchRevision(revision);
   if (ict && new URLSearchParams(location.search).has('paper1') && !closeCode && !closeReport && !closeRevision) launchTimed();
-  if (ict && new URLSearchParams(location.search).get('progress') === 'ict' && !closeCode && !closeReport && !closeRevision && !closeTimed) launchDashboard();
+  const progress = new URLSearchParams(location.search).get('progress');
+  if (ict && ['ict','daily','badges'].includes(progress) && !closeCode && !closeReport && !closeRevision && !closeTimed) launchDashboard(progress);
   return () => {
     closeDashboard?.();
     closeTimed?.();

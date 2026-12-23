@@ -1,3 +1,4 @@
+import { rewards } from './rewards.js';
 import { dashboardData } from './dashboard-data.js';
 import { finishAttempt } from './paper-one.js';
 import { items } from './paper-one-data.js';
@@ -5,7 +6,18 @@ import { items } from './paper-one-data.js';
 const percent = (n, max) => (max ? Math.round((100 * n) / max) : 0);
 const pad = (n) => String(n).padStart(2, '0');
 
-export function openDashboard({ save, workshops, t, persist, storage, back, launch }) {
+export function openDashboard({
+  save,
+  workshops,
+  t,
+  persist,
+  storage,
+  back,
+  launch,
+  safe,
+  initial,
+  setLink,
+}) {
   const tr = (s) => t(...s.split('~'));
   const d = document.createElement('dialog');
   d.className = 'ictDash';
@@ -13,6 +25,8 @@ export function openDashboard({ save, workshops, t, persist, storage, back, laun
   d.setAttribute('aria-labelledby', 'dashTitle');
   document.body.append(d);
   const $ = (s) => d.querySelector(s);
+  const reward = rewards({ save, workshops, t, safe, persist });
+  let section = initial;
   let data,
     quizzes = false,
     timer;
@@ -173,22 +187,34 @@ export function openDashboard({ save, workshops, t, persist, storage, back, laun
       })
       .join('');
   }
-  function render() {
+  function render(focus) {
     clearTimeout(timer);
     const paper = save.ictPaperOne;
     if (paper && finishAttempt(paper, Date.now())) persist();
     data = dashboardData(save, workshops);
+    reward.refresh(data);
     d.innerHTML = `<div class="idHead"><h2 id="dashTitle">ICT · ${t('My progress', 'මගේ ප්‍රගතිය')}</h2>
       <small>${storage() ? t('Saved on this device', 'මෙම උපාංගයේ සුරැකේ') : t('Session only', 'මෙම සැසියට පමණි')}</small>
       <button data-do="close" aria-label="${t('Close', 'වසන්න')}">×</button></div>
-      <div class="idBody">${recommendation()}<div class="idMetrics">${metrics()}</div>
+      ${reward.nav(section)}
+      <div class="idBody">${
+        section !== 'ict'
+          ? reward.page(section)
+          : `${recommendation()}<div class="idMetrics">${metrics()}</div>
       <div class="idLayout"><section class="idPanel idUnits"><div class="idLine"><h3>${t('Workshops', 'වැඩමුළු')}</h3>
       <div class="idToggle"><button data-view="jobs">${practicals}</button><button data-view="quiz">${quizLabel}</button></div></div>
       <p class="idHelp"></p><div class="idRows"></div></section>
-      <div class="idSide">${chart()}${links()}</div></div></div>`;
-    drawUnits();
-    if (data.running)
-      timer = setTimeout(render, Math.max(0, paper.attempt.deadline - Date.now() + 20));
+      <div class="idSide">${chart()}${links()}</div></div>`
+      }</div>`;
+    if (section === 'ict') drawUnits();
+    if (d.open) {
+      const target = $(focus || '.iaNav [aria-pressed=true]') ?? $('.iaNav [aria-pressed=true]');
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest' });
+    }
+    const midnight = new Date().setHours(24, 0, 0, 0);
+    const due = data.running ? Math.min(paper.attempt.deadline, midnight) : midnight;
+    timer = setTimeout(render, Math.max(0, due - Date.now() + 20));
   }
   function close() {
     if (!d.isConnected) return;
@@ -204,7 +230,21 @@ export function openDashboard({ save, workshops, t, persist, storage, back, laun
   d.onclick = (e) => {
     const button = e.target.closest('button');
     if (!button) return;
-    const { view, unitRow, do: action } = button.dataset;
+    const { view, unitRow, do: action, section: tab, answer, daily } = button.dataset;
+    if (tab || daily === 'cabinet') {
+      section = tab ?? 'badges';
+      reward.clear();
+      setLink(section);
+      return render();
+    }
+    if (answer !== undefined) {
+      reward.answer(Number(answer));
+      return render('.iaFeedback');
+    }
+    if (daily === 'continue') {
+      reward.clear();
+      return render('.iaChoices button, .iaGo');
+    }
     if (view) {
       quizzes = view === 'quiz';
       drawUnits();
