@@ -1,3 +1,4 @@
+import { openReport } from './report.js';
 import { codingLessons, matches } from './coding-lessons.js';
 import { pythonUnits } from './guide.js';
 import { runner } from './runtime.js';
@@ -21,7 +22,7 @@ const paths = {
 const icon = (k) =>
   `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 const pad = (i) => String(i).padStart(2, '0');
-export function codeLab({ t, save, persist, storage, back, page, unitNumber }) {
+export function codeLab({ t, save, persist, storage, back, page, unitNumber, workshops }) {
   const unit = pythonUnits.find((u) =>
     unitNumber ? u.unit === unitNumber : u.stations.some(([, p]) => p === page),
   ) ?? pythonUnits[0];
@@ -45,6 +46,7 @@ export function codeLab({ t, save, persist, storage, back, page, unitNumber }) {
     const i = list.findIndex((l) => !done(l));
     return i < 0 ? 0 : i;
   };
+  let evidence, closeReport;
   let lesson,
     index,
     editor,
@@ -86,6 +88,7 @@ export function codeLab({ t, save, persist, storage, back, page, unitNumber }) {
  <label for="icInput"></label><textarea spellcheck="false" id="icInput" rows="2"></textarea>
  <section class="icTest"><label>${t('Expected output for sample', 'උදාහරණයේ අපේක්ෂිත ප්‍රතිදානය')}</label><pre></pre>
  <button data-act="test">${icon('check')}${t('Check solution', 'විසඳුම පරීක්ෂා කරන්න')}</button>
+ <button data-act="report" hidden>${icon('file')}${t('Record results','ප්‍රතිඵල සටහන් කරන්න')}</button>
  <button data-act="next" hidden></button></section>
  </aside>
  <div class="icFooter"><b>Python 3.12</b><span></span><span class="icPosition"></span><span class="icEncoding">UTF-8</span><a href="assets/ict/licenses.txt" target="_blank" rel="noopener">${t('Licences', 'බලපත්‍ර')}</a></div>
@@ -98,6 +101,7 @@ export function codeLab({ t, save, persist, storage, back, page, unitNumber }) {
     select = $('select');
   const runtime = runner();
   function write(text, status = '', kind = '') {
+    action('report').hidden = true;
     terminal.textContent = text;
     terminal.scrollTop = 0;
     $('.icStatus').textContent = status;
@@ -112,6 +116,7 @@ export function codeLab({ t, save, persist, storage, back, page, unitNumber }) {
   }
   const source = () => state.drafts[lesson.name] ?? lesson.code;
   function edit(value) {
+    action('report').hidden = true;
     state.drafts[lesson.name] = value;
     clearTimeout(timer);
     $('.icFooter span').textContent = t('Editing…', 'සංස්කරණය වෙමින්…');
@@ -310,6 +315,20 @@ export function codeLab({ t, save, persist, storage, back, page, unitNumber }) {
           'ok',
         );
       } else write(results[0].output || empty, t('Finished', 'අවසන්'), 'ok');
+      if (index >= 0) {
+        const [id] = unit.stations.find(([, p]) => p === lesson.page);
+        const rows = results.slice(0, wrong < 0 ? results.length : wrong + 1).map(({error,output},i)=>{
+          const value = cases[i][0];
+          const expected = lesson.cases.find(([x]) => x === value)?.[1];
+          return {
+            input: value || t('(empty input)', '(හිස් ආදානය)'),
+            expected: expected == null ? '' : expected || empty,
+            actual: error || output || empty,
+          };
+        });
+        evidence = { id, file: lesson.name, rows };
+        action('report').hidden = false;
+      }
     } catch (e) {
       if (token === revision)
         write(
@@ -333,6 +352,7 @@ export function codeLab({ t, save, persist, storage, back, page, unitNumber }) {
   }
   function destroy() {
     if (disposed) return;
+    closeReport?.();
     disposed = true;
     revision++;
     clearTimeout(resetTimer);
@@ -382,6 +402,9 @@ export function codeLab({ t, save, persist, storage, back, page, unitNumber }) {
         break;
       case 'test':
         execute(true);
+        break;
+      case 'report':
+        closeReport = openReport({ t, save, persist, storage, id: evidence.id, evidence, workshops });
         break;
       case 'next':
         open(index === list.length - 1 ? -1 : index + 1);

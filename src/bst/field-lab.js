@@ -459,7 +459,7 @@ export function fieldLab(
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const a = b.dataset;
-    if ('diagram' in a || 'mcq' in a || 'zone' in a || 'job' in a) {
+    if ('diagram' in a || 'reportJob' in a || 'mcq' in a || 'zone' in a || 'job' in a) {
       pause();
       return;
     }

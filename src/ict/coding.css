@@ -694,3 +694,5 @@ body:has(.ictLab[open]) {
     gap: 8px;
   }
 }
+
+.ictLab [data-act='report']:enabled:hover { background: #ddd; }
