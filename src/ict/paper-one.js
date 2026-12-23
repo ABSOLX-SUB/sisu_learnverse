@@ -27,22 +27,44 @@ export function summary(a) {
   });
   return totals;
 }
+// Earlier profiles kept the last submitted paper but no attempt history.
+export function recentScores(state) {
+  if (Array.isArray(state?.history))
+    return state.history.filter((n) => Number.isInteger(n) && n >= 0 && n <= count).slice(-8);
+  return state?.attempt?.done ? [summary(state.attempt).right] : [];
+}
+export function beginPaper(state, now) {
+  state.history = recentScores(state);
+  return (state.attempt = startAttempt(now));
+}
 export function finishAttempt(state, now, submit = false) {
   const a = state.attempt;
   if (!a || a.done || (!submit && secondsLeft(a, now))) return false;
   a.done = true;
   a.expired = now >= a.deadline;
-  state.best = Math.max(state.best ?? 0, summary(a).right);
+  const score = summary(a).right;
+  state.best = Math.max(state.best ?? 0, score);
+  state.history = [...(state.history ?? []), score].slice(-8);
   return true;
 }
 const pad = (n) => String(n).padStart(2, '0');
 const clock = (n) => [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(pad).join(':');
 const escape = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-export function openPaperOne({ t, save, persist, storage, back, missions, isOpen, practice }) {
+export function openPaperOne({
+  t,
+  save,
+  persist,
+  storage,
+  back,
+  missions,
+  isOpen,
+  practice,
+  showPlan,
+}) {
   const state = (save.ictPaperOne ??= {});
   let a = state.attempt;
-  let mode = !a ? 'intro' : a.done ? 'score' : 'exam';
+  let mode = !a ? 'intro' : a.done ? (showPlan ? 'plan' : 'score') : 'exam';
   let index = a?.index ?? 0;
   const tr = (s) => escape(t(...s.split('~')));
   const unitName = (n) => ictUnits[n - 1][t('en', 'si')];
@@ -245,7 +267,7 @@ export function openPaperOne({ t, save, persist, storage, back, missions, isOpen
     }
     let keep;
     if (one === 'start') {
-      a = state.attempt = startAttempt(Date.now());
+      a = beginPaper(state, Date.now());
       index = 0;
       mode = 'exam';
     } else if (choice !== undefined || one === 'flag' || one === 'clear') {

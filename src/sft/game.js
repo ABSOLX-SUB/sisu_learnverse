@@ -1,3 +1,5 @@
+import { openDashboard } from '../ict/dashboard.js';
+import '../ict/dashboard.css';
 import { openPaperOne } from '../ict/paper-one.js';
 import '../ict/paper-one.css';
 import { openRevision } from '../ict/revision.js';
@@ -180,6 +182,8 @@ export function subjectCampus(
     const { count, xp, stars } = totals(scores, list);
     $('.etStats').innerHTML =
       `${count} / ${list.length} ${t('complete', 'සම්පූර්ණයි')} <progress value="${count}" max="${list.length}"></progress><b>★ ${stars}/${list.length * 3} · ${xp} XP</b>${storage() ? '' : t('Session only', 'මෙම සැසියට පමණි')}`;
+    if (ict) $('.etStats').insertAdjacentHTML('beforeend',
+      `<button data-dashboard><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V9M8 13V3M13 13V6" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>${t('My progress','මගේ ප්‍රගතිය')}</button>`);
   }
   const badge = (i) =>
     `<i class="sfBadge" style="--roof:#${roofs[i % roofs.length]}">${pad(i + 1)}</i>`;
@@ -439,13 +443,42 @@ export function subjectCampus(
     e.preventDefault();
     close();
   };
-  let closeCode, closePaper, closeReport, closeRevision, closeTimed;
+  let closeCode, closePaper, closeReport, closeRevision, closeTimed, closeDashboard;
   function practice(m) {
     select(m.zone);
     if (isOpen(m)) open(m.entry);
     else $('.sfActions button').focus();
   }
-  function launchTimed() {
+  function launchDashboard() {
+    function setLink(open) {
+      const url = new URL(location.href);
+      if (open) url.searchParams.set('progress', 'ict');
+      else url.searchParams.delete('progress');
+      history.replaceState(history.state, '', url);
+    }
+    setLink(true);
+    closeDashboard = openDashboard({
+      save, workshops, t, persist, storage,
+      launch(action, target) {
+        switch (action) {
+          case 'unit': return select(target);
+          case 'job': return practice(missions.find(m => m.entry === target));
+          case 'quiz': return quiz.open(jobs.indexOf(target));
+          case 'coding': return launchCode(target);
+          case 'revision': return launchRevision(target);
+          case 'paper': return launchTimed();
+          case 'plan': return launchTimed(true);
+          case 'integrated': closePaper = openPaper(t, save, persist, storage); break;
+        }
+      },
+      back() {
+        closeDashboard = null;
+        setLink(false);
+        $('[data-dashboard]')?.focus({ preventScroll: true });
+      },
+    });
+  }
+  function launchTimed(showPlan = false) {
     function setLink(open) {
       const url = new URL(location.href);
       if (open) url.searchParams.set('paper1', '1');
@@ -454,7 +487,7 @@ export function subjectCampus(
     }
     setLink(true);
     closeTimed = openPaperOne({
-      t, save, persist, storage, missions, isOpen, practice,
+      t, save, persist, storage, missions, isOpen, practice, showPlan,
       back() {
         closeTimed = null;
         setLink(false);
@@ -522,6 +555,7 @@ export function subjectCampus(
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
     const a = btn.dataset;
+    if ('dashboard' in a && ict) launchDashboard();
     if ('timed' in a && ict) launchTimed();
     if ('revision' in a && ict) launchRevision();
     if ('reportJob' in a && ict) launchReport(a.reportJob);
@@ -593,7 +627,9 @@ export function subjectCampus(
   const revision = new URLSearchParams(location.search).get('revision');
   if (ict && revision !== null && !closeCode && !closeReport) launchRevision(revision);
   if (ict && new URLSearchParams(location.search).has('paper1') && !closeCode && !closeReport && !closeRevision) launchTimed();
+  if (ict && new URLSearchParams(location.search).get('progress') === 'ict' && !closeCode && !closeReport && !closeRevision && !closeTimed) launchDashboard();
   return () => {
+    closeDashboard?.();
     closeTimed?.();
     closeRevision?.();
     closeReport?.();
