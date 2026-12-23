@@ -215,5 +215,20 @@ export const ictUnits = [
       ],
     ],
   },
+  {
+    unit: 12,
+    grade: 13,
+    first: 90,
+    last: 92,
+    source: 'ICT Theory & Practice',
+    en: 'ICT in Business',
+    si: 'ව්‍යාපාර තුළ ICT භාවිතය',
+    stations: [
+      ['shopSupply', 90, 'Choose a book supplier~පොත් සැපයුම්කරුවකු තෝරමු', '12.1'],
+      ['shopTrade', 91, 'Identify the trading partners~ගනුදෙනුවේ පාර්ශ්ව හඳුනාගනිමු', '12.2'],
+      ['shopAds', 92, 'Measure an online campaign~මාර්ගගත දැන්වීමක ප්‍රතිඵල මනිමු', '12.3'],
+    ],
+  },
 ];
+export const pythonUnits = ictUnits.filter((u) => [9, 11, 12].includes(u.unit));
 export const ictCount = ictUnits.reduce((total, u) => total + u.stations.length, 0);

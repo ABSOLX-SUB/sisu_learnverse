@@ -1,4 +1,4 @@
-import { drawer } from '../et/projection.js';
+import { labDialog } from './lab-dialog.js';
 import { benchFrame, led, time } from './iot-models.js';
 
 export function initial(network) {
@@ -39,15 +39,14 @@ export function openSimulator(id, t) {
   let s = initial(net),
     rotation = 0,
     frame;
-  const d = document.createElement('dialog');
-  d.className = 'iotLab';
-  d.lang = t('en', 'si');
-  d.setAttribute('aria-labelledby', 'iotTitle');
   const presets = net ? [300, 400, 720] : [379, 399, 400, 401, 421];
-  d.innerHTML = `<div class="iotHead"><b id="iotTitle">${t('Sensor lab', 'සංවේදක විද්‍යාගාරය')} · ${net ? '11.2' : '11.1'}</b><button data-again aria-label="${t('Reset', 'යළි අරඹන්න')}">↺ <span>${t('Reset', 'යළි අරඹන්න')}</span></button><button data-close aria-label="${t('Close', 'වසන්න')}">✕</button></div>
- <div class="iotBody"><div class="iotScene"><canvas width="840" height="640" role="img" aria-label="${net ? t('Classroom, gateway and remote monitor', 'පන්ති කාමරය, ජාල පිවිසුම හා දුරස්ථ පුවරුව') : t('Light sensor, controller and LED', 'ආලෝක සංවේදකය, පාලකය හා LED')}"></canvas>
- <div class="iotRotate"><button data-turn="-1" aria-label="${t('Rotate left', 'වමට')}">↶</button><button data-turn="1" aria-label="${t('Rotate right', 'දකුණට')}">↷</button></div></div>
- <section><h2>${net ? t('One hour offline', 'ජාලය නැති පැයක්') : t('Stop the flicker', 'නැවත නැවත දැල්වීම වළකමු')}</h2>
+  const { d, $, canvas, paint } = labDialog(
+    t,
+    t('Sensor lab', 'සංවේදක විද්‍යාගාරය') + ' · ' + (net ? '11.2' : '11.1'),
+    net
+      ? t('Classroom, gateway and remote monitor', 'පන්ති කාමරය, ජාල පිවිසුම හා දුරස්ථ පුවරුව')
+      : t('Light sensor, controller and LED', 'ආලෝක සංවේදකය, පාලකය හා LED'),
+    `<h2>${net ? t('One hour offline', 'ජාලය නැති පැයක්') : t('Stop the flicker', 'නැවත නැවත දැල්වීම වළකමු')}</h2>
  <p>${net ? t('Change the light, save five minutes at a time and reconnect. Compare the time measured with the time received.', 'ආලෝකය වෙනස් කර මිනිත්තු පහ බැගින් දත්ත සටහන් කර යළි සම්බන්ධ කරන්න. මිනුම ගත් හා ලැබුණු වේලාවන් සසඳන්න.') : t('Try 399 and 401 in turn. Switch to two thresholds, start at 379 and repeat. Watch the LED at 421.', '399 හා 401 මාරුවෙන් මාරුවට යොදන්න. සීමා දෙක තෝරා 379 න් පටන් ගෙන නැවත උත්සාහ කරන්න. 421 දී LED එක බලන්න.')}</p>
  <div class="iotRead"><label for="iotLight">${t('Light', 'ආලෝකය')} · ADC <b></b></label><output aria-live="polite"></output></div>
  <input id="iotLight" min="0" max="1023" type="range">
@@ -59,13 +58,8 @@ export function openSimulator(id, t) {
      : `<div class="iotPresets"><button data-rule="0">${t('One threshold', 'එක් සීමාවක්')}</button><button data-rule="1">${t('Two thresholds', 'සීමා දෙකක්')}</button></div>`
  }
  <div class="iotNote" aria-live="polite"></div>
- </section></div>
- <div class="iotLog"></div>`;
-  document.body.append(d);
-  d.showModal();
-  const $ = (sel) => d.querySelector(sel);
-  const canvas = $('canvas'),
-    paint = drawer(canvas);
+`,
+  );
   const light = $('#iotLight'),
     log = $('.iotLog');
   function draw() {

@@ -1,5 +1,5 @@
 import { codingLessons, matches } from './coding-lessons.js';
-import { ictUnits } from './guide.js';
+import { pythonUnits } from './guide.js';
 import { runner } from './runtime.js';
 import './coding.css';
 const paths = {
@@ -22,7 +22,9 @@ const icon = (k) =>
   `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 const pad = (i) => String(i).padStart(2, '0');
 export function codeLab({ t, save, persist, storage, back, page, unitNumber }) {
-  const unit = unitNumber === 11 || ictUnits[10].stations.some(([, p]) => p === page) ? ictUnits[10] : ictUnits[8];
+  const unit = pythonUnits.find((u) =>
+    unitNumber ? u.unit === unitNumber : u.stations.some(([, p]) => p === page),
+  ) ?? pythonUnits[0];
   const list = codingLessons(t, unit.unit);
   const topic = (file) => unit.stations.find(([, p]) => p === file.page)[3];
   const scratch = {

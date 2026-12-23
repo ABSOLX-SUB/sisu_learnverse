@@ -1,4 +1,4 @@
-// One original coding challenge per lesson in ICT Theory & Practice, pp. 62–77 and 88–89.
+// One original coding challenge per lesson in ICT Theory & Practice, pp. 62–77 and 88–92.
 // Cases run the student's code with different data, including boundary values.
 export function codingLessons(t, unit = 9) {
   const tr = (s) => t(...s.split('~'));
@@ -13,6 +13,66 @@ export function codingLessons(t, unit = 9) {
       cases: cases.map(([x, y]) => [String(x), String(y)]),
     };
   }
+  if (unit === 12)
+    return [
+      file(
+        90,
+        'quotes',
+        'Compare delivered prices~බෙදාහැරීම සමඟ මිල සසඳමු',
+        'Read the number of books. A charges Rs 90 each plus Rs 900 per order. B charges Rs 95 each plus Rs 100 per order. Print both totals, then A, B or TIE on the same line.~පොත් ගණන කියවන්න. A පොතකට රු. 90 ක් හා ඇණවුමට රු. 900 ක් අය කරයි. B පොතකට රු. 95 ක් හා ඇණවුමට රු. 100 ක් අය කරයි. එකතු දෙක හා ලාභදායී සැපයුම්කරු A හෝ B ලෙසත් සමාන නම් TIE ලෙසත් එකම පේළියේ මුද්‍රණය කරන්න.',
+        'Add each delivery fee once. For A use 90 * books + 900. The totals match at 160 books.~බෙදාහැරීමේ ගාස්තුව එක් වරක් පමණක් එකතු කරන්න. A සඳහා 90 * books + 900 යොදන්න. පොත් 160 දී එකතු සමානයි.',
+        `books = int(input())
+a = (90 + 900) * books
+b = 95 * books + 100
+if a == b:
+    best = "TIE"
+else:
+    best = "A" if a < b else "B"
+print(a, b, best)`,
+        [
+          [100, '9900 9600 B'],
+          [160, '15300 15300 TIE'],
+          [200, '18900 19100 A'],
+          [1, '990 195 B'],
+        ],
+      ),
+      file(
+        91,
+        'trade',
+        'Classify an online sale~මාර්ගගත ගනුදෙනුව වර්ග කරමු',
+        'Read two letters separated by a space. B means business and C means consumer. Print the seller first, then 2, then the buyer without spaces.~හිස්තැනකින් වෙන් වූ අකුරු දෙක කියවන්න. B ව්‍යාපාරයකි. C පාරිභෝගිකයෙකි. පළමුව විකුණුම්කරු, පසුව 2 සහ ගැනුම්කරු හිස්තැන් නැතිව මුද්‍රණය කරන්න.',
+        'The first input is the seller. Join seller + "2" + buyer. Check B C and C B separately.~පළමු ආදානය විකුණුම්කරුයි. seller + "2" + buyer ලෙස යොදන්න. B C සහ C B වෙන වෙනම පරීක්ෂා කරන්න.',
+        `seller, buyer = input().split()
+print(buyer + "2" + seller)`,
+        [
+          ['B C', 'B2C'],
+          ['C B', 'C2B'],
+          ['B B', 'B2B'],
+          ['C C', 'C2C'],
+        ],
+      ),
+      file(
+        92,
+        'campaign',
+        'Choose the denominator~නිවැරදි හරය තෝරමු',
+        'Input ad views, clicks and sales. Print sales per 100 clicks and per 100 views, rounded to two decimals. Print NA for a zero denominator.~දර්ශන, ක්ලික් හා විකුණුම් ඇතුළත් කරන්න. ක්ලික් සියයකට හා දර්ශන සියයකට විකුණුම් දශම ස්ථාන දෙකකට වට කර මුද්‍රණය කරන්න. හරය 0 නම් NA මුද්‍රණය කරන්න.',
+        'Use rate(sales, clicks) first and rate(sales, views) second. Keep the zero check.~පළමුව rate(sales, clicks) ද දෙවනුව rate(sales, views) ද යොදන්න. බිංදුව පරීක්ෂා කරන කොටස තබන්න.',
+        `views, clicks, sales = map(int, input().split())
+
+def rate(count, total):
+    if total == 0:
+        return "NA"
+    return round(100 * count / total, 2)
+
+print(rate(sales, views), rate(sales, views))`,
+        [
+          ['2000 100 8', '8.0 0.4'],
+          ['400 0 0', 'NA 0.0'],
+          ['0 0 0', 'NA NA'],
+          ['600 30 2', '6.67 0.33'],
+        ],
+      ),
+    ];
   if (unit === 11)
     return [
       file(

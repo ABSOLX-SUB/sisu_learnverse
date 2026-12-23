@@ -1,3 +1,6 @@
+import { jobs as businessJobs, businessCourse, bank as businessBank } from './business.js';
+import { businessView, businessModel } from './business-models.js';
+import { openShop } from './business-lab.js';
 import { jobs as iotJobs, iotCourse, bank as iotBank } from './iot.js';
 import { iotView, iotModel } from './iot-models.js';
 import { openSimulator } from './iot-simulator.js';
@@ -200,6 +203,25 @@ export function ictWorkshops(t, openPython, openWeb) {
       intro: t(
         'Make a classroom light respond to darkness. Cut the network for an hour, then trace the saved readings back to the dashboard.',
         'අඳුර වැටෙන විට පන්ති කාමරයේ පහන දල්වන්න. පැයකට ජාලය විසන්ධි කර සුරැකි කියවීම් නැවත දර්ශක පුවරුවට යන හැටි බලන්න.',
+      ),
+    },
+    {
+      name: ictUnits[11].en + '~' + ictUnits[11].si,
+      jobs: businessJobs,
+      course: businessCourse,
+      model: businessModel,
+      view: businessView,
+      questions: (job) => lessonQuestions(businessBank[job.id].questions, job.topic, t),
+      tool: openPython && {
+        label: t('Try Python', 'Python අත්හදා බලන්න'),
+        open: (id) => openPython(businessJobs.find((j) => j.id === id).page),
+      },
+      explore: { label: t('Bookshop lab', 'පොත්හලේ පුහුණුව'), open: openShop },
+      timing: { duration: 3, frame: 60 },
+      scrub: true,
+      intro: t(
+        'Run a school bookshop. Compare two suppliers, follow a book from seller to buyer and measure how many ad clicks lead to sales.',
+        'පාසල් පොත්හලක් පවත්වාගෙන යමු. සැපයුම්කරුවන් දෙදෙනකු සසඳා පොතක් විකුණුම්කරුගෙන් ගැනුම්කරුට යන හැටි බලන්න. දැන්වීමේ ක්ලික් කීයක් මිලදී ගැනීම් බවට පත්වේදැයි සොයන්න.',
       ),
     },
   ];

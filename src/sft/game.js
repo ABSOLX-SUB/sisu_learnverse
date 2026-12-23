@@ -3,7 +3,7 @@ import '../ict/iot.css';
 import { webLab } from '../ict/web-lab.js';
 import '../ict/web.css';
 import { codeLab } from '../ict/code-lab.js';
-import { ictUnits } from '../ict/guide.js';
+import { ictUnits, pythonUnits } from '../ict/guide.js';
 import { agIndex, agUnits } from '../ag/guide.js';
 import { fieldLab } from '../bst/field-lab.js';
 import { drawer } from '../et/projection.js';
@@ -366,7 +366,7 @@ export function subjectCampus(
             )
             .join('') +
           '</div>';
-        for (const unit of [ictUnits[8], ictUnits[10]]) {
+        for (const unit of pythonUnits) {
           const button = document.createElement('button');
           button.className = 'etMcq';
           button.dataset.lab = unit.unit;
@@ -428,7 +428,7 @@ export function subjectCampus(
     const btn = e.target.closest('button');
     if (!btn || btn.disabled) return;
     const a = btn.dataset;
-    if ('code' in a) launchCode(guideUnit(selected)?.unit === 11 ? 11 : 9);
+    if ('code' in a) launchCode(pythonUnits.find((u) => u === guideUnit(selected))?.unit);
     if ('unit' in a) select(+a.unit);
     if ('home' in a) select(-1);
     if ('tab' in a) {
@@ -489,7 +489,7 @@ export function subjectCampus(
   const requested = book ? Number(new URLSearchParams(location.search).get(book)) - 1 : -1;
   select(workshops[requested] ? requested : -1, false);
   const coding = Number(new URLSearchParams(location.search).get('coding'));
-  if (coding === 9 || coding === 11) launchCode(coding);
+  if (pythonUnits.some((u) => u.unit === coding)) launchCode(coding);
   return () => {
     closeCode?.();
     // Avoid carrying a workshop deep link across hash navigation.
