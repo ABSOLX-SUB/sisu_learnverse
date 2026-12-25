@@ -1,5 +1,6 @@
 import { rewards } from './rewards.js';
 import { mockScore } from './mock-data.js';
+import { historyCard } from './mock-history.js';
 import { dashboardData } from './dashboard-data.js';
 import { finishAttempt } from './paper-one.js';
 import { items } from './paper-one-data.js';
@@ -214,7 +215,7 @@ export function openDashboard({
       <div class="idLayout"><section class="idPanel idUnits"><div class="idLine"><h3>${t('Workshops', 'වැඩමුළු')}</h3>
       <div class="idToggle"><button data-view="jobs">${practicals}</button><button data-view="quiz">${quizLabel}</button></div></div>
       <p class="idHelp"></p><div class="idRows"></div></section>
-      <div class="idSide">${chart()}${links()}</div></div>`
+      <div class="idSide">${chart()}${links()}${historyCard(save.ictMock, t, true)}</div></div>`
       }</div>`;
     if (section === 'ict') drawUnits();
     if (d.open) {

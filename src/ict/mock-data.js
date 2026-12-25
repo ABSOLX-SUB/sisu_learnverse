@@ -1,6 +1,7 @@
 import { beginPaper, finishAttempt, summary } from './paper-one.js';
 import { topics, completed } from './revision-data.js';
 import { shuffled } from '../et/course.js';
+import { revisionPlan } from './paper-one-plan.js';
 
 // Sisu practice format. Each written task has five one-point criteria.
 export const criteria = {
@@ -41,10 +42,11 @@ export const criteria = {
   ],
 };
 
-export function newMock(now) {
+export function newMock(now, previous) {
   const one = {};
   beginPaper(one, now);
-  return { one };
+  const { rows, best, count } = mockHistory(previous);
+  return { one, history: rows, best, count };
 }
 export function startSecond(mock, now) {
   if (!mock.one.attempt.done || mock.two) return false;
@@ -67,6 +69,7 @@ export function closeDue(mock, now, submit = false) {
   const paper = mock.two;
   if (paper.done || (!submit && now < paper.deadline)) return false;
   paper.done = true;
+  paper.submitted = Math.min(now, paper.deadline);
   paper.expired = now >= paper.deadline;
   return true;
 }
@@ -93,4 +96,34 @@ export function mockScore(mock) {
     pending,
     total: pending < 0 ? first + second + written : null,
   };
+}
+
+// Recompute the latest score while self-marking is editable. Archive just the
+// breakdown when a new paper starts, never an answer sheet or an unfinished total.
+export function mockHistory(mock) {
+  const rows = [...(mock?.history ?? [])];
+  const current = mockScore(mock);
+  let count = mock?.count ?? 0;
+  if (current?.total != null) {
+    const { first, second, written, total } = current;
+    rows.unshift({ first, second, written, total, number: ++count, date: mock.two.submitted });
+  }
+  return {
+    rows: rows.slice(0, 8),
+    count,
+    best: Math.max(mock?.best ?? 0, ...rows.map((r) => r.total)),
+    delta: rows.length > 1 ? rows[0].total - rows[1].total : null,
+  };
+}
+
+export function mockFocus(mock) {
+  const score = mockScore(mock);
+  if (score?.total == null) return null;
+  const question = revisionPlan(mock.one.attempt).queue.find(
+    (i) => mock.one.attempt.answers[i] !== 0,
+  );
+  const cases = score.checks.map((short, i) => short + marksFor(mock.two.cases[i]));
+  const low = Math.min(...cases);
+  const topic = low < 10 ? cases.indexOf(low) : null;
+  return { question, topic, low };
 }

@@ -64,6 +64,7 @@ export function openPaperOne({
   practice,
   showPlan,
   mockPaper,
+  reviewIndex = 0,
 }) {
   const state = mockPaper ?? (save.ictPaperOne ??= {});
   let a = state.attempt;
@@ -71,7 +72,7 @@ export function openPaperOne({
   let index = a?.index ?? 0;
   if (mockPaper && a.done) {
     mode = 'review';
-    index = 0;
+    index = reviewIndex;
   }
   const tr = (s) => escape(t(...s.split('~')));
   const unitName = (n) => ictUnits[n - 1][t('en', 'si')];

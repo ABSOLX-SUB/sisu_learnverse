@@ -1,3 +1,135 @@
+.mhCard,
+.mhFocus {
+  padding: 18px;
+  border: 1px solid #dce6ef;
+  border-radius: 14px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.mhTop,
+.mhLast,
+.mhKey,
+.mhFocus button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mhTop {
+  justify-content: space-between;
+}
+.mhTop > b {
+  color: #844508;
+  background: #fff2cf;
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.mhLast {
+  margin: 8px 0 10px;
+  color: #516b85;
+  font-size: 13px;
+}
+.mhLast strong {
+  color: #142d46;
+  font-size: 22px;
+}
+.mhCard summary {
+  cursor: pointer;
+  color: #5b32ab;
+  font-size: 14px;
+  padding: 8px 0;
+  font-weight: 650;
+}
+.mhKey {
+  font-size: 12px;
+  color: #415b72;
+  margin: 4px 0 12px;
+}
+.mhKey span:before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+.mhKey span:first-child:before,
+.mhBar i:first-child {
+  background: #6842be;
+}
+.mhKey span:nth-child(2):before,
+.mhBar i:nth-child(2) {
+  background: #148d80;
+}
+.mhKey span:last-child:before,
+.mhBar i:last-child {
+  background: #e6a130;
+}
+.mhRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 3px 14px;
+  padding: 10px 0;
+  border-top: 1px solid #e3ebf4;
+  font-size: 14px;
+}
+.mhRow small {
+  grid-column: 1/-1;
+  color: #4b657d;
+  font-size: 12px;
+}
+.mhBar {
+  display: flex;
+  height: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e8edf4;
+}
+.mhCard.idPanel .mhRow {
+  grid-template-columns: 1fr auto;
+}
+.mhCard.idPanel .mhBar {
+  grid-column: 1/-1;
+  grid-row: 2;
+  margin: 4px 0;
+}
+.mhFocus {
+  background: #eff8f7;
+  border-color: #cceae5;
+}
+.mhFocus button {
+  width: 100%;
+  background: white;
+  margin-top: 9px;
+  color: #09685f;
+  text-align: left;
+}
+.mhFocus span {
+  flex: 1;
+  color: #15334a;
+}
+@media (max-width: 580px) {
+  .mhCard,
+  .mhFocus {
+    padding: 12px;
+  }
+  .mhRow {
+    grid-template-columns: 1fr auto;
+  }
+  .mhBar {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin: 4px 0;
+  }
+  .mhFocus button {
+    padding: 10px;
+  }
+  .mhFocus b {
+    width: 100%;
+  }
+}
 .sft .etStats [data-mock-exam] {
   background: #12364a;
   color: white;

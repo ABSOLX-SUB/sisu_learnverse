@@ -2,6 +2,7 @@ import { recordStudy } from './activity.js';
 import { clock, secondsLeft, openPaperOne } from './paper-one.js';
 import { topics, isCorrect } from './revision-data.js';
 import { diagram } from './revision.js';
+import { historyCard, focusPanel } from './mock-history.js';
 import {
   answered,
   criteria,
@@ -10,6 +11,7 @@ import {
   closeDue,
   marksFor,
   mockScore,
+  mockFocus,
 } from './mock-data.js';
 
 export function openMock({ t, save, persist, storage, safe, back }) {
@@ -90,6 +92,8 @@ export function openMock({ t, save, persist, storage, safe, back }) {
      <div class="oneStats"><div><b>${s.first}/50</b>${first}</div><div><b>${s.second}/25</b>${second} · ${t('Short answers', 'කෙටි පිළිතුරු')}</div><div><b>${s.written}/25</b>${t('Self-assessed', 'ස්වයං ඇගයීම')}</div></div>
      <p>${pending ? t('Compare each written response with the model and save your marks to see your total. Blank responses receive zero.', 'මුළු ලකුණු බැලීමට ලිඛිත පිළිතුරු ආදර්ශය සමඟ සසඳා ලකුණු සුරකින්න. හිස් පිළිතුරකට ලකුණු නැත.') : t('Your practice total includes your own assessment of written work. Select any case to review it.', 'පුහුණු ලකුණට ඔබම ඇගයූ ලිඛිත පිළිතුරු ඇතුළත්ය. සමාලෝචනයට සිද්ධියක් තෝරන්න.')}</p>
      <div class="mxActions">${pending ? primary('assess', t('Mark written work', 'ලිඛිත පිළිතුරු ඇගයීම')) : ''}${button('reviewFirst', t('Review Paper I', 'I පත්‍රය බලන්න'))}</div>
+     ${focusPanel(mock, t)}
+     ${!pending ? historyCard(mock, t) : ''}
      <h3>${second} · ${t('Short + written', 'කෙටි + ලිඛිත')}</h3>
      ${mock.two.cases.map((c, i) => row(i, s.checks[i] + '/5 + ' + (c.text.trim() && !c.marked ? '…' : marksFor(c) + '/5'))).join('')}</section>`;
   }
@@ -164,7 +168,7 @@ export function openMock({ t, save, persist, storage, safe, back }) {
     if (pane === 'restart')
       return [
         `<section class="oneIntro"><h2>${t('Replace this mock attempt?', 'මෙම උත්සාහය ඉවත් කරමුද?')}</h2>
-      <p>${t('Starting again replaces both answer sheets and marks. The question bank is the same.', 'නැවත ඇරඹූ විට පිළිතුරු පත්‍ර දෙක හා ලකුණු ඉවත් වේ. ප්‍රශ්න බැංකුව එයමයි.')}</p></section>`,
+      <p>${mockScore(mock).pending >= 0 ? t('You still have written work to mark. Starting again discards both answer sheets without saving this score.', 'තවමත් ඇගයීමට ලිඛිත පිළිතුරු ඇත. නැවත ඇරඹූ විට මෙම ලකුණු සුරැකීමකින් තොරව පිළිතුරු පත්‍ර දෙක ඉවත් වේ.') : t('Your score stays in history. Starting again replaces both answer sheets with the same questions.', 'ලකුණු ඉතිහාසයේ සුරැකේ. නැවත ඇරඹූ විට පිළිතුරු පත්‍ර දෙකම ඉවත් වී එම ප්‍රශ්නම ලැබේ.')}</p></section>`,
         button('report', results) + start(),
       ];
     if (pane === 'confirm')
@@ -238,13 +242,14 @@ export function openMock({ t, save, persist, storage, safe, back }) {
     child?.();
     back();
   }
-  function showFirst() {
+  function showFirst(reviewIndex = 0) {
     child = openPaperOne({
       t,
       save,
       persist,
       storage,
       mockPaper: mock.one,
+      reviewIndex,
       back() {
         child = null;
         if (!d.isConnected) return;
@@ -297,13 +302,18 @@ export function openMock({ t, save, persist, storage, safe, back }) {
     const action = b.dataset.mock;
     if (action === 'exit') return close();
     if (action === 'begin') {
-      mock = save.ictMock = newMock(Date.now());
+      mock = save.ictMock = newMock(Date.now(), mock);
       dirty = true;
       pane = '';
       draw();
       return showFirst();
     }
     if (action === 'reviewFirst') return showFirst();
+    if (action === 'focusFirst') return showFirst(mockFocus(mock).question);
+    if (action === 'focusSecond') {
+      const i = mockFocus(mock).topic;
+      return go(i, mockScore(mock).checks[i] === 5);
+    }
     if (action === 'second') {
       startSecond(mock, Date.now());
       dirty = true;
