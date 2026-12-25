@@ -1,3 +1,5 @@
+import { fieldLabs } from './field-course.js';
+import { openField } from './field.js';
 import { openAmplifier } from './amplifier.js';
 import { openNpn } from './npn.js';
 import { openTransistor } from './transistor.js';
@@ -50,6 +52,13 @@ const dcBenches = [
 ];
 
 export const benches = [
+  ...fieldLabs.map((lab) => ({
+    slug: lab.slug,
+    id: lab.id,
+    code: lab.code,
+    label: lab.label,
+    open: (ctx) => openField(lab, ctx),
+  })),
   ...dcBenches.map((bench) => ({ ...bench, slug: 'dc' })),
   {
     slug: 'ac',
