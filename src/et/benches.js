@@ -1,3 +1,4 @@
+import { openPulley } from './pulley.js';
 import { openRack } from './rack.js';
 import { openDriver } from './driver.js';
 import { openOpener } from './opener.js';
@@ -121,5 +122,12 @@ export const benches = [
     code: '8.5.1',
     open: openRack,
     label: ['3D wall rack workshop', '3D බිත්ති රාක්ක වැඩපොළ'],
+  },
+  {
+    slug: 'manufacturing',
+    id: 'pulley',
+    code: '8.5.2',
+    open: openPulley,
+    label: ['3D pulley workshop', '3D කප්පි වැඩපොළ'],
   },
 ];
