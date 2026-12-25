@@ -1,3 +1,4 @@
+import { openDustpan } from './dustpan.js';
 import { openPulley } from './pulley.js';
 import { openRack } from './rack.js';
 import { openDriver } from './driver.js';
@@ -129,5 +130,12 @@ export const benches = [
     code: '8.5.2',
     open: openPulley,
     label: ['3D pulley workshop', '3D කප්පි වැඩපොළ'],
+  },
+  {
+    slug: 'manufacturing',
+    id: 'dustpan',
+    code: '8.5.3',
+    open: openDustpan,
+    label: ['3D dustpan workshop', '3D දූවිලි තැටි වැඩපොළ'],
   },
 ];
