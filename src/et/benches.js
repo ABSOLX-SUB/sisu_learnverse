@@ -1,3 +1,4 @@
+import { openLcr } from './lcr.js';
 import { openPhaseC } from './phase-c.js';
 import { openPhaseL } from './phase-l.js';
 import { openMotor } from './motor.js';
@@ -56,4 +57,5 @@ export const benches = [
     open: openPhaseL,
     label: ['3D inductor phase lab', '3D ප්‍රේරකයේ කලා වෙනස'],
   },
+  { slug: 'ac', id: 'lcr', code: '7.6.1', open: openLcr, label: ['3D LCR meter', '3D LCR මීටරය'] },
 ];

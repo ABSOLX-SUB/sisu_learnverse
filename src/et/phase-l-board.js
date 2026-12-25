@@ -1,37 +1,9 @@
+import { woundCoil } from './ac-hardware.js';
 import * as T from 'three';
 
 export function coilBoard(studio, load, block, state, config) {
-  const { mesh, box, ring, mat, print, cyl, black, chrome, edge, trim } = studio;
-  const enamel = mat(0xc25722, 0.63, 0.25),
-    ferrite = mat(0x393334, 0.25, 0.42);
-  const axial = (m, x, r, length) =>
-    (cyl(load, m, x, 0, 0, r, length, 48).rotation.z = Math.PI / 2);
-  axial(ferrite, 0, 0.31, 2.69);
-  for (const end of [-1, 1]) {
-    axial(black, end * 1.108, 0.45, 0.112);
-    axial(chrome, end * 1.48, 0.054, 0.51);
-    axial(trim, end * 1.236, 0.333, 0.113);
-    ring(load, black, end * 1.3, 0, 0, 0.26, 0.021).rotation.y = Math.PI / 2;
-  }
-  // A single continuous enamelled winding with leads returning to the two pins.
-  const points = [
-    new T.Vector3(-1.73, 0, 0),
-    new T.Vector3(-1.48, 0.26, 0),
-    new T.Vector3(-1.22, 0.47, 0),
-  ];
-  const turns = 23;
-  for (let i = 0; i <= turns * 20; i++) {
-    const a = (i * Math.PI) / 10;
-    points.push(
-      new T.Vector3(-1.01 + (2.02 * i) / (turns * 20), 0.392 * Math.cos(a), 0.392 * Math.sin(a)),
-    );
-  }
-  points.push(
-    new T.Vector3(1.22, 0.47, 0),
-    new T.Vector3(1.48, 0.26, 0),
-    new T.Vector3(1.73, 0, 0),
-  );
-  mesh(load, new T.TubeGeometry(new T.CatmullRomCurve3(points), turns * 32, 0.043, 10), enamel);
+  const { mesh, box, mat, print, edge } = studio;
+  woundCoil(studio, load);
   // Schematic return paths outside the core. Positive current runs left to right.
   const field = studio.group(load, 0, 0, 0);
   const lines = studio.keep(new T.MeshBasicMaterial({ transparent: true, depthWrite: false }));

@@ -1,3 +1,4 @@
+import { testLeads } from './ac-hardware.js';
 import { coilBoard } from './phase-l-board.js';
 import * as T from 'three';
 import { benchStudio } from './bench-studio.js';
@@ -15,7 +16,6 @@ export function phaseView(host, screen, pick, state, config) {
     canvas,
     cam,
     mat,
-    mesh,
     group,
     shadow,
     box,
@@ -235,56 +235,10 @@ export function phaseView(host, screen, pick, state, config) {
     cyl(block, led, 0.687, 1.351, 1.65, 0.151, 0.103);
     print(block, 1.52, 1.224, 1.65, 1.06, 0.283, 'INV', 0.194);
   }
-  function plug(p, x, y, z, color) {
-    const g = group(p, x, y, z);
-    cyl(g, chrome, 0, 0.102, 0, 0.377, 0.193, 6);
-    cyl(g, edge, 0, 0.214, 0, 0.307, 0.152);
-    cyl(g, chrome, 0, 0.396, 0, 0.32, 0.267, 40);
-    for (const h of [0.31, 0.38, 0.46]) ring(g, trim, 0, h, 0, 0.32, 0.009);
-    cyl(g, color, 0, 0.657, 0, 0.228, 0.293);
-    for (let i = 0; i < 5; i++) cyl(g, rubber, 0, 0.825 + i * 0.068, 0, 0.193 - i * 0.014, 0.054);
-  }
-  for (const outer of [true, false]) {
-    const color = outer ? amber : blue;
-    const X = outer ? 1.18 : 2.72,
-      B = outer ? 1.16 : -1.16;
-    print(
-      block,
-      B,
-      1.223,
-      2.543,
-      1.777,
-      0.299,
-      outer ? 'V  MON' : 'I  MON',
-      0.207,
-      outer ? '#ffd471' : '#65efff',
-    );
-    plug(source, X, 1.73, 3.36, color);
-    plug(block, B, 1.23, 3.223, color);
-    const x = X - 2.78,
-      b = B + 4.28,
-      z = outer ? 5.27 : 4.39;
-    const path = new T.CatmullRomCurve3(
-      [
-        [x, 2.806, 2.78],
-        [x, 3.066, 2.79],
-        [x, 3.108, 3.37],
-        [x, 1.653, 4.04],
-        [x + 0.3, 0.28, z - 0.18],
-        [(x + b) / 2, 0.12, z],
-        [b - 0.3, 0.239, z - 0.17],
-        [b, 1.412, 3.87],
-        [b, 2.68, 3.29],
-        [b, 2.625, 2.65],
-        [b, 2.306, 2.643],
-      ].map((p) => new T.Vector3(...p)),
-    );
-    mesh(
-      scene,
-      new T.TubeGeometry(path, 100, 0.09, 12),
-      mat(outer ? 0xcf8d18 : 0x1385a1, 0.09, 0.45),
-    );
-  }
+  testLeads(studio, source, block, [
+    [amber, 0xcf8d18, 'V  MON', '#ffd471'],
+    [blue, 0x1385a1, 'I  MON', '#65efff'],
+  ]);
   const camera = benchCamera(host, studio, [], pick, (k) =>
     k === 'board'
       ? [[4.28, 1, -1.17], [0, 20, 3], 1.42]
