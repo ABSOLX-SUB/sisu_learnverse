@@ -1,3 +1,4 @@
+import { openPanel } from './panel.js';
 import { openStairs } from './stairs.js';
 import { openRooms } from './rooms.js';
 import { openRc } from './rc.js';
@@ -81,5 +82,12 @@ export const benches = [
     code: '7.7.2',
     open: openStairs,
     label: ['3D staircase lighting lab', '3D පඩිපෙළ ආලෝක පරීක්ෂණය'],
+  },
+  {
+    slug: 'installation',
+    id: 'panel',
+    code: '7.7.3',
+    open: openPanel,
+    label: ['3D distribution board', '3D විදුලි බෙදාහැරීමේ පුවරුව'],
   },
 ];
