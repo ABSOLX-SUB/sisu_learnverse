@@ -25,7 +25,7 @@ createServer(async (req, res) => {
     return res.end();
   }
   if (name.startsWith('/api/') && (await auth(req, res, name))) return;
-  if (['/api/teach', '/api/say', '/api/captions', '/api/pdf'].includes(name)) {
+  if (['/api/teach', '/api/outline', '/api/picture', '/api/say', '/api/captions', '/api/pdf'].includes(name)) {
     return import('./tutor.mjs')
       .then(({ teach }) => teach(req, res, name))
       .catch((error) => {
