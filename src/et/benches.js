@@ -1,3 +1,4 @@
+import { openReversal } from './reversal.js';
 import { openWindings } from './windings.js';
 import { openBatch } from './batch.js';
 import { openGears } from './gears.js';
@@ -193,5 +194,12 @@ export const benches = [
     code: '2.4.1',
     open: openWindings,
     label: ['3D motor windings', '3D මෝටර් එතුම්'],
+  },
+  {
+    slug: 'machines',
+    id: 'reversal',
+    code: '2.4.2',
+    open: openReversal,
+    label: ['3D motor reversal', '3D මෝටර් දිශා මාරුව'],
   },
 ];

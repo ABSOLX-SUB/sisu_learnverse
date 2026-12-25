@@ -1,0 +1,90 @@
+.rvLab .vnFlat .vnSheet {
+  width: min(96cqw, calc(170cqh - 186px), 960px);
+}
+.rvLab .vnGraphic [data-vn] {
+  cursor: pointer;
+}
+.rvLab .rvArrow {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: min(65cqh, 52cqw);
+  filter: drop-shadow(0 2px 5px #061818);
+}
+.rvLab .rvArrow svg {
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+.rvLab .vnInputs:has(.rvLog) {
+  gap: 10px;
+}
+.rvLab .rvLog {
+  display: grid;
+  gap: 5px;
+}
+.rvLog div {
+  display: grid;
+  grid-template-columns: 30px 42px 42px 1fr;
+  align-items: center;
+  padding: 9px 11px;
+  gap: 6px;
+  background: #e8f1ee;
+  color: #234b43;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.rvLog span {
+  color: #54665f;
+  font-variant-numeric: tabular-nums;
+}
+.rvLog strong {
+  text-align: right;
+  font-weight: 650;
+}
+.rvLab .rvSwaps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.rvLab .rvSwaps button {
+  background: #fff1ce;
+  color: #664211;
+  border: 1px solid #e1c078;
+}
+.rvLab .rvSwaps button + button {
+  background: #cef6e9;
+  color: #0d5346;
+  border-color: #91d1bf;
+}
+.rvLab .rvSwaps button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.rvLab .rvStop {
+  background: #a33027;
+  color: #fff;
+  min-height: 46px;
+}
+.rvLab .vnMeter b {
+  font-size: 19px;
+}
+.rvLab .vnMeter span {
+  display: block;
+}
+.rvLab .vnNote {
+  line-height: 1.55;
+}
+@media (max-width: 710px), (max-height: 700px) {
+  .rvLab .mtPanel {
+    gap: 10px;
+  }
+  .rvLog div {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .rvLab .rvSwaps button {
+    padding: 9px 4px;
+  }
+}
