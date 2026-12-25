@@ -1,3 +1,4 @@
+import { openDyno } from './dyno.js';
 import { openSequence } from './sequence.js';
 import { openReversal } from './reversal.js';
 import { openWindings } from './windings.js';
@@ -209,5 +210,12 @@ export const benches = [
     code: '2.4.3',
     open: openSequence,
     label: ['3D phase sequence', '3D කලා අනුපිළිවෙළ'],
+  },
+  {
+    slug: 'machines',
+    id: 'dyno',
+    code: '2.5.1',
+    open: openDyno,
+    label: ['3D DC motor test', '3D DC මෝටර් පරීක්ෂණය'],
   },
 ];
