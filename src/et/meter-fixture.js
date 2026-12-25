@@ -25,6 +25,7 @@ export function meterProbes(
   meter,
   onPick,
   {
+    pins,
     rows = 3,
     first = -2.67,
     pitch = 1.37,
@@ -110,8 +111,8 @@ export function meterProbes(
       cable.geometry = keep(new T.TubeGeometry(path, 80, 0.071, 10));
     }
     return {
-      drag(z) {
-        current.set(3.08 + (reversed ? -sign : sign) * 1.435, 0.89, z);
+      drag(z, x = 3.08 + (reversed ? -sign : sign) * 1.435) {
+        current.set(x, 0.89, z);
         p.position.copy(current);
         wire();
       },
@@ -120,9 +121,12 @@ export function meterProbes(
         toX = (reversed ? -sign : sign) * spread;
         origin.copy(current);
         target.set(
-          3.08 + (reversed ? -sign : sign) * (row === null ? parkOffset : row === -1 ? 0 : 1.435),
+          pins && row !== null
+            ? 3.08 + pins[row - 1]
+            : 3.08 +
+                (reversed ? -sign : sign) * (row === null ? parkOffset : row === -1 ? 0 : 1.435),
           row === null ? 0.36 : row === -1 ? 1.19 : 0.625,
-          row === null ? park : row === -1 ? 1.19 : first + row * pitch,
+          row === null ? park : pins ? first : row === -1 ? 1.19 : first + row * pitch,
         );
         if (initial) origin.copy(target);
       },
@@ -203,6 +207,19 @@ export function meterProbes(
     aim(e.clientX, e.clientY);
     const pt = hit.ray.intersectPlane(plane, V());
     if (!pt) return;
+    // A single row of numbered contacts can accept either probe.
+    if (pins) {
+      const index = pins.findIndex((x) => Math.abs(pt.x - 3.08 - x) < 0.65);
+      drag.pad = index >= 0 && Math.abs(pt.z - first) < 0.9 ? index + 1 : null;
+      targetRing.visible = drag.pad !== null;
+      if (targetRing.visible) targetRing.position.set(3.08 + pins[index], 0.64, first);
+      probes[drag.index].drag(
+        Math.max(-3.3, Math.min(2.6, pt.z)),
+        Math.max(0.5, Math.min(5.66, pt.x)),
+      );
+      render();
+      return;
+    }
     const row = Math.round((pt.z - first) / pitch);
     const side = reversed ? 1 - drag.index : drag.index;
     const x = 3.08 + (side ? 1 : -1) * 1.435;
@@ -226,7 +243,9 @@ export function meterProbes(
     const id = moved
       ? drag.pad === null || e.type === 'pointercancel'
         ? 'detach' + drag.index
-        : 'p' + drag.pad
+        : pins
+          ? 'drop' + drag.index + drag.pad
+          : 'p' + drag.pad
       : down && e.type === 'pointerup' && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 6
         ? pick(e.clientX, e.clientY)
         : null;

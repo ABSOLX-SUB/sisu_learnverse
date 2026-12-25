@@ -1,3 +1,4 @@
+import { openTransistor } from './transistor.js';
 import { openRegulator } from './regulator.js';
 import { openBridge } from './bridge.js';
 import { openDiode } from './diode.js';
@@ -265,5 +266,12 @@ export const benches = [
     code: '3.3.2',
     open: openRegulator,
     label: ['3D regulated DC supply', '3D යාමිත DC සැපයුම'],
+  },
+  {
+    slug: 'analogue',
+    id: 'transistor',
+    code: '3.4.1',
+    open: openTransistor,
+    label: ['3D transistor tester', '3D ට්‍රාන්සිස්ටර පරීක්ෂාව'],
   },
 ];

@@ -12,7 +12,7 @@ export function drawMeter(tex, volts, mode = 'DC') {
   c.fillStyle = ink;
   c.font = 'bold 42px monospace';
   c.fillText(mode + '    AUTO', 55, 71);
-  c.fillText(mode === 'RES' ? '20 Ω' : '20 V', 815, 71);
+  c.fillText(mode === 'RES' ? '20 Ω' : mode === 'DIODE' ? '2 V' : '20 V', 815, 71);
   c.font = 'bold 98px Arial';
   c.fillText(mode === 'RES' ? 'Ω' : 'V', 842, 336);
   const digits =
@@ -65,15 +65,16 @@ export function drawMeter(tex, volts, mode = 'DC') {
   }
   c.restore();
   c.fillStyle = ink;
-  if (Number.isFinite(volts)) c.fillRect(302, 342, 33, 33);
+  if (Number.isFinite(volts)) c.fillRect(mode === 'DIODE' ? 283 : 302, 342, 33, 33);
   c.font = 'bold 30px monospace';
+  const divisions = mode === 'DIODE' ? 20 : 2;
   for (let i = 0; i <= 40; i++) {
     const x = 60 + i * 22;
-    c.fillStyle = i <= Math.abs(volts) * 2 && Number.isFinite(volts) ? ink : '#33463119';
+    c.fillStyle = i <= Math.abs(volts) * divisions && Number.isFinite(volts) ? ink : '#33463119';
     c.fillRect(x, 408, 14, 24);
     c.fillStyle = ink;
     c.fillRect(x, 438, 3, i % 10 ? 7 : 16);
-    if (i % 10 === 0) c.fillText(i / 2, x - 7, 492);
+    if (i % 10 === 0) c.fillText(i / divisions, x - 7, 492);
   }
   c.fillStyle = '#fff1';
   c.beginPath();
