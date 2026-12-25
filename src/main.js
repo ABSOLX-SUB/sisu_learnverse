@@ -26,7 +26,7 @@ import { productMarkup } from './products.js';
 import { world } from './world.js';
 import { play } from './light.js';
 import { engineering } from './et/game.js';
-import { dcBenches } from './et/dc-benches.js';
+import { benches } from './et/benches.js';
 import { motorLink } from './et/motor-state.js';
 import { subjectCampus } from './sft/game.js';
 import { biosystems } from './bst/game.js';
@@ -550,7 +550,7 @@ function browse() {
   else catalog(page, course.product, ui);
 }
 function sharedWorkbench() {
-  return dcBenches.find(({ id }) => motorLink(location, id))?.open;
+  return benches.find(({ id }) => motorLink(location, id))?.open;
 }
 function practical() {
   const { medium } = preferences(student());

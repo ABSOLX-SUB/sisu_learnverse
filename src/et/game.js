@@ -7,7 +7,7 @@ import { guide, tourButton } from './tour.js';
 import { campusTour, stationTour } from './tour-steps.js';
 import './tour.css';
 import { yard } from './yard.js';
-import { dcBenches } from './dc-benches.js';
+import { benches } from './benches.js';
 import { instrumentCorrection, planCorrection, showCorrection } from './feedback.js';
 
 export function engineering(page, { learner, medium, persist, tone, safe, still, storage }) {
@@ -336,16 +336,19 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     }),
   );
   home();
-  const motorSite = sites.find(site => site.slug === 'dc');
-  find('.etQuizLinks').prepend(...dcBenches.map(({id, label}) => {
+  function openBench({slug, id}) {
+    sites.find(site => site.slug === slug)?.workbench(id);
+  }
+  find('.etQuizLinks').prepend(...benches.map(bench => {
     const button = document.createElement('button');
     button.className = 'mtLaunch';
-    button.textContent = t(...label) + ' ↗';
-    button.onclick = () => motorSite.workbench(id);
+    button.textContent = t(...bench.label) + ' ↗';
+    button.onclick = () => openBench(bench);
     return button;
   }));
   const play = new URLSearchParams(location.search).get('play');
-  if (dcBenches.some(({id}) => id === play)) motorSite.workbench(play);
+  const linkedBench = benches.find(({id}) => id === play);
+  if (linkedBench) openBench(linkedBench);
   if (play === 'mcq') quiz.list();
   sites.find((site) => site.slug === play)?.open();
   return () => {

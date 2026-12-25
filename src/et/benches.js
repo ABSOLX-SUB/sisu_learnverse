@@ -4,12 +4,24 @@ import { openLed } from './led.js';
 import { openFault } from './fault.js';
 import { openLamps } from './lamps.js';
 import { openDcExam } from './dc-exam.js';
+import { openScope } from './scope.js';
 
-export const dcBenches = [
+const dcBenches = [
   { id: 'motor', code: '7.1.1', open: openMotor, label: ['3D motor workbench', '3D මෝටර් වැඩපොළ'] },
   { id: 'ohms', code: '7.1.2', open: openOhms, label: ['3D ohmmeter', '3D ඕම් මීටරය'] },
   { id: 'led', code: '7.2.1', open: openLed, label: ['3D LED circuit', '3D LED පරිපථය'] },
   { id: 'fault', code: '7.2.2', open: openFault, label: ['3D fault finder', '3D දෝෂ සෙවුම'] },
   { id: 'lamps', code: '7.3.1', open: openLamps, label: ['3D lamp circuit', '3D පහන් පරිපථය'] },
   { id: 'dc-exam', code: 'E', open: openDcExam, label: ['3D fault exam', '3D දෝෂ නිර්ණය විභාගය'] },
+];
+
+export const benches = [
+  ...dcBenches.map((bench) => ({ ...bench, slug: 'dc' })),
+  {
+    slug: 'ac',
+    id: 'scope',
+    code: '7.4.1',
+    open: openScope,
+    label: ['3D oscilloscope', '3D දෝලනේක්ෂය'],
+  },
 ];

@@ -1,0 +1,100 @@
+.scLab .mtStage .scScreen,
+.scLab .scFlat canvas {
+  display: none;
+}
+.scLab .scFlat .scScreen {
+  display: block;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(96cqw, calc(133cqh - 154px));
+  height: auto;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 5px #10191d,
+    0 10px 30px #0b141640;
+  cursor: crosshair;
+}
+.scLab .mtGuide:focus {
+  outline: none;
+}
+.scControls {
+  display: grid;
+  gap: 5px;
+}
+.scControls:empty {
+  display: none;
+}
+.scControls label {
+  display: grid;
+  grid-template-columns: 1fr 1.14fr 0.88fr;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border-bottom: 1px solid #dfe5e3;
+  font-size: 14px;
+  font-weight: 600;
+}
+.scControls output {
+  text-align: right;
+  color: #056860;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.scControls input {
+  width: 100%;
+  accent-color: #097971;
+  height: 40px;
+  cursor: pointer;
+  margin: 0;
+}
+.scControls input[name='answer'] {
+  background: white;
+  border: 1px solid #819691;
+  border-radius: 7px;
+  font: inherit;
+  color: #152e36;
+  cursor: text;
+  text-align: center;
+}
+.scLab .scTrigger {
+  background: #fdebca;
+  color: #703e01;
+  margin-top: 5px;
+}
+.scLab .scTrigger[aria-pressed='true'] {
+  background: #cff3e5;
+  color: #065743;
+}
+.scLab .mtActions {
+  display: flex;
+}
+.scLab .mtActions button {
+  flex: 1;
+}
+@container (height < 540px) {
+  .scLab .scFlat .scScreen {
+    width: min(95cqw, calc(133cqh - 116px));
+  }
+  .scLab .mtFoot {
+    bottom: 5px;
+  }
+  .scLab .mtState {
+    top: 5px;
+  }
+}
+@media (max-width: 710px), (max-height: 720px) {
+  .scControls label {
+    min-height: 38px;
+    font-size: 13px;
+  }
+  .scControls input {
+    height: 34px;
+  }
+  .scControls {
+    gap: 2px;
+  }
+  .scLab .mtPanel {
+    gap: 9px;
+  }
+}

@@ -2,7 +2,7 @@ import { bank, best, earned, attempt, nextJob, canPlay } from './workshop.js';
 import { builds as construction } from './construction.js';
 import * as site from './yard-model.js';
 import { dcJobs } from './dc.js';
-import { dcBenches } from './dc-benches.js';
+import { benches } from './benches.js';
 import * as bench from './dc-model.js';
 import { installationJobs } from './installation.js';
 import * as house from './installation-model.js';
@@ -299,11 +299,12 @@ export function yard(
   }
   launcher.onclick = () => open();
   let closeBench;
+  const availableBenches = benches.filter(bench => bench.slug === slug);
   function workbench(lab) {
-    if (slug !== 'dc' || challenge || closeBench) return;
-    const bench = dcBenches.find(({ id }) => id === lab);
+    if (challenge || closeBench) return;
+    const bench = availableBenches.find(({ id }) => id === lab);
     if (!bench) return;
-    const job = dcJobs.findIndex(item => item.code === bench.code);
+    const job = builds.findIndex(item => item.code === bench.code);
     if (job < 0) return;
     const launch = bench.open;
     onOpen();
@@ -314,10 +315,10 @@ export function yard(
       history.replaceState(history.state,'',url);
     };
     link(true);
-    const locked = !canPlay(learner, dcJobs, job);
+    const locked = !canPlay(learner, builds, job);
     closeBench = launch({ t, storage, locked,
       saveScore: locked ? undefined : (score) => {
-        bank(learner, dcJobs[job], score);
+        bank(learner, builds[job], score);
         persist();
         title();
         if (dialog.open) {progress(); menu();}
@@ -406,7 +407,7 @@ export function yard(
    challenge
      ? openDayMap(builds, learner, t)
      : `<button class="thOverview" data-overview>${overviewText} ↗</button>
- ${slug === 'dc' ? dcBenches.map(({id,label}) => '<button class="mtLaunch" data-'+id+'-lab data-bench="'+id+'">'+t(...label)+' ↗</button>').join('') : ''}
+ ${availableBenches.map(({id,label}) => '<button class="mtLaunch" data-'+id+'-lab data-bench="'+id+'">'+t(...label)+' ↗</button>').join('')}
  <img src="et/zone${zone}.webp?v=studio3" alt="">`
  }
  <button class="cyAction" data-build="${first < 0 ? replay : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : !building ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
