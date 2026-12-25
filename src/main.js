@@ -27,6 +27,7 @@ import { world } from './world.js';
 import { play } from './light.js';
 import { engineering } from './et/game.js';
 import { openMotor } from './et/motor.js';
+import { openOhms } from './et/ohms.js';
 import { motorLink } from './et/motor-state.js';
 import { subjectCampus } from './sft/game.js';
 import { biosystems } from './bst/game.js';
@@ -549,13 +550,18 @@ function browse() {
     disposeClass = classroom(page, course.subject, ui);
   else catalog(page, course.product, ui);
 }
+function sharedWorkbench() {
+  if (motorLink(location, 'ohms')) return openOhms;
+  if (motorLink(location)) return openMotor;
+}
 function practical() {
   const { medium } = preferences(student());
   if (!course.subject) {
     browse();
-    if (motorLink(location)) {
+    const preview = sharedWorkbench();
+    if (preview) {
       // A shared sample runs on top of the catalogue, outside the scored workshop.
-      disposeClass = openMotor({
+      disposeClass = preview({
         t: (en, si) => medium === 'si' ? si : en,
         back() {
           const url = new URL(location.href);
@@ -597,7 +603,7 @@ function navigate() {
   disposeClass = null;
   if (panel.open) panel.close();
   const first = !route;
-  let hash = motorLink(location) ? 'game/engineering' : location.hash.slice(1);
+  let hash = sharedWorkbench() ? 'game/engineering' : location.hash.slice(1);
   const learner = currentProfile(data, session);
   const requested = requiresSignIn(hash, session, learner) ? hash : null;
   if (requested) {

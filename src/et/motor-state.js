@@ -1,8 +1,8 @@
 // Accept the original shared link, the catalogue redirect and a query-only link.
-export function motorLink({ hash, search }) {
+export function motorLink({ hash, search }, lab = 'motor') {
   return (
     ['', '#game', '#game/engineering'].includes(hash) &&
-    new URLSearchParams(search).get('play') === 'motor'
+    new URLSearchParams(search).get('play') === lab
   );
 }
 

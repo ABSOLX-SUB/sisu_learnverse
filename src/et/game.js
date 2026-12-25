@@ -339,10 +339,14 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   const motorButton = document.createElement('button');
   motorButton.className = 'mtLaunch';
   motorButton.textContent = t('3D motor workbench', '3D මෝටර් වැඩපොළ') + ' ↗';
-  motorButton.onclick = motorSite.motor;
-  find('.etQuizLinks').prepend(motorButton);
+  motorButton.onclick = () => motorSite.workbench('motor');
+  const ohmsButton = document.createElement('button');
+  ohmsButton.className = 'mtLaunch';
+  ohmsButton.textContent = t('3D ohmmeter', '3D ඕම් මීටරය') + ' ↗';
+  ohmsButton.onclick = () => motorSite.workbench('ohms');
+  find('.etQuizLinks').prepend(motorButton,ohmsButton);
   const play = new URLSearchParams(location.search).get('play');
-  if (play === 'motor') motorSite.motor();
+  if (play === 'motor' || play === 'ohms') motorSite.workbench(play);
   if (play === 'mcq') quiz.list();
   sites.find((site) => site.slug === play)?.open();
   return () => {

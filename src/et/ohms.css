@@ -1,0 +1,280 @@
+.ohLab .mtHeader {
+  background: #172123;
+  border-bottom: 1px solid #394340;
+}
+.ohLab .mtHeader b {
+  color: #f8b841;
+}
+.ohLab .mtViewport,
+.ohLab .mtStage {
+  background: #273638;
+}
+.ohLab .mtViewport:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 110px #030d1129;
+}
+.ohLab .mtTools,
+.ohLab .mtState {
+  background: #152022ee;
+  color: #eef1eb;
+  border: 1px solid #ffffff32;
+  border-radius: 9px;
+  z-index: 1;
+}
+.ohLab .mtTools button {
+  border-radius: 6px;
+}
+.ohLab .mtTools button:hover {
+  background: #405356;
+}
+.ohLab .mtTools button[aria-pressed='true'] {
+  background: #ffbd45;
+  color: #1c2225;
+}
+.ohLab .mtPanel {
+  background: #fafaf8;
+  gap: 16px;
+  padding: clamp(18px, 1.85vw, 32px);
+}
+.ohLab .mtPanel h2 {
+  font-size: clamp(21px, 2vw, 29px);
+}
+.ohLab .mtKicker {
+  color: #57635e;
+}
+.ohInstrument {
+  background: #232a2b;
+  border: 1px solid #151819;
+  border-radius: 12px;
+  padding: 9px;
+  box-shadow:
+    inset 0 1px #ffffff36,
+    0 2px 5px #10161724;
+  max-width: 370px;
+  width: 100%;
+  align-self: center;
+}
+.ohInstrument canvas {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+}
+.ohInstrument output {
+  display: block;
+  text-align: center;
+  padding: 9px 0 0;
+  color: #ffd275;
+  font: bold 16px/1.2 monospace;
+}
+.ohInstrument:lang(si) output {
+  font-family: inherit;
+}
+.ohLab .mtStep {
+  margin: 0 9px 0 0;
+  background: #ffefc8;
+  color: #754608;
+  font-weight: 700;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+.ohLab h3 {
+  display: inline;
+  font-size: 18px;
+  vertical-align: middle;
+}
+.ohLab .mtGuide p {
+  line-height: 1.5;
+}
+.ohLab .mtMain {
+  background: #174f48;
+  width: 100%;
+}
+.ohControls {
+  display: grid;
+  gap: 8px;
+}
+.ohControls .mtAnswer {
+  margin: 0;
+}
+.ohControls label,
+.ohRow,
+.ohControls form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ohControls input {
+  accent-color: #176256;
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+.ohControls input[type='text'] {
+  border: 1px solid #bccac8;
+  background: white;
+  font-size: 18px;
+  color: #1d292c;
+  padding: 10px;
+  border-radius: 7px;
+  width: 100%;
+}
+.ohControls form .mtMain {
+  width: auto;
+}
+.ohRow button,
+.ohLab .mtAnswer,
+.ohLab .mtSecondary {
+  background: #e9ecea;
+  flex: 1;
+  padding: 10px 7px;
+  color: #1b3034;
+  border: 1px solid #d5dcd8;
+  border-radius: 7px;
+}
+.ohLab .mtAnswer {
+  padding-left: 12px;
+}
+.ohRow button[aria-pressed='true'],
+.ohGrid button[aria-pressed='true'] {
+  background: #213b39;
+  color: white;
+}
+.ohRow button[data-ohm='lift'] {
+  flex: 0 0 auto;
+}
+.ohLab .mtBase {
+  font-size: 14px;
+}
+.ohFlat .mtTools {
+  display: none;
+}
+.ohGrid {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(82%, 440px);
+  background: #11564b;
+  border: 2px solid #78b2a1;
+  box-shadow: 0 10px 18px #0005;
+  padding: 3%;
+  border-radius: 9px;
+}
+.ohGrid div {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  color: #fff;
+  margin: 5px 0;
+}
+.ohGrid button {
+  padding: 4px;
+  width: 44px;
+  height: 44px;
+  background: #ffce6b;
+  color: #362805;
+  border: 2px solid #ffc051;
+  border-radius: 50%;
+}
+.ohGrid span {
+  display: grid;
+  justify-items: center;
+}
+.ohGrid i {
+  width: 92px;
+  height: 18px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    #e9cf99 12%,
+    #f6bb1b 12% 22%,
+    #e9cf99 22% 36%,
+    #78337a 36% 46%,
+    #e9cf99 46% 57%,
+    var(--band, #b42c11) 57% 67%,
+    #e9cf99 67% 80%,
+    #c38f36 80% 90%,
+    #e9cf99 90%
+  );
+}
+.ohGrid div:first-child {
+  --band: #804521;
+}
+.ohGrid div:last-child {
+  --band: #f78422;
+}
+@media (max-height: 800px), (max-width: 920px) {
+  .ohLab .mtPanel {
+    padding: 15px;
+    gap: 11px;
+  }
+  .ohLab .mtPanel h2 {
+    font-size: 21px;
+  }
+  .ohLab .mtGuide p {
+    font-size: 14px;
+    margin-top: 5px;
+  }
+  .ohInstrument {
+    max-width: 242px;
+    padding: 5px;
+  }
+  .ohInstrument output {
+    font-size: 14px;
+    padding-top: 5px;
+  }
+  .ohLab .mtBase {
+    display: none;
+  }
+}
+@media (max-width: 920px) and (orientation: portrait), (max-width: 710px) {
+  .ohLab .mtBody {
+    grid-template-rows: clamp(239px, 40dvh, 495px) 1fr;
+  }
+  .ohLab .mtPanel {
+    gap: 9px;
+  }
+  .ohLab h3 {
+    font-size: 16px;
+  }
+  .ohLab .mtPanel h2 {
+    display: none;
+  }
+  .ohLab .ohInstrument {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    max-width: none;
+    gap: 10px;
+  }
+  .ohInstrument canvas {
+    width: 49%;
+    max-width: 185px;
+  }
+  .ohLab output {
+    padding-top: 0;
+    font-size: 13px;
+    white-space: normal;
+  }
+  .ohLab .mtHeader b {
+    font-size: 13px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .ohLab .mtBody {
+    grid-template-rows: 1fr;
+  }
+  .ohLab .mtPanel h2,
+  .ohLab .mtKicker {
+    display: none;
+  }
+  .ohInstrument {
+    max-width: 175px;
+  }
+}

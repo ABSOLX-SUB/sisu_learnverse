@@ -3,6 +3,7 @@ import { builds as construction } from './construction.js';
 import * as site from './yard-model.js';
 import { dcJobs } from './dc.js';
 import { openMotor } from './motor.js';
+import { openOhms } from './ohms.js';
 import * as bench from './dc-model.js';
 import { installationJobs } from './installation.js';
 import * as house from './installation-model.js';
@@ -298,29 +299,32 @@ export function yard(
     menu();
   }
   launcher.onclick = () => open();
-  let closeMotor;
-  function motor() {
-    if (slug !== 'dc' || challenge || closeMotor) return;
+  let closeBench;
+  function workbench(lab) {
+    if (slug !== 'dc' || challenge || closeBench) return;
+    const job = lab === 'ohms' ? 1 : 0;
+    const launch = job === 1 ? openOhms : openMotor;
     onOpen();
     const link = (enabled) => {
       const url = new URL(location.href);
-      if (enabled) url.searchParams.set('play','motor');
-      else if (url.searchParams.get('play') === 'motor') url.searchParams.delete('play');
+      if (enabled) url.searchParams.set('play',lab);
+      else if (url.searchParams.get('play') === lab) url.searchParams.delete('play');
       history.replaceState(history.state,'',url);
     };
     link(true);
-    closeMotor = openMotor({ t, storage,
-      saveScore(score) {
-        bank(learner, dcJobs[0], score);
+    const locked = !canPlay(learner, dcJobs, job);
+    closeBench = launch({ t, storage, locked,
+      saveScore: locked ? undefined : (score) => {
+        bank(learner, dcJobs[job], score);
         persist();
         title();
         if (dialog.open) {progress(); menu();}
       },
       back(jobs) {
-        closeMotor = null;
+        closeBench = null;
         link(false);
         if (jobs && !dialog.open) open();
-        if (dialog.open) find('[data-motor-lab]')?.focus({preventScroll:true});
+        if (dialog.open) find('[data-'+lab+'-lab]')?.focus({preventScroll:true});
       }
     });
   }
@@ -401,6 +405,7 @@ export function yard(
      ? openDayMap(builds, learner, t)
      : `<button class="thOverview" data-overview>${overviewText} ↗</button>
  ${slug==='dc'?'<button class="mtLaunch" data-motor-lab>'+t('3D motor workbench','3D මෝටර් වැඩපොළ')+' ↗</button>':''}
+ ${slug==='dc'?'<button class="mtLaunch" data-ohms-lab>'+t('3D ohmmeter','3D ඕම් මීටරය')+' ↗</button>':''}
  <img src="et/zone${zone}.webp?v=studio3" alt="">`
  }
  <button class="cyAction" data-build="${first < 0 ? replay : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : !building ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
@@ -742,7 +747,8 @@ export function yard(
       });
       tour.run(dialog, steps);
     } else if ('leave' in d) close();
-    else if ('motorLab' in d) motor();
+    else if ('motorLab' in d) workbench('motor');
+    else if ('ohmsLab' in d) workbench('ohms');
     else if ('menu' in d) menu();
     else if ('build' in d) learn(+d.build);
     else if ('overview' in d) learn(Math.max(next(), 0), false, true);
@@ -777,7 +783,7 @@ export function yard(
   };
   return {
     open,
-    motor,
+    workbench,
     slug,
     mcqModel(id) {
       const action = builds.find((job) => job.id === id).actions[0];
@@ -810,7 +816,7 @@ export function yard(
       find('.cyRange')?.focus({ preventScroll: true });
     },
     dispose() {
-      closeMotor?.();
+      closeBench?.();
       close();
       dialog.remove();
     },
