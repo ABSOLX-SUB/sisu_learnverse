@@ -4,7 +4,7 @@ export function generatorFixture(
   screen,
   pick,
   state,
-  { field, min, max, step, title, legend, unit, outputs },
+  { field, min, max, step, title, legend, unit, outputs, canAdjust, dialMax },
 ) {
   const {
     group,
@@ -102,7 +102,8 @@ export function generatorFixture(
   canvas.addEventListener(
     'pointerdown',
     (e) => {
-      if (!e.isPrimary || !['demo', 'tune'].includes(state.stage)) return;
+      if (!e.isPrimary || !(canAdjust ? canAdjust(state) : ['demo', 'tune'].includes(state.stage)))
+        return;
       const r = canvas.getBoundingClientRect();
       ray.setFromCamera(
         {
@@ -131,7 +132,11 @@ export function generatorFixture(
       e.stopImmediatePropagation();
       const change = Math.round((e.clientX - drag.x + (drag.y - e.clientY)) / drag.step);
       if (change) drag.moved = true;
-      const next = T.MathUtils.clamp(drag.start + step * change, min, max);
+      const next = T.MathUtils.clamp(
+        drag.start + step * change,
+        min,
+        dialMax ? dialMax(state) : max,
+      );
       if (next !== state[field]) pick(field, next);
     },
     true,
@@ -154,7 +159,8 @@ export function generatorFixture(
     trace,
     rotary,
     updateDial() {
-      gen.rotation.y = 1.83 - (3.66 * (state[field] - min)) / (max - min);
+      gen.rotation.y =
+        1.83 - (3.66 * (state[field] - min)) / ((dialMax ? dialMax(state) : max) - min);
     },
   };
 }
