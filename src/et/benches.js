@@ -1,3 +1,4 @@
+import { openShunt } from './shunt.js';
 import { openGenerator } from './generator.js';
 import { openDyno } from './dyno.js';
 import { openSequence } from './sequence.js';
@@ -225,5 +226,12 @@ export const benches = [
     code: '2.5.2',
     open: openGenerator,
     label: ['3D DC generator', '3D DC ජනකය'],
+  },
+  {
+    slug: 'machines',
+    id: 'shunt',
+    code: '2.5.3',
+    open: openShunt,
+    label: ['3D DC shunt motor reversal', '3D උපපථ මෝටරයේ දිශාව හැරවීම'],
   },
 ];

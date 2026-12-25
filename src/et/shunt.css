@@ -1,0 +1,70 @@
+.shLab .vnFlat .vnSheet {
+  width: min(96cqw, calc(182cqh - 190px), 1100px);
+}
+.shLab .vnGraphic svg {
+  height: auto;
+}
+.shLab .vnGraphic [data-vn] {
+  cursor: pointer;
+}
+.shLab .mtPanel {
+  gap: 13px;
+}
+.shLab .vnMeter:empty {
+  display: none;
+}
+.shLab .vnMeter div:first-child b {
+  color: #60f2ce;
+}
+.shLab .vnMeter div:last-child b {
+  color: #ffca66;
+}
+.shLab .shPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.shLab .shPair button {
+  padding: 7px 3px;
+  min-height: 43px;
+}
+.shLab .shStop {
+  background: #a63425;
+  color: white;
+}
+.shLab .vnSub[aria-pressed='true'] {
+  background: #105c55;
+  color: white;
+}
+.shLab .vnNote {
+  line-height: 1.53;
+}
+.shLab .vnInputs > b,
+.shLab .vnActions > b {
+  font-size: 13px;
+  color: #365256;
+}
+.shLab .vnDock button {
+  padding-inline: 10px;
+}
+@media (max-width: 710px), (max-height: 720px) {
+  .shLab .mtPanel {
+    gap: 9px;
+  }
+  .shLab .vnInputs,
+  .shLab .vnActions {
+    gap: 6px;
+  }
+  .shLab .vnDock button {
+    padding-inline: 6px;
+  }
+  .shLab .vnMeter b {
+    font-size: 16px;
+  }
+}
+@container (max-width:370px) {
+  .shLab .vnDock button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}
