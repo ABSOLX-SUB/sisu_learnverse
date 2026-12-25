@@ -51,6 +51,8 @@ const battery =
   '<svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><rect x="1" y="5" width="25" height="17" rx="4" fill="#62e8ce"/><path fill="#62e8ce" d="M27 10h3v7h-3z"/><path fill="#132a44" d="M15 6l-8 9h6l-2 6 9-10h-6z"/></svg>';
 const padlock =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v3"/></svg>';
+const cube =
+  '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2.8 7v10l9.2 5 9.2-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>';
 const num = (x) => String(x).padStart(2, '0');
 const rating = (n) =>
   `<span class="cyStars" aria-label="${n}/3">${'★'.repeat(n)}<span>${'★'.repeat(3 - n)}</span></span>`;
@@ -300,6 +302,12 @@ export function yard(
   launcher.onclick = () => open();
   let closeBench;
   const availableBenches = benches.filter(bench => bench.slug === slug);
+  function benchButton(code, locked) {
+    const bench = availableBenches.find(b => b.code === code);
+    if (!bench) return '';
+    const label = t(...bench.label) + (locked ? t(' · Preview only', ' · පෙරදසුන පමණි') : '');
+    return `<button class="mtLaunch" data-${bench.id}-lab data-bench="${bench.id}" aria-haspopup="dialog" title="${label}" aria-label="${label}">${cube}3D</button>`;
+  }
   function workbench(lab) {
     if (challenge || closeBench) return;
     const bench = availableBenches.find(({ id }) => id === lab);
@@ -406,18 +414,19 @@ export function yard(
  ${
    challenge
      ? openDayMap(builds, learner, t)
-     : `<button class="thOverview" data-overview>${overviewText} ↗</button>
- ${availableBenches.map(({id,label}) => '<button class="mtLaunch" data-'+id+'-lab data-bench="'+id+'">'+t(...label)+' ↗</button>').join('')}
- <img src="et/zone${zone}.webp?v=studio3" alt="">`
+     : `<img src="et/zone${zone}.webp?v=studio3" alt="">`
  }
  <button class="cyAction" data-build="${first < 0 ? replay : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : !building ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
- <div class="cyList"><div class="cyListTitle"><div><b>${jobs}</b><small>${perfect ? t('Three stars in every district!', 'සෑම අංශයකම තරු තුනක්!') : first < 0 ? t('Replay any job to improve your stars.', 'වැඩි තරු සඳහා යළි ක්‍රීඩා කරන්න.') : t('Finish each job to unlock the next.', 'ඊළඟ වැඩය විවෘත කිරීමට වත්මන් වැඩය නිම කරන්න.')}</small></div><span>${count()}/${builds.length}</span></div>${builds
+ <div class="cyList"><div class="cyListTitle"><div><b>${jobs}</b><small>${perfect ? t('Three stars in every district!', 'සෑම අංශයකම තරු තුනක්!') : first < 0 ? t('Replay any job to improve your stars.', 'වැඩි තරු සඳහා යළි ක්‍රීඩා කරන්න.') : t('Finish each job to unlock the next.', 'ඊළඟ වැඩය විවෘත කිරීමට වත්මන් වැඩය නිම කරන්න.')}</small>
+ ${challenge ? '' : `<button class="thOverview" data-overview>${overviewText} ↗</button>`}
+ </div><span>${count()}/${builds.length}</span></div>${builds
    .map((j, i) => {
      const locked = !canPlay(learner, builds, i);
-     return `<button data-build="${i}" ${locked ? 'disabled' : i === first ? 'aria-current="step"' : ''}><i>${num(i + 1)}</i><span><small>${challenge ? workshops[j.slug].subject : kinds[j.kind] + ' · ' + j.code}</small>${name(j)}</span>${locked ? `<span class="cyLock" aria-label="${t('Locked', 'අගුළු දමා ඇත')}">${padlock}</span>` : i === first ? `<span class="cyReady">${t('Play', 'අරඹන්න')} →</span>` : rating(points(j))}</button>`;
+     return `<div class="cyJobRow"><button class="cyJob" data-build="${i}" ${locked ? 'disabled' : i === first ? 'aria-current="step"' : ''}><i>${num(i + 1)}</i><span><small>${challenge ? workshops[j.slug].subject : kinds[j.kind] + ' · ' + j.code}</small>${name(j)}</span>${locked ? `<span class="cyLock" aria-label="${t('Locked', 'අගුළු දමා ඇත')}">${padlock}</span>` : i === first ? `<span class="cyReady">${t('Play', 'අරඹන්න')} →</span>` : rating(points(j))}</button>
+       ${benchButton(j.code, locked)}</div>`;
    })
    .join('')}</div>`;
-    const active = find('.cyList [aria-current="step"]');
+    const active = find('.cyList [aria-current="step"]')?.parentElement;
     // Keep the previous result in view when the next row is below the fold.
     const list = find('.cyList');
     if (active && active.offsetTop + active.offsetHeight > list.clientHeight)

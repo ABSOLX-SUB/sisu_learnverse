@@ -136,7 +136,7 @@ export function workshopTour(t, { lesson, menu, challenge, kind, won }) {
   if (menu)
     return [
       tip(
-        '.cyList button[aria-current], .cyList:not(:has([aria-current])) button:enabled',
+        '.cyList button[aria-current], .cyList:not(:has([aria-current])) [data-build]:enabled',
         t('Choose a job', 'කාර්යයක් තෝරන්න'),
         t(
           'Locked jobs open in order. You can replay completed jobs to earn more stars.',

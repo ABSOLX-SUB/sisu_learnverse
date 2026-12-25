@@ -1,16 +1,3 @@
-.cyGame .mtLaunch {
-  border: 0;
-  border-radius: 9px;
-  padding: 10px 14px;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 650;
-  cursor: pointer;
-  display: block;
-  margin-top: 12px;
-  color: #132f44;
-  background: #82f1cd;
-}
 dialog.mtLab {
   border-radius: 0;
   width: 100vw;

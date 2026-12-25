@@ -2,11 +2,11 @@
 .thNav button[hidden] {
   display: none;
 }
-.cyWelcome .thOverview {
-  color: var(--amber);
+.cyList .thOverview {
+  color: var(--teal);
   font-weight: 650;
-  font-size: 15px;
-  padding: 6px 0;
+  font-size: 14px;
+  padding: 8px 0 4px;
   text-decoration: underline;
   text-underline-offset: 4px;
 }

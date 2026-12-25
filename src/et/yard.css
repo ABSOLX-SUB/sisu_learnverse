@@ -389,7 +389,7 @@
 .cyAction,
 .cyDial,
 .cyListTitle,
-.cyList button,
+.cyList .cyJob,
 .cyOptions button {
   display: flex;
   align-items: center;
@@ -574,8 +574,15 @@ body:has(.cyGame[open]) {
   box-shadow: 0 10px 35px #11243c0d;
   border: 1px solid #dce6ed;
 }
+@media (min-width: 851px) {
+  .cyWelcome,
+  .cyList {
+    align-self: start;
+  }
+}
 .cyList {
   position: relative;
+  container-type: inline-size;
   max-height: max(460px, calc(100dvh - 165px));
   overflow-y: auto;
   scrollbar-width: thin;
@@ -590,17 +597,54 @@ body:has(.cyGame[open]) {
   font-size: 18px;
   z-index: 1;
 }
-.cyListTitle span {
+.cyListTitle > span {
+  align-self: flex-start;
+  padding-top: 3px;
   font-size: 14px;
   color: var(--teal);
 }
-.cyList button {
-  width: 100%;
+.cyJobRow {
+  display: flex;
+  align-items: center;
+}
+.cyJobRow:has(.cyJob:disabled) {
+  background: #f8fafc;
+}
+.cyJobRow:has([aria-current]) {
+  background: #ecfaf6;
+  box-shadow: inset 4px 0 var(--teal);
+}
+.cyList .mtLaunch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-right: 16px;
+  min-height: 40px;
+  min-width: 68px;
+  border: 1px solid #b8e1da;
+  border-radius: 10px;
+  background: #e4f7f3;
+  color: #006358;
+  font-weight: 700;
+  font-size: 13px;
+}
+.cyJob[aria-current] + .mtLaunch,
+.cyList .mtLaunch:hover {
+  color: white;
+  background: var(--teal);
+  border-color: var(--teal);
+}
+.cyList .cyJob {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
   padding: 15px 18px;
   font-weight: 630;
   font-size: 15px;
 }
-.cyList button + button {
+.cyJobRow + .cyJobRow {
   border-top: 1px solid #edf1f5;
 }
 .cyListTitle small {
@@ -609,13 +653,12 @@ body:has(.cyGame[open]) {
   font-size: 13px;
   margin-top: 4px;
 }
-.cyList button:disabled {
-  background: #f8fafc;
+.cyList .cyJob:disabled {
   color: #596b82;
   opacity: 1;
   cursor: not-allowed;
 }
-.cyList button:disabled i {
+.cyList .cyJob:disabled i {
   background: #e9eef4;
   color: #53667e;
 }
@@ -634,13 +677,27 @@ body:has(.cyGame[open]) {
   font-size: 13px;
   font-weight: 700;
 }
-.cyList button[aria-current] {
-  box-shadow: inset 4px 0 var(--teal);
-  background: #ecfaf6;
-}
-.cyList button[aria-current] i {
+.cyList .cyJob[aria-current] i {
   background: var(--teal);
   color: white;
+}
+@container (max-width: 420px) {
+  .cyList .mtLaunch {
+    min-width: 57px;
+    margin-right: 10px;
+    gap: 3px;
+  }
+  .cyJobRow .cyLock {
+    padding: 0;
+  }
+  .cyJobRow .cyReady,
+  .cyJobRow .cyStars {
+    font-size: 12px;
+  }
+  .cyList .cyJobRow .cyJob {
+    gap: 8px;
+    padding-inline: 10px;
+  }
 }
 .cyGame p.cyUnlock {
   color: #006659;
@@ -649,10 +706,10 @@ body:has(.cyGame[open]) {
   padding: 10px;
   font-size: 14px;
 }
-.cyList button:enabled:hover {
-  background: #effaf8;
+.cyList .cyJob:enabled:hover {
+  background: #00766a0a;
 }
-.cyList button i {
+.cyList .cyJob i {
   font-style: normal;
   font-size: 13px;
   background: #e6f2f4;
@@ -664,7 +721,7 @@ body:has(.cyGame[open]) {
   height: 34px;
   border-radius: 10px;
 }
-.cyList button small {
+.cyList .cyJob small {
   display: block;
   color: #66788d;
   font-weight: 500;
@@ -960,7 +1017,7 @@ body:has(.cyGame[open]) {
   .cyList {
     max-height: none;
   }
-  .cyList button {
+  .cyList .cyJob {
     padding: 12px;
     gap: 9px;
     font-size: 14px;
