@@ -1,0 +1,85 @@
+.blockChart {
+  display: none;
+}
+.blockLab .scFlat .blockChart {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background-color: #143540;
+  background-image:
+    linear-gradient(#57869438 1px, transparent 1px),
+    linear-gradient(90deg, #57869438 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.blockChart svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  font: 600 19px system-ui;
+  text-anchor: middle;
+}
+.blockChart > svg {
+  width: 98%;
+  max-height: calc(100% - 120px);
+}
+.blockLab .mtNotice:empty,
+.blockLab .mtActions:empty {
+  display: none;
+}
+.blockLab .scControls label {
+  grid-template-columns: auto minmax(0, 1fr) 80px;
+}
+.blockLab .rmRead b {
+  font-size: clamp(13px, 1.18vw, 18px);
+}
+.blockLab .rmRead div + div {
+  padding-left: 8px;
+}
+.blockLab .mtState {
+  pointer-events: none;
+}
+.blockLab .bkGrid {
+  position: relative;
+  aspect-ratio: 8/5;
+  width: min(100cqw, calc(160cqh - 192px), 850px);
+}
+.blockLab .bkLines {
+  position: absolute;
+  inset: 0;
+}
+.blockLab .bkPoint {
+  position: absolute;
+  translate: -50% -50%;
+  transform: none !important;
+  transition: none;
+  padding: 0;
+  width: min(12%, 52px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+}
+.blockLab .bkPoint::before,
+.blockLab .bkPoint::after {
+  display: none;
+}
+.blockLab .blockChart.canDraw {
+  touch-action: none;
+  cursor: crosshair;
+}
+.blockLab .bkPoint:focus-visible,
+.blockLab .bkPoint:hover {
+  background: #8afdeb42;
+}
+@container (height < 540px) {
+  .blockLab .bkGrid {
+    width: min(100cqw, calc(160cqh - 144px));
+  }
+  .blockChart > svg {
+    max-height: calc(100% - 92px);
+  }
+}

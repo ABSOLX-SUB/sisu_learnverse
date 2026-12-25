@@ -1,3 +1,4 @@
+import { openBlock } from './block.js';
 import { openDustpan } from './dustpan.js';
 import { openPulley } from './pulley.js';
 import { openRack } from './rack.js';
@@ -137,5 +138,12 @@ export const benches = [
     code: '8.5.3',
     open: openDustpan,
     label: ['3D dustpan workshop', '3D දූවිලි තැටි වැඩපොළ'],
+  },
+  {
+    slug: 'manufacturing',
+    id: 'block',
+    code: 'S1',
+    open: openBlock,
+    label: ['3D stepped block drawing', '3D පියවර හැඩැති ඝනකය ඇඳීම'],
   },
 ];
