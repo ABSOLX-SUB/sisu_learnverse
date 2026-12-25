@@ -1,3 +1,4 @@
+import { openAudit } from './audit.js';
 import { openBlock } from './block.js';
 import { openDustpan } from './dustpan.js';
 import { openPulley } from './pulley.js';
@@ -145,5 +146,12 @@ export const benches = [
     code: 'S1',
     open: openBlock,
     label: ['3D stepped block drawing', '3D පියවර හැඩැති ඝනකය ඇඳීම'],
+  },
+  {
+    slug: 'manufacturing',
+    id: 'audit',
+    code: 'S2',
+    open: openAudit,
+    label: ['3D safety inspection', '3D ආරක්ෂක පරීක්ෂාව'],
   },
 ];
