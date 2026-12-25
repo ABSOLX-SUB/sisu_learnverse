@@ -21,7 +21,7 @@ export function circuit(s) {
   return {
     current,
     drops,
-    volts: black === null || red === null ? null : nodes[red] - nodes[black + 1],
+    volts: s.isolated || black === null || red === null ? null : nodes[red] - nodes[black + 1],
   };
 }
 export function initialFault(fault = 'healthy', index = 2) {

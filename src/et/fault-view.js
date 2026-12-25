@@ -7,7 +7,7 @@ const pi = Math.PI,
   pitch = 1.25;
 
 // Seven-segment glass, including the unlit segments and the scale below the digits.
-function drawMeter(tex, volts) {
+function drawMeter(tex, volts, ohms = false) {
   const c = tex.image.getContext('2d');
   const grad = c.createLinearGradient(0, 0, 300, 520);
   grad.addColorStop(0, '#89988a');
@@ -18,18 +18,31 @@ function drawMeter(tex, volts) {
   const ink = '#1c2924';
   c.fillStyle = ink;
   c.font = 'bold 42px monospace';
-  c.fillText('DC     AUTO', 55, 71);
-  c.fillText('20 V', 837, 71);
+  c.fillText(ohms ? 'RES    AUTO' : 'DC     AUTO', 55, 71);
+  c.fillText(ohms ? '20 Ω' : '20 V', 815, 71);
   c.font = 'bold 98px Arial';
-  c.fillText('V', 842, 336);
-  const digits = volts === null ? '---' : Math.abs(volts).toFixed(2).replace('.', '');
+  c.fillText(ohms ? 'Ω' : 'V', 842, 336);
+  const digits =
+    volts === Infinity
+      ? ' OL'
+      : volts === null
+        ? '---'
+        : Math.abs(volts).toFixed(2).replace('.', '');
   c.save();
   c.transform(1, 0, -0.075, 1, 0, 0);
   if (volts < 0) c.fillRect(76, 218, 109, 32);
   for (let i = 0; i < 3; i++) {
     const x = 222 + i * 203;
     const on =
-      digits[i] === '-' ? 64 : [63, 6, 91, 79, 102, 109, 125, 7, 127, 111][Number(digits[i])];
+      digits[i] === 'O'
+        ? 63
+        : digits[i] === 'L'
+          ? 56
+          : digits[i] === ' '
+            ? 0
+            : digits[i] === '-'
+              ? 64
+              : [63, 6, 91, 79, 102, 109, 125, 7, 127, 111][Number(digits[i])];
     function segment(n, u, v, a = 0) {
       c.save();
       c.translate(x + u, 234 + v);
@@ -59,11 +72,11 @@ function drawMeter(tex, volts) {
   }
   c.restore();
   c.fillStyle = ink;
-  if (volts !== null) c.fillRect(302, 342, 33, 33);
+  if (Number.isFinite(volts)) c.fillRect(302, 342, 33, 33);
   c.font = 'bold 30px monospace';
   for (let i = 0; i <= 40; i++) {
     const x = 60 + i * 22;
-    c.fillStyle = i <= Math.abs(volts) * 2 && volts !== null ? ink : '#33463119';
+    c.fillStyle = i <= Math.abs(volts) * 2 && Number.isFinite(volts) ? ink : '#33463119';
     c.fillRect(x, 408, 14, 24);
     c.fillStyle = ink;
     c.fillRect(x, 438, 3, i % 10 ? 7 : 16);
@@ -78,7 +91,7 @@ function drawMeter(tex, volts) {
   c.fill();
   tex.needsUpdate = true;
 }
-export function faultView(host, onPick) {
+export function faultView(host, onPick, exam = false) {
   const studio = benchStudio();
   if (!studio) return null;
   const {
@@ -104,7 +117,9 @@ export function faultView(host, onPick) {
     brass,
     chrome,
   } = studio;
-  const meter = meterBody(studio, mat(0xe75d29), mat(0x7a291a));
+  const meter = exam
+    ? meterBody(studio, mat(0xf2b22e), mat(0x8f5511))
+    : meterBody(studio, mat(0xe75d29), mat(0x7a291a));
   box(meter, black, 0, 1.39, -2.19, 4.91, 0.2, 3.25, 0.1);
   box(meter, trim, 0, 1.47, -2.19, 4.7, 0.09, 2.91, 0.04);
   function display(parent, x, y, z, w, h, width, height) {
@@ -121,7 +136,9 @@ export function faultView(host, onPick) {
     -0.36,
     4.55,
     0.31,
-    'SISU    /    DIGITAL   VOLTMETER     •     DV-20',
+    exam
+      ? 'SISU    /    DIGITAL   MULTIMETER     •     DM-20'
+      : 'SISU    /    DIGITAL   VOLTMETER     •     DV-20',
     0.153,
   );
   // Range selector
@@ -182,11 +199,11 @@ export function faultView(host, onPick) {
   for (let i = 0; i < 8; i++)
     box(meter, edge, 1.61, 1.376, 0.65 + i * 0.129, 0.82, 0.04, 0.06, 0.02);
   print(meter, 1.61, 1.38, 1.84, 1.26, 0.24, '20 V  MAX', 0.16, '#ffbc6a');
-  print(meter, 0, 1.38, 3.33, 1.55, 0.25, 'DC   VOLTS', 0.16);
+  print(meter, 0, 1.38, 3.33, 1.55, 0.25, exam ? 'V    /    Ω' : 'DC   VOLTS', 0.16);
   const jig = group(scene, 3.08, 0, 0);
   shadow(jig, 0, 0.01, 0, 7.7, 10.8);
   box(jig, black, 0, 0.122, 0, 5.33, 0.234, 8.02, 0.12);
-  box(jig, mat(0x12574f), 0, 0.28, 0, 5.21, 0.1, 7.91, 0.05);
+  box(jig, mat(exam ? 0x144569 : 0x12574f), 0, 0.28, 0, 5.21, 0.1, 7.91, 0.05);
   const traces = [];
   const silk = texture(1040, 1580, (c) => {
     c.scale(200, 200);
@@ -244,8 +261,26 @@ export function faultView(host, onPick) {
     print(jig, 0, 0.345, z - 0.405, 1.99, 0.25, 'R' + (i + 1) + '     100 Ω', 0.205);
     print(jig, 1.91, 0.345, z - 0.27, 0.28, 0.26, '+', 0.23, '#ffc37c');
   }
-  print(jig, 0, 0.345, 3.29, 3.92, 0.34, 'SISU     /     SERIES    •    DC 04', 0.205);
-  print(jig, 0, 0.345, 3.62, 2.76, 0.2, '6 V      •      4 × 100 Ω', 0.154);
+  const bay = first + 4 * pitch;
+  if (exam) {
+    const tray = group(jig, 0, 0, bay);
+    tray.userData.pick = 'ohms';
+    box(tray, black, 0, 0.382, 0, 3.87, 0.082, 0.92, 0.04);
+    box(tray, trim, 0, 0.429, 0, 3.68, 0.028, 0.77, 0.012);
+    print(jig, 0, 0.346, 2.675, 3.85, 0.245, 'ISOLATED TEST   /   Ω', 0.164, '#ffc767');
+    for (const side of [-1, 1]) {
+      const x = side * 1.435;
+      cyl(tray, black, x, 0.486, 0, 0.264, 0.096);
+      cyl(tray, chrome, x, 0.549, 0, 0.202, 0.07);
+      ring(tray, brass, x, 0.586, 0, 0.151, 0.029);
+      cyl(tray, brass, x, 0.602, 0, 0.097, 0.042);
+      for (let i = 0; i < 4; i++)
+        box(tray, amber, side * (0.88 + i * 0.114), 0.454, 0, 0.048, 0.01, 0.22).rotation.y = 0.38;
+    }
+  } else {
+    print(jig, 0, 0.345, 3.29, 3.92, 0.34, 'SISU     /     SERIES    •    DC 04', 0.205);
+    print(jig, 0, 0.345, 3.62, 2.76, 0.2, '6 V      •      4 × 100 Ω', 0.154);
+  }
   const sw = group(jig, -1.53, 0.35, -3.03);
   sw.userData.pick = 'power';
   box(sw, black, 0, 0.1, 0, 1.06, 0.24, 1.18, 0.08);
@@ -317,10 +352,12 @@ export function faultView(host, onPick) {
     0,
     0,
   );
-  let path, rate;
+  let path, rate, transfer;
   function flow(s, current) {
-    shunt.position.z = first + s.index * pitch;
-    shunt.visible = s.fault === 'short' && ['demo', 'isolate', 'remove'].includes(s.stage);
+    shunt.position.z = s.isolated ? bay : first + s.index * pitch;
+    shunt.visible =
+      s.fault === 'short' &&
+      ['demo', 'review', 'isolate', 'remove', 'test', 'confirm'].includes(s.stage);
     arrows.visible = Boolean(s.flow && current);
     if (!arrows.visible) return;
     rate = current / 15;
@@ -344,15 +381,23 @@ export function faultView(host, onPick) {
     rows: 4,
     first,
     pitch,
-    park: 2.8,
+    park: exam ? 4.45 : 2.8,
     boardZ: 0,
     boardZoom: 1.25,
-    label: 'V +',
-    canDrag: canProbe,
+    label: exam ? 'V Ω' : 'V +',
+    canDrag: exam ? (s) => ['scan', 'verify'].includes(s.stage) : canProbe,
     update(s) {
       const { current, volts } = circuit(s);
       flow(s, current);
-      drawMeter(lcd, volts);
+      const module = parts[s.index];
+      transfer = {
+        module,
+        from: module.position.z,
+        to: s.isolated ? bay : first + s.index * pitch,
+        dial: rotary.rotation.y,
+        setting: s.ohms ? -1.12 : 0.38,
+      };
+      drawMeter(lcd, s.ohms ? (s.fault === 'open' ? Infinity : 0) : volts, s.ohms);
       const c = amps.image.getContext('2d');
       c.fillStyle = '#111919';
       c.fillRect(0, 0, 480, 202);
@@ -366,9 +411,17 @@ export function faultView(host, onPick) {
       pilot.color.set(s.power ? 0x68ffae : 0x203834);
       parts.forEach((r, i) => {
         r.visible = s.stage !== 'fit' || s.index !== i;
+        if (i !== s.index) r.position.set(0, 0.564, first + i * pitch);
       });
     },
-    paint(seconds) {
+    paint(seconds, t) {
+      const { module, from, to, dial, setting } = transfer;
+      rotary.rotation.y = T.MathUtils.lerp(dial, setting, t);
+      const lift = Math.sin(pi * t) * Math.min(1, Math.abs(to - from));
+      module.position.y = 0.564 + lift;
+      module.position.z = T.MathUtils.lerp(from, to, t);
+      shunt.position.z = module.position.z;
+      shunt.position.y = lift;
       if (!arrows.visible) return;
       markers.forEach((arrow, i) => {
         const u = ((i + seconds * rate * 1.45) % markers.length) / markers.length;
