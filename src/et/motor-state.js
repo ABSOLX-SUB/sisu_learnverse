@@ -1,3 +1,11 @@
+// Accept the original shared link, the catalogue redirect and a query-only link.
+export function motorLink({ hash, search }) {
+  return (
+    ['', '#game', '#game/engineering'].includes(hash) &&
+    new URLSearchParams(search).get('play') === 'motor'
+  );
+}
+
 // Pins 0,1 are the switched supply. Pins 2,3 are M1,M2.
 // Each occupied jack owns one end of a single jumper.
 export const pins = ['+', '−', 'M1', 'M2'];

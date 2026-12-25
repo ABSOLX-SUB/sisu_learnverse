@@ -29,6 +29,7 @@ function diagram(s, animate) {
 }
 
 export function openMotor({ t, saveScore, back, storage }) {
+  const preview = !saveScore;
   const d = document.createElement('dialog');
   const title = t('Reverse a DC motor', 'DC මෝටරයක් ආපසු කරකවමු');
   const s = initialMotor();
@@ -106,7 +107,7 @@ export function openMotor({ t, saveScore, back, storage }) {
  <div class="mtState"></div><div class="mtTools">${btn('in', '＋')}${btn('out', '−')}</div>
  <div class="mtFoot"><div class="mtTools">${btn('home', '3D')}${btn('top', t('Top', 'ඉහළ'))}${btn('front', t('Front', 'ඉදිරි'))}${btn('diagram', t('Circuit', 'පරිපථය'))}${btn('motion', '')}</div></div>
  </div>
- <div class="mtPanel"><small class="mtKicker">${t('MOTOR WORKSHOP', 'මෝටර් වැඩමුළුව')}</small>
+ <div class="mtPanel"><small class="mtKicker">${preview ? t('FREE PREVIEW', 'නොමිලේ පෙරදසුන') : t('MOTOR WORKSHOP', 'මෝටර් වැඩමුළුව')}</small>
  <h2>${title}</h2><div class="mtMeter"></div><div class="mtGuide"></div>
  <div class="mtNotice" role="status"></div>
  <div class="mtActions"></div>
@@ -262,9 +263,14 @@ export function openMotor({ t, saveScore, back, storage }) {
                 'කරකැවීමට අදින්න. විශාල කිරීමට ඇඟිලි දෙකක් යොදන්න. කොටසක් තෝරා බලන්න.',
               )
           : won
-            ? storage()
-              ? t('Best stars saved to DC Circuits.', 'හොඳම තරු සුරැකුණි.')
-              : t('Session only', 'සැසියට පමණි')
+            ? preview
+              ? t(
+                  'Preview complete. Stars are not saved in this preview.',
+                  'පෙරදසුන අවසන්. මෙහි තරු සුරැකෙන්නේ නැත.',
+                )
+              : storage()
+                ? t('Best stars saved to DC Circuits.', 'හොඳම තරු සුරැකුණි.')
+                : t('Session only', 'සැසියට පමණි')
             : '');
     $('.mtActions').innerHTML =
       (predict
@@ -279,7 +285,12 @@ export function openMotor({ t, saveScore, back, storage }) {
       (demo
         ? btn('start', t('Start wiring', 'රැහැන් සම්බන්ධ කරමු') + ' →', 'mtMain')
         : won
-          ? btn('jobs', t('DC workshop', 'DC වැඩමුළුව') + ' →', 'mtSecondary')
+          ? btn(
+              'jobs',
+              (preview ? t('All subjects', 'සියලු විෂයයන්') : t('DC workshop', 'DC වැඩමුළුව')) +
+                ' →',
+              'mtSecondary',
+            )
           : predict
             ? ''
             : btn('clear', t('Clear leads', 'රැහැන් ඉවත් කරන්න'), 'mtSecondary'));
@@ -301,7 +312,7 @@ export function openMotor({ t, saveScore, back, storage }) {
     if (action === 'reset') Object.assign(s, initialMotor());
     else motorInput(s, action, n);
     if (s.coast && !coast) stopTimer = setTimeout(() => input('stopped'), 780);
-    if (s.stage === 'won' && previous !== 'won') saveScore(earned(s.errors));
+    if (s.stage === 'won' && previous !== 'won') saveScore?.(earned(s.errors));
     render();
   }
   function close(jobs = false) {

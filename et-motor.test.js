@@ -1,12 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialMotor, motorInput, polarity } from './src/et/motor-state.js';
+import { initialMotor, motorInput, motorLink, polarity } from './src/et/motor-state.js';
+import { selection } from './src/subjects.js';
+import { wallet } from './src/credits.js';
 import { bank, best, earned, canPlay } from './src/et/workshop.js';
 import { dcJobs } from './src/et/dc.js';
 
 function wire(s, ...pins) {
   for (const n of pins) motorInput(s, 'pin', n);
 }
+
+test('motor preview survives a catalogue redirect without starting a trial', () => {
+  const guest = {};
+  const before = structuredClone(wallet(guest));
+  for (const hash of ['', '#game', '#game/engineering']) {
+    assert.ok(motorLink({ hash, search: '?v=4fbcc97&play=motor' }));
+  }
+  assert.equal(selection('game/engineering', guest).subject, null);
+  assert.deepEqual(guest.wallet, before);
+  assert.equal(motorLink({ hash: '#game/engineering', search: '?play=dc' }), false);
+  assert.equal(motorLink({ hash: '#game/physics', search: '?play=motor' }), false);
+  assert.equal(motorLink({ hash: '#lesson/engineering', search: '?play=motor' }), false);
+});
 
 test('demo and unpowered setup cannot award a win', () => {
   const s = initialMotor();

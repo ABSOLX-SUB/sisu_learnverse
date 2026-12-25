@@ -26,6 +26,8 @@ import { productMarkup } from './products.js';
 import { world } from './world.js';
 import { play } from './light.js';
 import { engineering } from './et/game.js';
+import { openMotor } from './et/motor.js';
+import { motorLink } from './et/motor-state.js';
 import { subjectCampus } from './sft/game.js';
 import { biosystems } from './bst/game.js';
 const $ = (s) => document.querySelector(s),
@@ -548,8 +550,22 @@ function browse() {
   else catalog(page, course.product, ui);
 }
 function practical() {
-  if (!course.subject) return browse();
   const { medium } = preferences(student());
+  if (!course.subject) {
+    browse();
+    if (motorLink(location)) {
+      // A shared sample runs on top of the catalogue, outside the scored workshop.
+      disposeClass = openMotor({
+        t: (en, si) => medium === 'si' ? si : en,
+        back() {
+          const url = new URL(location.href);
+          url.searchParams.delete('play');
+          history.replaceState(history.state, '', url);
+        },
+      });
+    }
+    return;
+  }
   const subject = localized(course.subject, medium);
   const campus = { engineering, biosystems }[subject.source] ?? subjectCampus;
   const bonus = (host) => subject.source === 'physics'
@@ -581,7 +597,7 @@ function navigate() {
   disposeClass = null;
   if (panel.open) panel.close();
   const first = !route;
-  let hash = location.hash.slice(1);
+  let hash = motorLink(location) ? 'game/engineering' : location.hash.slice(1);
   const learner = currentProfile(data, session);
   const requested = requiresSignIn(hash, session, learner) ? hash : null;
   if (requested) {
@@ -597,7 +613,7 @@ function navigate() {
   // A bookmarked lesson or game must never spend credits on its own.
   if (course) {
     const canonical = course.product + (course.subject ? '/' + course.subject.id : '');
-    if (hash !== canonical) history.replaceState(null, '', '#' + canonical);
+    if (location.hash !== '#' + canonical) history.replaceState(null, '', '#' + canonical);
   }
   if (course?.subject) {
     const { level, syllabus } = course.subject;
