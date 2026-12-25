@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { benchStudio } from './bench-studio.js';
 import { benchCamera } from './dc-fixture.js';
-import { trainer } from './analogue-fixture.js';
+import { trainer, connectDial } from './analogue-fixture.js';
 import { reading, loads, range } from './regulator-state.js';
 import { screen, voltage } from './regulator-diagram.js';
 
@@ -245,56 +245,7 @@ export function regulatorBench(host, act, adjust) {
         ? [[0, 0.721, 1.76], [0, 18, 0.01], 2.04]
         : [[0, 0.823, 0], [2.9, 16.4, 12.7], 0.904],
   );
-  // Capture a one-finger turn before OrbitControls starts rotating the bench.
-  const { canvas, cam } = st;
-  const ray = new T.Raycaster();
-  let adjustment, drag;
-  canvas.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (!adjustment || !e.isPrimary || e.button !== 0) return;
-      const r = canvas.getBoundingClientRect();
-      cam.updateMatrixWorld();
-      dial.updateWorldMatrix(true, true);
-      ray.setFromCamera(
-        {
-          x: (2 * (e.clientX - r.left)) / r.width - 1,
-          y: 1 - (2 * (e.clientY - r.top)) / r.height,
-        },
-        cam,
-      );
-      if (!ray.intersectObject(dial, true).length) return;
-      e.stopImmediatePropagation();
-      canvas.setPointerCapture(e.pointerId);
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ...adjustment, moved: false };
-    },
-    true,
-  );
-  canvas.addEventListener(
-    'pointermove',
-    (e) => {
-      if (!drag || drag.id !== e.pointerId) return;
-      e.stopImmediatePropagation();
-      const offset = e.clientX - drag.x + drag.y - e.clientY;
-      if (Math.abs(offset) < 6 && !drag.moved) return;
-      drag.moved = true;
-      const next = Math.max(
-        drag.min,
-        Math.min(drag.max, drag.value + Math.round(offset / 16) * drag.step),
-      );
-      if (adjustment && next !== adjustment.value) adjust(next);
-    },
-    true,
-  );
-  function release(e) {
-    if (!drag || drag.id !== e.pointerId) return;
-    e.stopImmediatePropagation();
-    const click = e.type === 'pointerup' && !drag.moved;
-    drag = null;
-    if (click) act('more');
-  }
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    canvas.addEventListener(type, release, true);
+  const setRange = connectDial(st, dial, act, adjust);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0,
     last = 0;
@@ -314,7 +265,7 @@ export function regulatorBench(host, act, adjust) {
     if (cursor.visible) frame = requestAnimationFrame(sweep);
     const v = reading(s),
       r = range(s);
-    adjustment = ['minimum', 'free', 'fix'].includes(s.stage) ? r : null;
+    setRange(['minimum', 'free', 'fix'].includes(s.stage) ? r : null);
     dial.rotation.y = 2.3 - (4.6 * (r.value - r.min)) / (r.max - r.min);
     power.position.y = s.power ? 0.708 : 0.782;
     pilot.material = s.power ? (v.dropout ? yellow : green) : rubber;

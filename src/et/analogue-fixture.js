@@ -54,3 +54,59 @@ export function trainer(st) {
     knob,
   };
 }
+
+export function connectDial(st, dial, act, adjust) {
+  // Capture a one-finger turn before OrbitControls starts rotating the bench.
+  const { canvas, cam } = st;
+  const ray = new T.Raycaster();
+  let adjustment, drag;
+  canvas.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!adjustment || !e.isPrimary || e.button !== 0) return;
+      const r = canvas.getBoundingClientRect();
+      cam.updateMatrixWorld();
+      dial.updateWorldMatrix(true, true);
+      ray.setFromCamera(
+        {
+          x: (2 * (e.clientX - r.left)) / r.width - 1,
+          y: 1 - (2 * (e.clientY - r.top)) / r.height,
+        },
+        cam,
+      );
+      if (!ray.intersectObject(dial, true).length) return;
+      e.stopImmediatePropagation();
+      canvas.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ...adjustment, moved: false };
+    },
+    true,
+  );
+  canvas.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      e.stopImmediatePropagation();
+      const offset = e.clientX - drag.x + drag.y - e.clientY;
+      if (Math.abs(offset) < 6 && !drag.moved) return;
+      drag.moved = true;
+      const next = Math.max(
+        drag.min,
+        Math.min(drag.max, drag.value + Math.round(offset / 16) * drag.step),
+      );
+      if (adjustment && next !== adjustment.value) adjust(next);
+    },
+    true,
+  );
+  function release(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    e.stopImmediatePropagation();
+    const click = e.type === 'pointerup' && !drag.moved;
+    drag = null;
+    if (click) act('more');
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    canvas.addEventListener(type, release, true);
+  return (range) => {
+    adjustment = range;
+  };
+}

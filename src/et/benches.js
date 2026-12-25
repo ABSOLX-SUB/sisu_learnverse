@@ -1,3 +1,4 @@
+import { openAmplifier } from './amplifier.js';
 import { openNpn } from './npn.js';
 import { openTransistor } from './transistor.js';
 import { openRegulator } from './regulator.js';
@@ -281,5 +282,12 @@ export const benches = [
     code: '3.4.2',
     open: openNpn,
     label: ['3D NPN LED switch', '3D NPN LED ස්විචය'],
+  },
+  {
+    slug: 'analogue',
+    id: 'amplifier',
+    code: '3.5.1',
+    open: openAmplifier,
+    label: ['3D common-emitter amplifier', '3D පොදු විමෝචක වර්ධකය'],
   },
 ];
