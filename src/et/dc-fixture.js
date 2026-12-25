@@ -143,6 +143,8 @@ export function benchCamera(host, studio, ports, pick, pose) {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
     down = null;
     const r = canvas.getBoundingClientRect();
+    // A preset may have moved the camera before the next animation frame.
+    cam.updateMatrixWorld();
     ray.setFromCamera(
       { x: (2 * (e.clientX - r.left)) / r.width - 1, y: 1 - (2 * (e.clientY - r.top)) / r.height },
       cam,

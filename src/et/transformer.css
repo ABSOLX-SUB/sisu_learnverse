@@ -1,0 +1,86 @@
+.txLab .vnFlat .vnSheet {
+  width: min(96cqw, calc(182cqh - 190px), 1100px);
+}
+.txLab .vnGraphic svg {
+  height: auto;
+}
+.txLab .vnGraphic [data-vn] {
+  cursor: pointer;
+}
+.txLab .mtPanel {
+  gap: 13px;
+}
+.txLab .vnMeter:empty {
+  display: none;
+}
+.txLab .vnMeter div:first-child b {
+  color: #60f2ce;
+}
+.txLab .vnMeter div:last-child b {
+  color: #ffca66;
+}
+.txLab .txPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.txLab .txPair button {
+  padding: 7px 3px;
+  min-height: 43px;
+}
+.txLab .txOff {
+  background: #a63425;
+  color: white;
+}
+
+.txLab .vnNote {
+  line-height: 1.53;
+}
+
+.txLab .vnDock button {
+  padding-inline: 10px;
+}
+@media (max-width: 710px), (max-height: 720px) {
+  .txLab .mtPanel {
+    gap: 9px;
+  }
+  .txLab .vnInputs,
+  .txLab .vnActions {
+    gap: 6px;
+  }
+  .txLab .vnDock button {
+    padding-inline: 6px;
+  }
+  .txLab .vnMeter b {
+    font-size: 16px;
+  }
+}
+@container (max-width:370px) {
+  .txLab .vnDock button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}
+.txLab #txValue {
+  width: 100%;
+  padding: 10px;
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid #899f9c;
+  font: inherit;
+  font-size: 17px;
+  color: #142f35;
+  background: #fff;
+}
+.txLab .txPair span {
+  border-radius: 9px;
+  padding: 10px 4px;
+  text-align: center;
+  background: #dfefec;
+  color: #12453e;
+  font-size: 14px;
+  font-weight: 650;
+}
+.txLab .vnMeter {
+  font-variant-numeric: tabular-nums;
+}
