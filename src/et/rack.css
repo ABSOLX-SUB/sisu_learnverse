@@ -1,0 +1,62 @@
+.rackChart {
+  display: none;
+}
+.rackLab .scFlat .rackChart {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background-color: #143540;
+  background-image:
+    linear-gradient(#57869438 1px, transparent 1px),
+    linear-gradient(90deg, #57869438 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.rackChart svg {
+  width: 98%;
+  max-height: calc(100% - 94px);
+  font: bold 4.6px monospace;
+  text-anchor: middle;
+}
+.rackLab .mtActions:empty,
+.rackLab .mtNotice:empty {
+  display: none;
+}
+.rackLab .scControls label {
+  grid-template-columns: auto minmax(0, 1fr) 68px;
+}
+.rackLab .rmRead b {
+  font-size: clamp(14px, 1.3vw, 19px);
+}
+.rackLab .mtActions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.rackLab .rmChoices button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rackLab .rackMeasures div:first-child b {
+  color: #ff994f;
+}
+.rackLab .rackMeasures div:nth-child(2) b {
+  color: #66f8c7;
+}
+.rackLab .rackGauge {
+  display: block;
+  width: 100%;
+  height: 76px;
+  background: #18313c;
+  border-radius: 10px;
+}
+.rackLab .scControls button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px #169774;
+}
+.rackChart svg {
+  font: 600 20px system-ui;
+  text-anchor: middle;
+}
+.rackChart svg [data-rack] {
+  cursor: pointer;
+}

@@ -1,3 +1,4 @@
+import { openRack } from './rack.js';
 import { openDriver } from './driver.js';
 import { openOpener } from './opener.js';
 import { openEnergy } from './energy.js';
@@ -113,5 +114,12 @@ export const benches = [
     code: '8.4.1',
     open: openDriver,
     label: ['3D screwdriver workshop', '3D ඉස්කුරුප්පු නියන් වැඩපොළ'],
+  },
+  {
+    slug: 'manufacturing',
+    id: 'rack',
+    code: '8.5.1',
+    open: openRack,
+    label: ['3D wall rack workshop', '3D බිත්ති රාක්ක වැඩපොළ'],
   },
 ];
