@@ -1,3 +1,4 @@
+import { openStairs } from './stairs.js';
 import { openRooms } from './rooms.js';
 import { openRc } from './rc.js';
 import { openLcr } from './lcr.js';
@@ -73,5 +74,12 @@ export const benches = [
     code: '7.7.1',
     open: openRooms,
     label: ['3D room lighting lab', '3D කාමර ආලෝක පරීක්ෂණය'],
+  },
+  {
+    slug: 'installation',
+    id: 'stairs',
+    code: '7.7.2',
+    open: openStairs,
+    label: ['3D staircase lighting lab', '3D පඩිපෙළ ආලෝක පරීක්ෂණය'],
   },
 ];
