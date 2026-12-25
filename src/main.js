@@ -5,6 +5,7 @@ import './student.css';
 import './activities.css';
 import './modules.css';
 import './visuals.css';
+import './lessonBoard.css';
 import {
   currentProfile,
   headerAccount,

@@ -1,0 +1,284 @@
+/* A taught lesson shows one step at a time on the board, written out as the teacher
+   reaches it, with dots to move between steps and the notes so far listed beside it.
+   Everything fits the board, so the student never scrolls to follow the lesson. */
+.studio .lessonStage[data-lesson='answer'] {
+  overflow: hidden auto;
+}
+.lessonStage[data-lesson='answer'] .lessonPaper.oneStep {
+  min-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 3.2cqh, 44px) 0 clamp(10px, 2cqh, 28px);
+}
+.studio .lessonStage[data-lesson='answer'] .oneStep h1 {
+  margin-bottom: 0.5em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Steps: ‹ 1 2 3 4 5 6 › Step 3 / 6 */
+.boardTrail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: clamp(14px, 3.4cqh, 40px);
+}
+.boardTrail button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #ddd5f0;
+  background: #fff;
+  color: #6b5a98;
+  font: 640 13px/1 Inter, Noto, sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+.boardTrail .boardPrev,
+.boardTrail .boardNext {
+  border-color: transparent;
+  background: transparent;
+  font-size: 22px;
+  color: #52218e;
+}
+.boardTrail button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.boardTrail .dot.done {
+  background: #efe8ff;
+  border-color: #efe8ff;
+  color: #52218e;
+}
+.boardTrail .dot.current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  transform: scale(1.08);
+}
+.boardTrail button:not(:disabled):hover {
+  border-color: var(--accent);
+}
+.boardCount {
+  margin-left: 6px;
+  color: #6b6681;
+  font: 560 13px/1 Inter, Noto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Board area: notes so far on the left (large boards), the current step large. */
+.boardSplit {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: clamp(20px, 3cqw, 48px);
+}
+.boardEarlier {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: written;
+}
+@container sheet (min-width: 980px) and (min-height: 560px) {
+  .boardSplit:has(.boardEarlier li:not([hidden])) {
+    grid-template-columns: minmax(170px, 0.75fr) minmax(0, 2fr);
+  }
+  .boardSplit:has(.boardEarlier li:not([hidden])) .boardEarlier {
+    display: block;
+  }
+}
+.boardEarlier li {
+  counter-increment: written;
+  margin: 0 0 6px;
+  animation: earlierIn 0.3s ease-out both;
+}
+.boardEarlier li[hidden] {
+  display: none;
+}
+.boardEarlier button {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-left: 2px solid #ddd5f0;
+  border-radius: 0 8px 8px 0;
+  background: transparent;
+  color: #6b6681;
+  text-align: left;
+  font: 480 14px/1.4 Inter, Noto, sans-serif;
+  cursor: pointer;
+}
+.boardEarlier button::before {
+  content: counter(written);
+  flex: none;
+  color: #9b88cc;
+  font-weight: 650;
+}
+.boardEarlier button:hover {
+  background: #f6f3fd;
+  color: #2b2350;
+}
+@keyframes earlierIn {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+/* The current step, written large. */
+.oneStep .answerStep {
+  display: none;
+  margin: 0;
+}
+.oneStep .answerStep.current {
+  display: flex;
+  color: #211e35;
+}
+.oneStep .answerStep > span {
+  font-size: 15px;
+  margin-top: 0.4em;
+}
+.oneStep .stepNote {
+  font:
+    600 clamp(30px, min(3.6cqw, 7cqh), 54px) / 1.2 Caveat,
+    Noto,
+    sans-serif;
+  color: #1f1b3a;
+  letter-spacing: -0.01em;
+  white-space: normal;
+}
+.lessonStage:lang(si) .oneStep .stepNote {
+  font:
+    640 clamp(20px, min(2.4cqw, 4.6cqh), 34px) / 1.5 Noto,
+    sans-serif;
+}
+.oneStep .stepNote .equationLine {
+  font-size: 1em;
+  line-height: 1.25;
+}
+.inkWord {
+  white-space: nowrap;
+}
+
+/* Visuals sized to fit the board beside the note. */
+.oneStep .answerStep .visual {
+  width: min(100%, 600px);
+  margin-top: clamp(12px, 2.4cqh, 26px);
+  font-size: clamp(14px, 1.9cqh, 17px);
+}
+.oneStep .answerStep .visual,
+.oneStep .answerStep:not(.current) .visual {
+  opacity: 1;
+}
+.oneStep .visualGraph svg {
+  max-height: 34cqh;
+}
+.oneStep .visualImage img {
+  max-height: 40cqh;
+}
+.oneStep .visualChoices {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+.oneStep .teacherTranscript {
+  font-size: 15px;
+}
+
+/* Writing: each letter (word in Sinhala) appears in turn, then the visual rises in. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) .oneStep .answerStep.current {
+    animation: none;
+  }
+  body:not(.still) .oneStep .answerStep.write .ink {
+    animation: ink 0.22s ease-out both;
+    animation-delay: var(--d);
+  }
+  body:not(.still) .oneStep .answerStep.write .visual,
+  body:not(.still) .oneStep .answerStep.write .teacherTranscript {
+    animation: inkAfter 0.45s ease-out both;
+    animation-delay: calc(var(--written, 0ms) + 120ms);
+  }
+}
+@keyframes ink {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(0.08em);
+  }
+}
+@keyframes inkAfter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.oneStep .answerStep.current {
+  align-items: flex-start;
+}
+
+/* Short boards (phones): one-line title, smaller writing, answers two by two. */
+@container sheet (max-height: 640px) {
+  .studio .lessonStage[data-lesson='answer'] .oneStep h1 {
+    -webkit-line-clamp: 1;
+    font-size: 14px;
+    margin-bottom: 0.4em;
+  }
+  .boardTrail {
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .boardTrail button {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+  .boardCount {
+    display: none;
+  }
+  .oneStep .stepNote {
+    font-size: clamp(24px, 6.4cqh, 34px);
+  }
+  .oneStep .answerStep {
+    gap: 10px;
+  }
+  .oneStep .answerStep > span {
+    font-size: 12px;
+  }
+  .oneStep .answerStep .visual {
+    margin-top: 8px;
+    padding: 9px 10px;
+    font-size: 13.5px;
+  }
+  .oneStep .visualChoices {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .oneStep .visualChoice {
+    min-height: 40px;
+    padding: 6px 9px;
+    font-size: 13.5px;
+    line-height: 1.25;
+  }
+  .oneStep .visualGraph svg {
+    max-height: 30cqh;
+  }
+  .oneStep .visualImage img {
+    max-height: 32cqh;
+  }
+}
