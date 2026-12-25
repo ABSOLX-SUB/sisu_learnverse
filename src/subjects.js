@@ -1,4 +1,5 @@
 import { access, available, start } from './credits.js';
+import { modulesFor, moduleOf } from './modules.js';
 export const products = {
   lesson: { name: 'Virtual Classroom', scene: 'teacher' },
   game: { name: 'Practical World', scene: 'experiment' },
@@ -344,10 +345,16 @@ export function confirmStart(learner, product, subject, expected, now = Date.now
   );
 }
 export function selection(hash, learner) {
-  const [path, id] = hash.split('/');
+  const [path, id, part] = hash.split('/');
   // Old subject setup bookmarks now follow the normal lesson access checks.
   const product = path === 'setup' ? 'lesson' : path;
-  const subject = courses.find((s) => s.id === id);
+  const found = courses.find((s) => s.id === id);
   if (!Object.hasOwn(products, product)) return null;
-  return { product, subject: subject && hasAccess(learner, product, subject) ? subject : null };
+  const subject = found && hasAccess(learner, product, found) ? found : null;
+  // A lesson in a subject with a module list opens its contents, one module,
+  // or (with /ask) the board for free questions.
+  const listed = product === 'lesson' && !!modulesFor(subject);
+  const ask = listed && part === 'ask';
+  const module = listed && /^\d+$/.test(part ?? '') ? moduleOf(subject, Number(part)) : null;
+  return { product, subject, contents: listed && !module && !ask, module, ask };
 }

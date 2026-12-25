@@ -9,6 +9,7 @@ import { localized } from './medium.js';
 import { balanceButton } from './membership.js';
 import { teachers, settings, levels } from './faculty.js';
 import { notebook, writeAnswer } from './board.js';
+import { modulesFor, moduleCount, standardParts } from './modules.js';
 import { presenter } from './presenter.js';
 
 const sound =
@@ -118,14 +119,15 @@ export function personalize(page, ui, wizard) {
   update();
   return player.dispose;
 }
-export function classroom(page, subject, ui) {
+export function classroom(page, subject, ui, module = null) {
   const learner = ui.student(),
     { medium } = preferences(learner),
     si = medium === 'si';
   const { teacher, difficulty } = settings(learner),
     t = teachers[teacher];
   const preferencesForBoard = learningPreferences(learner);
-  const book = notebook(learner, subject.id, medium);
+  const book = notebook(learner, subject.id, medium, module?.number ?? null);
+  const listed = !!modulesFor(subject);
   const text = (en, sinhala) => (si ? sinhala : en);
   const safe = ui.safe;
   const tools = document.createElement('div');
@@ -135,7 +137,9 @@ export function classroom(page, subject, ui) {
   header.querySelector('.right').prepend(tools);
   const breadcrumb = document.createElement('div');
   breadcrumb.className = 'boardCrumb';
-  breadcrumb.innerHTML = `<a href="#lesson" aria-label="All subjects" title="All subjects">${ui.icon('left')}<b>${localized(subject, medium).name}</b></a><span>${subject.level === 'al' ? 'A/L' : 'O/L'} · ${choices.medium[medium]}</span>`;
+  breadcrumb.innerHTML = listed
+    ? `<a href="#lesson/${subject.id}" aria-label="Contents" title="${safe(localized(subject, medium).name)} contents">${ui.icon('left')}<b>${module ? module.number + '. ' + safe(module.title) : localized(subject, medium).name}</b></a><span>${module ? safe(localized(subject, medium).name) + ' · ' : ''}${choices.medium[medium]}</span>`
+    : `<a href="#lesson" aria-label="All subjects" title="All subjects">${ui.icon('left')}<b>${localized(subject, medium).name}</b></a><span>${subject.level === 'al' ? 'A/L' : 'O/L'} · ${choices.medium[medium]}</span>`;
   header.querySelector('.logo').after(breadcrumb);
   page.innerHTML = `<section class="studio">
     <article class="whiteboard" aria-label="AI teacher whiteboard">
@@ -174,6 +178,7 @@ export function classroom(page, subject, ui) {
       <input hidden type="file" class="studyFile" aria-label="Attach file">
       <div class="studyChip" hidden></div>
       <div class="classTools" id="classTools" hidden></div>
+      <div class="moduleBar" hidden></div>
       <form class="askTeacher">
         <button type="button" class="newTool" title="Attach file" aria-label="Attach file" aria-controls="classTools" aria-expanded="false">${ui.icon('plus')}</button>
         <textarea maxlength="1400" rows="1" aria-label="Ask your teacher" placeholder="${text('Ask ' + t.name.split(' ')[0] + ' about ' + subject.name.toLowerCase() + '…', 'ප්‍රශ්නයක් අසන්න…')}"></textarea>
@@ -339,6 +344,7 @@ export function classroom(page, subject, ui) {
     input.style.height = '';
     ui.panel.close();
     restore(topic);
+    if (module) plan() ? showBar() : planModule();
     if (!matchMedia('(pointer:coarse)').matches) input.focus({ preventScroll: true });
   }
   find('#newBoard').onclick = () => open(null);
@@ -435,22 +441,28 @@ export function classroom(page, subject, ui) {
         '"><u>Open the classroom</u></a>';
       return;
     }
+    await ask(q, (signal) => files.prepare(q, signal));
+  };
+  // Writes one answer from the teacher on the board. A module part sends its own
+  // request (part.prompt) under a short heading (q) and asks for the longer lesson format.
+  async function ask(q, prepare, part = null) {
     cancel();
     if (matchMedia('(pointer:coarse)').matches) input.blur();
     const req = (pending = new AbortController());
     busy(true);
     status.textContent = 'Preparing your explanation…';
     try {
-      const { material, label } = await files.prepare(q, req.signal);
+      const { material, label } = await prepare(req.signal);
       if (req !== pending) return;
       status.textContent = 'Preparing your explanation…';
 
       lesson.stream(q, text('Thinking…', 'සිතමින්…'));
       const steps = await writeAnswer(
-        q,
+        part ? part.prompt : q,
         {
           ...options(),
           material,
+          ...(part ? { part: true } : {}),
           history: lesson
             .context()
             .slice(-4)
@@ -465,10 +477,13 @@ export function classroom(page, subject, ui) {
       );
       if (req !== pending || learner !== ui.student()) return;
       book.append(q, steps.map((s) => s.note).join('\n\n'), label, lesson.parent(), steps);
+      part?.done();
       lesson.done();
       ui.persist();
-      input.value = '';
-      input.oninput();
+      if (!part) {
+        input.value = '';
+        input.oninput();
+      }
       status.textContent = defaultStatus();
     } catch (error) {
       if (req !== pending) return;
@@ -481,11 +496,86 @@ export function classroom(page, subject, ui) {
       if (req === pending) {
         pending = null;
         busy(false);
-        if (!ui.panel.open && !matchMedia('(pointer:coarse)').matches)
+        showBar();
+        if (!part && !ui.panel.open && !matchMedia('(pointer:coarse)').matches)
           input.focus({ preventScroll: true });
       }
     }
+  }
+
+  // A module is planned into parts once, then taught one part at a time, in order.
+  const bar = find('.moduleBar');
+  const plan = () => book.current?.plan;
+  function showBar() {
+    if (!module || disposed) return;
+    bar.hidden = false;
+    const p = plan();
+    if (!p) {
+      bar.innerHTML = `<span class="partLabel"><b>${text('Planning this module…', 'මොඩියුලය සැලසුම් කරමින්…')}</b>${safe(module.title)}</span>`;
+      return;
+    }
+    const n = p.parts.length,
+      k = Math.min(p.taught ?? 0, n);
+    const following = module.number < moduleCount(subject) ? module.number + 1 : 0;
+    bar.innerHTML = `<ol class="partList" aria-label="${k} of ${n} parts taught">${p.parts
+      .map((title, i) => `<li class="${i < k ? 'done' : i === k ? 'next' : ''}" title="${i + 1}. ${safe(title)}"></li>`)
+      .join('')}</ol>
+      <span class="partLabel"><b>${k < n ? text(`Part ${k + 1} of ${n}`, `${n} න් ${k + 1} වන කොටස`) : text('Module complete', 'මොඩියුලය අවසන්')}</b>${k < n ? safe(p.parts[k]) : text(`All ${n} parts taught. Ask anything below.`, 'කොටස් සියල්ල උගන්වා ඇත.')}</span>
+      ${
+        k < n
+          ? `<button type="button" class="primary" data-part="${k}">${k ? text('Teach next part', 'ඊළඟ කොටස') : text('Start the lesson', 'පාඩම අරඹන්න')} ${ui.icon('right')}</button>`
+          : following
+            ? `<a class="primary" href="#lesson/${subject.id}/${following}">${text('Next module', 'ඊළඟ මොඩියුලය')} ${ui.icon('right')}</a>`
+            : `<a class="primary" href="#lesson/${subject.id}">${text('Contents', 'පටුන')}</a>`
+      }`;
+    for (const b of bar.querySelectorAll('[data-part]')) b.disabled = !!pending;
+  }
+  bar.onclick = (e) => {
+    const b = e.target.closest('[data-part]');
+    if (b && !pending) teachPart(Number(b.dataset.part));
   };
+  function teachPart(i) {
+    const p = plan(),
+      n = p.parts.length,
+      title = p.parts[i];
+    return ask(
+      text(`Part ${i + 1} of ${n}: `, `කොටස ${i + 1}/${n}: `) + title,
+      async () => ({}),
+      {
+        prompt:
+          `Teach part ${i + 1} of ${n} of the A/L ${subject.name} module "${module.title}": ${title}. ` +
+          (i ? `Earlier parts covered: ${p.parts.slice(0, i).join('; ')}. ` : '') +
+          'Teach this part completely, from its first idea to a worked example.',
+        done() {
+          p.taught = Math.max(p.taught ?? 0, i + 1);
+        },
+      },
+    );
+  }
+  async function planModule() {
+    showBar();
+    // Ask the teacher for a plan; try again once (the model may be busy), then use the standard parts.
+    let parts = null;
+    for (let tries = 0; tries < 2 && !parts && !disposed; tries++) {
+      if (tries) await new Promise((r) => setTimeout(r, 1500));
+      try {
+        const r = await fetch('/api/outline', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subject: subject.name, text: module.title, medium }),
+          signal: life.signal,
+        });
+        if (r.ok) parts = (await r.json()).parts;
+      } catch {}
+    }
+    parts ??= standardParts;
+    if (disposed || plan()) return showBar();
+    book.open(null);
+    book.setPlan({ parts, taught: 0 });
+    ui.persist();
+    showBar();
+    teachPart(0);
+  }
 
   const micButton = find('.dictate');
   micButton.onclick = () => {
@@ -527,6 +617,8 @@ export function classroom(page, subject, ui) {
     }
   };
   restore();
+  // A module opens on its own board; a new one is planned and its first part taught.
+  if (module) plan() ? showBar() : planModule();
   return () => {
     disposed = true;
     cancel();

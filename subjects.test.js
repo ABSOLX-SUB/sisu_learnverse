@@ -242,7 +242,13 @@ import { teachers, levels as difficulties, settings, hint, gradeAnswer } from '.
 test('personalizing is free, learner-specific, and does not bypass access confirmation', () => {
   const p = { name: 'Guest' };
   const subject = subjects[0];
-  assert.deepEqual(selection('setup/' + subject.id, p), { product: 'lesson', subject: null });
+  assert.deepEqual(selection('setup/' + subject.id, p), {
+    product: 'lesson',
+    subject: null,
+    contents: false,
+    module: null,
+    ask: false,
+  });
   assert.equal(selection('setup/missing', p).subject, null);
   assert.equal(balance(p).credits, 300);
   assert.deepEqual(settings(p), { name: '', teacher: 0, difficulty: 'Beginner' });
@@ -251,7 +257,13 @@ test('personalizing is free, learner-specific, and does not bypass access confir
   assert.equal(selection('lesson/' + subject.id, p).subject, null);
   assert.ok(confirmStart(p, 'lesson', subject, 'spend'));
   const amount = balance(p).credits;
-  assert.deepEqual(selection('setup/' + subject.id, p), { product: 'lesson', subject });
+  assert.deepEqual(selection('setup/' + subject.id, p), {
+    product: 'lesson',
+    subject,
+    contents: true,
+    module: null,
+    ask: false,
+  });
   for (const t of teachers)
     for (const difficulty of difficulties) {
       p.classroom = { name: 'Aya', teacher: t.id, difficulty };
@@ -332,4 +344,33 @@ test('ten original teachers have 3D expression keys, portraits and timed speech'
       clip.marks.every(([ms, id], i) => id >= 0 && id <= 21 && (!i || ms >= clip.marks[i - 1][0])),
     );
   }
+});
+
+import { modulesFor, moduleOf, moduleCount } from './src/modules.js';
+test('local A/L lessons open a contents page of syllabus modules, then one module', () => {
+  const p = { name: 'Guest' };
+  const al = courses.filter((c) => c.level === 'al' && c.syllabus === 'local');
+  assert.equal(al.length, 9);
+  for (const c of al) {
+    const groups = modulesFor(c);
+    assert.ok(groups.length, c.name + ' has modules');
+    const numbers = groups.flatMap((g) => g.modules.map((m) => m.number));
+    assert.deepEqual(numbers, numbers.map((_, i) => i + 1), c.name + ' numbers run on');
+    assert.equal(moduleCount(c), numbers.length);
+  }
+  assert.equal(moduleCount(al.find((c) => c.source === 'physics')), 11);
+  assert.equal(moduleCount(al.find((c) => c.source === 'chemistry')), 14);
+  assert.equal(modulesFor(courses.find((c) => c.syllabus === 'international')), null);
+  assert.equal(modulesFor(courses.find((c) => c.level === 'ol')), null);
+  const chemistry = al.find((c) => c.source === 'chemistry');
+  assert.ok(confirmStart(p, 'lesson', chemistry, 'spend'));
+  assert.equal(selection('lesson/' + chemistry.id, p).contents, true);
+  const one = selection('lesson/' + chemistry.id + '/12', p);
+  assert.equal(one.contents, false);
+  assert.equal(one.module.title, 'Equilibrium');
+  assert.equal(one.module.number, 12);
+  assert.equal(selection('lesson/' + chemistry.id + '/99', p).contents, true);
+  assert.equal(selection('lesson/' + chemistry.id + '/ask', p).ask, true);
+  assert.equal(selection('lesson/' + chemistry.id + '/ask', p).contents, false);
+  assert.equal(moduleOf(chemistry, 0), null);
 });

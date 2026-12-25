@@ -61,22 +61,35 @@ export async function explainNotes(turn, frames, options, signal) {
     const notes = frames.slice(i, i + 5).map(({ note }) => note);
     const spoken = await writeAnswer(turn.q, { ...options, notes }, signal);
     if (spoken.length !== notes.length) throw Error('Some concepts are missing. Please try again.');
-    steps.push(...spoken.map(({ voice }, j) => ({ note: notes[j], voice })));
+    steps.push(
+      ...spoken.map(({ voice }, j) => {
+        const visual = frames[i + j].visual;
+        return visual ? { note: notes[j], voice, visual } : { note: notes[j], voice };
+      }),
+    );
   }
   return steps;
 }
 
-export function notebook(learner, subject, medium) {
+// With a module number, the notebook keeps only that module's boards; without one, only
+// the boards of free questions.
+export function notebook(learner, subject, medium, module = null) {
   const all = (learner.boards ??= []);
-  const matches = (b) => b.subject === subject && b.medium === medium;
+  const matches = (b) =>
+    b.subject === subject && b.medium === medium && (b.module ?? null) === module;
   let current = all.find(matches);
   function touch() {
     if (current) all.splice(all.indexOf(current), 1);
-    else current = { subject, medium, turns: [] };
+    else current = module ? { subject, medium, module, turns: [] } : { subject, medium, turns: [] };
     current.time = Date.now();
     all.unshift(current);
   }
   return {
+    // The parts a module is taught in, and how many are taught.
+    setPlan(plan) {
+      touch();
+      current.plan = plan;
+    },
     saveCanvas(canvas) {
       touch();
       current.canvas = canvas;

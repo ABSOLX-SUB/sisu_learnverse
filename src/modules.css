@@ -1,0 +1,290 @@
+/* A subject's contents: its syllabus modules, with progress. */
+.moduleShelf {
+  max-width: 1080px !important;
+}
+.moduleBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 560;
+  margin-bottom: 18px;
+}
+.moduleBack:hover {
+  color: var(--accent);
+}
+.moduleBack .icon,
+.moduleGo .icon,
+.moduleStart .icon,
+.moduleBar .icon {
+  width: 16px;
+  height: 16px;
+}
+.moduleHead {
+  display: grid;
+  grid-template-columns: 190px 1fr auto;
+  gap: clamp(18px, 3vw, 34px);
+  align-items: center;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 30px;
+}
+.moduleArt {
+  display: block;
+  aspect-ratio: 1.45;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.moduleArt svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.moduleKicker {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 620;
+  letter-spacing: 0.02em;
+}
+.moduleHead h1 {
+  margin: 0;
+}
+.moduleHead h1 + p {
+  margin: 6px 0 14px;
+  color: var(--muted);
+  max-width: 52ch;
+}
+.moduleMeter {
+  height: 6px;
+  max-width: 340px;
+  border-radius: 6px;
+  background: #ecebf3;
+  overflow: hidden;
+}
+.moduleMeter span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.moduleHead small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.moduleStart {
+  display: grid;
+  gap: 8px;
+  justify-items: stretch;
+  min-width: 220px;
+  max-width: 260px;
+  text-align: center;
+}
+.moduleStart .primary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.moduleStart > span {
+  color: var(--muted);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moduleStart .minor {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 560;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.moduleGroup + .moduleGroup {
+  margin-top: 30px;
+}
+.moduleGroup h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.moduleGroup h2 span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 480;
+}
+.moduleList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.moduleList li + li {
+  border-top: 1px solid #ecedf2;
+}
+.moduleRow {
+  display: grid;
+  grid-template-columns: 34px 1fr auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 13px 18px;
+  color: var(--ink);
+  transition: background 0.15s;
+}
+.moduleRow:hover {
+  background: #f8f6fd;
+}
+.moduleNumber {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f1eefa;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.moduleRow.done .moduleNumber {
+  background: var(--accent);
+  color: white;
+}
+.moduleTitle {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.moduleTitle b {
+  font-weight: 590;
+  font-size: 14.5px;
+}
+.moduleTitle small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.moduleState {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 560;
+  color: #8a5a00;
+}
+.moduleState.done {
+  color: #1d7a46;
+}
+.moduleState .icon {
+  width: 15px;
+  height: 15px;
+}
+.moduleGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .moduleHead {
+    grid-template-columns: 1fr;
+  }
+  .moduleArt {
+    display: none;
+  }
+  .moduleStart {
+    max-width: none;
+  }
+  .moduleRow {
+    grid-template-columns: 30px 1fr auto;
+    padding: 12px 14px;
+  }
+  .moduleState {
+    display: none;
+  }
+}
+
+/* In the classroom: the parts of the module and the button for the next one. */
+.moduleBar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+  padding: 8px 8px 8px 14px;
+  background: #ffffffeb;
+  border: 1px solid #ded9ee;
+  border-radius: 14px;
+  backdrop-filter: blur(6px);
+}
+.moduleBar[hidden] {
+  display: none;
+}
+.partList {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: none;
+}
+.partList li {
+  width: 16px;
+  height: 6px;
+  border-radius: 4px;
+  background: #e3e0ee;
+}
+.partList li.done {
+  background: #52218e;
+}
+.partList li.next {
+  background: #b9a4e3;
+}
+.partLabel {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  font-size: 13px;
+  color: #615d75;
+  line-height: 1.35;
+}
+.partLabel b {
+  color: #1c1a2b;
+  font-weight: 640;
+}
+.moduleBar .primary {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto !important;
+  height: auto !important;
+  min-height: 38px;
+  padding: 8px 14px !important;
+  border-radius: 10px;
+  background: #52218e;
+  color: white;
+  font-size: 13.5px !important;
+  font-weight: 600;
+}
+.moduleBar .primary:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 560px) {
+  .partList {
+    display: none;
+  }
+}
