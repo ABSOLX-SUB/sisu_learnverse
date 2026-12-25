@@ -1,3 +1,4 @@
+import { openDriver } from './driver.js';
 import { openOpener } from './opener.js';
 import { openEnergy } from './energy.js';
 import { openPanel } from './panel.js';
@@ -105,5 +106,12 @@ export const benches = [
     code: '8.3.1',
     open: openOpener,
     label: ['3D bottle opener workshop', '3D මූඩි විවෘතකරණය'],
+  },
+  {
+    slug: 'manufacturing',
+    id: 'driver',
+    code: '8.4.1',
+    open: openDriver,
+    label: ['3D screwdriver workshop', '3D ඉස්කුරුප්පු නියන් වැඩපොළ'],
   },
 ];
