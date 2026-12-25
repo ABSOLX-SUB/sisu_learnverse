@@ -29,6 +29,7 @@ export function meterProbes(
     first = -2.67,
     pitch = 1.37,
     park = 1.68,
+    parkOffset = 1.435,
     label = 'Ω +',
     boardZ = -1.3,
     boardZoom = 1.8,
@@ -58,6 +59,7 @@ export function meterProbes(
     print,
   } = studio;
   // Leads run from the front sockets, through strain reliefs, to the movable tips.
+  let reversed = false;
   const probes = [-1, 1].map((sign, i) => {
     const m = i ? scarlet : rubber,
       x = -2.65 + sign * 1.432;
@@ -84,6 +86,9 @@ export function meterProbes(
     const start = V(x, 1.803, 3.58),
       dir = V(sign * 0.192, 0.244, 1).normalize();
     p.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
+    const spread = Math.abs(dir.x);
+    let fromX = dir.x,
+      toX = dir.x;
     const cable = mesh(scene, new T.BufferGeometry(), m);
     const current = V(),
       target = V(),
@@ -106,14 +111,16 @@ export function meterProbes(
     }
     return {
       drag(z) {
-        current.set(3.08 + sign * 1.435, 0.89, z);
+        current.set(3.08 + (reversed ? -sign : sign) * 1.435, 0.89, z);
         p.position.copy(current);
         wire();
       },
       move(row, initial) {
+        fromX = dir.x;
+        toX = (reversed ? -sign : sign) * spread;
         origin.copy(current);
         target.set(
-          3.08 + sign * (row === -1 ? 0 : 1.435),
+          3.08 + (reversed ? -sign : sign) * (row === null ? parkOffset : row === -1 ? 0 : 1.435),
           row === null ? 0.36 : row === -1 ? 1.19 : 0.625,
           row === null ? park : row === -1 ? 1.19 : first + row * pitch,
         );
@@ -122,9 +129,17 @@ export function meterProbes(
       step(t) {
         if (drag?.index === i && drag.moving) return;
         if (!current.equals(target) || !cable.geometry.attributes.position) {
+          if (fromX !== toX) {
+            dir.x = fromX + (toX - fromX) * t;
+            dir.z = Math.sqrt(1 - dir.x ** 2 - dir.y ** 2);
+            p.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
+          }
           current.lerpVectors(origin, target, t);
           p.position.copy(current);
-          p.position.y += 0.76 * Math.sin(t * pi) * Math.min(1, origin.distanceTo(target));
+          p.position.y +=
+            (fromX !== toX && i ? 1.47 : 0.76) *
+            Math.sin(t * pi) *
+            Math.min(1, origin.distanceTo(target));
           wire();
         }
       },
@@ -134,6 +149,7 @@ export function meterProbes(
   const hit = new T.Raycaster();
   function aim(x, y) {
     const b = canvas.getBoundingClientRect();
+    cam.updateMatrixWorld();
     hit.setFromCamera(
       { x: ((x - b.left) * 2) / b.width - 1, y: 1 - (2 * (y - b.top)) / b.height },
       cam,
@@ -188,17 +204,20 @@ export function meterProbes(
     const pt = hit.ray.intersectPlane(plane, V());
     if (!pt) return;
     const row = Math.round((pt.z - first) / pitch);
-    const x = 3.08 + (drag.index ? 1 : -1) * 1.435;
+    const side = reversed ? 1 - drag.index : drag.index;
+    const x = 3.08 + (side ? 1 : -1) * 1.435;
     drag.pad =
       row >= 0 &&
       row < rows &&
       Math.abs(pt.z - first - row * pitch) <= pitch / 2 &&
       Math.abs(pt.x - x) < 1.05
-        ? 2 * row + drag.index
+        ? 2 * row + side
         : null;
     targetRing.visible = drag.pad !== null;
     targetRing.position.set(x, 0.64, first + row * pitch);
-    probes[drag.index].drag(Math.max(-3.3, Math.min(pt.z, park)));
+    probes[drag.index].drag(
+      Math.max(-3.3, Math.min(pt.z, Math.max(park, first + (rows - 1) * pitch))),
+    );
     render();
   };
   function release(e) {
@@ -266,7 +285,8 @@ export function meterProbes(
     view,
     update(s) {
       draggable = canDrag(s);
-      const key = s.tips.join(',');
+      reversed = Boolean(s.reversed);
+      const key = reversed + ':' + s.tips.join(',');
       if (initial || key !== last) probes.forEach((p, i) => p.move(s.tips[i], initial));
       last = key;
       initial = false;

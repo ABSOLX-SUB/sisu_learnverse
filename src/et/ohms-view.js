@@ -6,33 +6,27 @@ import { ranges, names } from './ohms-state.js';
 
 const pi = Math.PI;
 const angles = [-1.12, -0.38, 0.38, 1.12];
-export function ohmsView(host, onPick) {
-  const studio = benchStudio();
-  if (!studio) return null;
+export function analogueMeter(studio) {
   const {
-    scene,
-    keep,
-    mat,
-    black,
-    graphite,
-    trim,
-    edge,
-    amber,
-    chrome,
-    brass,
-    paper,
-    scarlet,
-    pcb,
     group,
-    mesh,
     box,
     cyl,
     ring,
-    texture,
-    film,
-    print,
     shadow,
+    print,
+    keep,
+    film,
+    mat,
+    texture,
     screw,
+    edge,
+    black,
+    graphite,
+    chrome,
+    trim,
+    paper,
+    amber,
+    scarlet,
   } = studio;
   const meter = meterBody(studio);
   box(meter, black, 0, 1.39, -2.19, 4.91, 0.2, 3.25, 0.1);
@@ -155,6 +149,31 @@ export function ohmsView(host, onPick) {
   print(adjust, 0, 0.01, 0.7, 1.17, 0.23, '−    •    +', 0.2);
   print(meter, 0, 1.379, 3.28, 1.45, 0.24, 'Ω   ONLY', 0.154, '#ffc452');
   print(meter, 0, 1.379, 3.54, 1.73, 0.19, 'INTERNAL CELL', 0.127);
+  return { meter, rotary, trimKnob, needle };
+}
+
+export function ohmsView(host, onPick) {
+  const studio = benchStudio();
+  if (!studio) return null;
+  const {
+    scene,
+    group,
+    shadow,
+    box,
+    black,
+    pcb,
+    texture,
+    film,
+    mat,
+    screw,
+    mesh,
+    cyl,
+    chrome,
+    ring,
+    brass,
+    scarlet,
+  } = studio;
+  const { meter, rotary, trimKnob, needle } = analogueMeter(studio);
   const jig = group(scene, 3.08, 0, -1.3);
   shadow(jig, 0, 0.01, 0, 6.84, 7.4);
   box(jig, black, 0, 0.122, 0, 4.45, 0.234, 5.22, 0.095);

@@ -1,3 +1,4 @@
+import { openDiode } from './diode.js';
 import { openTransformer } from './transformer.js';
 import { openShunt } from './shunt.js';
 import { openGenerator } from './generator.js';
@@ -241,5 +242,12 @@ export const benches = [
     code: '2.6.1',
     open: openTransformer,
     label: ['3D transformer losses', '3D පරිණාමක හානි'],
+  },
+  {
+    slug: 'analogue',
+    id: 'diode',
+    code: '3.2.1',
+    open: openDiode,
+    label: ['3D diode tester', '3D ඩයෝඩ පරීක්ෂාව'],
   },
 ];
