@@ -1,0 +1,34 @@
+.openerChart {
+  display: none;
+}
+.openerLab .scFlat .openerChart {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background-color: #143540;
+  background-image:
+    linear-gradient(#57869438 1px, transparent 1px),
+    linear-gradient(90deg, #57869438 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.openerChart svg {
+  width: 98%;
+  max-height: calc(100% - 94px);
+  font: bold 4.6px monospace;
+  text-anchor: middle;
+}
+.openerLab .mtActions:empty,
+.openerLab .mtNotice:empty {
+  display: none;
+}
+.openerLab .scControls label {
+  grid-template-columns: auto minmax(0, 1fr) 68px;
+}
+.openerLab .rmRead b {
+  font-size: clamp(14px, 1.3vw, 19px);
+}
+.openerLab .mtActions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

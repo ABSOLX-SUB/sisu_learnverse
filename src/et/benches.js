@@ -1,3 +1,4 @@
+import { openOpener } from './opener.js';
 import { openEnergy } from './energy.js';
 import { openPanel } from './panel.js';
 import { openStairs } from './stairs.js';
@@ -97,5 +98,12 @@ export const benches = [
     code: 'S11',
     open: openEnergy,
     label: ['3D energy & cost lab', '3D ශක්තිය හා වියදම'],
+  },
+  {
+    slug: 'manufacturing',
+    id: 'opener',
+    code: '8.3.1',
+    open: openOpener,
+    label: ['3D bottle opener workshop', '3D මූඩි විවෘතකරණය'],
   },
 ];
