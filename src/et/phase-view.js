@@ -2,9 +2,10 @@ import * as T from 'three';
 import { benchStudio } from './bench-studio.js';
 import { benchCamera } from './dc-fixture.js';
 import { generatorFixture } from './generator-fixture.js';
-import { timeAt } from './phase-r-trace.js';
+import { timeAt } from './phase-trace.js';
 
-export function phaseView(host, screen, pick, state) {
+export function phaseView(host, screen, pick, state, config) {
+  const cap = config.liveBoard;
   const studio = benchStudio();
   if (!studio) return null;
   const {
@@ -31,17 +32,17 @@ export function phaseView(host, screen, pick, state) {
   } = studio;
   const { source, trace, glass, updateDial } = generatorFixture(studio, screen, pick, state, {
     field: 'hz',
-    min: 250,
-    max: 1500,
+    min: cap ? 500 : 250,
+    max: cap ? 2000 : 1500,
     step: 250,
-    title: 'DSO 751    /    PHASE LAB',
+    title: cap ? 'DSO 752    /    PHASE LAB' : 'DSO 751    /    PHASE LAB',
     legend: '0.25 ms/div',
     unit: 'Hz',
     outputs: 'CH 1   V          CH 2   I',
   });
   const blue = mat(0x12bfd5, 0.1),
-    board = mat(0x086558, 0.14, 0.41),
-    track = mat(0x1d9175, 0.25, 0.36);
+    board = mat(cap ? 0x114674 : 0x086558, 0.14, 0.41),
+    track = mat(cap ? 0x236499 : 0x1d9175, 0.25, 0.36);
   const block = group(scene, 4.28, 0, -0.58);
   shadow(block, 0, 0.015, 0, 7.35, 11.9);
   box(block, rubber, 0, 0.41, 0, 5.02, 0.75, 8.13, 0.23);
@@ -52,7 +53,16 @@ export function phaseView(host, screen, pick, state) {
       box(block, edge, k * 2.582, 0.71, j * 0.26, 0.022, 0.327, 0.139);
     for (const end of [-1, 1]) screw(block, k * 2.24, 1.22, end * 3.78, 0.083);
   }
-  print(block, 0, 1.224, -3.78, 4.12, 0.32, 'SISU     /     RESISTOR TRAINER', 0.208);
+  print(
+    block,
+    0,
+    1.224,
+    -3.78,
+    4.12,
+    0.32,
+    cap ? 'SISU    /    CAPACITOR TRAINER' : 'SISU     /     RESISTOR TRAINER',
+    0.208,
+  );
   const pcb = group(block, 0, 1.45, -1.27);
   box(pcb, board, 0, -0.083, 0, 4.54, 0.16, 4.24, 0.076);
   for (const k of [-1, 1])
@@ -106,7 +116,16 @@ export function phaseView(host, screen, pick, state) {
       cyl(pcb, brass, x, 0.022, 1.57, 0.064, 0.023);
     }
   }
-  print(pcb, 0, 0.022, -1.56, 2.74, 0.33, 'R1     100 Ω    ±5%', 0.211);
+  print(
+    pcb,
+    0,
+    0.022,
+    cap ? -1.73 : -1.56,
+    2.74,
+    0.33,
+    cap ? 'C1     FILM     1 µF' : 'R1     100 Ω    ±5%',
+    0.211,
+  );
   print(pcb, 0, 0.025, 1.7, 2.81, 0.28, 'CURRENT MONITOR', 0.197);
   box(pcb, black, 0, 0.167, 0.7, 1.09, 0.29, 1.36, 0.058);
   print(pcb, 0, 0.318, 0.69, 0.914, 0.28, 'IM 751', 0.185, '#b4b6ac');
@@ -128,35 +147,87 @@ export function phaseView(host, screen, pick, state) {
     }
   }
   const load = group(pcb, 0, 0.474, -0.73);
-  const body = mat(0xe9cb92, 0.05, 0.36);
-  function axial(m, x, r, h) {
-    cyl(load, m, x, 0, 0, r, h).rotation.z = Math.PI / 2;
+  let updateCharge, led, keyMat;
+  if (cap) {
+    const casing = mat(0xb53016, 0.03, 0.28),
+      resin = mat(0x5f2018, 0.08, 0.49);
+    for (const end of [-1, 1])
+      cyl(load, chrome, end * 1.426, 0, 0, 0.055, 0.66).rotation.z = Math.PI / 2;
+    box(load, resin, 0, 0, 0, 2.46, 0.596, 0.817, 0.058);
+    box(load, casing, 0, 0, 0, 2.31, 0.75, 0.972, 0.119);
+    print(load, 0, 0.382, -0.1, 2.03, 0.287, '1µ0   J   63V', 0.23, '#fff6e6');
+    print(load, 0, 0.382, 0.17, 1.9, 0.19, 'MKP    /    105', 0.153, '#ffedcf');
+    box(block, edge, 0, 1.294, 1.68, 4.41, 0.188, 1.24, 0.089);
+    const charge = studio.texture(840, 200, () => {});
+    studio.film(
+      block,
+      studio.keep(new T.MeshBasicMaterial({ map: charge })),
+      0,
+      1.4,
+      1.68,
+      4.19,
+      1,
+    );
+    updateCharge = (ms) => {
+      const q = config.sample(state, ms).chargeUC;
+      const c = charge.image.getContext('2d');
+      c.fillStyle = '#07191e';
+      c.fillRect(0, 0, 840, 200);
+      c.font = 'bold 33px monospace';
+      c.fillStyle = '#b5c9d0';
+      c.fillText('CHARGE   Q = CV', 26, 59);
+      c.font = 'bold 60px monospace';
+      c.fillStyle = '#fff4b9';
+      c.fillText((Math.abs(q) < 0.005 ? 0 : q).toFixed(2) + ' µC', 26, 151);
+      const positive = '#ffb664',
+        negative = '#63d4ff';
+      for (const side of [-1, 1]) {
+        const active = -side * q;
+        c.fillStyle = Math.abs(active) < 0.005 ? '#87969c' : active > 0 ? positive : negative;
+        c.fillRect(581 + side * 28, 24, 10, 152);
+        const amount = Math.round(Math.abs(q) * 3);
+        for (let i = 0; i < 12; i++) {
+          const x = 586 + side * (59 + 39 * (i % 4)),
+            y = 47 + Math.floor(i / 4) * 53;
+          c.globalAlpha = i < amount ? 1 : 0.11;
+          c.fillRect(x - 12, y - 3, 24, 6);
+          if (active > 0) c.fillRect(x - 3, y - 12, 6, 24);
+        }
+        c.globalAlpha = 1;
+      }
+      charge.needsUpdate = true;
+    };
+  } else {
+    const body = mat(0xe9cb92, 0.05, 0.36);
+    function axial(m, x, r, h) {
+      cyl(load, m, x, 0, 0, r, h).rotation.z = Math.PI / 2;
+    }
+    axial(chrome, 0, 0.056, 3.54);
+    axial(body, 0, 0.286, 2.07);
+    for (const end of [-1, 1]) {
+      axial(body, end * 0.934, 0.327, 0.37);
+      ring(load, body, end * 1.096, 0, 0, 0.247, 0.08).rotation.y = Math.PI / 2;
+    }
+    const brown = mat(0x71321e);
+    for (const [x, m] of [
+      [-0.66, brown],
+      [-0.335, edge],
+      [0, brown],
+      [0.637, brass],
+    ])
+      axial(m, x, 0.293, 0.143);
+    // Channel invert switch, pilot and monitor output terminals.
+    const key = group(block, -0.83, 1.216, 1.65);
+    key.userData.pick = 'invert';
+    box(key, edge, 0, 0.05, 0, 2.11, 0.158, 0.89, 0.078);
+    keyMat = mat(0x116475);
+    box(key, keyMat, 0, 0.168, 0, 1.99, 0.222, 0.758, 0.104);
+    print(key, 0, 0.284, 0, 1.79, 0.325, 'CH 2    INV', 0.219);
+    led = mat(0x152827);
+    cyl(block, black, 0.687, 1.26, 1.65, 0.222, 0.104);
+    cyl(block, led, 0.687, 1.351, 1.65, 0.151, 0.103);
+    print(block, 1.52, 1.224, 1.65, 1.06, 0.283, 'INV', 0.194);
   }
-  axial(chrome, 0, 0.056, 3.54);
-  axial(body, 0, 0.286, 2.07);
-  for (const end of [-1, 1]) {
-    axial(body, end * 0.934, 0.327, 0.37);
-    ring(load, body, end * 1.096, 0, 0, 0.247, 0.08).rotation.y = Math.PI / 2;
-  }
-  const brown = mat(0x71321e);
-  for (const [x, m] of [
-    [-0.66, brown],
-    [-0.335, edge],
-    [0, brown],
-    [0.637, brass],
-  ])
-    axial(m, x, 0.293, 0.143);
-  // Channel invert switch, pilot and monitor output terminals.
-  const key = group(block, -0.83, 1.216, 1.65);
-  key.userData.pick = 'invert';
-  box(key, edge, 0, 0.05, 0, 2.11, 0.158, 0.89, 0.078);
-  const keyMat = mat(0x116475);
-  box(key, keyMat, 0, 0.168, 0, 1.99, 0.222, 0.758, 0.104);
-  print(key, 0, 0.284, 0, 1.79, 0.325, 'CH 2    INV', 0.219);
-  const led = mat(0x152827);
-  cyl(block, black, 0.687, 1.26, 1.65, 0.222, 0.104);
-  cyl(block, led, 0.687, 1.351, 1.65, 0.151, 0.103);
-  print(block, 1.52, 1.224, 1.65, 1.06, 0.283, 'INV', 0.194);
   function plug(p, x, y, z, color) {
     const g = group(p, x, y, z);
     cyl(g, chrome, 0, 0.102, 0, 0.377, 0.193, 6);
@@ -227,7 +298,7 @@ export function phaseView(host, screen, pick, state) {
     if (hit) {
       held = true;
       canvas.setPointerCapture(e.pointerId);
-      pick('cursor', timeAt(hit.uv.x, 0.25));
+      pick('cursor', timeAt(hit.uv.x, config.step, config.cursorMax));
     }
     if (held) e.stopImmediatePropagation();
   }
@@ -247,10 +318,21 @@ export function phaseView(host, screen, pick, state) {
     ...camera,
     update() {
       updateDial();
+      if (cap) return;
       keyMat.color.set(state.inverted ? 0xab3b23 : 0x116475);
       led.emissive.set(state.inverted ? 0xff4e19 : 0x072e26);
     },
-    refresh() {
+    refresh(ms) {
+      if (cap)
+        updateCharge(
+          state.stage === 'demo'
+            ? ms
+            : state.stage === 'peak'
+              ? 500 / state.hz
+              : state.stage === 'delay'
+                ? state.cursor
+                : 250 / state.hz,
+        );
       trace.needsUpdate = true;
       camera.paint();
     },

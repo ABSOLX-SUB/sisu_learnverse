@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newPhaseR, phaseAction, periodMs, resistorSample } from './src/et/phase-r-state.js';
-import { timeAt } from './src/et/phase-r-trace.js';
+import { timeAt } from './src/et/phase-trace.js';
 import { bank, earned, canPlay } from './src/et/workshop.js';
 import { acJobs } from './src/et/ac.js';
 

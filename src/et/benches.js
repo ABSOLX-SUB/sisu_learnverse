@@ -1,3 +1,4 @@
+import { openPhaseC } from './phase-c.js';
 import { openMotor } from './motor.js';
 import { openOhms } from './ohms.js';
 import { openLed } from './led.js';
@@ -39,5 +40,12 @@ export const benches = [
     code: '7.5.1',
     open: openPhaseR,
     label: ['3D resistor phase lab', '3D ප්‍රතිරෝධකයේ කලා වෙනස'],
+  },
+  {
+    slug: 'ac',
+    id: 'phase-c',
+    code: '7.5.2',
+    open: openPhaseC,
+    label: ['3D capacitor phase lab', '3D ධාරිත්‍රකයේ කලා වෙනස'],
   },
 ];
