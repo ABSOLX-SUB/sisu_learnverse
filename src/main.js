@@ -28,6 +28,7 @@ import { play } from './light.js';
 import { engineering } from './et/game.js';
 import { openMotor } from './et/motor.js';
 import { openOhms } from './et/ohms.js';
+import { openLed } from './et/led.js';
 import { motorLink } from './et/motor-state.js';
 import { subjectCampus } from './sft/game.js';
 import { biosystems } from './bst/game.js';
@@ -551,6 +552,7 @@ function browse() {
   else catalog(page, course.product, ui);
 }
 function sharedWorkbench() {
+  if (motorLink(location, 'led')) return openLed;
   if (motorLink(location, 'ohms')) return openOhms;
   if (motorLink(location)) return openMotor;
 }

@@ -344,9 +344,13 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   ohmsButton.className = 'mtLaunch';
   ohmsButton.textContent = t('3D ohmmeter', '3D ඕම් මීටරය') + ' ↗';
   ohmsButton.onclick = () => motorSite.workbench('ohms');
-  find('.etQuizLinks').prepend(motorButton,ohmsButton);
+  const ledButton = document.createElement('button');
+  ledButton.className = 'mtLaunch';
+  ledButton.textContent = t('3D LED circuit', '3D LED පරිපථය') + ' ↗';
+  ledButton.onclick = () => motorSite.workbench('led');
+  find('.etQuizLinks').prepend(motorButton,ohmsButton,ledButton);
   const play = new URLSearchParams(location.search).get('play');
-  if (play === 'motor' || play === 'ohms') motorSite.workbench(play);
+  if (['motor','ohms','led'].includes(play)) motorSite.workbench(play);
   if (play === 'mcq') quiz.list();
   sites.find((site) => site.slug === play)?.open();
   return () => {

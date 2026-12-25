@@ -4,6 +4,7 @@ import * as site from './yard-model.js';
 import { dcJobs } from './dc.js';
 import { openMotor } from './motor.js';
 import { openOhms } from './ohms.js';
+import { openLed } from './led.js';
 import * as bench from './dc-model.js';
 import { installationJobs } from './installation.js';
 import * as house from './installation-model.js';
@@ -302,8 +303,9 @@ export function yard(
   let closeBench;
   function workbench(lab) {
     if (slug !== 'dc' || challenge || closeBench) return;
-    const job = lab === 'ohms' ? 1 : 0;
-    const launch = job === 1 ? openOhms : openMotor;
+    const job = ['motor', 'ohms', 'led'].indexOf(lab);
+    if (job < 0) return;
+    const launch = [openMotor, openOhms, openLed][job];
     onOpen();
     const link = (enabled) => {
       const url = new URL(location.href);
@@ -406,6 +408,7 @@ export function yard(
      : `<button class="thOverview" data-overview>${overviewText} ↗</button>
  ${slug==='dc'?'<button class="mtLaunch" data-motor-lab>'+t('3D motor workbench','3D මෝටර් වැඩපොළ')+' ↗</button>':''}
  ${slug==='dc'?'<button class="mtLaunch" data-ohms-lab>'+t('3D ohmmeter','3D ඕම් මීටරය')+' ↗</button>':''}
+ ${slug==='dc'?'<button class="mtLaunch" data-led-lab>'+t('3D LED circuit','3D LED පරිපථය')+' ↗</button>':''}
  <img src="et/zone${zone}.webp?v=studio3" alt="">`
  }
  <button class="cyAction" data-build="${first < 0 ? replay : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : !building ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
@@ -749,6 +752,7 @@ export function yard(
     } else if ('leave' in d) close();
     else if ('motorLab' in d) workbench('motor');
     else if ('ohmsLab' in d) workbench('ohms');
+    else if ('ledLab' in d) workbench('led');
     else if ('menu' in d) menu();
     else if ('build' in d) learn(+d.build);
     else if ('overview' in d) learn(Math.max(next(), 0), false, true);
