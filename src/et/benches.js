@@ -1,3 +1,4 @@
+import { openMicrometer } from './micrometer.js';
 import { openVernier } from './vernier.js';
 import { openAudit } from './audit.js';
 import { openBlock } from './block.js';
@@ -161,5 +162,12 @@ export const benches = [
     code: 'S3',
     open: openVernier,
     label: ['3D vernier calliper', '3D වර්නියර් කැලිපරය'],
+  },
+  {
+    slug: 'manufacturing',
+    id: 'micrometer',
+    code: 'S4',
+    open: openMicrometer,
+    label: ['3D outside micrometer', '3D මයික්‍රෝමීටරය'],
   },
 ];

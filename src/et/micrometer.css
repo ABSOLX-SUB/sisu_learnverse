@@ -1,0 +1,65 @@
+.mcLab .mtHeader {
+  background: #242d32;
+}
+.mcLab .mtPanel {
+  gap: 14px;
+}
+.mcLab .mcTurns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.mcLab .vnRange input[type='text'] {
+  border: 1px solid #98b5b0;
+  border-radius: 9px;
+  text-align: center;
+  font: 600 20px system-ui;
+  min-width: 0;
+  color: var(--ink);
+  background: white;
+}
+.mcLab .vnRange input[type='text']:focus {
+  outline: 2px solid var(--leaf);
+}
+.mcLab .vnRange {
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+}
+.mcLab .vnDock {
+  max-width: 99%;
+}
+.mcLab .vnMarks button {
+  font-variant-numeric: tabular-nums;
+}
+.mcLab .vnInputs .vnMain {
+  color: #242d32;
+  background: #ffca66;
+}
+@container (width<385px) {
+  .mcLab .vnDock button {
+    padding: 7px 5px;
+    font-size: 11px;
+  }
+}
+@container (height<310px) {
+  .mcLab .vnDock button {
+    padding: 5px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 710px), (max-height: 550px) {
+  .mcLab .mtPanel {
+    gap: 10px;
+  }
+}
+.mcLab[data-step='demo'] .vnActions {
+  position: sticky;
+  bottom: 0;
+  padding: 5px 0;
+  background: #fafbf8;
+  box-shadow: 0 -6px 7px #fafbf8;
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .mcLab[data-step='demo'] .vnActions {
+    position: static;
+  }
+}

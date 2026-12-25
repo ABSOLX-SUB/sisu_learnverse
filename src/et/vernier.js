@@ -15,13 +15,9 @@ import {
 import { vernierView } from './vernier-view.js';
 import { scaleSheet, scaleStatus } from './vernier-scale.js';
 import { earned } from './workshop.js';
-import './vernier.css';
+import { metrologyPanel } from './metrology-panel.js';
 export function openVernier({ t, saveScore, storage, locked, back }) {
-  const d = document.createElement('dialog'),
-    s = newVernier();
-  const $ = (q) => d.querySelector(q);
-  const b = (key, label, css = '', extra = '') =>
-    `<button type="button" data-vn="${key}" class="${css}" ${extra}>${label}</button>`;
+  const s = newVernier();
   const title = t('Vernier calliper', 'වර්නියර් කැලිපරය');
   const views = {
     home: '3D',
@@ -32,23 +28,7 @@ export function openVernier({ t, saveScore, storage, locked, back }) {
   const preview = locked
     ? t('Finish S2 to save stars.', 'තරු සුරැකීමට S2 අවසන් කරන්න.')
     : t('Preview scores are not saved.', 'පෙරදසුනේ ලකුණු සුරැකෙන්නේ නැත.');
-  d.className = 'mtLab vnLab';
-  d.lang = t('en', 'si');
-  d.setAttribute('aria-label', title);
-  d.innerHTML = `<div class="mtHeader">${b('exit', '← ' + t('Back', 'ආපසු'))}<b>${title}</b><span>ET &nbsp;/&nbsp; S3</span>${b('reset', '↺ ' + t('Reset', 'යළි අරඹන්න'))}</div>
- <div class="mtBody"><div class="mtViewport">
- <div class="mtStage"><div class="vnSheet"><div class="vnGraphic"></div><div class="vnMarks"></div></div></div>
- <div class="vnStatus"></div>
- <div class="vnZoom">${b('out', '−', '', `aria-label="${t('Zoom out', 'කුඩා කරන්න')}"`)}${b('in', '+', '', `aria-label="${t('Zoom in', 'විශාල කරන්න')}"`)}</div>
- <div class="vnDock">${Object.entries(views)
-   .map(([id, n]) => b(id, n))
-   .join('')}</div>
- </div>
- <div class="mtPanel"><div class="vnMeta"><span>${t('Precision measurement', 'නිරවද්‍ය මිනුම්')}</span><b class="mtStep"></b></div>
- <div class="vnTitle" tabindex="-1"></div><div class="vnMeter"></div><div class="vnInputs"></div><div role="status" class="vnNote"></div><div class="vnActions"></div>
- <div class="mtBase">${t('Simulation · S3 · p. 74', 'ආදර්ශය · S3 · පි. 74')}</div></div></div>`;
-  document.body.append(d);
-  d.showModal();
+  const { d, $, b } = metrologyPanel(t, 'S3', title, views);
   const a = job.actions;
   const tr = (v) => (v.includes(' / ') ? t(...v.split(' / ')) : v);
   const guide = {
