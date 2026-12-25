@@ -1,3 +1,4 @@
+import { trainer } from './analogue-fixture.js';
 import * as T from 'three';
 import { benchStudio } from './bench-studio.js';
 import { benchCamera } from './dc-fixture.js';
@@ -8,7 +9,6 @@ export function bridgeBench(host, act) {
   const st = benchStudio();
   if (!st) return null;
   const {
-    scene,
     group,
     box,
     cyl,
@@ -30,42 +30,22 @@ export function bridgeBench(host, act) {
     paper,
     graphite,
   } = st;
-  const steel = mat(0xaabac3, 0.73, 0.31),
-    blue = mat(0x173046, 0.38, 0.37),
-    board = mat(0x075950, 0.21, 0.47),
-    caseMat = mat(0xcdd3cd, 0.21, 0.39),
-    can = mat(0x124680, 0.52, 0.22),
-    epoxy = mat(0x13171e, 0.16, 0.36);
-  const gold = '#ffca65',
-    mint = '#70ffdc';
-  const basic = (color) => keep(new T.MeshBasicMaterial({ color }));
-  const green = basic(mint),
-    yellow = basic(gold);
-  const base = group(scene, 0, 0.51, 0);
-  shadow(scene, 0, 0.01, 0, 20, 13);
-  box(base, rubber, 0, -0.28, 0, 13.73, 0.4, 8.68, 0.17);
-  box(base, steel, 0, -0.095, 0, 13.99, 0.29, 8.88, 0.135);
-  box(base, blue, 0, 0.041, 0, 13.81, 0.135, 8.72, 0.065);
-  for (const x of [-6.64, 6.64]) for (const z of [-4.09, 4.09]) screw(base, x, 0.113, z, 0.105);
-  function lead(p, m, pts, r = 0.048) {
-    return mesh(
-      p,
-      new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((pt) => new T.Vector3(...pt))), 32, r, 10),
-      m,
-    );
-  }
-  function knob(p, x, y, z, r) {
-    const k = group(p, x, y, z);
-    cyl(k, edge, 0, 0.04, 0, r * 1.14, 0.1);
-    cyl(k, graphite, 0, 0.2, 0, r, 0.31);
-    for (let i = 0; i < 32; i++) {
-      const a = (i * Math.PI) / 16;
-      box(k, rubber, r * Math.sin(a), 0.21, r * Math.cos(a), r * 0.1, 0.26, 0.046).rotation.y = a;
-    }
-    cyl(k, steel, 0, 0.365, 0, r * 0.9, 0.032);
-    box(k, edge, 0, 0.39, -r * 0.61, 0.047, 0.015, r * 0.57);
-    return k;
-  }
+  const {
+    base,
+    steel,
+    blue,
+    board,
+    caseMat,
+    can,
+    epoxy,
+    gold,
+    mint,
+    basic,
+    green,
+    yellow,
+    lead,
+    knob,
+  } = trainer(st);
   // Recessed display with two independent channels.
   const scope = group(base, -2.27, 0.084, -2.05);
   scope.userData.pick = 'scope';

@@ -1,3 +1,4 @@
+import { openRegulator } from './regulator.js';
 import { openBridge } from './bridge.js';
 import { openDiode } from './diode.js';
 import { openTransformer } from './transformer.js';
@@ -257,5 +258,12 @@ export const benches = [
     code: '3.3.1',
     open: openBridge,
     label: ['3D bridge rectifier', '3D සේතු සෘජුකාරකය'],
+  },
+  {
+    slug: 'analogue',
+    id: 'regulator',
+    code: '3.3.2',
+    open: openRegulator,
+    label: ['3D regulated DC supply', '3D යාමිත DC සැපයුම'],
   },
 ];

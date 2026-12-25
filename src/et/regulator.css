@@ -1,0 +1,110 @@
+.rgLab .vnFlat .vnSheet {
+  width: min(96cqw, calc(159cqh - 176px), 1100px);
+}
+.rgLab .vnGraphic svg {
+  height: auto;
+}
+.rgLab .mtPanel {
+  gap: 13px;
+}
+.rgLab .vnMeter:empty {
+  display: none;
+}
+.rgLab .rgPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.rgLab .rgPair button {
+  padding: 7px 3px;
+  min-height: 43px;
+}
+
+.rgLab .vnNote {
+  line-height: 1.53;
+}
+
+.rgLab .vnDock button {
+  padding-inline: 10px;
+}
+@media (max-width: 710px), (max-height: 720px) {
+  .rgLab .mtPanel {
+    gap: 9px;
+  }
+  .rgLab .vnInputs,
+  .rgLab .vnActions {
+    gap: 6px;
+  }
+  .rgLab .vnDock button {
+    padding-inline: 6px;
+  }
+  .rgLab .vnMeter b {
+    font-size: 16px;
+  }
+}
+@container (max-width:370px) {
+  .rgLab .vnDock button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}
+.rgLab .vnNote:empty {
+  display: none;
+}
+.rgLab #rgValue {
+  width: 100%;
+  padding: 10px;
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid #899f9c;
+  font: inherit;
+  font-size: 17px;
+  color: #142f35;
+  background: #fff;
+}
+
+.rgLab .vnGraphic [data-vn] {
+  cursor: pointer;
+}
+.rgLab .rgThree {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.rgLab .vnDock {
+  max-width: 97%;
+  overflow-x: auto;
+}
+.rgLab .vnDock button {
+  padding-inline: clamp(4px, 1cqw, 10px);
+}
+.rgLab .vnMeter {
+  font-variant-numeric: tabular-nums;
+}
+.rgLab .vnRange button {
+  padding: 2px;
+}
+.rgLab .vnRange input {
+  min-width: 0;
+  width: 100%;
+}
+@container (max-width:460px) {
+  .rgLab .vnDock button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}
+
+.rgLab .vnInputs button[aria-pressed='true'] {
+  background: #0a675e;
+  color: white;
+}
+.rgLab .rgThree button {
+  padding: 6px 4px;
+}
+.rgLab .vnMeter div:first-child b {
+  color: #ffcc6b;
+}
+.rgLab .vnMeter div:last-child b {
+  color: #69f4cb;
+}
