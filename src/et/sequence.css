@@ -1,0 +1,96 @@
+.seqLab .vnFlat .vnSheet {
+  width: min(97cqw, calc(181cqh - 192px), 1070px);
+}
+.seqLab .vnGraphic [data-vn] {
+  cursor: pointer;
+}
+.seqLab .seqPad,
+.seqLab .seqPair,
+.seqLab .seqFreq {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.seqLab .seqPair {
+  grid-template-columns: 1fr 1fr;
+}
+.seqLab .seqFreq {
+  grid-template-columns: repeat(4, 1fr);
+}
+.seqLab .seqPad button {
+  min-height: 47px;
+  color: #10262e;
+  background: var(--phase);
+  font-size: 19px;
+}
+.seqLab .seqPad button[aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 0 3px #15343a,
+    inset 0 0 0 5px #fff;
+}
+.seqLab .seqStop {
+  background: #a93228;
+  color: #fff;
+  min-height: 45px;
+}
+.seqLab .seqLog {
+  display: grid;
+  gap: 5px;
+}
+.seqLab .seqLog div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: #e8f1ee;
+  color: #22453c;
+  font-size: 14px;
+}
+.seqLab .seqLog b {
+  letter-spacing: 0.19em;
+}
+.seqLab .seqEntry {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  min-height: 45px;
+  background: white;
+  border: 1px solid #859e9b;
+  border-radius: 9px;
+  padding: 10px 14px;
+}
+.seqLab .vnNote {
+  line-height: 1.5;
+}
+.seqLab .seqFreq button {
+  padding: 8px 1px;
+}
+.seqLab .seqTime {
+  width: 100%;
+  margin: 0;
+  accent-color: #07665b;
+  min-height: 36px;
+  cursor: pointer;
+}
+.seqLab .vnMeter {
+  gap: 6px;
+}
+.seqLab .vnMeter b {
+  font-size: 17px;
+}
+@media (max-width: 710px), (max-height: 700px) {
+  .seqLab .mtPanel {
+    gap: 10px;
+  }
+  .seqLab .seqLog div {
+    padding: 6px 10px;
+  }
+  .seqLab .seqPair button {
+    padding: 8px 4px;
+  }
+  .seqLab .seqPad button {
+    min-height: 41px;
+    padding: 6px;
+  }
+}

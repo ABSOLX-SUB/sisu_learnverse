@@ -1,6 +1,6 @@
 import * as T from 'three';
-// Shared motor, shaft index and deck for the two single-phase experiments.
-export function motorRig(studio, number) {
+// Shared motor, shaft index and deck for the induction motor experiments.
+export function motorRig(studio, number, phases = 1) {
   const {
     scene,
     group,
@@ -106,7 +106,7 @@ export function motorRig(studio, number) {
   box(motor, enamel, -0.38, 1.8, 0, 1.96, 0.14, 1.58, 0.06);
   for (const x of [-1.2, 0.44]) for (const z of [-0.62, 0.62]) screw(motor, x, 1.874, z, 0.067);
   box(motor, steel, -0.38, 1.89, 0, 1.37, 0.046, 0.94, 0.02);
-  print(motor, -0.38, 1.923, -0.17, 1.24, 0.34, '1~   IM  /  04', 0.185, '#16242c');
+  print(motor, -0.38, 1.923, -0.17, 1.24, 0.34, phases + '~   IM  /  04', 0.185, '#16242c');
   print(motor, -0.38, 1.923, 0.15, 1.18, 0.27, '50 Hz    IP 54', 0.14, '#16242c');
   // Flexible conduit from the terminal cover to the insulated breakout.
   axial(motor, chrome, -1.46, 1.46, 0, 0.2, 0.31, 6);

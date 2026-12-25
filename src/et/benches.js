@@ -1,3 +1,4 @@
+import { openSequence } from './sequence.js';
 import { openReversal } from './reversal.js';
 import { openWindings } from './windings.js';
 import { openBatch } from './batch.js';
@@ -201,5 +202,12 @@ export const benches = [
     code: '2.4.2',
     open: openReversal,
     label: ['3D motor reversal', '3D මෝටර් දිශා මාරුව'],
+  },
+  {
+    slug: 'machines',
+    id: 'sequence',
+    code: '2.4.3',
+    open: openSequence,
+    label: ['3D phase sequence', '3D කලා අනුපිළිවෙළ'],
   },
 ];
