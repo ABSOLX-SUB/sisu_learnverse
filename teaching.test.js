@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lessonStream } from './teaching.mjs';
+import { lessonStream, lessonGrammar, matchVoice } from './teaching.mjs';
 import { explainNotes, notebook, writeAnswer } from './src/board.js';
 import { boardText } from './src/material.js';
 import { playback } from './src/playback.js';
@@ -147,4 +147,35 @@ test('graphs and sliders the model writes loosely still become a usable graph', 
 
 test('choices the model numbered itself are shown without the number', () => {
   assert.deepEqual(readVisual('check | Which? | 1) Constant force | 2) Force proportional to x | answer 2').choices, ['Constant force', 'Force proportional to x']);
+});
+
+test('a quick question has four answers and a reason shown after the tap', () => {
+  const v = readVisual('check | What is R for 6 V and 2 A? | 12 ohms | 3 ohms | 8 ohms | 4 ohms | answer 2 | why R = V / I = 6 / 2 = 3 ohms');
+  assert.equal(v.choices.length, 4);
+  assert.equal(v.right, 1);
+  assert.equal(v.why, 'R = V / I = 6 / 2 = 3 ohms');
+  assert.equal(readVisual('check | Q? | A | B | answer 1').why, '');
+  const grammar = lessonGrammar(0, false, true);
+  assert.match(grammar, /root ::= concept "\\n" asked "\\n" shown "\\n" asked/);
+  assert.match(grammar, /check ::= "check \| " ctext \( " \| " ctext \)\{4\} " \| answer " \[1-4\] " \| why " ctext/);
+});
+
+test('quick questions with more than one right answer are left out', () => {
+  assert.equal(readVisual('check | What are the three main subatomic particles? | Proton | Electron | Photon | Neutron | answer 4'), null);
+  assert.equal(readVisual('check | What is the charge of a neutron? | Positive | Negative | Zero | Neutral | answer 3'), null);
+  assert.equal(readVisual('check | Which way? | Increases | Rises | Falls | Stays the same | answer 1'), null);
+  assert.equal(readVisual('check | Which? | Proton | proton | Neutron | Electron | answer 1'), null);
+  assert.deepEqual(readVisual('check | Q? | a | b | c | answer 2 | answer 2 | why x').choices, ['a', 'b', 'c']);
+  assert.ok(readVisual('check | What is R for 6 V and 2 A? | 12 ohms | 3 ohms | 8 ohms | 4 ohms | answer 2 | why R = V / I'));
+});
+
+test("the teacher's words match what the board shows", () => {
+  const quiz = readVisual('check | Where are protons found? | In the electron cloud | In the nucleus | Orbiting | Outer shell | answer 2');
+  assert.equal(
+    matchVoice('Protons and neutrons sit together. Look at the slider now. They are in the nucleus.', quiz),
+    'Protons and neutrons sit together. Tap the answer you think is right.',
+  );
+  assert.equal(matchVoice('A proton is positive. Now look at the picture of it.', null), 'A proton is positive.');
+  assert.equal(matchVoice('Look at the picture closely.', readVisual('picture | lens ray diagram')), 'Look at the picture closely.');
+  assert.equal(matchVoice('Look at the picture.', null, true), 'Look at the picture.', 'existing notes are re-voiced unchanged');
 });

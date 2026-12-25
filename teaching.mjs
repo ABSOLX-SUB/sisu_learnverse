@@ -1,16 +1,19 @@
+import { readVisual } from './src/visuals.js';
+
 // Keep notes and speech paired in one inference. A newline ends each field,
 // so spoken text can never leak into a streaming whiteboard update.
-// A module part (deep) is a longer lesson: four or five steps, or two or three in Sinhala.
-// Its second step and its last step always show a visual (shown), so the student always
-// has something to try, even when earlier parts had none to copy.
+// A module part (deep) is a longer lesson: five or six steps, or four in Sinhala.
+// After each new idea the teacher asks a short question with four answers (asked), and
+// one step shows a graph, calculator or picture (shown), so the student tries what they
+// learn and remembers it. A free question may end with one short question too.
 export function lessonGrammar(count = 0, si = false, deep = false) {
   const root = count
     ? Array(count).fill('speech').join(' "\\n" ')
     : deep
       ? si
-        ? 'concept ("\\n" concept)? "\\n" shown'
-        : 'concept "\\n" shown ("\\n" concept){1,2} "\\n" shown'
-      : 'concept ("\\n" concept){0,' + (si ? 1 : 2) + '}';
+        ? 'concept "\\n" asked "\\n" shown "\\n" asked'
+        : 'concept "\\n" asked "\\n" shown "\\n" asked ("\\n" concept)? "\\n" asked'
+      : 'concept ("\\n" concept){0,' + (si ? 1 : 3) + '} ("\\n" asked)?';
   return [
     'root ::= ' + root + ' "\\n"?',
     si
@@ -19,6 +22,9 @@ export function lessonGrammar(count = 0, si = false, deep = false) {
     si
       ? 'shown ::= "Board: " word (" " word){0,5} "\\n" visual speech'
       : 'shown ::= "Board: " line "\\n" visual speech',
+    si
+      ? 'asked ::= "Board: " word (" " word){0,5} "\\n" "Visual: " check "\\n" speech'
+      : 'asked ::= "Board: " line "\\n" "Visual: " check "\\n" speech',
     'speech ::= "Teacher: " line',
     ...visualGrammar,
     // Sinhala can take many tokens per word. Limit each field and allow a
@@ -41,7 +47,7 @@ const visualGrammar = [
   'graph ::= "graph | y = " expr " | " name " from " num " to " num',
   'calc ::= "slider | " name " = " expr ( " | " name " from " num " to " num ){1,3}',
   'picture ::= "picture | " pword ( " " pword ){1,6}',
-  'check ::= "check | " ctext " | " ctext " | " ctext ( " | " ctext )? " | answer " [1-4]',
+  'check ::= "check | " ctext ( " | " ctext ){4} " | answer " [1-4] " | why " ctext',
   'expr ::= [-a-zA-Z0-9+*/^(). ]{1,60}',
   'name ::= [a-zA-Z] [a-zA-Z0-9_]{0,12}',
   'num ::= "-"? [0-9]{1,5} ( "." [0-9]{1,3} )?',
@@ -53,11 +59,15 @@ export const visualInstructions =
   'Visual: graph | y = <formula in x and one letter k> | k from <min> to <max>   (an interactive graph; the student drags k and watches the curve change)\n' +
   'Visual: slider | <result> = <formula> | <input> from <min> to <max>   (a live calculator with one to three inputs, each with its own range)\n' +
   'Visual: picture | <3 to 6 English words naming a diagram, such as convex lens ray diagram>   (a real diagram from the NIE books)\n' +
-  'Visual: check | <question> | <choice> | <choice> | <choice> | answer <number of the right choice>   (the student taps an answer)\n' +
+  'Visual: check | <question> | <choice 1> | <choice 2> | <choice 3> | <choice 4> | answer <number of the right choice> | why <one short sentence on why it is right>   (a quick question; the student taps one of four answers)\n' +
   'Formulas use x, single words as names, numbers, + - * / ^ ( ), sqrt, sin, cos, tan, log, ln, exp and pi, never units. ' +
-  'Give at least half the steps a visual, prefer a graph or slider whenever there is a formula, a picture for apparatus, structures and processes, and end with a check. ' +
+  'Give at least half the steps a visual, prefer a graph or slider whenever there is a formula, a picture for apparatus, structures and processes. ' +
+  'After each new idea, ask a quick question about it with a check, so the student remembers it: short, about one thing only, with exactly four answers. Exactly one answer is right; the other three are clearly wrong, never another way of saying the right answer. Never ask for several things at once, such as what are the three particles. Put the right one in a different place each time. ' +
+  'The Teacher line talks only about the visual on its own step: mention a slider, picture or graph only when that step has one. ' +
+  'In a later part of a module, let the last question go back to something from an earlier part. ' +
+  'On a question step, the Board: line names the idea being checked, such as Quick check: series resistors, and the Teacher line asks the question in their own words and tells the student to tap the answer they think is right. Never say the answer or hint at it in that Teacher line: the teacher waits for the tap, and the why is shown after it. ' +
   'When a step has a visual, its Teacher line tells the student what to do with it: drag the slider and watch what changes, look at or tap the picture to see it larger, or tap the answer they think is right. ' +
-  'For a check, work out the right answer first, and make sure the answer number points to it. ' +
+  'For a check, work out the right answer first, and make sure the answer number points to it and the why explains it. ' +
   'The Board: line stays a short note in words; the visual always goes on its own Visual: line. Example of one step:\n' +
   'Board: Current = Voltage ÷ Resistance\nVisual: slider | I = V/R | V from 0 to 12 | R from 1 to 10\nTeacher: Drag the voltage slider up and watch the current rise, then make the resistance bigger and see the current fall.';
 
@@ -72,8 +82,8 @@ export function lessonInstructions(count, si, deep = false) {
     );
   }
   const plan = deep && !count
-    ? 'This is one part of a full module lesson. Break it into five successive steps, ten lines in all: five pairs of a Board: line then a Teacher: line. ' +
-      'Go from the basic idea, to the rules or formulas, to how they work, to a fully worked example, and end with a short check the student can try. ' +
+    ? 'This is one part of a full module lesson, taught in five or six successive steps, each a Board: line, an optional Visual: line and a Teacher: line. ' +
+      'Go from the basic idea, to the rules or formulas, to how they work, to a fully worked example, asking a quick four-answer question after each new idea. ' +
       'Write useful board notes of at most 15 words apiece. Use plain Unicode for math. Teach only this part; later parts cover the rest.'
     : count
     ? 'The learner has existing notes. Explain each of the ' +
@@ -83,7 +93,8 @@ export function lessonInstructions(count, si, deep = false) {
       'Board: one short definition or starting equation\nTeacher: introduce the idea using a familiar situation\n' +
       'Board: one short rule or calculation\nTeacher: explain how and why, one step at a time\n' +
       'Board: one short application or final result\nTeacher: work through a concrete example or check the result\n' +
-      'Write useful board notes of at most 15 words apiece. Use plain Unicode for math. Keep every step about the student’s question.';
+      'Write useful board notes of at most 15 words apiece. Use plain Unicode for math. Keep every step about the student’s question. ' +
+      'Answer every part of the question, including any exception the student asks about and the reason for it, with a fourth step if needed, before any quick question. A quick question checks the main thing the student asked about.';
   return (
     plan +
     ' Teach directly to one student in a natural voice. Explain every idea, how it works and why it matters. ' +
@@ -93,6 +104,39 @@ export function lessonInstructions(count, si, deep = false) {
     'When the student just says hello, greet them and invite them to choose a topic. Never invent a question.' +
     (count ? '' : '\n' + visualInstructions)
   );
+}
+
+// The model sometimes says "look at the slider" on a step with no slider, or says the answer
+// to its own question just before the student taps. Leave those sentences out.
+const mentions = {
+  slider: /\b(?:slider|sliders|drag)\b|ස්ලයිඩර/i,
+  picture: /\b(?:picture|diagram|image|photo)\b|පින්තූර|රූපසටහන/i,
+  graph: /\b(?:graph|curve|plot)\b|ප්‍රස්ථාර/i,
+  check: /\b(?:options|choices|tap the (?:answer|one|option)|tap your answer|pick the|choose the|select the)\b/i,
+};
+export function matchVoice(voice, shown, given = false) {
+  if (given) return voice;
+  const kind = shown?.kind;
+  const sentences = voice.match(/[^.!?។]+[.!?។]*\s*/gu) ?? [voice];
+  const allowed = {
+    slider: kind === 'slider' || (kind === 'graph' && !!shown.control),
+    picture: kind === 'picture',
+    graph: kind === 'graph',
+    check: kind === 'check',
+  };
+  const answer =
+    kind === 'check' && shown.choices[shown.right].trim().length >= 3 && !shown.question.toLowerCase().includes(shown.choices[shown.right].toLowerCase())
+      ? shown.choices[shown.right].toLowerCase()
+      : null;
+  const kept = sentences.filter((s) => {
+    if (Object.entries(mentions).some(([k, re]) => !allowed[k] && re.test(s))) return false;
+    if (answer && s.toLowerCase().includes(answer)) return false;
+    return true;
+  });
+  let out = kept.join('').trim();
+  if (kind === 'check' && !mentions.check.test(out))
+    out = (out ? out + ' ' : '') + (/[\u0D80-\u0DFF]/.test(voice) ? 'ඔබ හිතන නිවැරදි පිළිතුර තට්ටු කරන්න.' : 'Tap the answer you think is right.');
+  return out || voice;
 }
 
 export function lessonStream(write, notes = []) {
@@ -117,7 +161,10 @@ export function lessonStream(write, notes = []) {
     } else if (line.startsWith('Visual: ')) {
       visual = line.slice(8).trim();
     } else if (line.startsWith('Teacher: ')) {
-      const voice = line.slice(9).trim();
+      // A visual the board cannot show (or an unfair question) is left out, and the
+      // teacher's words are matched to what the board really shows.
+      if (visual && !readVisual(visual)) visual = '';
+      const voice = matchVoice(line.slice(9).trim(), visual ? readVisual(visual) : null, !!notes.length);
       const board = notes[steps.length] ?? note;
       steps.push(visual ? { note: board, voice, visual } : { note: board, voice });
       note = '';
