@@ -1,3 +1,4 @@
+import { openNpn } from './npn.js';
 import { openTransistor } from './transistor.js';
 import { openRegulator } from './regulator.js';
 import { openBridge } from './bridge.js';
@@ -273,5 +274,12 @@ export const benches = [
     code: '3.4.1',
     open: openTransistor,
     label: ['3D transistor tester', '3D ට්‍රාන්සිස්ටර පරීක්ෂාව'],
+  },
+  {
+    slug: 'analogue',
+    id: 'npn',
+    code: '3.4.2',
+    open: openNpn,
+    label: ['3D NPN LED switch', '3D NPN LED ස්විචය'],
   },
 ];
