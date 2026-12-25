@@ -1,7 +1,4 @@
-.et .mtLaunch,
 .cyGame .mtLaunch {
-  background: #086c65;
-  color: white;
   border: 0;
   border-radius: 9px;
   padding: 10px 14px;
@@ -9,8 +6,6 @@
   font-size: 14px;
   font-weight: 650;
   cursor: pointer;
-}
-.cyGame .mtLaunch {
   display: block;
   margin-top: 12px;
   color: #132f44;

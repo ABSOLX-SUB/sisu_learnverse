@@ -336,19 +336,9 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     }),
   );
   home();
-  function openBench({slug, id}) {
-    sites.find(site => site.slug === slug)?.workbench(id);
-  }
-  find('.etQuizLinks').prepend(...benches.map(bench => {
-    const button = document.createElement('button');
-    button.className = 'mtLaunch';
-    button.textContent = t(...bench.label) + ' ↗';
-    button.onclick = () => openBench(bench);
-    return button;
-  }));
   const play = new URLSearchParams(location.search).get('play');
   const linkedBench = benches.find(({id}) => id === play);
-  if (linkedBench) openBench(linkedBench);
+  if (linkedBench) sites.find(site => site.slug === linkedBench.slug)?.workbench(linkedBench.id);
   if (play === 'mcq') quiz.list();
   sites.find((site) => site.slug === play)?.open();
   return () => {
