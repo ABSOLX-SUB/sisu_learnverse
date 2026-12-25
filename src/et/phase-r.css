@@ -1,0 +1,35 @@
+.prLab .rmRead div + div b {
+  color: #58e8ff;
+}
+.prLab.prInv .rmRead div + div b {
+  color: #ff968c;
+}
+.prLab .scTrigger {
+  background: #d9f4fb;
+  color: #105668;
+}
+.prLab.prInv .scTrigger {
+  background: #ffe0d7;
+  color: #862c18;
+}
+.prLab .scControls label {
+  grid-template-columns: auto 1fr 74px;
+  gap: 10px;
+}
+.prLab .scControls .rmChoices button {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.prLab:lang(si) .rmRead div + div b {
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+@media (max-width: 710px) {
+  .prLab .scControls .rmChoices button {
+    font-size: 12px;
+  }
+  .prLab .mtFoot button {
+    padding-inline: 7px;
+  }
+}

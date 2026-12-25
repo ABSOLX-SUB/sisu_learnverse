@@ -6,6 +6,7 @@ import { openLamps } from './lamps.js';
 import { openDcExam } from './dc-exam.js';
 import { openScope } from './scope.js';
 import { openRms } from './rms.js';
+import { openPhaseR } from './phase-r.js';
 
 const dcBenches = [
   { id: 'motor', code: '7.1.1', open: openMotor, label: ['3D motor workbench', '3D මෝටර් වැඩපොළ'] },
@@ -31,5 +32,12 @@ export const benches = [
     code: '7.4.2',
     open: openRms,
     label: ['3D RMS & peak voltage', '3D RMS හා ශීර්ෂ වෝල්ටීයතා'],
+  },
+  {
+    slug: 'ac',
+    id: 'phase-r',
+    code: '7.5.1',
+    open: openPhaseR,
+    label: ['3D resistor phase lab', '3D ප්‍රතිරෝධකයේ කලා වෙනස'],
   },
 ];
