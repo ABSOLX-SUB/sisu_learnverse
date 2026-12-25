@@ -1,3 +1,4 @@
+import { openEnergy } from './energy.js';
 import { openPanel } from './panel.js';
 import { openStairs } from './stairs.js';
 import { openRooms } from './rooms.js';
@@ -89,5 +90,12 @@ export const benches = [
     code: '7.7.3',
     open: openPanel,
     label: ['3D distribution board', '3D විදුලි බෙදාහැරීමේ පුවරුව'],
+  },
+  {
+    slug: 'installation',
+    id: 'energy',
+    code: 'S11',
+    open: openEnergy,
+    label: ['3D energy & cost lab', '3D ශක්තිය හා වියදම'],
   },
 ];

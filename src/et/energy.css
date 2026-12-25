@@ -1,0 +1,90 @@
+.energyLab .rmRead b {
+  font-size: clamp(13px, 1.08vw, 17px);
+  white-space: nowrap;
+}
+.energyLab .rmRead div + div {
+  padding-left: 8px;
+}
+.energyLab .rmRead div:nth-child(2) b {
+  color: #70f6d8;
+}
+.energyLab .rmRead div:last-child b {
+  color: #ecf7ff;
+}
+.energyLab .scControls label {
+  grid-template-columns: auto 1fr 74px;
+  gap: 10px;
+}
+.energyLab .mtFoot .mtTools button {
+  padding-inline: clamp(6px, 2cqw, 14px);
+}
+.energyLab button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.energyLab .scTrigger[aria-pressed='false'] {
+  background: #edf0f1;
+  color: #55656b;
+}
+.energyLab .scTrigger[data-energy='a'][aria-pressed='true'] {
+  background: #ffebbc;
+  color: #654400;
+}
+.emCosts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #edf4f1;
+  border-radius: 10px;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.emCosts b {
+  display: block;
+  color: #115951;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.emCosts:empty,
+.energyChart {
+  display: none;
+}
+.scFlat .energyChart {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 47px 6% 56px;
+  color: #f3ffff;
+  font-size: clamp(13px, min(4cqw, 4.3cqh), 24px);
+}
+.energyChart section {
+  width: min(100%, 710px);
+}
+.energyChart section > div {
+  display: flex;
+  justify-content: space-between;
+  margin: 1.1em 0 0.35em;
+}
+.energyChart article {
+  height: 1.2em;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #0d2127;
+}
+.energyChart article i {
+  display: block;
+  background: #ffce62;
+  height: 100%;
+}
+.energyChart article + div + article i {
+  background: #68ffda;
+}
+@media (max-width: 380px) {
+  .energyLab .rmRead {
+    padding-inline: 7px;
+    gap: 3px;
+  }
+  .energyLab .rmRead b {
+    font-size: 12px;
+  }
+}
