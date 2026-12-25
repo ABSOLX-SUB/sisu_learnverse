@@ -1,0 +1,113 @@
+.brLab .vnFlat .vnSheet {
+  width: min(96cqw, calc(159cqh - 176px), 1100px);
+}
+.brLab .vnGraphic svg {
+  height: auto;
+}
+.brLab .mtPanel {
+  gap: 13px;
+}
+.brLab .vnMeter:empty {
+  display: none;
+}
+.brLab .vnMeter div:first-child b {
+  color: #60f2ce;
+}
+.brLab .vnMeter div:last-child b {
+  color: #ffca66;
+}
+.brLab .brPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.brLab .brPair button {
+  padding: 7px 3px;
+  min-height: 43px;
+}
+
+.brLab .vnNote {
+  line-height: 1.53;
+}
+
+.brLab .vnDock button {
+  padding-inline: 10px;
+}
+@media (max-width: 710px), (max-height: 720px) {
+  .brLab .mtPanel {
+    gap: 9px;
+  }
+  .brLab .vnInputs,
+  .brLab .vnActions {
+    gap: 6px;
+  }
+  .brLab .vnDock button {
+    padding-inline: 6px;
+  }
+  .brLab .vnMeter b {
+    font-size: 16px;
+  }
+}
+@container (max-width:370px) {
+  .brLab .vnDock button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}
+.brLab .vnNote:empty {
+  display: none;
+}
+.brLab #brValue {
+  width: 100%;
+  padding: 10px;
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid #899f9c;
+  font: inherit;
+  font-size: 17px;
+  color: #142f35;
+  background: #fff;
+}
+
+.brLab .vnMarks:not(:empty) {
+  display: flex;
+  justify-content: center;
+}
+.brLab .vnGraphic [data-vn] {
+  cursor: pointer;
+}
+.brLab .brThree {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.brLab .vnDock {
+  max-width: 97%;
+  overflow-x: auto;
+}
+.brLab .vnDock button {
+  padding-inline: clamp(4px, 1cqw, 10px);
+}
+.brLab .vnMeter {
+  font-variant-numeric: tabular-nums;
+}
+.brLab .vnRange button {
+  padding: 2px;
+}
+.brLab .vnRange input {
+  min-width: 0;
+  width: 100%;
+}
+@container (max-width:460px) {
+  .brLab .vnDock button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}
+.brLab .vnMarks button {
+  padding-block: 5px;
+  font-size: 14px;
+}
+.brLab .vnSheet:has(.vnMarks:not(:empty)) {
+  width: min(96cqw, calc(159cqh - 244px), 1100px);
+}

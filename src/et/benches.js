@@ -1,3 +1,4 @@
+import { openBridge } from './bridge.js';
 import { openDiode } from './diode.js';
 import { openTransformer } from './transformer.js';
 import { openShunt } from './shunt.js';
@@ -249,5 +250,12 @@ export const benches = [
     code: '3.2.1',
     open: openDiode,
     label: ['3D diode tester', '3D ඩයෝඩ පරීක්ෂාව'],
+  },
+  {
+    slug: 'analogue',
+    id: 'bridge',
+    code: '3.3.1',
+    open: openBridge,
+    label: ['3D bridge rectifier', '3D සේතු සෘජුකාරකය'],
   },
 ];
