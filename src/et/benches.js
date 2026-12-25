@@ -1,3 +1,4 @@
+import { openBatch } from './batch.js';
 import { openGears } from './gears.js';
 import { openMicrometer } from './micrometer.js';
 import { openVernier } from './vernier.js';
@@ -177,5 +178,12 @@ export const benches = [
     code: 'S5',
     open: openGears,
     label: ['3D gear ratios', '3D දැති රෝද අනුපාත'],
+  },
+  {
+    slug: 'manufacturing',
+    id: 'batch',
+    code: 'S10',
+    open: openBatch,
+    label: ['3D tray pricing', '3D තැටි නිෂ්පාදන පිරිවැය'],
   },
 ];
