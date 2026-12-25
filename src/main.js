@@ -28,6 +28,7 @@ import { play } from './light.js';
 import { engineering } from './et/game.js';
 import { benches } from './et/benches.js';
 import { motorLink } from './et/motor-state.js';
+import { bstOpeners } from './bst/bench-open.js';
 import { subjectCampus } from './sft/game.js';
 import { biosystems } from './bst/game.js';
 const $ = (s) => document.querySelector(s),
@@ -550,7 +551,10 @@ function browse() {
   else catalog(page, course.product, ui);
 }
 function sharedWorkbench() {
-  return benches.find(({ id }) => motorLink(location, id))?.open;
+  return (
+    benches.find(({ id }) => motorLink(location, id))?.open ??
+    Object.entries(bstOpeners).find(([id]) => motorLink(location, id))?.[1]
+  );
 }
 function practical() {
   const { medium } = preferences(student());

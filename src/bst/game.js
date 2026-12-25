@@ -22,7 +22,11 @@ import { showCorrection } from '../et/feedback.js';
 import { shuffled } from '../et/course.js';
 import { lessons, notes } from './lessons.js';
 import { drawn, workshopScene } from './scenes.js';
+import { bstBenches } from './benches.js';
+import { bstOpeners as openers } from './bench-open.js';
 import './game.css';
+const cube =
+  '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2.8 7v10l9.2 5 9.2-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>';
 export function biosystems(page, { learner, medium, persist, tone, still, storage, rain, safe }) {
   const si = medium === 'si',
     t = (en, s) => (si ? s : en),
@@ -239,12 +243,56 @@ ${model}<div class="btDemo"></div></section><section class="cyTask">${content}${
 <p>${z === 10 ? t('Fit the piston rings, turn the crank and measure the stroke in this Grade 13 practical.', 'මෙම 13 ශ්‍රේණියේ ප්‍රායෝගිකයේදී පිස්ටන් වළලු සවි කර දඟර කඳ හරවා පහරක දුර මනින්න.') : t('Explore the model, solve the practical and answer a station question to unlock the next task.', 'ආකෘතිය නිරීක්ෂණය කර ප්‍රායෝගික ගැටලුව හා ස්ථාන ප්‍රශ්නය විසඳා ඊළඟ කාර්යය විවෘත කරන්න.')}</p>
 <button class="cyAction" data-job="${next.id}">${scores[next.id] ? t('Replay', 'නැවත') : t('Start practical', 'ප්‍රායෝගිකය අරඹන්න')} →</button>
 ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather station · extra practice', 'කාලගුණ මධ්‍යස්ථානය · අමතර පුහුණුව')} →</button>` : ''}
-<div class="btJobs">${list.map((j) => `<button class="etRow" data-job="${j.id}" ${unlocked(j, scores) ? '' : 'disabled'}><i>${j.code}</i><span><small>${citation(j)}</small><b>${j.id === 19 ? t('Live feed · observe movement', 'සජීවී ආහාර · චලනය නිරීක්ෂණය') : j.id === 12 ? t('Plant tissue culture · identify the parts', 'ශාක පටක රෝපණය · කොටස් හඳුනාගනිමු') : title(j)}</b></span><small>${unlocked(j, scores) ? rating(scores[j.id] || 0) : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>`).join('')}</div>`,
+<div class="btJobs">${list.map((j) => `<div class="btJobRow"><button class="etRow" data-job="${j.id}" ${unlocked(j, scores) ? '' : 'disabled'}><i>${j.code}</i><span><small>${citation(j)}</small><b>${j.id === 19 ? t('Live feed · observe movement', 'සජීවී ආහාර · චලනය නිරීක්ෂණය') : j.id === 12 ? t('Plant tissue culture · identify the parts', 'ශාක පටක රෝපණය · කොටස් හඳුනාගනිමු') : title(j)}</b></span><small>${unlocked(j, scores) ? rating(scores[j.id] || 0) : t('Locked', 'අගුළු දමා ඇත')}</small><span>›</span></button>${benchButton(j)}</div>`).join('')}</div>`,
       `${done(list)}/${list.length} · ★ ${stars(list)}/${list.length * 3}`,
       t('Workshop preview', 'වැඩමුළු පෙරදසුන'),
       false,
     );
     demo();
+  }
+  // One compact 3D button beside a job opens its bench. A locked job opens as a preview.
+  function benchButton(j) {
+    const bench = bstBenches.find((b) => b.job === j.id);
+    if (!bench) return '';
+    const label =
+      t(...bench.label) + (unlocked(j, scores) ? '' : t(' · Preview only', ' · පෙරදසුන පමණි'));
+    return `<button class="mtLaunch" data-bench="${bench.id}" aria-haspopup="dialog" title="${label}" aria-label="${label}">${cube}3D</button>`;
+  }
+  let closeBench;
+  function workbench(id) {
+    const bench = bstBenches.find((b) => b.id === id);
+    if (!bench || closeBench) return;
+    const item = jobs[bench.job - 1];
+    const link = (on) => {
+      const url = new URL(location.href);
+      if (on) url.searchParams.set('play', id);
+      else if (url.searchParams.get('play') === id) url.searchParams.delete('play');
+      history.replaceState(history.state, '', url);
+    };
+    link(true);
+    if (timer) watch();
+    const locked = !unlocked(item, scores);
+    closeBench = openers[id]({
+      t,
+      storage,
+      locked,
+      still,
+      // Stars go through the existing award path, which ignores locked jobs.
+      saveScore: locked
+        ? undefined
+        : (mistakes) => {
+            award(scores, item, mistakes);
+            persist();
+            tone(2);
+            stats();
+          },
+      back() {
+        closeBench = null;
+        link(false);
+        workshop(item.zone);
+        $('[data-bench="' + id + '"]')?.focus({ preventScroll: true });
+      },
+    });
   }
   function demo() {
     const steps = lessons[zone];
@@ -594,6 +642,7 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
       grade = +a.grade;
       panel();
     }
+    if ('bench' in a) return workbench(a.bench);
     if ('zone' in a) workshop(+a.zone);
     if ('weather' in a) fieldLesson(null);
     if ('job' in a) lesson(jobs[a.job - 1]);
@@ -647,9 +696,15 @@ ${z === 1 ? `<button class="btAgain slWeather" data-weather>☀ ${t('Weather sta
   if (play === 'machinery') workshop(10);
   if (play === 'smart') workshop(11);
   if (play === 'garden') workshop(12);
+  const linked = bstBenches.find((b) => b.id === play);
+  if (linked) {
+    workshop(jobs[linked.job - 1].zone);
+    workbench(linked.id);
+  }
   return () => {
     quiz.dispose();
     tour.dispose();
+    closeBench?.();
     stop();
     modal.close();
   };
