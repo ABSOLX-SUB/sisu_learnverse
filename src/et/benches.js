@@ -1,3 +1,4 @@
+import { openVernier } from './vernier.js';
 import { openAudit } from './audit.js';
 import { openBlock } from './block.js';
 import { openDustpan } from './dustpan.js';
@@ -153,5 +154,12 @@ export const benches = [
     code: 'S2',
     open: openAudit,
     label: ['3D safety inspection', '3D ආරක්ෂක පරීක්ෂාව'],
+  },
+  {
+    slug: 'manufacturing',
+    id: 'vernier',
+    code: 'S3',
+    open: openVernier,
+    label: ['3D vernier calliper', '3D වර්නියර් කැලිපරය'],
   },
 ];
