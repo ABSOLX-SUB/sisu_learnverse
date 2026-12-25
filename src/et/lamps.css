@@ -1,0 +1,87 @@
+.lpLab .ldReadout > div {
+  display: grid;
+  gap: 3px;
+}
+.lpLab .ldReadout span {
+  font: 14px monospace;
+  color: #d1dddb;
+}
+.lpLab .ldReadout .lpOver b {
+  color: #ff9379;
+}
+.lpLab .mtActions .ohRow {
+  width: 100%;
+}
+.lpLab .mtSecondary {
+  width: 100%;
+}
+.lpLab .ohRow {
+  white-space: normal;
+}
+.lpLab .ohControls label {
+  gap: 14px;
+}
+.lpLab input[type='range'] {
+  height: 36px;
+  cursor: pointer;
+}
+.lpLab .mtStage [data-port]:not([hidden]) {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #142f3540;
+}
+.lpLab .mtStage [data-port] span {
+  position: static;
+  transform: none;
+  font-size: 15px;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.lpLab .mtStage [data-port][aria-pressed='true'] span {
+  background: #ffbe56;
+  color: #121b1b;
+}
+.lpLab .lpFlow {
+  animation: lpFlow linear infinite;
+}
+@keyframes lpFlow {
+  to {
+    stroke-dashoffset: -23;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lpLab .lpFlow {
+    animation: none;
+  }
+}
+@media (max-width: 710px), (max-height: 740px) {
+  .lpLab .mtPanel {
+    gap: 9px;
+    padding: 14px;
+  }
+  .lpLab .mtStep {
+    font-size: 12px;
+  }
+  .lpLab .mtTools button {
+    padding: 5px 8px;
+  }
+  .lpLab .mtGuide p {
+    font-size: 14px;
+  }
+  .lpLab .ldReadout span {
+    font-size: 12px;
+  }
+  .lpLab .mtHeader b {
+    font-size: 12px;
+  }
+  .lpLab .mtStage [data-port] span {
+    width: 23px;
+    height: 23px;
+    font-size: 13px;
+  }
+}
