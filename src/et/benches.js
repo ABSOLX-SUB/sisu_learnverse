@@ -1,3 +1,4 @@
+import { openRooms } from './rooms.js';
 import { openRc } from './rc.js';
 import { openLcr } from './lcr.js';
 import { openPhaseC } from './phase-c.js';
@@ -65,5 +66,12 @@ export const benches = [
     code: '7.6.2',
     open: openRc,
     label: ['3D series RC lab', '3D ශ්‍රේණි RC පරිපථය'],
+  },
+  {
+    slug: 'installation',
+    id: 'rooms',
+    code: '7.7.1',
+    open: openRooms,
+    label: ['3D room lighting lab', '3D කාමර ආලෝක පරීක්ෂණය'],
   },
 ];
