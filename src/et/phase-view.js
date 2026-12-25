@@ -1,3 +1,4 @@
+import { coilBoard } from './phase-l-board.js';
 import * as T from 'three';
 import { benchStudio } from './bench-studio.js';
 import { benchCamera } from './dc-fixture.js';
@@ -5,7 +6,8 @@ import { generatorFixture } from './generator-fixture.js';
 import { timeAt } from './phase-trace.js';
 
 export function phaseView(host, screen, pick, state, config) {
-  const cap = config.liveBoard;
+  const cap = config.load === 'capacitor',
+    coil = config.load === 'inductor';
   const studio = benchStudio();
   if (!studio) return null;
   const {
@@ -32,17 +34,17 @@ export function phaseView(host, screen, pick, state, config) {
   } = studio;
   const { source, trace, glass, updateDial } = generatorFixture(studio, screen, pick, state, {
     field: 'hz',
-    min: cap ? 500 : 250,
-    max: cap ? 2000 : 1500,
+    min: cap || coil ? 500 : 250,
+    max: cap || coil ? 2000 : 1500,
     step: 250,
-    title: cap ? 'DSO 752    /    PHASE LAB' : 'DSO 751    /    PHASE LAB',
+    title: 'DSO ' + config.code.replaceAll('.', '') + '    /    PHASE LAB',
     legend: '0.25 ms/div',
     unit: 'Hz',
     outputs: 'CH 1   V          CH 2   I',
   });
   const blue = mat(0x12bfd5, 0.1),
-    board = mat(cap ? 0x114674 : 0x086558, 0.14, 0.41),
-    track = mat(cap ? 0x236499 : 0x1d9175, 0.25, 0.36);
+    board = mat(coil ? 0x124e52 : cap ? 0x114674 : 0x086558, 0.14, 0.41),
+    track = mat(coil ? 0x298480 : cap ? 0x236499 : 0x1d9175, 0.25, 0.36);
   const block = group(scene, 4.28, 0, -0.58);
   shadow(block, 0, 0.015, 0, 7.35, 11.9);
   box(block, rubber, 0, 0.41, 0, 5.02, 0.75, 8.13, 0.23);
@@ -60,7 +62,11 @@ export function phaseView(host, screen, pick, state, config) {
     -3.78,
     4.12,
     0.32,
-    cap ? 'SISU    /    CAPACITOR TRAINER' : 'SISU     /     RESISTOR TRAINER',
+    coil
+      ? 'SISU    /    INDUCTOR TRAINER'
+      : cap
+        ? 'SISU    /    CAPACITOR TRAINER'
+        : 'SISU     /     RESISTOR TRAINER',
     0.208,
   );
   const pcb = group(block, 0, 1.45, -1.27);
@@ -120,10 +126,10 @@ export function phaseView(host, screen, pick, state, config) {
     pcb,
     0,
     0.022,
-    cap ? -1.73 : -1.56,
+    cap || coil ? -1.73 : -1.56,
     2.74,
     0.33,
-    cap ? 'C1     FILM     1 µF' : 'R1     100 Ω    ±5%',
+    coil ? 'L1     COIL     20 mH' : cap ? 'C1     FILM     1 µF' : 'R1     100 Ω    ±5%',
     0.211,
   );
   print(pcb, 0, 0.025, 1.7, 2.81, 0.28, 'CURRENT MONITOR', 0.197);
@@ -147,8 +153,9 @@ export function phaseView(host, screen, pick, state, config) {
     }
   }
   const load = group(pcb, 0, 0.474, -0.73);
-  let updateCharge, led, keyMat;
-  if (cap) {
+  let updateCharge, updateCoil, led, keyMat;
+  if (coil) updateCoil = coilBoard(studio, load, block, state, config);
+  else if (cap) {
     const casing = mat(0xb53016, 0.03, 0.28),
       resin = mat(0x5f2018, 0.08, 0.49);
     for (const end of [-1, 1])
@@ -288,7 +295,12 @@ export function phaseView(host, screen, pick, state, config) {
   const ray = new T.Raycaster();
   let held = false;
   function drag(e) {
-    if (!e.isPrimary || state.stage !== 'delay' || (e.type === 'pointermove' && !held)) return;
+    if (
+      !e.isPrimary ||
+      !['delay', 'winding'].includes(state.stage) ||
+      (e.type === 'pointermove' && !held)
+    )
+      return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(
       { x: (2 * (e.clientX - r.left)) / r.width - 1, y: 1 - (2 * (e.clientY - r.top)) / r.height },
@@ -318,11 +330,19 @@ export function phaseView(host, screen, pick, state, config) {
     ...camera,
     update() {
       updateDial();
-      if (cap) return;
+      if (cap || coil) return;
       keyMat.color.set(state.inverted ? 0xab3b23 : 0x116475);
       led.emissive.set(state.inverted ? 0xff4e19 : 0x072e26);
     },
     refresh(ms) {
+      if (coil)
+        updateCoil(
+          state.stage === 'demo'
+            ? ms
+            : ['delay', 'winding'].includes(state.stage)
+              ? state.cursor
+              : config.model(state).delay,
+        );
       if (cap)
         updateCharge(
           state.stage === 'demo'

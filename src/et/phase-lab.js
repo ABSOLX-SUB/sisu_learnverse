@@ -42,7 +42,7 @@ export function openPhaseLab({ t, saveScore, storage, locked, back }, config) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let view,
     frame,
-    chargeFrame,
+    meterFrame,
     playing = !reduced.matches,
     ms = 0.5;
   const preview = locked
@@ -57,23 +57,23 @@ export function openPhaseLab({ t, saveScore, storage, locked, back }, config) {
   function draw() {
     phaseTrace(screen, s, ms, config);
     if (view !== 'screen') model?.refresh(ms);
-    cancelAnimationFrame(chargeFrame);
-    if (s.stage === 'demo' && config.liveBoard) {
+    cancelAnimationFrame(meterFrame);
+    if (s.stage === 'demo' && config.meter) {
       const output = $('.rmRead div:last-child b');
       if (!output) return;
-      const charge = config.sample(s, ms).chargeUC;
+      const reading = config.meter(config.sample(s, ms));
       const update = () => {
-        output.textContent = (Math.abs(charge) < 0.005 ? 0 : charge).toFixed(2) + ' µC';
+        output.textContent = reading;
       };
       // The 3D camera uploads the scope and meter textures on the next frame.
       if (view === 'screen' || !playing) update();
-      else chargeFrame = requestAnimationFrame(update);
+      else meterFrame = requestAnimationFrame(update);
     }
   }
   function animate() {
     cancelAnimationFrame(frame);
     draw();
-    if (!playing || s.stage !== 'demo' || (view === 'board' && !config.liveBoard)) return;
+    if (!playing || s.stage !== 'demo' || (view === 'board' && !config.meter)) return;
     let prev = performance.now();
     function step(now) {
       if (now - prev >= 60) {
@@ -132,7 +132,7 @@ export function openPhaseLab({ t, saveScore, storage, locked, back }, config) {
   function render() {
     const k = s.stage,
       [heading, detail] = lessons[k];
-    screen.classList.toggle('rmScrub', k === 'demo' || k === 'delay');
+    screen.classList.toggle('rmScrub', k === 'demo' || k === 'delay' || k === 'winding');
     const badge =
       k === 'demo'
         ? t('Free play', 'නිදහස් පුහුණුව')
@@ -161,11 +161,11 @@ export function openPhaseLab({ t, saveScore, storage, locked, back }, config) {
     const before = s.stage;
     if (k === 'crest') {
       playing = false;
-      ms = periodMs(s.hz) / 2;
+      ms = config.crest ? config.crest(s) : periodMs(s.hz) / 2;
       if (view === 'board') show('home');
     } else if (k === 'play') {
       playing = !playing;
-      if (view === 'board' && !config.liveBoard) show('home');
+      if (view === 'board' && !config.meter) show('home');
     } else if (k === 'more' || k === 'less')
       phaseAction(s, 'hz', s.hz + (k === 'more' ? 250 : -250));
     else if (k.startsWith('ans')) phaseAction(s, 'check', Number(k.slice(3)));
@@ -189,14 +189,14 @@ export function openPhaseLab({ t, saveScore, storage, locked, back }, config) {
   screen.onpointerdown = screen.onpointermove = (e) => {
     if (
       !e.isPrimary ||
-      !['demo', 'delay'].includes(s.stage) ||
+      !['demo', 'delay', 'winding'].includes(s.stage) ||
       (e.type === 'pointermove' && !screen.hasPointerCapture(e.pointerId))
     )
       return;
     const r = screen.getBoundingClientRect();
     screen.setPointerCapture(e.pointerId);
     const u = (e.clientX - r.left) / r.width;
-    if (s.stage === 'delay') act('cursor', timeAt(u, step, config.cursorMax));
+    if (s.stage !== 'demo') act('cursor', timeAt(u, step, config.cursorMax));
     else {
       ms = timeAt(u, 0.01);
       if (playing) {
@@ -208,7 +208,7 @@ export function openPhaseLab({ t, saveScore, storage, locked, back }, config) {
   function close(jobs = false) {
     if (!d.isConnected) return;
     cancelAnimationFrame(frame);
-    cancelAnimationFrame(chargeFrame);
+    cancelAnimationFrame(meterFrame);
     model?.dispose();
     d.close();
     d.remove();
