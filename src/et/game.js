@@ -7,6 +7,7 @@ import { guide, tourButton } from './tour.js';
 import { campusTour, stationTour } from './tour-steps.js';
 import './tour.css';
 import { yard } from './yard.js';
+import { dcBenches } from './dc-benches.js';
 import { instrumentCorrection, planCorrection, showCorrection } from './feedback.js';
 
 export function engineering(page, { learner, medium, persist, tone, safe, still, storage }) {
@@ -336,21 +337,15 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
   );
   home();
   const motorSite = sites.find(site => site.slug === 'dc');
-  const motorButton = document.createElement('button');
-  motorButton.className = 'mtLaunch';
-  motorButton.textContent = t('3D motor workbench', '3D මෝටර් වැඩපොළ') + ' ↗';
-  motorButton.onclick = () => motorSite.workbench('motor');
-  const ohmsButton = document.createElement('button');
-  ohmsButton.className = 'mtLaunch';
-  ohmsButton.textContent = t('3D ohmmeter', '3D ඕම් මීටරය') + ' ↗';
-  ohmsButton.onclick = () => motorSite.workbench('ohms');
-  const ledButton = document.createElement('button');
-  ledButton.className = 'mtLaunch';
-  ledButton.textContent = t('3D LED circuit', '3D LED පරිපථය') + ' ↗';
-  ledButton.onclick = () => motorSite.workbench('led');
-  find('.etQuizLinks').prepend(motorButton,ohmsButton,ledButton);
+  find('.etQuizLinks').prepend(...dcBenches.map(({id, label}) => {
+    const button = document.createElement('button');
+    button.className = 'mtLaunch';
+    button.textContent = t(...label) + ' ↗';
+    button.onclick = () => motorSite.workbench(id);
+    return button;
+  }));
   const play = new URLSearchParams(location.search).get('play');
-  if (['motor','ohms','led'].includes(play)) motorSite.workbench(play);
+  if (dcBenches.some(({id}) => id === play)) motorSite.workbench(play);
   if (play === 'mcq') quiz.list();
   sites.find((site) => site.slug === play)?.open();
   return () => {

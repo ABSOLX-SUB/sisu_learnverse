@@ -2,9 +2,7 @@ import { bank, best, earned, attempt, nextJob, canPlay } from './workshop.js';
 import { builds as construction } from './construction.js';
 import * as site from './yard-model.js';
 import { dcJobs } from './dc.js';
-import { openMotor } from './motor.js';
-import { openOhms } from './ohms.js';
-import { openLed } from './led.js';
+import { dcBenches } from './dc-benches.js';
 import * as bench from './dc-model.js';
 import { installationJobs } from './installation.js';
 import * as house from './installation-model.js';
@@ -303,9 +301,11 @@ export function yard(
   let closeBench;
   function workbench(lab) {
     if (slug !== 'dc' || challenge || closeBench) return;
-    const job = ['motor', 'ohms', 'led'].indexOf(lab);
+    const bench = dcBenches.find(({ id }) => id === lab);
+    if (!bench) return;
+    const job = dcJobs.findIndex(item => item.code === bench.code);
     if (job < 0) return;
-    const launch = [openMotor, openOhms, openLed][job];
+    const launch = bench.open;
     onOpen();
     const link = (enabled) => {
       const url = new URL(location.href);
@@ -406,9 +406,7 @@ export function yard(
    challenge
      ? openDayMap(builds, learner, t)
      : `<button class="thOverview" data-overview>${overviewText} ↗</button>
- ${slug==='dc'?'<button class="mtLaunch" data-motor-lab>'+t('3D motor workbench','3D මෝටර් වැඩපොළ')+' ↗</button>':''}
- ${slug==='dc'?'<button class="mtLaunch" data-ohms-lab>'+t('3D ohmmeter','3D ඕම් මීටරය')+' ↗</button>':''}
- ${slug==='dc'?'<button class="mtLaunch" data-led-lab>'+t('3D LED circuit','3D LED පරිපථය')+' ↗</button>':''}
+ ${slug === 'dc' ? dcBenches.map(({id,label}) => '<button class="mtLaunch" data-'+id+'-lab data-bench="'+id+'">'+t(...label)+' ↗</button>').join('') : ''}
  <img src="et/zone${zone}.webp?v=studio3" alt="">`
  }
  <button class="cyAction" data-build="${first < 0 ? replay : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : !building ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
@@ -750,9 +748,7 @@ export function yard(
       });
       tour.run(dialog, steps);
     } else if ('leave' in d) close();
-    else if ('motorLab' in d) workbench('motor');
-    else if ('ohmsLab' in d) workbench('ohms');
-    else if ('ledLab' in d) workbench('led');
+    else if ('bench' in d) workbench(d.bench);
     else if ('menu' in d) menu();
     else if ('build' in d) learn(+d.build);
     else if ('overview' in d) learn(Math.max(next(), 0), false, true);

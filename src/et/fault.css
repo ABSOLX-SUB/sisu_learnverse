@@ -1,0 +1,102 @@
+.fdLab .mtState {
+  padding: 4px 5px 4px 12px;
+}
+.fdLab .mtState button {
+  background: #364744;
+  padding: 7px 9px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.fdLab .mtState button[aria-pressed='true'] {
+  background: #8bf8db;
+  color: #112624;
+}
+.fdLab .fdLog button {
+  flex-direction: column;
+  gap: 2px;
+}
+.fdLab .mtMeter {
+  background: #202e2f;
+  grid-template-columns: 1fr 1fr;
+  padding: 14px 18px;
+  border-radius: 10px;
+}
+.fdLab .mtMeter div b {
+  font: 650 22px/1.25 monospace;
+  color: #ffca70;
+}
+.fdLab .mtMeter div:first-child b {
+  color: #a9f5d3;
+}
+.fdLab .fdLog[hidden],
+.fdLab .ohControls:empty {
+  display: none;
+}
+.fdLab .fdLog button {
+  font: bold 15px/1.35 monospace;
+  padding: 9px 0;
+}
+.fdLab .fdLog small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+.fdLab .ohRow {
+  white-space: normal;
+}
+.fdLab .ohRow button {
+  min-height: 44px;
+  font-size: 14px;
+}
+.fdLab .ohRow button:hover {
+  border-color: #277159;
+}
+.fdLab .ohGrid {
+  padding: 6px;
+  top: 57%;
+}
+.fdLab .ohGrid div {
+  margin: 1px 0;
+}
+.fdLab .ohGrid i {
+  background: linear-gradient(
+    90deg,
+    #d5b288 8%,
+    #69311a 8% 17%,
+    #d5b288 17% 28%,
+    #111 28% 37%,
+    #d5b288 37% 48%,
+    #69311a 48% 57%,
+    #d5b288 57% 80%,
+    #eab44c 80% 89%,
+    #d5b288 89%
+  );
+}
+@media (max-width: 710px), (max-height: 740px) {
+  .fdLab .mtPanel {
+    padding: 14px;
+    gap: 10px;
+  }
+  .fdLab .mtMeter {
+    padding: 8px 14px;
+  }
+  .fdLab .mtMeter div b {
+    font-size: 17px;
+  }
+  .fdLab .mtGuide p {
+    font-size: 14px;
+    margin-top: 5px;
+  }
+  .fdLab .mtStep {
+    font-size: 12px;
+  }
+  .fdLab .mtPanel .mtKicker {
+    display: none;
+  }
+  .fdLab .mtPanel h2 {
+    margin: 0;
+  }
+  .fdLab .mtTools button {
+    padding: 6px 8px;
+  }
+}
