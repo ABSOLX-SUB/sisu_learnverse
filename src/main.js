@@ -3,6 +3,8 @@ import { workspace } from './workspace.js';
 import './workspace.css';
 import './student.css';
 import './activities.css';
+import './modules.css';
+import './visuals.css';
 import {
   currentProfile,
   headerAccount,
@@ -16,6 +18,7 @@ import { localized } from './medium.js';
 import { showBalance, confirmPlan, planPage } from './membership.js';
 import { wallet, loadPreview, previewActive, previewUntil } from './credits.js';
 import { catalog, activity, libraryPage } from './catalog.js';
+import { contents } from './contents.js';
 import { personalize, classroom } from './classroom.js';
 import { selection, products, preferences } from './subjects.js';
 import { aboutFooter, policies } from './footer.js';
@@ -531,8 +534,9 @@ function browse() {
     still: () => paused,
   };
   if (route === 'library') libraryPage(page, ui);
+  else if (course.contents) contents(page, course.subject, ui);
   else if (course.product === 'lesson' && course.subject)
-    disposeClass = classroom(page, course.subject, ui);
+    disposeClass = classroom(page, course.subject, ui, course.module);
   else catalog(page, course.product, ui);
 }
 function practical() {
@@ -573,7 +577,10 @@ function navigate() {
   course = selection(hash, student());
   // A bookmarked lesson or game must never spend credits on its own.
   if (course) {
-    const canonical = course.product + (course.subject ? '/' + course.subject.id : '');
+    const canonical =
+      course.product +
+      (course.subject ? '/' + course.subject.id : '') +
+      (course.module ? '/' + course.module.number : course.ask ? '/ask' : '');
     if (hash !== canonical) history.replaceState(null, '', '#' + canonical);
   }
   if (course?.subject) {
@@ -587,7 +594,9 @@ function navigate() {
   const key = hash === 'contact' ? 'about' : (course?.product ?? hash);
   route = Object.hasOwn(pages, key) || scenes.includes(key) ? key : 'home';
   const n = scenes.indexOf(route);
-  shell.navigate(n < 0 && route !== 'about' && !(route === 'lesson' && course?.subject));
+  shell.navigate(
+    n < 0 && route !== 'about' && !(route === 'lesson' && course?.subject && !course.contents),
+  );
   changed = performance.now();
   body.classList.toggle('pageOpen', n === -1);
   body.classList.toggle('inner', n > 0);
@@ -596,7 +605,7 @@ function navigate() {
     ['pricing', 'create', 'personalize', 'edit-profile', 'profile'].includes(route) ||
       (!!course && (!course.subject || route !== 'game')),
   );
-  body.classList.toggle('inLesson', route === 'lesson' && !!course.subject);
+  body.classList.toggle('inLesson', route === 'lesson' && !!course.subject && !course.contents);
   body.classList.toggle('gameOpen', route === 'game' && course?.subject?.source === 'physics');
   updateHeader();
   all('header nav a').forEach((el) => el.classList.toggle('selected', el.hash === '#' + route));
@@ -614,7 +623,10 @@ function navigate() {
   document.title =
     'Sisu Learnverse — ' +
     (course
-      ? (course.subject?.name ?? 'Subjects') + ' · ' + products[course.product].name
+      ? (course.module ? course.module.title + ' · ' : '') +
+        (course.subject?.name ?? 'Subjects') +
+        ' · ' +
+        products[course.product].name
       : {
           home: 'The classroom',
           why: 'Why Sisu',

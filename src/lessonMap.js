@@ -5,6 +5,7 @@ import { playback } from './playback.js';
 import { guidedVoice } from './guidedVoice.js';
 import { explainNotes } from './board.js';
 import { mark, setupScenes } from './boardTools.js';
+import { visualElement } from './visuals.js';
 
 // Split on paragraph boundaries so equations and their context stay together.
 export function sections(answer) {
@@ -235,6 +236,8 @@ export function lessonBoard({
         el.classList.toggle('current', i === step);
       });
       const current = parts[step];
+      // The step's graph, picture or question plays its short animation as the teacher reaches it.
+      current.querySelector('.visual')?.focusStep?.();
       const top = current.getBoundingClientRect().top - board.getBoundingClientRect().top;
       if (step === 0) board.scrollTop = 0;
       else if (top < 0 || top + current.offsetHeight > board.clientHeight)
@@ -256,6 +259,14 @@ export function lessonBoard({
         line.innerHTML = '<span>' + (i + 1) + '</span><div></div>';
         const content = line.lastElementChild;
         paint(content, frame.note);
+        const visual =
+          frame.visual &&
+          visualElement(frame.visual, {
+            subject: subject.name,
+            medium: si ? 'si' : 'en',
+            topic: title(index),
+          });
+        if (visual) content.append(visual);
         if (frame.voice) {
           const detail = document.createElement('p');
           detail.className = 'teacherTranscript';
