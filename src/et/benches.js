@@ -5,6 +5,7 @@ import { openFault } from './fault.js';
 import { openLamps } from './lamps.js';
 import { openDcExam } from './dc-exam.js';
 import { openScope } from './scope.js';
+import { openRms } from './rms.js';
 
 const dcBenches = [
   { id: 'motor', code: '7.1.1', open: openMotor, label: ['3D motor workbench', '3D මෝටර් වැඩපොළ'] },
@@ -23,5 +24,12 @@ export const benches = [
     code: '7.4.1',
     open: openScope,
     label: ['3D oscilloscope', '3D දෝලනේක්ෂය'],
+  },
+  {
+    slug: 'ac',
+    id: 'rms',
+    code: '7.4.2',
+    open: openRms,
+    label: ['3D RMS & peak voltage', '3D RMS හා ශීර්ෂ වෝල්ටීයතා'],
   },
 ];
