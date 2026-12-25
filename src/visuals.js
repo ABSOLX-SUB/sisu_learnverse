@@ -153,12 +153,18 @@ export function readVisual(line) {
       return words.length > 2 ? { kind, words } : null;
     }
     if (kind === 'check') {
+      // An optional last part says why the answer is right.
+      const why = /^why\s+(.+)$/i.exec(parts.at(-1) ?? '')?.[1].trim() ?? '';
+      if (why || /^why$/i.test(parts.at(-1) ?? '')) parts.pop();
       const answer = /^answer\s+([1-4])$/i.exec(parts.at(-1) ?? '');
       // The model sometimes numbers the choices itself ("1) ...", "B. ..."): drop that.
-      const [question, ...choices] = parts.slice(0, -1).map((p, i) => (i ? p.replace(/^\s*(?:[1-4a-dA-D][).:]|\([1-4a-dA-D]\))\s+/, '') : p));
+      const [question, ...choices] = parts.slice(0, -1).map((p, i) => (i ? p.replace(/^\s*(?:[1-4a-dA-D][).:]|\([1-4a-dA-D]\))\s+/, '') : p))
+        // A repeated answer key ("answer 2 | answer 2") is not a choice.
+        .filter((p, i) => i === 0 || !/^\s*answer\s*[1-4]\s*$/i.test(p));
       if (!answer || !question || choices.length < 2 || choices.length > 4) return null;
       const right = Number(answer[1]) - 1;
-      return right < choices.length ? { kind, question, choices, right } : null;
+      if (right >= choices.length || !fairQuestion(question, choices)) return null;
+      return { kind, question, choices, right, why };
     }
   } catch {
     return null;
@@ -184,6 +190,28 @@ const html = (tag, cls, text) => {
   if (text !== undefined) el.textContent = text;
   return el;
 };
+// A quick question works only when exactly one choice can be right. Leave out one that has
+// the answer key as a choice ("answer 2"), the same choice twice, two choices that mean the
+// same (zero and neutral), or that asks for several things at once (what are the three...).
+const sameMeaning = [
+  ['zero', 'neutral', 'no charge', 'uncharged', 'none', 'nothing', '0'],
+  ['increases', 'increase', 'rises', 'goes up', 'becomes higher', 'higher', 'gets larger'],
+  ['decreases', 'decrease', 'falls', 'drops', 'goes down', 'becomes lower', 'lower', 'gets smaller'],
+  ['stays the same', 'remains the same', 'remains constant', 'unchanged', 'does not change', 'constant', 'no change'],
+];
+const plainChoice = (c) =>
+  c.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\b(?:a|an|the|it|is|are)\b/g, ' ').replace(/\s+/g, ' ').trim();
+export function fairQuestion(question, choices) {
+  if (choices.some((c) => /^\s*(?:answer\s*[1-4]?|why)\b/i.test(c) || !c.trim())) return false;
+  const plain = choices.map(plainChoice);
+  if (new Set(plain).size < plain.length) return false;
+  const groups = plain.map((c) => sameMeaning.findIndex((g) => g.includes(c)));
+  if (groups.some((g, i) => g >= 0 && groups.indexOf(g) !== i)) return false;
+  if (/\b(?:what|which|name) (?:are|were) the (?:two|three|four|\d)\b|\bname (?:two|three|four|all)\b|\b(?:list|select) all\b/i.test(question))
+    return false;
+  return true;
+}
+
 // Formulas as a student writes them: π, √, × and powers as superscripts where simple.
 const pretty = (f) =>
   f
@@ -461,17 +489,37 @@ function check(v, words) {
   list.setAttribute('aria-label', v.question);
   const said = html('p', 'visualVerdict');
   said.setAttribute('role', 'status');
+  const because = html('p', 'visualWhy');
+  because.hidden = true;
   let misses = 0;
-  v.choices.forEach((choice, i) => {
+  // Mix the answers, so the right one is not always where the model put it.
+  const order = v.choices.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const buttons = [];
+  function solved(text) {
+    box.classList.add('solved');
+    said.textContent = text;
+    if (v.why) {
+      because.textContent = v.why;
+      because.hidden = false;
+    }
+    // The lesson waits for the answer before the teacher goes on.
+    box.dispatchEvent(new Event('solved'));
+  }
+  order.forEach((i, place) => {
+    const choice = v.choices[i];
     const b = html('button', 'visualChoice', choice);
     b.type = 'button';
-    b.style.setProperty('--i', i);
+    b.style.setProperty('--i', place);
+    buttons[i] = b;
     b.onclick = () => {
       if (box.classList.contains('solved')) return;
       if (i === v.right) {
         b.classList.add('right');
-        box.classList.add('solved');
-        said.textContent = misses ? words.rightAfter : words.right;
+        solved(misses ? words.rightAfter : words.right);
       } else {
         misses++;
         b.classList.remove('wrong');
@@ -480,15 +528,14 @@ function check(v, words) {
         b.disabled = true;
         said.textContent = words.wrong;
         if (misses >= 2) {
-          list.children[v.right].classList.add('right');
-          box.classList.add('solved');
-          said.textContent = words.shown;
+          buttons[v.right].classList.add('right');
+          solved(words.shown);
         }
       }
     };
     list.append(b);
   });
-  box.append(question, list, said);
+  box.append(question, list, said, because);
   box.focusStep = () => {
     box.classList.remove('shown');
     void box.offsetWidth;
@@ -511,7 +558,8 @@ const text = {
     right: 'Correct! Well done.',
     rightAfter: 'Correct. Good, you found it.',
     wrong: 'Not quite. Think again and try another.',
-    shown: 'Here is the right answer. Listen to the teacher again.',
+    shown: 'Here is the right answer.',
+    waiting: 'Tap an answer to go on.',
   },
   si: {
     drag: 'ස්ලයිඩරය අදින්න',
@@ -525,6 +573,7 @@ const text = {
     right: 'නිවැරදියි! හොඳයි.',
     rightAfter: 'නිවැරදියි. හොඳයි.',
     wrong: 'තවම නැහැ. නැවත සිතා බලන්න.',
+    waiting: 'ඉදිරියට යාමට පිළිතුරක් තට්ටු කරන්න.',
     shown: 'නිවැරදි පිළිතුර මෙයයි.',
   },
 };

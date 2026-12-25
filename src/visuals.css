@@ -272,6 +272,20 @@
     transform: translateX(5px);
   }
 }
+.visualWhy {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f3effc;
+  color: #2b2350;
+  animation: rise 0.35s ease-out both;
+}
+.visualCheck.waiting {
+  border-color: #6034be;
+  box-shadow:
+    0 0 0 3px #6034be26,
+    0 6px 18px -12px #2a1a5a55;
+}
 .visualVerdict {
   min-height: 1.4em;
   margin: 8px 0 0;
