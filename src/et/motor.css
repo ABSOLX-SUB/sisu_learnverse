@@ -1,0 +1,528 @@
+.et .mtLaunch,
+.cyGame .mtLaunch {
+  background: #086c65;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.cyGame .mtLaunch {
+  display: block;
+  margin-top: 12px;
+  color: #132f44;
+  background: #82f1cd;
+}
+dialog.mtLab {
+  border-radius: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fcfcfa;
+  color: #162e3f;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+.mtLab[open] {
+  display: flex;
+  flex-direction: column;
+}
+.mtLab * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.mtLab button {
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 620;
+  font-size: 14px;
+  color: inherit;
+  padding: 10px 14px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.mtLab button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.mtLab button:focus-visible {
+  outline: 3px solid #a376ff;
+  outline-offset: 2px;
+}
+.mtLab button:enabled:hover {
+  filter: brightness(0.94);
+}
+.mtHeader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: #122939;
+  color: white;
+  flex: none;
+}
+.mtHeader b {
+  font-size: 17px;
+}
+.mtHeader span {
+  color: #b8c9d4;
+  font-size: 13px;
+}
+.mtHeader button {
+  color: white;
+  background: #ffffff12;
+  border: 1px solid #ffffff2b;
+}
+.mtHeader button:last-child {
+  margin-left: auto;
+}
+.mtBody {
+  display: grid;
+  grid-template-columns: 1fr clamp(340px, 28vw, 435px);
+  flex: 1;
+  min-height: 0;
+}
+.mtViewport,
+.mtStage {
+  position: relative;
+  overflow: hidden;
+  background: #778d99;
+  min-height: 0;
+}
+.mtStage {
+  position: absolute;
+  inset: 0;
+}
+.mtStage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.mtStage canvas:active {
+  cursor: grabbing;
+}
+.mtViewport {
+  container-type: size;
+}
+.mtStage.mtFlat {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: 600/320;
+  margin: auto;
+  width: 98%;
+  width: min(98cqw, calc(187.5cqh - 174px));
+  height: auto;
+  background: transparent;
+}
+.mtStage.mtFlat canvas {
+  display: none;
+}
+.mtDiagram {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mtStage button[data-pin] {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 0;
+  box-shadow:
+    inset 0 0 0 2px #fff9,
+    0 0 0 2px #20293033;
+}
+.mtStage button[data-pin] span {
+  display: grid;
+  place-content: center;
+  font: 750 14px/1.1 system-ui;
+  background: var(--jack);
+  color: white;
+  position: absolute;
+  bottom: 82%;
+  min-width: 28px;
+  padding: 4px 5px;
+  border: 1px solid white;
+  border-radius: 8px;
+  box-shadow: 0 3px 8px #07101c36;
+}
+.mtStage button[data-pin].mtPlug {
+  box-shadow: none;
+}
+.mtStage button[data-pin][aria-pressed='true'],
+.mtStage button[data-pin]:hover {
+  box-shadow:
+    inset 0 0 0 3px #ffffd5,
+    0 0 0 4px #14d7ac,
+    0 0 25px #14d7ac;
+}
+.mtFlat button[data-pin] {
+  background: var(--jack);
+  color: white;
+  box-shadow: 0 0 0 3px white;
+}
+.mtFlat button[data-pin] span {
+  position: static;
+  box-shadow: none;
+  border: 0;
+  font-size: 18px;
+}
+.mtState,
+.mtTools {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  background: #fffffff2;
+  border: 1px solid #ffffffad;
+  border-radius: 14px;
+  box-shadow: 0 3px 18px #10293830;
+  padding: 4px;
+}
+.mtTools button {
+  font-size: 14px;
+  min-height: 40px;
+}
+.mtTools button:hover {
+  background: #ebf1f2;
+}
+.mtTools button[aria-pressed='true'] {
+  background: #122e41;
+  color: white;
+}
+.mtState {
+  left: 22px;
+  right: auto;
+  padding: 10px 15px;
+  font-size: 13px;
+  font-weight: 650;
+  gap: 10px;
+}
+.mtState i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #81919c;
+}
+.mtState i.on {
+  background: #0daa79;
+  box-shadow: 0 0 0 4px #14cb8522;
+}
+.mtFoot {
+  position: absolute;
+  bottom: 24px;
+  display: flex;
+  justify-content: center;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.mtFoot .mtTools {
+  position: static;
+  pointer-events: auto;
+}
+.mtPanel {
+  padding: clamp(22px, 2vw, 36px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: -4px 0 20px #19313e17;
+  z-index: 1;
+}
+.mtPanel > * {
+  flex: none;
+}
+.mtLab :is(h2, h3, p) {
+  margin: 0;
+}
+.mtLab .mtKicker,
+.mtStep {
+  color: #0a7066;
+  letter-spacing: 0.09em;
+  font-size: 12px;
+  font-weight: 750;
+}
+.mtLab h2 {
+  font-size: clamp(27px, 2.2vw, 36px);
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  margin-top: -10px;
+}
+.mtLab:lang(si) h2 {
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+.mtMeter {
+  background: #122e41;
+  color: #f9fdff;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  border-radius: 15px;
+  padding: 17px 14px;
+  gap: 12px;
+}
+.mtMeter > div + div {
+  border-left: 1px solid #ffffff35;
+  padding-left: 12px;
+}
+.mtMeter b,
+.mtMeter small {
+  display: block;
+}
+.mtMeter small {
+  font-size: 12px;
+  color: #beccd6;
+  margin-bottom: 4px;
+}
+.mtMeter b {
+  font-size: 15px;
+  line-height: 1.4;
+  color: #89f4d1;
+}
+.mtMeter div:first-child b {
+  font: 650 18px/1.3 monospace;
+  white-space: nowrap;
+}
+.mtLab .mtStep {
+  margin-bottom: 10px;
+  display: inline-block;
+  background: #def5ed;
+  padding: 5px 10px;
+  border-radius: 7px;
+}
+.mtLab h3 {
+  font-size: 20px;
+  line-height: 1.44;
+}
+.mtLab p {
+  font-size: 15px;
+  color: #3c566c;
+  margin-top: 8px;
+  line-height: 1.64;
+}
+.mtInspect,
+.mtPairs {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.mtInspect button,
+.mtLab .mtAnswer,
+.mtPairs span {
+  color: #254961;
+  background: #edf1f5;
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 9px;
+}
+.mtPairs span {
+  font: 600 14px monospace;
+}
+.mtPairs span:first-child {
+  color: #aa3026;
+  background: #fff1eb;
+}
+.mtLab .mtAnswer {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+  font-size: 14px;
+}
+.mtNotice {
+  background: #eaf5f2;
+  border-left: 3px solid #129780;
+  border-radius: 0 10px 10px 0;
+  padding: 12px 14px;
+  color: #225b54;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.mtNotice:empty,
+.mtActions:empty {
+  display: none;
+}
+.mtNotice.mtWarn {
+  background: #fff3dd;
+  border-color: #df8621;
+  color: #743f0c;
+}
+.mtActions {
+  display: grid;
+  gap: 8px;
+}
+.mtLab .mtMain,
+.mtLab .mtSecondary {
+  font-size: 15px;
+  min-height: 48px;
+}
+.mtLab .mtMain {
+  background: #06786e;
+  color: white;
+}
+.mtLab .mtSecondary {
+  background: #ecf1f4;
+  color: #173950;
+}
+.mtBase {
+  margin-top: auto;
+  color: #5b6e7e;
+}
+@media (max-width: 920px) and (orientation: portrait), (max-width: 710px) {
+  .mtHeader {
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  .mtHeader span {
+    display: none;
+  }
+  .mtHeader b {
+    font-size: 14px;
+  }
+  .mtHeader button {
+    padding: 8px;
+    font-size: 13px;
+    flex: none;
+  }
+  .mtBody {
+    grid-template-columns: 1fr;
+    grid-template-rows: clamp(255px, 43dvh, 535px) 1fr;
+  }
+  .mtPanel {
+    padding: 16px;
+    gap: 12px;
+  }
+  .mtPanel .mtKicker {
+    display: none;
+  }
+  .mtLab h2 {
+    font-size: 21px;
+    margin-top: 0;
+  }
+  .mtMeter {
+    padding: 10px 13px;
+    border-radius: 11px;
+  }
+  .mtMeter > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .mtMeter b,
+  .mtMeter div:first-child b {
+    font-size: 14px;
+  }
+  .mtMeter small {
+    margin: 0;
+    font-size: 11px;
+  }
+  .mtLab h3 {
+    font-size: 17px;
+  }
+  .mtLab p {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  .mtTools {
+    top: 8px;
+    right: 8px;
+    padding: 2px;
+    border-radius: 9px;
+  }
+  .mtState {
+    top: 8px;
+    left: 8px;
+    padding: 6px 11px;
+    font-size: 11px;
+    border-radius: 9px;
+  }
+  .mtTools button {
+    font-size: 12px;
+    padding: 6px 9px;
+    min-height: 32px;
+  }
+  .mtFoot {
+    bottom: 8px;
+  }
+  .mtStage button[data-pin] {
+    width: 34px;
+    height: 34px;
+  }
+  .mtStage button[data-pin] span {
+    font-size: 11px;
+    padding: 3px;
+    min-width: 21px;
+    bottom: 78%;
+  }
+  .mtActions {
+    display: flex;
+    gap: 6px;
+  }
+  .mtActions button {
+    flex: 1;
+    padding: 8px;
+  }
+  .mtLab .mtMain,
+  .mtLab .mtSecondary {
+    font-size: 13px;
+  }
+  .mtNotice {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .mtStep {
+    margin-bottom: 5px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .mtBody {
+    grid-template-columns: 1fr 295px;
+    grid-template-rows: 1fr;
+  }
+  .mtHeader {
+    padding: 4px 8px;
+  }
+  .mtPanel {
+    padding: 14px;
+    gap: 10px;
+  }
+  .mtLab h2 {
+    font-size: 20px;
+    margin-top: 0;
+  }
+  .mtTools button {
+    font-size: 11px;
+    padding: 5px;
+    min-height: 30px;
+  }
+  .mtFoot {
+    bottom: 5px;
+  }
+  .mtState,
+  .mtTools {
+    top: 6px;
+  }
+}

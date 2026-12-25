@@ -2,6 +2,7 @@ import { bank, best, earned, attempt, nextJob, canPlay } from './workshop.js';
 import { builds as construction } from './construction.js';
 import * as site from './yard-model.js';
 import { dcJobs } from './dc.js';
+import { openMotor } from './motor.js';
 import * as bench from './dc-model.js';
 import { installationJobs } from './installation.js';
 import * as house from './installation-model.js';
@@ -297,6 +298,32 @@ export function yard(
     menu();
   }
   launcher.onclick = () => open();
+  let closeMotor;
+  function motor() {
+    if (slug !== 'dc' || challenge || closeMotor) return;
+    onOpen();
+    const link = (enabled) => {
+      const url = new URL(location.href);
+      if (enabled) url.searchParams.set('play','motor');
+      else if (url.searchParams.get('play') === 'motor') url.searchParams.delete('play');
+      history.replaceState(history.state,'',url);
+    };
+    link(true);
+    closeMotor = openMotor({ t, storage,
+      saveScore(score) {
+        bank(learner, dcJobs[0], score);
+        persist();
+        title();
+        if (dialog.open) {progress(); menu();}
+      },
+      back(jobs) {
+        closeMotor = null;
+        link(false);
+        if (jobs && !dialog.open) open();
+        if (dialog.open) find('[data-motor-lab]')?.focus({preventScroll:true});
+      }
+    });
+  }
   let dismiss;
   function hideLesson() {
     if (!dismiss) return;
@@ -373,6 +400,7 @@ export function yard(
    challenge
      ? openDayMap(builds, learner, t)
      : `<button class="thOverview" data-overview>${overviewText} ↗</button>
+ ${slug==='dc'?'<button class="mtLaunch" data-motor-lab>'+t('3D motor workbench','3D මෝටර් වැඩපොළ')+' ↗</button>':''}
  <img src="et/zone${zone}.webp?v=studio3" alt="">`
  }
  <button class="cyAction" data-build="${first < 0 ? replay : first}">${first < 0 ? t('Play again', 'යළි ක්‍රීඩා කරන්න') : count() ? t('Continue', 'ඉදිරියට') : !building ? t('Start the first job', 'ආරම්භ කරන්න') : t('Start building', 'ආරම්භ කරන්න')} <span>→</span></button></div>
@@ -714,6 +742,7 @@ export function yard(
       });
       tour.run(dialog, steps);
     } else if ('leave' in d) close();
+    else if ('motorLab' in d) motor();
     else if ('menu' in d) menu();
     else if ('build' in d) learn(+d.build);
     else if ('overview' in d) learn(Math.max(next(), 0), false, true);
@@ -748,6 +777,7 @@ export function yard(
   };
   return {
     open,
+    motor,
     slug,
     mcqModel(id) {
       const action = builds.find((job) => job.id === id).actions[0];
@@ -780,6 +810,7 @@ export function yard(
       find('.cyRange')?.focus({ preventScroll: true });
     },
     dispose() {
+      closeMotor?.();
       close();
       dialog.remove();
     },

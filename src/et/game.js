@@ -335,7 +335,14 @@ export function engineering(page, { learner, medium, persist, tone, safe, still,
     }),
   );
   home();
+  const motorSite = sites.find(site => site.slug === 'dc');
+  const motorButton = document.createElement('button');
+  motorButton.className = 'mtLaunch';
+  motorButton.textContent = t('3D motor workbench', '3D මෝටර් වැඩපොළ') + ' ↗';
+  motorButton.onclick = motorSite.motor;
+  find('.etQuizLinks').prepend(motorButton);
   const play = new URLSearchParams(location.search).get('play');
+  if (play === 'motor') motorSite.motor();
   if (play === 'mcq') quiz.list();
   sites.find((site) => site.slug === play)?.open();
   return () => {
