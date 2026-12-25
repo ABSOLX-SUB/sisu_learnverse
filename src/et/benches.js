@@ -1,3 +1,4 @@
+import { openGenerator } from './generator.js';
 import { openDyno } from './dyno.js';
 import { openSequence } from './sequence.js';
 import { openReversal } from './reversal.js';
@@ -217,5 +218,12 @@ export const benches = [
     code: '2.5.1',
     open: openDyno,
     label: ['3D DC motor test', '3D DC මෝටර් පරීක්ෂණය'],
+  },
+  {
+    slug: 'machines',
+    id: 'generator',
+    code: '2.5.2',
+    open: openGenerator,
+    label: ['3D DC generator', '3D DC ජනකය'],
   },
 ];
