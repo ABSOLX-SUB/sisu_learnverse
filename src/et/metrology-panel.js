@@ -1,5 +1,5 @@
 import './vernier.css';
-export function metrologyPanel(t, code, title, views) {
+export function metrologyPanel(t, code, title, views, { topic, page = 74 } = {}) {
   const d = document.createElement('dialog');
   const $ = (q) => d.querySelector(q);
   const b = (key, label, css = '', extra = '') =>
@@ -16,9 +16,9 @@ export function metrologyPanel(t, code, title, views) {
    .map(([id, n]) => b(id, n))
    .join('')}</div>
  </div>
- <div class="mtPanel"><div class="vnMeta"><span>${t('Precision measurement', 'නිරවද්‍ය මිනුම්')}</span><b class="mtStep"></b></div>
+ <div class="mtPanel"><div class="vnMeta"><span>${topic ?? t('Precision measurement', 'නිරවද්‍ය මිනුම්')}</span><b class="mtStep"></b></div>
  <div class="vnTitle" tabindex="-1"></div><div class="vnMeter"></div><div class="vnInputs"></div><div role="status" class="vnNote"></div><div class="vnActions"></div>
- <div class="mtBase">${t(`Simulation · ${code} · p. 74`, `ආදර්ශය · ${code} · පි. 74`)}</div></div></div>`;
+ <div class="mtBase">${t(`Simulation · ${code} · p. ${page}`, `ආදර්ශය · ${code} · පි. ${page}`)}</div></div></div>`;
   document.body.append(d);
   d.showModal();
 

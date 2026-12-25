@@ -1,3 +1,4 @@
+import { openGears } from './gears.js';
 import { openMicrometer } from './micrometer.js';
 import { openVernier } from './vernier.js';
 import { openAudit } from './audit.js';
@@ -169,5 +170,12 @@ export const benches = [
     code: 'S4',
     open: openMicrometer,
     label: ['3D outside micrometer', '3D මයික්‍රෝමීටරය'],
+  },
+  {
+    slug: 'manufacturing',
+    id: 'gears',
+    code: 'S5',
+    open: openGears,
+    label: ['3D gear ratios', '3D දැති රෝද අනුපාත'],
   },
 ];
