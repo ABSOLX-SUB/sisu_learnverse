@@ -1,3 +1,4 @@
+import { openWindings } from './windings.js';
 import { openBatch } from './batch.js';
 import { openGears } from './gears.js';
 import { openMicrometer } from './micrometer.js';
@@ -185,5 +186,12 @@ export const benches = [
     code: 'S10',
     open: openBatch,
     label: ['3D tray pricing', '3D තැටි නිෂ්පාදන පිරිවැය'],
+  },
+  {
+    slug: 'machines',
+    id: 'windings',
+    code: '2.4.1',
+    open: openWindings,
+    label: ['3D motor windings', '3D මෝටර් එතුම්'],
   },
 ];

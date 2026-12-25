@@ -1,0 +1,62 @@
+.wdLab .vnFlat .vnSheet {
+  width: min(96cqw, calc(141cqh - 150px), 960px);
+}
+.wdLab .vnGraphic [data-vn] {
+  cursor: pointer;
+}
+.wdLab .wdPads,
+.wdLab .wdLog {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.wdLab .wdLog {
+  grid-template-columns: repeat(3, 1fr);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.wdLab .wdLog div {
+  display: grid;
+  padding: 8px 11px;
+  background: #eef2f0;
+  border-radius: 10px;
+  color: #526266;
+}
+.wdLab .wdLog b {
+  font-size: 16px;
+  color: #173b40;
+}
+.wdLab .wdLog .wdPath {
+  background: #cff1e4;
+  color: #106255;
+}
+.wdLab .wdPads button {
+  font-size: 18px;
+  border: 1px solid #cedbd6;
+}
+.wdLab .wdPads button[aria-pressed='true'] {
+  background: #1b2d33;
+  color: white;
+}
+.wdLab .wdPads button.wdRed {
+  background: #be382a;
+}
+.wdLab .vnSub.wdClear {
+  min-height: 36px;
+  padding: 6px;
+}
+@media (max-height: 700px), (max-width: 710px) {
+  .wdLab .mtPanel {
+    gap: 10px;
+  }
+  .wdLab .wdLog div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px;
+    gap: 4px;
+  }
+  .wdLab .wdLog b {
+    font-size: 14px;
+  }
+}
