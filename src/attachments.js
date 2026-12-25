@@ -199,7 +199,9 @@ export function attachments({ find, ui, input, medium, status, defaultStatus }) 
     const s = source;
     if (!s) return {};
     if (!s.text) {
-      status.textContent = s.id ? 'Reading YouTube captions…' : 'Reading your file…';
+      status.textContent = s.id
+        ? 'Reading YouTube captions…'
+        : 'Reading your file… A scanned paper can take a few minutes.';
       if (s.id) {
         try {
           s.text = await requestText('captions', JSON.stringify({ text: s.id, medium }), signal);
