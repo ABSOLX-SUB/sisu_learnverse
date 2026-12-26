@@ -1,0 +1,291 @@
+.bst .slWeather {
+  width: 100%;
+  text-align: center;
+  margin-top: 8px;
+}
+.slStage {
+  position: relative;
+  height: clamp(330px, 54dvh, 620px);
+  container-type: size;
+  background: radial-gradient(ellipse at center, #fcffff, #e0eff4);
+  overflow: hidden;
+}
+.slGlass {
+  position: absolute;
+  width: min(100cqw, 131.25cqh);
+  aspect-ratio: 840/640;
+  inset: 0;
+  margin: auto;
+}
+.slGlass canvas {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 14px 10px #18344429);
+}
+.slPins > * {
+  position: absolute;
+  /* Keep the hit area centred when workspace hover styles reset transform. */
+  translate: -50% -50%;
+  white-space: nowrap;
+}
+.slPins span,
+.bst .slPins button,
+.slReadout {
+  border: 1px solid #d3e3ee;
+  border-radius: 9px;
+  background: white;
+  color: #163a50;
+  font-size: 14px;
+  font-weight: 650;
+  box-shadow: 0 3px 8px #1c405e18;
+  padding: 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.bst .slPins button {
+  min-width: 44px;
+  min-height: 44px;
+  text-align: center;
+  background: #086d62;
+  color: white;
+  border: 2px solid white;
+  border-radius: 22px;
+}
+.bst .slPins button[aria-pressed='true'] {
+  background: #ffca55;
+  color: #132843;
+}
+.slReadout {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  max-width: calc(100% - 28px);
+  background: #112f43;
+  color: #95f5d5;
+  pointer-events: none;
+  padding: 9px 13px;
+  letter-spacing: 0.01em;
+}
+.slFooter,
+.slInfo,
+.slTrack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.slFooter {
+  padding: 14px 18px;
+  justify-content: space-between;
+}
+.slFooter strong {
+  white-space: nowrap;
+}
+.slLab .slFooter button {
+  color: white;
+  border: 1px solid #ffffff38;
+  background: #ffffff0e;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-weight: 650;
+  min-height: 42px;
+}
+.slLab .slFooter button:first-child {
+  margin-right: auto;
+}
+.slLab .slFooter button[aria-pressed='true'],
+.slLab .slFooter button:hover {
+  color: #142941;
+  background: #ffca55;
+}
+.slTrack {
+  flex: 1;
+}
+.slTrack i {
+  height: 6px;
+  background: #ffffff35;
+  flex: 1;
+  border-radius: 4px;
+}
+.slTrack .now {
+  background: #ffca55;
+}
+.slTrack .done {
+  background: #66debc;
+}
+.slLab .slInfo {
+  justify-content: space-between;
+  color: #006a61;
+  font-size: 14px;
+  font-weight: 650;
+}
+.slLab [data-reset] {
+  color: #50637b;
+  font-weight: 600;
+  padding: 9px;
+}
+.slLimit {
+  border-radius: 9px;
+  background: #e8f7f1;
+  padding: 10px 12px;
+  color: #00655a;
+  font-weight: 650;
+  margin-top: 14px;
+}
+.slSurvey,
+.slSwatches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.slLab .slSurvey button,
+.slLab .slSwatches button {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  border: 1px solid #c7d6e3;
+  border-radius: 11px;
+  padding: 10px 5px;
+  font-weight: 620;
+  gap: 6px;
+  font-size: 14px;
+  background: #f8fbfd;
+}
+.slSurvey b {
+  font-size: 18px;
+}
+.slLab .slSurvey button[aria-pressed='true'],
+.slLab .slSurvey button:hover,
+.slLab .slSwatches button:hover {
+  border-color: #00766a;
+  background: #e4f8f3;
+  color: #00574c;
+}
+.slCount {
+  font-size: 13px;
+  color: #5f6982;
+  margin-top: 12px;
+}
+.slLab .cyAction:disabled {
+  background: #eaf0f4;
+  color: #536777;
+  box-shadow: none;
+  cursor: default;
+}
+.slLab details {
+  padding: 10px 0;
+  font-size: 14px;
+  color: #226d66;
+}
+.slLab summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.slSwatches i {
+  width: 88%;
+  height: 35px;
+  border-radius: 6px;
+}
+.slLab .btNote p {
+  margin: 7px 0 0;
+}
+.slLab [data-replay].btAgain {
+  margin: 0 0 12px;
+}
+.slLab .btAgain {
+  margin-top: 14px;
+}
+@media (max-width: 700px) {
+  .slStage {
+    height: min(77vw, 42dvh);
+  }
+  .slLab .cyTools span {
+    font-size: 11px;
+    text-align: right;
+  }
+  .slLab .slFooter {
+    padding: 10px;
+    gap: 5px;
+  }
+  .slLab .slFooter button {
+    padding: 7px 11px;
+    font-size: 13px;
+  }
+  .slPins span,
+  .slReadout {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .slReadout {
+    left: 7px;
+    top: 7px;
+  }
+  .slLab .slSwatches button {
+    font-size: 12px;
+  }
+  .slLab .slSurvey button {
+    font-size: 13px;
+  }
+  .slLab .slPins button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+
+.slLog {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 14px;
+}
+.slLog span {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 25px 1fr;
+  gap: 0 7px;
+  font-size: 13px;
+}
+.slLog i {
+  width: 24px;
+  height: 32px;
+  border-radius: 4px;
+  grid-row: 1/3;
+}
+.slLab .cyTask .btNote p {
+  margin: 5px 0 0;
+}
+@media (max-width: 700px) {
+  .slLab .cyTask p {
+    margin: 9px 0;
+  }
+  .slLab .cyTask h2 {
+    margin-top: 2px;
+  }
+}
+
+.slStage .etRotate {
+  position: absolute;
+  display: flex;
+  right: 12px;
+  bottom: 12px;
+  background: white;
+  color: #184257;
+  border: 1px solid #cfdee7;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #22486719;
+}
+.slStage .etRotate button:hover {
+  color: #006258;
+  background: #e8f5f1;
+  border-radius: 9px;
+}
+.slLab .btDial button[data-nudge] {
+  color: #006258;
+  background: #e8f5f1;
+  border-color: #b5dcd4;
+  margin: 0;
+  font-size: 19px;
+  padding: 7px;
+}
+.slLab .btDial button[data-nudge]:hover {
+  background: #ffca55;
+  color: #16364d;
+}

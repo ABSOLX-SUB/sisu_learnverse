@@ -1,0 +1,66 @@
+.bjLab .vnFlat .vnSheet {
+  width: min(96cqw, calc(159cqh - 176px), 1100px);
+}
+.bjLab .vnGraphic svg {
+  height: auto;
+}
+.bjLab .mtPanel {
+  gap: 13px;
+}
+.bjLab .vnNote:empty {
+  display: none;
+}
+.bjLab .bjGrid {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bjLab .bj2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bjLab .bjGrid button {
+  padding: 8px 3px;
+  font-variant-numeric: tabular-nums;
+}
+.bjLab .bjGrid small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.bjLab .bjGrid [aria-pressed='true'] {
+  background: #cbf6e6;
+  box-shadow: inset 0 0 0 2px var(--leaf);
+}
+.bjLab .vnDock button {
+  padding-inline: 10px;
+}
+.bjLab .vnNote {
+  line-height: 1.5;
+}
+@media (max-width: 710px), (max-height: 720px) {
+  .bjLab .mtPanel {
+    gap: 9px;
+  }
+  .bjLab .vnDock button {
+    padding-inline: 6px;
+  }
+  .bjLab .vnInputs,
+  .bjLab .vnActions {
+    gap: 6px;
+  }
+}
+@container (max-width:370px) {
+  .bjLab .vnDock button {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+}
+
+.bjLab .bjGrid button:has(small) {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+}
+.bjLab .bjGrid button small {
+  color: #34605c;
+}

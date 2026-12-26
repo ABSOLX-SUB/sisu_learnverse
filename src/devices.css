@@ -1,0 +1,186 @@
+/* Keep actions outside camera cutouts and home indicators in either orientation. */
+:root {
+  --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+body:not(.pageOpen) header, .dock {
+  left: max(var(--edge), var(--safe-x));
+  right: max(var(--edge), var(--safe-x));
+}
+body:not(.pageOpen) header { margin-top: var(--safe-top); }
+.dock { margin-bottom: var(--safe-bottom); }
+dialog {
+  max-height: calc(92dvh - var(--safe-top) - var(--safe-bottom));
+  max-width: calc(96vw - 2 * var(--safe-x));
+  overscroll-behavior: contain;
+}
+body.workspace header, body.inLesson header {
+  top: var(--safe-top);
+  padding-inline: max(var(--gutter), var(--safe-x));
+}
+body.inLesson header { padding-inline: max(var(--pad), var(--safe-x)); }
+body.workspace #page {
+  margin-top: var(--safe-top);
+  padding-inline: max(var(--gutter), var(--safe-x));
+  padding-bottom: calc(48px + var(--safe-bottom));
+}
+#workRail {
+  padding-block: var(--safe-top) var(--safe-bottom);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+body.inLesson:not(.focusBoard) .studio {
+  padding-inline: max(var(--pad), var(--safe-x));
+  top: calc(var(--catalogTop) + var(--safe-top));
+  bottom: var(--keyboard, 0px);
+}
+body.inLesson.focusBoard .studio {
+  padding: var(--safe-top) var(--safe-x) var(--safe-bottom);
+}
+.studio .desk .classStatus {
+  max-height: 3.1em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  body.inLesson .studio { --pad: 12px; }
+}
+@media (max-width: 520px) {
+  body.inLesson .studio { --pad: 7px; }
+}
+@media (max-height: 555px) {
+  body.inLesson .studio { --pad: 6px; }
+  .studio .askTeacher textarea { max-height: min(16dvh, 68px); }
+}
+@media (max-height: 555px) and (min-width: 480px) {
+  .studio .companionArea {
+    inset: 52px 4px 4px auto;
+    width: 120px;
+    height: auto;
+  }
+  .studio .companion {
+    width: 120px;
+    height: min(115px, 100%);
+    --teacher: 70px;
+    padding-bottom: 39px;
+  }
+  .studio .companion .petActions button { height: 35px; width: 35px; }
+  .studio .companion .moveTeacher { display: none; }
+  .studio .whiteboard:has(.companion:not([hidden])) .lessonStage {
+    inset: 50px 121px 0 0;
+    padding: 0 8px 8px;
+  }
+}
+@media (max-height: 439px) and (max-width: 479px) {
+  .studio .companionArea { height: 40px; inset: auto 4px 3px; }
+  .studio .companion { width: 100%; height: 40px; }
+  .studio .companion .teacherStage, .studio .companion .moveTeacher { display: none; }
+  .studio .companion .petActions button { height: 34px; width: 38px; }
+  .studio .whiteboard:has(.companion:not([hidden])) .lessonStage { bottom: 45px; }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  /* Prevent automatic input zoom without disabling pinch zoom. */
+  body :is(.studentCard, .searchSubjects, .courseFilter, .signInOptions) :is(input, select, textarea),
+  .workspace .shelf :is(input, select, textarea) { font-size: 16px; }
+  .workspace .courseViews button, .workspace .saveSubject { min-width: 40px; min-height: 40px; }
+  .workspace header .profile, .inLesson header .profile { min-width: 40px; min-height: 40px; }
+  .studio .askTeacher button { min-width: 40px; min-height: 40px; }
+  .hot::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+}
+@media (max-width: 365px) {
+  .workspace #page { --gutter: 12px; }
+  #inside .signInBody { padding-inline: 18px; }
+  .subjectTabs { flex-wrap: wrap; }
+}
+
+/* Leave space for both navigation bars even with large text or a short screen. */
+@media (max-height: 740px), (max-width: 500px) {
+  #room #copy {
+    inset: calc(68px + var(--safe-top)) var(--safe-x) calc(62px + var(--safe-bottom));
+    display: flex;
+    align-items: center;
+  }
+  #room #copy article {
+    position: relative;
+    top: auto;
+    translate: none;
+    max-height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    touch-action: pan-y pinch-zoom;
+    scrollbar-width: thin;
+  }
+  #room #copy .inline { flex-wrap: wrap; gap: 6px 14px; }
+  #room #copy .primary { max-width: 100%; }
+}
+@media (max-aspect-ratio: 1.03) and (max-height: 740px), (max-width: 500px) and (orientation: portrait) {
+  #room #copy { align-items: end; bottom: calc(max(62px, 13dvh) + var(--safe-bottom)); }
+  #room #copy article { padding-bottom: 4px; }
+  .inner #room #scrim { background: linear-gradient(transparent 15%, #221634bd 39%, #140d21fa 75%); }
+}
+@media (orientation: landscape) and (max-height: 610px) {
+  #room #copy { inset-block: calc(60px + var(--safe-top)) calc(55px + var(--safe-bottom)); }
+  #room #copy article { width: 49%; left: 4%; }
+  #room:is([data-scene="2"],[data-scene="4"]) #copy article { left: 47%; }
+  #room #copy .inline { margin-top: 9px; font-size: 13px; }
+  #room #copy .primary { padding: 8px 12px; }
+  #room #copy p { margin-top: 8px; }
+  #room #copy .tag { margin-bottom: 5px; }
+}
+@media (orientation: landscape) and (max-height: 375px) and (max-width: 680px) {
+  #room #copy article { width: 60%; }
+  #room:is([data-scene="2"],[data-scene="4"]) #copy article { left: 36%; }
+  .inner #room #scrim { background: linear-gradient(90deg, #161026fa 0%, #181029db 54%, transparent); }
+}
+@media (max-height: 470px) and (max-width: 500px) {
+  #room #copy { bottom: calc(55px + var(--safe-bottom)); }
+}
+@media (max-width: 600px) {
+  .dock #go { font-size: 12px; gap: 7px; }
+  body:not(.pageOpen) header .burger { width: 44px; height: 44px; }
+}
+@media (max-width: 340px) {
+  body:not(.pageOpen) .logo img { width: 78px; }
+  .dock .heroTagline { font-size: 12px; }
+}
+/* Browsers without WebGL still have direct routes into both experiences. */
+.flatStart { display: none; }
+.flat #stage, .flat .chalk .art { display: none; }
+.flat #room[data-scene="0"] .flatStart {
+  position: absolute;
+  inset: calc(70px + var(--safe-top)) var(--safe-x) calc(94px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  gap: clamp(12px, 3vh, 26px);
+  overflow: auto;
+  z-index: 4;
+  color: white;
+  text-align: center;
+  touch-action: pan-y pinch-zoom;
+}
+.flat #room[data-scene="0"] { background: radial-gradient(ellipse at center, #295a53, #102f2a); }
+.flat .mathFallback { display: none; }
+.flatStart strong { font: 700 clamp(30px, 6vw, 70px)/1.2 Jakarta, sans-serif; letter-spacing: -.04em; }
+.flatStart em { font: 600 clamp(26px, 4vw, 54px)/1.2 Caveat, cursive; color: var(--sun); }
+.flatStart .inline { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 0; }
+.flatStart button { min-height: 44px; padding: 10px 16px; border: 1px solid #fffa; border-radius: 24px; }
+.flatStart button:first-child { background: var(--paper); color: var(--ink); }
+.flat.products .dock { color: var(--ink); }
+.flat.products #choices {
+  padding: calc(64px + var(--safe-top)) var(--safe-x) calc(64px + var(--safe-bottom));
+  overflow-y: auto;
+  align-content: safe center;
+  touch-action: pan-y pinch-zoom;
+}
+@media (max-height: 400px) {
+  .flatStart em { display: none; }
+  .flat.products .noticeSheet { padding: 12px; gap: 10px; font-size: 17px; }
+  .flat.products .noticeSheet button[data-act^='join'] { font-size: 14px; }
+}

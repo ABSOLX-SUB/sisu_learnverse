@@ -3,7 +3,8 @@ import { balanceButton } from './membership.js';
 import { teachers, settings } from './faculty.js';
 import { levels } from './light.js';
 import { approaches, learningPreferences } from './learning.js';
-import { preferences, choices } from './subjects.js';
+import { preferences, choices, profileCourses } from './subjects.js';
+import { streamField, streamPreview, streamPicker } from './streamPicker.js';
 import { personalize } from './classroom.js';
 
 function select(key, label, selected) {
@@ -24,6 +25,7 @@ export function profileWizard(page, ui, { canMove, taken, save, user, editing })
     catalog: preferences(source),
     classroom: (canMove && !user) || editing ? { ...source.classroom } : {},
   };
+  if (!editing) delete draft.catalog.stream;
   let move = canMove && !user;
   let dispose;
   function details() {
@@ -33,7 +35,7 @@ export function profileWizard(page, ui, { canMove, taken, save, user, editing })
     page.innerHTML = `<section class="shelf studentPane">
       <div class="studentEditor">
         <div class="studentTools">
-          <button class="catalogBack" type="button">${ui.icon('left')} ${editing ? 'Profile' : 'Back'}</button>
+          <button class="catalogBack" type="button">${ui.icon('left')} Back</button>
           ${editing ? '' : '<span>Step 1 of 2 · Profile details</span>'}
         </div>
         <h1>${editing ? 'Edit profile' : 'Create your profile'}</h1>
@@ -42,7 +44,11 @@ export function profileWizard(page, ui, { canMove, taken, save, user, editing })
           ${user ? `<p>Signed in as ${ui.safe(user.email)}</p>` : ''}
           <label>Nickname<input name="alias" type="text" required maxlength="19" autocomplete="nickname" placeholder="Choose a nickname" value="${ui.safe(draft.name)}"></label>
           <div class="studentPair">${select('syllabus', 'Syllabus', draft.catalog)}${select('level', 'Level', draft.catalog)}</div>
-          ${select('medium', 'Teaching language', draft.catalog)}
+          <div class="studentPair studyOptions">
+            ${select('medium', 'Teaching language', draft.catalog)}
+            ${streamField}
+            ${streamPreview}
+          </div>
           ${canMove ? `<label class="studentCarry"><input type="checkbox" name="migrate" ${move ? 'checked' : ''}>Move my guest credits, bookmarks, boards and progress to this profile</label>` : ''}
           <p>${!ui.storage() ? 'Storage is unavailable. Your profile will last until you reload.' : user ? 'Your profile and progress stay in this browser for this Google account.' : 'Anyone using this browser can access this local profile.'}</p>
           <div class="studentActions">
@@ -53,6 +59,7 @@ export function profileWizard(page, ui, { canMove, taken, save, user, editing })
       </div></section>`;
     page.querySelector('.cancelEdit').onclick = ui.back;
     const form = page.querySelector('form');
+    const readCatalog = streamPicker(form, draft.catalog);
     const input = form.elements.alias;
     page.querySelector('.catalogBack').onclick = ui.back;
     input.oninput = () => input.setCustomValidity('');
@@ -67,8 +74,7 @@ export function profileWizard(page, ui, { canMove, taken, save, user, editing })
       if (!draft.classroom.name || draft.classroom.name === draft.name) draft.classroom.name = name;
       draft.name = name;
       move = !!form.elements.migrate?.checked;
-      for (const key of ['syllabus', 'level', 'medium'])
-        draft.catalog[key] = form.elements[key].value;
+      draft.catalog = readCatalog();
       if (editing) return save(draft, false);
       window.scrollTo(0, 0);
       dispose = personalize(page, ui, {
@@ -95,7 +101,8 @@ export function learnerProfile(
   page,
   { learner, profiles, active, user, hasProfile, stored, icon, safe, paused, switchLearner, back },
 ) {
-  const { medium, syllabus, level } = preferences(learner);
+  const { medium, syllabus, level, stream } = preferences(learner);
+  const showLightLab = profileCourses(learner).some((s) => s.source === 'physics');
   const { teacher, difficulty } = settings(learner);
   const { focus, fontSize } = learningPreferences(learner);
   const t = teachers[teacher];
@@ -127,6 +134,7 @@ export function learnerProfile(
       <dl class="studentFacts">
         <div><dt>Syllabus</dt><dd>${choices.syllabus[syllabus]}</dd></div>
         <div><dt>Level</dt><dd>${choices.level[level]}</dd></div>
+        ${level === 'al' ? `<div><dt>A/L stream</dt><dd>${stream ?? 'All subjects'}</dd></div>` : ''}
         <div><dt>Teaching language</dt><dd>${choices.medium[medium]}</dd></div>
       </dl>
     </div>
@@ -149,7 +157,7 @@ export function learnerProfile(
           </dl>
           <button class="studentButton saveStudent" data-act="${hasProfile ? 'preferences' : 'account'}">${hasProfile ? 'Personalize your class' : 'Set up your profile'} ${icon('right')}</button>
         </section>
-        <section class="studentCard studentProgress">
+        <section class="studentCard studentProgress" ${showLightLab ? '' : 'hidden'}>
           <div class="studentRow"><h2>Light Lab</h2><strong>${count * 100} XP</strong></div>
           <div class="studentRow"><progress aria-label="Light Lab levels completed" max="${levels.length}" value="${count}"></progress><span>${count} of ${levels.length} levels</span></div>
           <dl class="studentList">${milestones.map(([n, label]) => `<div class="${count >= n ? 'completed' : ''}"><dt>${icon(count >= n ? 'tick' : 'star')}${label}</dt><dd>${count >= n ? 'Earned' : 'Level ' + n}</dd></div>`).join('')}</dl>

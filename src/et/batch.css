@@ -1,0 +1,90 @@
+.btPrice .mtHeader {
+  background: #142b34;
+}
+.btPrice .mtPanel {
+  gap: 13px;
+}
+.btPrice .vnStatus {
+  background: #10232aed;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+.btPrice .vnFlat .vnSheet {
+  width: min(96cqw, calc(141cqh - 151px), 960px);
+}
+.btPrice .vnGraphic svg {
+  font: 600 1px system-ui;
+}
+.btPrice .vnMeter[data-balance='loss'] b:last-child {
+  color: #ffb29b;
+}
+.btPrice .vnMeter div:first-child b {
+  color: #ffd077;
+}
+.btPrice .vnMeter[data-balance='even'] div + div b {
+  color: white;
+}
+.btPrice .vnInputs {
+  gap: 9px;
+}
+.btPrice .bpTotals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  font-size: 13px;
+  color: #45636b;
+}
+.btPrice .bpTotals div {
+  padding: 9px 14px;
+  background: #ecf2f1;
+  border-radius: 10px;
+}
+.btPrice .bpTotals b {
+  display: block;
+  font-size: 16px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.btPrice .bpButtons {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: 0.7fr 1.8fr 0.7fr 0.6fr;
+}
+.btPrice .bpButtons button {
+  padding: 9px 4px;
+}
+.btPrice .vnRange {
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+}
+.btPrice .vnActions {
+  position: sticky;
+  bottom: 0;
+  background: #fafbf8;
+  box-shadow: 0 -7px 9px #fafbf8;
+}
+.btPrice .mtBase {
+  display: grid;
+  gap: 12px;
+}
+.btPrice .vnNote {
+  padding: 11px 13px;
+}
+@media (max-width: 710px), (max-height: 650px) {
+  .btPrice .mtPanel {
+    gap: 10px;
+  }
+  .btPrice .bpButtons button {
+    font-size: 13px;
+  }
+}
+@media (max-height: 500px) {
+  .btPrice .vnActions {
+    position: static;
+  }
+}
+@container (width<395px) {
+  .btPrice .vnDock button {
+    padding: 7px 7px;
+    font-size: 11px;
+  }
+}

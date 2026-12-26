@@ -1,0 +1,54 @@
+.driverChart {
+  display: none;
+}
+.driverLab .scFlat .driverChart {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background-color: #143540;
+  background-image:
+    linear-gradient(#57869438 1px, transparent 1px),
+    linear-gradient(90deg, #57869438 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.driverChart svg {
+  width: 98%;
+  max-height: calc(100% - 94px);
+  font: bold 4.6px monospace;
+  text-anchor: middle;
+}
+.driverLab .mtActions:empty,
+.driverLab .mtNotice:empty {
+  display: none;
+}
+.driverLab .scControls label {
+  grid-template-columns: auto minmax(0, 1fr) 68px;
+}
+.driverLab .rmRead b {
+  font-size: clamp(14px, 1.3vw, 19px);
+}
+.driverLab .mtActions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.driverLab .drFit {
+  display: block;
+  width: 100%;
+  height: 94px;
+  background: #172f39;
+  border-radius: 10px;
+}
+.driverLab .drFit text {
+  font: 600 13px system-ui;
+  fill: white;
+}
+.driverLab .rmChoices button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 730px) {
+  .driverLab .drFit {
+    height: 68px;
+  }
+}

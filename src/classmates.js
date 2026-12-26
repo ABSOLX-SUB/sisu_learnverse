@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import binary from '../model/classmates.glb';
+import modelURL from '../model/classmates.glb';
 
 const portraitURL = 'assets/portrait.png';
 export const rows = [
@@ -9,59 +9,7 @@ export const rows = [
   { z: 9.51, seats: [-4.05, -1.545, 1.545, 4.05], models: [2, 3, 0, 1] },
 ];
 
-// Reuse only the front contours of the Blender type as a flat coat of paint.
-function paintWordmark(model, wall) {
-  const find = (prefix) => model.children.find((o) => o.name.startsWith(prefix));
-  const face = find('SignFace');
-  const back = find('SignBack');
-  const geometry = face.geometry.clone().applyQuaternion(face.quaternion);
-  const { position, normal, uv } = geometry.attributes;
-  const triangles = [];
-  for (let i = 0; i < geometry.index.count; i += 3) {
-    const a = geometry.index.getX(i);
-    const b = geometry.index.getX(i + 1);
-    const c = geometry.index.getX(i + 2);
-    if (Math.min(normal.getZ(a), normal.getZ(b), normal.getZ(c)) > 0.9)
-      triangles.push(a, b, c);
-  }
-  geometry.setIndex(triangles);
-  geometry.center();
-  for (let i = 0; i < position.count; i++) {
-    position.setZ(i, 0);
-    normal.setXYZ(i, 0, 0, 1);
-  }
-  model.remove(back, face);
-  back.geometry.dispose();
-  face.geometry.dispose();
-
-  const paint = new T.MeshStandardMaterial({
-    color: 0x633887,
-    map: wall.map,
-    roughness: 1,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
-  });
-  const lettering = new T.Mesh(geometry, paint);
-  lettering.name = 'PaintedWordmark';
-  lettering.receiveShadow = true;
-  model.add(lettering);
-
-  // Match the plaster UVs at both layouts so the wall grain continues through the ink.
-  return (mobile) => {
-    const scale = mobile ? 0.565 : 1;
-    const x = mobile ? 1.315 : 0;
-    const y = mobile ? 5.49 : 5.86;
-    lettering.scale.setScalar(scale);
-    lettering.position.set(x, y, -0.002);
-    for (let i = 0; i < position.count; i++) {
-      uv.setXY(i, 0.5 + (x + scale * position.getX(i)) / 12.9, (y + scale * position.getY(i)) / 6.7);
-    }
-    uv.needsUpdate = true;
-  };
-}
-
-export function classmates(scene, wall, invalidate) {
+export function classmates(scene, invalidate) {
   const photo = new T.TextureLoader().load(portraitURL, invalidate);
   photo.colorSpace = T.SRGBColorSpace;
   photo.flipY = false;
@@ -73,14 +21,17 @@ export function classmates(scene, wall, invalidate) {
     Waves: [1.945, 0.73, 0.8],
     FortyFive: [0.084, 0.665, 0.83],
   };
-  let placeWordmark;
   const pupils = [],
     boardDetails = [];
-  new GLTFLoader().parse(
-    binary.buffer.slice(binary.byteOffset, binary.byteOffset + binary.byteLength),
-    '',
+  const ready = new GLTFLoader().loadAsync(modelURL).then(
     ({ scene: model }) => {
       const part = (name) => model.getObjectByName(name);
+      // The title belongs to the loading screen. Discard the baked-in wall sign.
+      for (const mesh of [...model.children]) {
+        if (!mesh.name.startsWith('Sign')) continue;
+        model.remove(mesh);
+        mesh.geometry.dispose();
+      }
       // Share the mesh data, keeping a separate hierarchy for each pupil's gestures.
       rows.forEach(({ z, seats, models }, row) =>
         models.forEach((i, column) => {
@@ -114,7 +65,6 @@ export function classmates(scene, wall, invalidate) {
       });
 
       for (const child of model.children) {
-        if (child.name.startsWith('Sign')) continue;
         if (child.name.startsWith('Student') || child.name === 'PortraitFrame') continue;
         const key = Object.keys(compact).find((key) => child.name.startsWith(key));
         boardDetails.push({
@@ -132,8 +82,6 @@ export function classmates(scene, wall, invalidate) {
           o.castShadow = false;
         }
       });
-      placeWordmark = paintWordmark(model, wall);
-      document.querySelector('.caption').classList.add('mounted');
       scene.add(model);
       invalidate();
     },
@@ -143,7 +91,6 @@ export function classmates(scene, wall, invalidate) {
   function update(time, mobile, camera) {
     if (layout !== mobile && boardDetails.length) {
       layout = mobile;
-      placeWordmark(mobile);
       for (const { child, position, scale, fit } of boardDetails) {
         child.visible = !mobile || !!fit;
         child.position.copy(position);
@@ -174,5 +121,5 @@ export function classmates(scene, wall, invalidate) {
       );
     });
   }
-  return update;
+  return { update, ready };
 }

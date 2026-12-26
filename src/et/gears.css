@@ -1,0 +1,108 @@
+.grLab .mtHeader {
+  background: #1c2b34;
+}
+.grLab .mtPanel {
+  gap: 13px;
+}
+.grLab .vnFlat .vnSheet {
+  width: min(96cqw, calc(134cqh - 164px), 1020px);
+}
+.grLab .vnGraphic svg {
+  font: 700 1px system-ui;
+}
+.grLab .vnGraphic [data-wheel] {
+  cursor: pointer;
+}
+.grLab .vnStatus {
+  background: #102329ed;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.grLab .vnStatus::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffbd51;
+}
+.grLab .vnStatus[data-running='true']::before {
+  background: #45f4b9;
+}
+.grLab .grPlay,
+.grLab .grPairs,
+.grLab .grCounts {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grLab .grPlay {
+  grid-template-columns: 1.32fr 1.2fr 0.65fr 0.52fr;
+}
+.grLab .grPlay button,
+.grLab .grPairs button {
+  padding: 9px 3px;
+  font-size: 13px;
+  min-height: 41px;
+}
+.grLab .vnSub[aria-pressed='true'] {
+  color: #07594e;
+  box-shadow: inset 0 0 0 2px #0d7469;
+  background: #dff6eb;
+}
+.grLab .grCounts {
+  border-bottom: 1px solid #cddcd9;
+  padding: 0 0 12px;
+  color: #445d64;
+  font-size: 12px;
+  text-align: center;
+}
+.grLab .grCounts b {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-size: 19px;
+  color: #1a343e;
+}
+.grLab .grCounts div + div {
+  border-left: 1px solid #cddcd9;
+}
+.grLab .vnActions {
+  position: sticky;
+  bottom: 0;
+  background: #fafbf8;
+  box-shadow: 0 -7px 9px #fafbf8;
+}
+.grLab .vnMeter {
+  padding: 13px 15px;
+}
+.grLab .vnNote {
+  padding: 11px 13px;
+}
+.grLab .vnRange {
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+}
+@media (max-width: 710px), (max-height: 620px) {
+  .grLab .mtPanel {
+    gap: 10px;
+  }
+  .grLab .grPlay button {
+    font-size: 12px;
+  }
+}
+@media (max-height: 500px) {
+  .grLab .vnActions {
+    position: static;
+  }
+}
+@container (width<395px) {
+  .grLab .vnDock button {
+    padding: 7px 6px;
+    font-size: 11px;
+  }
+}
+.grLab .grCounts[hidden],
+.grLab .grPlay[hidden] {
+  display: none;
+}
+.grLab .vnStatus {
+  white-space: pre;
+}

@@ -1,0 +1,94 @@
+.dyLab .dyLog:empty {
+  display: none;
+}
+.dyLab .vnFlat .vnSheet {
+  width: min(97cqw, calc(170cqh - 190px), 1060px);
+}
+.dyLab .vnGraphic svg {
+  height: auto;
+}
+.dyLab [data-plot] {
+  touch-action: none;
+  cursor: crosshair;
+}
+.dyLab .dySettings,
+.dyLab .dyButtons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+.dyLab .dySettings button {
+  padding: 7px 2px;
+  min-height: 42px;
+}
+.dyLab .dyStop {
+  background: #a73528;
+  color: white;
+}
+.dyLab table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  background: #e8f1ee;
+  border-radius: 10px;
+  font-size: 13px;
+  text-align: center;
+}
+.dyLab th,
+.dyLab td {
+  padding: 5px;
+}
+.dyLab tr + tr {
+  border-top: 1px solid #cfdfdb;
+}
+.dyLab .vnMeter {
+  font-variant-numeric: tabular-nums;
+}
+.dyLab .dyRange {
+  width: 100%;
+  height: 36px;
+  accent-color: var(--leaf);
+  margin: 0;
+}
+.dyLab .dyEntry {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  padding: 10px;
+  min-height: 44px;
+  background: white;
+  border: 1px solid #9bb7b2;
+  border-radius: 9px;
+}
+.dyLab .dyLabel {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 650;
+  font-size: 14px;
+  gap: 6px;
+}
+.dyLab .vnNote {
+  line-height: 1.5;
+}
+.dyLab .mtPanel {
+  gap: 13px;
+}
+@media (max-width: 710px), (max-height: 700px) {
+  .dyLab .mtPanel {
+    gap: 9px;
+  }
+  .dyLab .vnInputs {
+    gap: 7px;
+  }
+  .dyLab th,
+  .dyLab td {
+    padding: 3px;
+  }
+  .dyLab .vnActions button {
+    padding: 8px 4px;
+  }
+  .dyLab .vnDock button {
+    padding-inline: 7px;
+  }
+}

@@ -1,0 +1,392 @@
+import { lessonTools } from '../bst/lesson-tools.js';
+
+// Agricultural Science Theory & Practice, Grade 12, lessons 10–16.
+export const fractions = [100, 60, 40];
+export const totalMass = fractions.reduce((a, b) => a + b);
+export const shares = fractions.map((m) => (100 * m) / totalMass);
+export const core = { mass: 130, particleDensity: 2.6, initial: 100, pressed: 80 };
+export function coreState(volume) {
+  const solids = core.mass / core.particleDensity,
+    pores = volume - solids;
+  return { solids, pores, porosity: (100 * pores) / volume, bulk: core.mass / volume };
+}
+export const roots = { depth: 400, capacity: 30, wilt: 15, current: 22 };
+export const waterDepth = (percent, depth = roots.depth) => (percent * depth) / 100;
+export const tests = [
+  { ph: 6.5, ec: 0.5 },
+  { ph: 6.5, ec: 3 },
+];
+
+export const jobs = [
+  [
+    'soilProfile',
+    '3.1–3.2',
+    'Read a soil profile~පාංශු පැතිකඩ කියවමු',
+    'Would every field show all four horizons?~සෑම බිමකම මේ ස්තර හතරම තිබේද?',
+    'No, development and erosion vary~නැහැ, පස සෑදීම හා ඛාදනය වෙනස් වෙනවා',
+    'Yes, always in equal thickness~ඔව්, සෑම විටම සමාන ඝනකමින්',
+    'Only if all layers are dark~සියලු ස්තර අඳුරු නම් පමණයි',
+    'Parent material, climate, organisms, relief and time shape the profile. Some horizons may be missing.~මව් ද්‍රව්‍ය, දේශගුණය, ජීවීන්, භූ විෂමතාව හා කාලය අනුව පැතිකඩ වෙනස් වේ. සමහර ස්තර නැති විය හැකියි.',
+  ],
+  [
+    'mineralMix',
+    '3.3–3.4',
+    'Separate sand, silt and clay~වැලි, රොන්මඩ හා මැටි වෙන් කරමු',
+    'What can organic matter change most readily?~කාබනික ද්‍රව්‍ය මගින් වඩා පහසුවෙන් වෙනස් කළ හැක්කේ කුමක්ද?',
+    'How particles bind into aggregates~අංශු ගොනු ලෙස බැඳෙන ආකාරය',
+    'Sand turning into clay at once~වැලි වහාම මැටි බවට හැරීම',
+    'The size of every mineral grain~සෑම ඛනිජ අංශුවකම ප්‍රමාණය',
+    'Organic matter helps particles bind and improves structure. Texture depends on the proportions of mineral sizes.~කාබනික ද්‍රව්‍ය අංශු බැඳීමට උපකාරී වී ව්‍යුහය දියුණු කරයි. වයනය තීරණය වන්නේ ඛනිජ අංශු ප්‍රමාණවල අනුපාත අනුවයි.',
+  ],
+  [
+    'corePress',
+    '3.4',
+    'Compress a soil core~පස් නියැදියක් තද කරමු',
+    'Why can heavy traffic restrict root aeration?~බර යන්ත්‍ර ගමන් කිරීමෙන් මුල්වල වාතනය අඩු විය හැක්කේ ඇයි?',
+    'Large air passages can close~විශාල වායු මාර්ග වැසිය හැකියි',
+    'The mineral mass vanishes~ඛනිජ ස්කන්ධය නැති වේ',
+    'More pores always form~සෑම විටම සිදුරු වැඩි වේ',
+    'Compression reduces pore space and can break connections between large pores. Air then moves less freely.~තද වීමෙන් සිදුරු ඉඩ හා විශාල සිදුරු අතර සම්බන්ධතා අඩු විය හැකියි. එවිට වාතය ගමන් කිරීම අපහසු වේ.',
+  ],
+  [
+    'rootReserve',
+    '3.4',
+    'Refill the root zone~මුල් කලාපයට ජලය සපයමු',
+    'Which values can go directly into this water depth calculation?~මෙම ජල ගැඹුර ගණනයට කෙළින්ම යොදා ගත හැක්කේ කුමන අගයන්ද?',
+    'Water fractions by volume~පරිමාව අනුව ජල භාග',
+    'Percent water by mass~ස්කන්ධය අනුව ජල ප්‍රතිශත',
+    'Wet soil mass alone~තෙත් පසේ ස්කන්ධය පමණයි',
+    'A volume fraction multiplied by root depth gives a water depth. A mass fraction needs conversion first.~පරිමා භාගය මුල් ගැඹුරෙන් ගුණ කළ විට ජල ගැඹුර ලැබේ. ස්කන්ධ භාගයක් නම් මුලින් පරිමා භාගයට හරවන්න.',
+  ],
+  [
+    'soilMeters',
+    '3.5',
+    'Compare pH, EC and CEC~pH, EC හා CEC සසඳමු',
+    'Both soils have pH 6.5. Must their lime requirements match?~පස් දෙකේම pH 6.5 යි. දෙකටම එකම හුණු ප්‍රමාණය අවශ්‍යද?',
+    'Check buffering and crop needs first~ස්වාරක්ෂක හැකියාව හා බෝග අවශ්‍යතා බලන්න',
+    'Yes, pH alone decides~ඔව්, pH පමණක් තීරණය කරයි',
+    'Use EC alone to decide~EC පමණක් අනුව තීරණය කරන්න',
+    'Soils can resist pH changes differently. Consider the soil test and crop target before deciding whether lime is needed.~pH වෙනස් වීමට පස් දක්වන ප්‍රතිරෝධය වෙනස් වේ. හුණු අවශ්‍යදැයි තීරණයට පස් පරීක්ෂණය හා බෝගයේ අවශ්‍යතාව සලකන්න.',
+  ],
+  [
+    'soilPaths',
+    '3.6–3.7',
+    'Investigate a trampled path~පෑගුණු මාවතක් විමසමු',
+    'Does a puddle prove there are fewer organisms below it?~ජලය රැඳීමෙන් යට පසේ ජීවීන් අඩු බව තහවුරු වේද?',
+    'No, a puddle alone cannot show this~නැහැ, එයින් පමණක් කිව නොහැකියි',
+    'Yes, it gives an exact count~ඔව්, නිවැරදි ගණන ලැබේ',
+    'Yes, water means no life~ඔව්, ජලය ඇති විට ජීවීන් නැහැ',
+    'Ponding can indicate slow infiltration. Surface signs alone cannot establish how many organisms live below ground.~ජලය රැඳීම සෙමින් කාන්දු වීමේ ලකුණක් විය හැකියි. මතුපිට ලකුණුවලින් පමණක් යට පසේ ජීවීන් ගණන කිව නොහැකියි.',
+  ],
+  [
+    'coverTrays',
+    '3.8–3.9',
+    'Protect a hillside from erosion~බෑවුම ඛාදනයෙන් රකිමු',
+    'Is a soil group name enough to choose a conservation plan?~සංරක්ෂණ සැලැස්මට පස් කාණ්ඩයේ නම පමණක් ප්‍රමාණවත්ද?',
+    'Check slope, rainfall, drainage and cover~බෑවුම, වැසි, ජලවහනය හා ආවරණය බලන්න',
+    'Choose by soil colour alone~පසේ පාට පමණක් බලන්න',
+    'Use one plan everywhere~සෑම තැනම එකම සැලැස්ම යොදන්න',
+    'Depth and drainage can vary within a group. Follow the route of flowing water and check how much soil is exposed.~එකම කාණ්ඩය තුළත් ගැඹුර හා ජලවහනය වෙනස් විය හැකියි. ජලය ගලන මාර්ගය හා පස නිරාවරණය වී ඇති ප්‍රමාණය බලන්න.',
+  ],
+].map(([id, topic, name, prompt, a, b, c, reason], i) => ({
+  id,
+  topic,
+  name,
+  check: { prompt, options: [a, b, c], reason },
+  grade: 12,
+  code: String(10 + i),
+  page: 13 + i,
+  zone: 0,
+}));
+
+export function soilCourse(t) {
+  const { lesson, mark, pick, set } = lessonTools((a, b = a) => t(a, b));
+  function station(i, intro, ...steps) {
+    return lesson(
+      jobs[i].name,
+      intro,
+      steps.map((q) => ({ ...q, animateAnswer: !q.dial })),
+      steps.map((_, j) => j),
+    );
+  }
+  const [a, b] = tests;
+  return {
+    soilProfile: station(
+      0,
+      'Look inside two soil profiles. Follow the roots from the surface to the rock and compare how much room they have.~පස් පැතිකඩ දෙක තුළ බලමු. මතුපිට සිට ගල දක්වා මුල් විහිදීමට ඇති ඉඩ සසඳන්න.',
+      mark(
+        'Litter~ශාක අවශේෂ',
+        'Which horizon is made mainly of organic litter above the mineral soil?~ඛනිජ පසට ඉහළින් ප්‍රධානව කාබනික අවශේෂවලින් සෑදුණු ස්තරය කුමක්ද?',
+        ['O', 'B', 'C'],
+        0,
+        'O is the organic layer. Fallen leaves collect here and break down over time.~O කාබනික ස්තරයයි. වැටුණු කොළ මෙහි එකතු වී කාලයත් සමඟ දිරා යයි.',
+      ),
+      mark(
+        'Topsoil~මතුපිට පස',
+        'Where does organic matter mix with mineral particles just below O?~O ට යටින් කාබනික ද්‍රව්‍ය ඛනිජ අංශු සමඟ මිශ්‍ර වන්නේ කොතැනද?',
+        ['B', 'C', 'A'],
+        2,
+        'A is mineral topsoil mixed with organic matter. Its dark colour is a clue, but a nutrient test gives stronger evidence.~A යනු කාබනික ද්‍රව්‍ය මිශ්‍ර මතුපිට ඛනිජ පසයි. අඳුරු පාට ඉඟියක් පමණයි. පෝෂක දැන ගැනීමට පරීක්ෂාවක් අවශ්‍යයි.',
+      ),
+      mark(
+        'Subsoil~යටිපස',
+        'Clay washed down from above can accumulate in which horizon above C?~ඉහළින් පහළට ගෙන එන මැටි C ට ඉහළ කුමන ස්තරයේ රැස් විය හැකිද?',
+        ['O', 'B', 'A'],
+        1,
+        'B can accumulate clay from above. Below it, C consists of partly weathered parent material.~B හි ඉහළින් එන මැටි රැස් විය හැකියි. ඊට පහළ C හි අර්ධ වශයෙන් ජීර්ණය වූ මව් ද්‍රව්‍ය ඇත.',
+      ),
+      mark(
+        'Root depth~මුල් ගැඹුර',
+        'Which profile gives deep roots more room before they reach solid rock?~ඝන ගලට ළඟා වීමට පෙර ගැඹුරු මුල්වලට වැඩි ඉඩක් ඇත්තේ කුමන පැතිකඩේද?',
+        ['1 · Left~1 · වම', '2 · Right~2 · දකුණ'],
+        0,
+        'Rock lies deeper in profile 1. A shallow rock layer in profile 2 limits rooting volume and the water it can store.~පළමු පැතිකඩේ ගල වඩා ගැඹුරින් ඇත. දෙවැනි පැතිකඩේ නොගැඹුරු ගල් තට්ටුව නිසා මුල්වල ඉඩ හා ජලය රැඳෙන පරිමාව අඩු වේ.',
+      ),
+    ),
+    mineralMix: station(
+      1,
+      'Read the three dry mineral masses. Weigh them together and set each share of the mixture.~වියළි ඛනිජ කොටස් තුනේ ස්කන්ධ කියවන්න. එකතුව සොයා එක් එක් කොටසේ ප්‍රතිශතය දක්වන්න.',
+      set(
+        'Total~එකතුව',
+        'Add 100 g sand, 60 g silt and 40 g clay. Set the dry mineral mass.~වැලි 100 g, රොන්මඩ 60 g හා මැටි 40 g එකතු කර වියළි ඛනිජ ස්කන්ධය දක්වන්න.',
+        100,
+        300,
+        10,
+        140,
+        'g',
+        totalMass,
+        '100 + 60 + 40 = 200 g. Use the same total for all three percentages.~100 + 60 + 40 = 200 g යි. ප්‍රතිශත තුනටම එකම මුළු ස්කන්ධය යොදන්න.',
+      ),
+      ...['Sand~වැලි', 'Silt~රොන්මඩ', 'Clay~මැටි'].map((label, i) =>
+        set(
+          label,
+          [
+            'What percentage of the 200 g sample is sand?~200 g නියැදියේ වැලි ප්‍රතිශතය කීයද?',
+            'What percentage is silt? Use its 60 g mass.~රොන්මඩ 60 g නම් එහි ප්‍රතිශතය කීයද?',
+            'Set the clay percentage so all three shares add to 100%.~ප්‍රතිශත තුනේ එකතුව 100% වන සේ මැටි ප්‍රතිශතය සකසන්න.',
+          ][i],
+          0,
+          100,
+          5,
+          10,
+          '%',
+          shares[i],
+          [
+            'Sand accounts for 100 ÷ 200 × 100 = 50%. It is the coarsest fraction.~වැලි 100 ÷ 200 × 100 = 50% යි. එහි අංශු විශාලතම ඒවායි.',
+            'Silt contributes 60 ÷ 200 × 100 = 30%. Its particles fall between sand and clay in size.~රොන්මඩ 60 ÷ 200 × 100 = 30% යි. අංශු ප්‍රමාණය වැලි හා මැටි අතරයි.',
+            '40 ÷ 200 × 100 = 20% clay. The 50%, 30% and 20% shares describe texture. Their arrangement describes structure.~මැටි 40 ÷ 200 × 100 = 20% යි. 50%, 30%, 20% අනුපාත වයනය දක්වයි. අංශු සැකසීම ව්‍යුහයයි.',
+          ][i],
+        ),
+      ),
+    ),
+    corePress: station(
+      2,
+      'The core contains 130 g of dry soil. Watch what happens to the pores as the press moves down.~වියළි පස් 130 g ඇති නියැදිය තද කරන විට සිදුරුවලට සිදුවන දේ බලන්න.',
+      mark(
+        'Bulk density~දෘශ්‍ය ඝනත්වය',
+        'Divide 130 g by the full 100 cm³ including pores. Which bulk density in g/cm³ do you get?~සිදුරු සහිත මුළු 100 cm³ න් 130 g බෙදන්න. දෘශ්‍ය ඝනත්වය g/cm³ වලින් කීයද?',
+        ['0.77', '1.30', '2.60'],
+        1,
+        '130 ÷ 100 = 1.30 g/cm³. Bulk density uses the entire volume, including the space between grains.~130 ÷ 100 = 1.30 g/cm³ යි. දෘශ්‍ය ඝනත්වයට අංශු අතර සිදුරු ඇතුළු මුළු පරිමාව යොදයි.',
+      ),
+      set(
+        'Solids~ඝන අංශු',
+        'Particle density is 2.60 g/cm³. How much space do the solids alone occupy?~සත්‍ය ඝනත්වය 2.60 g/cm³ යි. ඝන අංශු පමණක් ගන්නා පරිමාව කීයද?',
+        0,
+        100,
+        5,
+        20,
+        'cm³',
+        coreState(100).solids,
+        '130 ÷ 2.60 = 50 cm³ of solids. The other 50 cm³ is pore space, so porosity starts at 50%.~130 ÷ 2.60 = 50 cm³ ඝන අංශුයි. ඉතිරි 50 cm³ සිදුරු නිසා මුල් සවිවරතාව 50% යි.',
+      ),
+      set(
+        'Press~තද කිරීම',
+        'Reduce the volume from 100 cm³ until only 30 cm³ of pore space remains.~සිදුරු පරිමාව 30 cm³ පමණක් ඉතිරි වන තෙක් මුළු පරිමාව 100 cm³ සිට අඩු කරන්න.',
+        60,
+        100,
+        5,
+        100,
+        'cm³',
+        core.pressed,
+        '50 cm³ of solids plus 30 cm³ of pores gives 80 cm³. The press closes gaps while the solid volume stays fixed.~ඝන අංශු 50 cm³ හා සිදුරු 30 cm³ එකතුව 80 cm³ යි. තද කිරීමේදී ඝන අංශු පරිමාව එලෙසම තිබියදී හිඩැස් අඩු වේ.',
+      ),
+      set(
+        'Porosity~සවිවරතාව',
+        'What percentage of the compressed 80 cm³ core is pore space?~තද කළ 80 cm³ නියැදියේ සිදුරු ප්‍රතිශතය කීයද?',
+        0,
+        100,
+        2.5,
+        50,
+        '%',
+        coreState(80).porosity,
+        'Divide the remaining pores by the new volume. 30 ÷ 80 × 100 = 37.5%. The original 100 cm³ no longer applies.~ඉතිරි සිදුරු පරිමාව නව මුළු පරිමාවෙන් බෙදන්න. 30 ÷ 80 × 100 = 37.5% යි. මුල් 100 cm³ දැන් යොදන්න බැහැ.',
+      ),
+    ),
+
+    rootReserve: station(
+      3,
+      'A 400 mm root zone has 30% water by volume after free drainage. At 15% the crop wilts permanently. Explore the water between those limits.~400 mm මුල් කලාපයේ ජලය බැස ගිය පසු පරිමාවෙන් 30% ජලය ඇත. 15% දී බෝගය ස්ථිරව මැලවේ. සීමා දෙක අතර ජලය සොයමු.',
+      set(
+        'Field capacity~ක්ෂේත්‍ර ධාරිතාව',
+        'Set the water content after excess water drains away.~අමතර ජලය බැස ගිය පසු පසේ ජල ප්‍රතිශතය සකසන්න.',
+        0,
+        40,
+        1,
+        40,
+        '%',
+        roots.capacity,
+        'Field capacity is 30% here. Across 400 mm, that equals 0.30 × 400 = 120 mm of water.~මෙහි ක්ෂේත්‍ර ධාරිතාව 30% යි. 400 mm ගැඹුර තුළ ජලය 0.30 × 400 = 120 mm යි.',
+      ),
+      set(
+        'Wilting point~මැලවීමේ ලක්ෂ්‍යය',
+        'Lower the reading to the permanent wilting point of 15%.~ස්ථිර මැලවීමේ ලක්ෂ්‍යය වන 15% දක්වා පාඨාංකය අඩු කරන්න.',
+        0,
+        30,
+        1,
+        30,
+        '%',
+        roots.wilt,
+        'At 15% the soil still holds 60 mm of water. The roots cannot extract enough of it to recover.~15% දීත් පසේ ජලය 60 mm රැඳේ. යළි ප්‍රකෘතිමත් වීමට ප්‍රමාණවත් ජලයක් මුල්වලට ලබාගත නොහැකියි.',
+      ),
+      set(
+        'Available water~ලබාගත හැකි ජලය',
+        'How much water lies between 30% and 15% across the 400 mm root zone?~400 mm මුල් කලාපයේ 30% හා 15% අතර ලබාගත හැකි ජල ගැඹුර කීයද?',
+        0,
+        100,
+        4,
+        0,
+        'mm',
+        waterDepth(roots.capacity - roots.wilt),
+        'The available fraction is 0.30 − 0.15 = 0.15. Multiply by 400 mm to obtain 60 mm.~ලබාගත හැකි භාගය 0.30 − 0.15 = 0.15 යි. 400 mm න් ගුණ කළ විට 60 mm ලැබේ.',
+      ),
+      set(
+        'Refill~නැවත පිරවීම',
+        'The soil is now at 22%. Add just enough net water to return to 30% in 400 mm.~දැනට ජලය 22% යි. 400 mm තුළ යළි 30% වීමට අවශ්‍ය ශුද්ධ ජලය පමණක් එක් කරන්න.',
+        0,
+        60,
+        4,
+        0,
+        'mm',
+        waterDepth(roots.capacity - roots.current),
+        'Use the current reading for a refill. (0.30 − 0.22) × 400 = 32 mm. This is the net amount stored in the soil.~නැවත පිරවීමට වත්මන් අගය ගන්න. (0.30 − 0.22) × 400 = 32 mm යි. මෙය පසේ රැඳිය යුතු ශුද්ධ ජල ප්‍රමාණයයි.',
+      ),
+    ),
+    soilMeters: station(
+      4,
+      'A and B were tested by the same method. Switch between acidity and electrical conductivity to see why one reading cannot describe both soils.~A හා B එකම ක්‍රමයට පරීක්ෂා කළා. ආම්ලිකතාව හා විද්‍යුත් සන්නායකතාව මාරුවෙන් මාරුවට බලා පස් දෙක සසඳමු.',
+      mark(
+        'Acidity~ආම්ලිකතාව',
+        'Which reading describes the soil reaction?~පසේ ප්‍රතික්‍රියාව දක්වන අගය කුමක්ද?',
+        ['EC', 'pH', 'CEC'],
+        1,
+        'Both samples read pH 6.5. They are slightly acidic. This reading alone cannot tell us the salt content.~නියැදි දෙකේම pH 6.5 යි. දෙකම මඳක් ආම්ලිකයි. මෙයින් පමණක් ලවණ ප්‍රමාණය කිව නොහැකියි.',
+      ),
+      mark(
+        'Conductivity~සන්නායකතාව',
+        'Which sample has higher EC? A reads 0.5 and B reads 3.0 dS/m.~EC වැඩි නියැදිය තෝරන්න. A හි 0.5 හා B හි 3.0 dS/m යි.',
+        ['A · 0.5', 'B · 3.0'],
+        1,
+        'B conducts electricity more readily. Its higher EC suggests more dissolved salts under the same test conditions.~B හි විද්‍යුතය වඩා හොඳින් ගමන් කරයි. එකම තත්ත්ව යටතේ වැඩි EC අගය වැඩි ද්‍රාවිත ලවණ සඳහා ඉඟියකි.',
+      ),
+      set(
+        'EC ratio~EC අනුපාතය',
+        'How many times the EC of A is the EC of B?~B හි EC අගය A හි අගය මෙන් කී ගුණයක්ද?',
+        1,
+        10,
+        1,
+        1,
+        '×',
+        b.ec / a.ec,
+        '3.0 ÷ 0.5 = 6. Conductivity is six times as high. The exact salt concentration depends on the ions present.~3.0 ÷ 0.5 = 6 යි. සන්නායකතාව හය ගුණයකි. සැබෑ ලවණ සාන්ද්‍රණය අඩංගු අයන මත රඳා පවතී.',
+      ),
+      mark(
+        'Exchange~හුවමාරුව',
+        'Which measure describes the capacity to hold exchangeable positive ions?~හුවමාරු කළ හැකි ධන අයන රඳවා ගැනීමේ ධාරිතාව කුමක්ද?',
+        ['pH', 'EC', 'CEC'],
+        2,
+        'CEC is cation exchange capacity. Negative charges on clay and humus attract positive ions that can exchange with others.~CEC යනු කැටායන හුවමාරු ධාරිතාවයි. මැටි හා හියුමස් මත ඍණ ආරෝපණ හුවමාරු විය හැකි ධන අයන රඳවයි.',
+      ),
+    ),
+    soilPaths: station(
+      5,
+      'After the same rain, plot A has leaf litter and plot B is a busy footpath. Separate what you can see from what you need to test.~එකම වැස්සට පසු A බිමේ කොළ රොඩු ඇත. B නිතර පෑගෙන මාවතකි. පෙනෙන දේ හා පරීක්ෂා කළ යුතු දේ වෙන් කරමු.',
+      mark(
+        'Observation~නිරීක්ෂණය',
+        'Where can you see water pooled on the surface?~මතුපිට ජලය රැඳී ඇත්තේ කොතැනද?',
+        ['A · Litter~A · කොළ රොඩු', 'B · Path~B · මාවත'],
+        1,
+        'Water stands on B. This is a direct observation. Compaction is one possible explanation to test.~B මත ජලය රැඳී තිබීම නිරීක්ෂණයකි. පස තද වී තිබීම පරීක්ෂා කළ හැකි එක් හේතුවකි.',
+      ),
+      pick(
+        'Infiltration~කාන්දුව',
+        'Which comparison tests whether water enters B more slowly?~B වෙත ජලය වඩා සෙමින් උරා ගනීදැයි බලන ක්‍රමය තෝරන්න.',
+        [
+          'Compare the colours~වර්ණ සසඳන්න',
+          'Time equal water volumes over equal areas~සමාන බිම්වල සමාන ජල පරිමා උරා ගැනීමට ගත වන කාලය මනින්න',
+          'Count fallen leaves~වැටුණු කොළ ගණන් කරන්න',
+        ],
+        1,
+        'Match area, starting moisture and water volume. A longer infiltration time suggests slower entry. Repeat at several spots.~බිම් ප්‍රමාණය, මුල් තෙතමනය හා ජල පරිමාව සමාන කරන්න. වැඩි කාලයක් යාම සෙමින් උරා ගැනීමේ ඉඟියකි. තැන් කිහිපයක නැවත බලන්න.',
+      ),
+      mark(
+        'Channels~මාර්ග',
+        'Which animal can open channels through the soil?~පස තුළ මාර්ග සාදන සතා කවරෙක්ද?',
+        ['Earthworm~ගැඩවිලා', 'Butterfly~සමනලයා'],
+        0,
+        'Earthworm burrows can connect pores. Air and water can then move more easily through the soil.~ගැඩවිල් මාර්ගවලින් සිදුරු සම්බන්ධ විය හැකියි. එවිට වාතය හා ජලය පස තුළ වඩා පහසුවෙන් ගමන් කරයි.',
+      ),
+      pick(
+        'Stability~ස්ථායිතාව',
+        'Why could soil loss rise as organic matter declines?~කාබනික ද්‍රව්‍ය අඩු වන විට පස සේදී යාම වැඩි විය හැක්කේ ඇයි?',
+        [
+          'Rain stops falling~වැසි නවතී',
+          'Aggregates may break apart more easily~අංශු ගොනු පහසුවෙන් බිඳිය හැකියි',
+          'All grains become rock~සියලු අංශු ගල් වෙයි',
+        ],
+        1,
+        'Less stable aggregates can break under raindrops. Flowing water then carries loose particles away.~ස්ථායිතාව අඩු ගොනු වැසි බිඳිතිවලින් බිඳේ. ලිහිල් වූ අංශු ගලා යන ජලය සමඟ ඉවත් වේ.',
+      ),
+    ),
+    coverTrays: station(
+      6,
+      'Two trays have the same soil and slope. Tray A is bare. Cover B with dry leaves and compare the runoff in the jars.~තැටි දෙකේම පස හා බෑවුම එක සමානයි. A නිරාවරණයි. B වියළි කොළවලින් වසා බඳුන්වලට ගලන ජලය සසඳන්න.',
+      mark(
+        'Treatment~ප්‍රතිකාරය',
+        'What should differ between trays to test the effect of mulch?~වසුනේ බලපෑම බැලීමට තැටි දෙකේ වෙනස් කළ යුත්තේ කුමක්ද?',
+        ['Slope~බෑවුම', 'Soil~පස', 'Cover~ආවරණය'],
+        2,
+        'Change only the leaf cover. Equal soil, slope and starting moisture keep the comparison fair.~කොළ ආවරණය පමණක් වෙනස් කරන්න. පස, බෑවුම හා මුල් තෙතමනය සමාන කර සාධාරණව සසඳන්න.',
+      ),
+      set(
+        'Rain rate~වැසි වේගය',
+        'A receives 10 mL/s in this simulation. Match the rate on B for the same duration.~මෙම ආදර්ශයේ A ට 10 mL/s ලැබේ. සමාන කාලයකට B හි වේගයත් එයට සමාන කරන්න.',
+        2,
+        18,
+        1,
+        5,
+        'mL/s',
+        10,
+        'Both trays now receive 10 mL each second for the same time. Unequal rates could change runoff even without mulch.~එකම කාලයක් තැටි දෙකටම තත්පරයකට 10 mL බැගින් ලැබේ. වේගය වෙනස් නම් වසුන නැතිවත් ගලා යාම වෙනස් විය හැකියි.',
+      ),
+      pick(
+        'Settling~තැන්පත් වීම',
+        'How should you compare sediment in the jars?~බඳුන්වල අවසාදිත සසඳන්නේ කෙසේද?',
+        [
+          'Shake only B~B පමණක් සොලවන්න',
+          'Let both settle for the same time~දෙකම සමාන කාලයක් තැන්පත් වීමට තබන්න',
+          'Empty A first~මුලින් A හිස් කරන්න',
+        ],
+        1,
+        'Allow equal settling time before comparing the deposits. Otherwise one jar may still have more suspended material.~තැන්පතු සසඳන්න කලින් දෙකටම සමාන කාලයක් දෙන්න. නැතිනම් එක බඳුනක තවමත් වැඩි අංශු ප්‍රමාණයක් පාවිය හැකියි.',
+      ),
+      mark(
+        'Sediment~අවසාදිත',
+        'Which jar shows less sediment in this model after settling?~තැන්පත් වූ පසු මෙම ආදර්ශයේ අවසාදිත අඩු බඳුන කුමක්ද?',
+        ['A · Bare~A · විවෘත', 'B · Mulch~B · වසුන'],
+        1,
+        'B has less sediment. Leaves soften raindrop impact and slow surface flow. Actual losses vary with the site and storm.~B හි අවසාදිත අඩුයි. කොළ වැසි බිඳිතිවල පහර හා ජලය ගලන වේගය අඩු කරයි. සැබෑ හානිය බිම හා වැස්ස අනුව වෙනස් වේ.',
+      ),
+    ),
+  };
+}

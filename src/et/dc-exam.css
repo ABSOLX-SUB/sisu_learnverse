@@ -1,0 +1,192 @@
+.dxLab .mtPanel {
+  gap: 14px;
+}
+.dxLab .mtHeader b {
+  color: #ffcf68;
+}
+.dxLab .mtPanel h2 {
+  margin-top: -6px;
+}
+.dxLab .mtMeter {
+  background: #142936;
+}
+.dxLab .ohControls strong {
+  font-size: 14px;
+}
+.dxLab .dxField {
+  display: grid;
+  grid-template-columns: 1fr 80px 26px;
+  white-space: normal;
+  line-height: 1.45;
+}
+.dxLab .dxField input {
+  font: 650 17px monospace;
+  text-align: center;
+}
+.dxLab .ohRow {
+  white-space: normal;
+  width: 100%;
+}
+.dxLab .ohRow button.mtMain {
+  background: #174f48;
+  color: white;
+  flex: 1.4;
+}
+.dxLab .mtActions .mtSecondary {
+  flex: 1;
+}
+.dxLab .ohControls .mtSecondary {
+  font-size: 14px;
+}
+.dxLab .ohControls:empty {
+  display: none;
+}
+.dxLab .dxLegend {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 630;
+  color: #3c545d;
+}
+.dxLab .dxCells {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(4, 1fr);
+}
+.dxLab .dxCells > * {
+  display: grid;
+  text-align: center;
+  gap: 4px;
+  background: #edf1f2;
+  border: 1px solid #d7e0df;
+  color: #152b34;
+  border-radius: 7px;
+  padding: 9px 1px;
+  font: 700 14px/1.3 monospace;
+}
+.dxLab .dxCells button[aria-pressed='true'] {
+  background: #1e4442;
+  color: white;
+}
+.dxLab .dxCells button:hover {
+  border-color: #277159;
+}
+.dxLab .dxCells small {
+  font-size: 12px;
+  font-weight: 500;
+}
+.dxLab .dxCells .dxFault {
+  background: #fff1cd;
+  border-color: #e5bc55;
+}
+.dxMark {
+  display: grid;
+  gap: 5px;
+  background: #e1f4ed;
+  color: #15493f;
+  padding: 14px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.dxMark.dxMiss {
+  background: #fff0d8;
+  color: #803e0a;
+}
+.dxLab .mtStage.dxFlat {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  aspect-ratio: 54/37;
+  width: min(96cqw, calc(145cqh - 142px));
+  height: auto;
+  overflow: visible;
+}
+.dxFlat canvas,
+.dxDrawing {
+  display: none;
+}
+.dxFlat .dxDrawing,
+.dxDrawing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dxLab .dxTarget {
+  position: absolute;
+  top: 16%;
+  width: 20%;
+  height: 46%;
+  color: transparent;
+  transform: translateX(-50%);
+  left: 17.78%;
+}
+.dxTarget:nth-of-type(2) {
+  left: 39.26%;
+}
+.dxTarget:nth-of-type(3) {
+  left: 60.74%;
+}
+.dxTarget:nth-of-type(4) {
+  left: 82.22%;
+}
+.dxTarget:hover {
+  background: #ffffff10;
+}
+@media (max-width: 710px), (max-height: 740px) {
+  .dxLab[data-stage='report'] .mtGuide {
+    display: none;
+  }
+  .dxLab[data-stage='report'] .ohControls {
+    gap: 5px;
+  }
+  .dxLab[data-stage='report'] .dxField input {
+    padding: 5px;
+  }
+  .dxLab[data-stage='report'] .mtPanel {
+    gap: 6px;
+  }
+  .dxLab .mtActions {
+    position: sticky;
+    bottom: -1px;
+    background: #fafaf8;
+    z-index: 1;
+  }
+  .dxLab .mtActions button {
+    font-size: 14px;
+  }
+
+  .dxLab .mtPanel {
+    padding: 13px;
+    gap: 9px;
+  }
+  .dxLab .mtGuide p {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .dxLab .mtStep {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .dxLab .mtTools button {
+    font-size: 13px;
+    padding: 6px 7px;
+  }
+  .dxLab .dxField {
+    font-size: 13px;
+  }
+  .dxLab .dxField input {
+    padding: 7px;
+  }
+  .dxLab .dxCells > * {
+    padding: 5px 1px;
+    gap: 2px;
+  }
+  .dxLab .mtPanel h2,
+  .dxLab .mtKicker {
+    display: none;
+  }
+  .dxLab .mtHeader b {
+    font-size: 12px;
+  }
+}

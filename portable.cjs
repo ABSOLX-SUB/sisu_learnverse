@@ -34,10 +34,10 @@ const html = get('index.html')
     (_, name) => '<style>' + get(name + '.css') + '</style>',
   )
   .replace(
-    '<script src="sisu.js"></script>',
+    '<script defer src="sisu.js"></script>',
     () => '<script>' + get('sisu.js').replace(/<\/script/gi, '<\\/script') + '</script>',
   )
-  .replace(/assets\/([\w-]+\.(?:glb|mp3|webp|woff2|ttf|png))/g, (_, name) => inline(name))
+  .replace(/(?:\.\/)?assets\/([\w-]+\.(?:glb|mp3|webp|woff2|ttf|png))/g, (_, name) => inline(name))
   .replace(
     '</body>',
     () =>
@@ -45,6 +45,7 @@ const html = get('index.html')
       licenses.replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
       '</template></body>',
   );
-if (/assets\/|src="sisu\.js"|href="(?:style|sisu)\.css"/.test(html)) throw Error('Unpacked assets');
+// The Pages-only runtime uses a directory URL. File previews never enable it.
+if (/assets\/[\w-]|src="sisu\.js"|href="(?:style|sisu)\.css"/.test(html)) throw Error('Unpacked assets');
 fs.writeFileSync(target, html);
 console.log(target, Buffer.byteLength(html), 'bytes');

@@ -1,0 +1,76 @@
+export const postharvestBank = {
+  marketRipeness: [
+    [
+      'A nearby café needs ripe bananas this morning. Which lot should it buy?~ළඟ ආපනශාලාවකට අද උදේ ඉදුණු කෙසෙල් අවශ්‍යයි. තෝරාගත යුතු තොගය කුමක්ද?',
+      'Yellow, slightly soft, unbruised~කහ පාට, මඳක් මෘදු, නොතැළුණු',
+      'Thin, green and hard~සිහින්, කොළ පාට හා දැඩි',
+      'Full, green and firm~පිරුණු, කොළ පාට හා තද',
+      'The café needs fruit ready to eat now. Firm, mature green bananas still need time to ripen.~ආපනශාලාවට දැන්ම කෑමට සුදුසු ගෙඩි ඕනෑ. තද, පරිණත කොළ කෙසෙල් ඉදීමට තව කාලයක් අවශ්‍යයි.',
+    ],
+    [
+      'Which observation best separates two green banana samples of the same variety?~එකම ප්‍රභේදයේ කොළ කෙසෙල් නියැදි දෙකක් වෙන්කර හඳුනාගැනීමට හොඳම නිරීක්ෂණය කුමක්ද?',
+      'How full and rounded the fruit is~ගෙඩිය කෙතරම් පිරී වටකුරු වී ඇත්ද යන්න',
+      'The colour of the label~ලේබලයේ පාට',
+      'The distance to the stall~වෙළෙඳසලට ඇති දුර',
+      'As the fruit fills out, its angular edges become less prominent. Both samples can still be green.~ගෙඩිය පිරෙද්දී එහි දාර අඩුවෙන් පෙනෙනවා. නියැදි දෙකම තවමත් කොළ පැහැති විය හැකියි.',
+    ],
+    [
+      'Which pair can continue ripening after harvest if picked mature?~නිසි පරිණත අවස්ථාවේ නෙළූ පසුත් ඉදෙන යුගලය කුමක්ද?',
+      'Banana and mango~කෙසෙල් හා අඹ',
+      'Pineapple and grape~අන්නාසි හා මිදි',
+      'Mango and pineapple~අඹ හා අන්නාසි',
+      'Mature bananas and mangoes can ripen after picking. Pineapples and grapes need to develop their sweetness on the plant.~පරිණත කෙසෙල් හා අඹ නෙළූ පසු ඉදෙනවා. අන්නාසි හා මිදිවල පැණි රස පැළයේදීම වර්ධනය විය යුතුයි.',
+    ],
+    [
+      'A pineapple turns yellower during transport. What can you conclude from colour alone?~ප්‍රවාහනයේදී අන්නාසි ගෙඩියක් වඩා කහ පැහැ ගත්තා. පාටෙන් පමණක් ගත හැකි නිගමනය කුමක්ද?',
+      'Only the shell colour is known to have changed~වෙනස් වූ බව දන්නේ පොත්තේ පාට ගැන පමණයි',
+      'The sugar content doubled~සීනි ප්‍රමාණය දෙගුණ වුණා',
+      'It has reached 14 °Bx~එය 14 °Bx වෙත ළඟා වුණා',
+      'Peel colour can change after picking. You need a measurement to report soluble solids.~නෙළීමෙන් පසු පොත්තේ වර්ණය වෙනස් විය හැකියි. ද්‍රාව්‍ය ඝන ද්‍රව්‍ය අගය වාර්තා කිරීමට මිනුමක් අවශ්‍යයි.',
+    ],
+    [
+      'An order specifies at least 13 °Bx. Lots P, Q and R measure 11, 13 and 14 °Bx. Which lots pass this check?~ඇණවුමකට අවම වශයෙන් 13 °Bx ඕනෑ. P, Q හා R තොගවල අගයන් පිළිවෙළින් 11, 13 හා 14 °Bx යි. සුදුසු තොග මොනවාද?',
+      'Q and R~Q හා R',
+      'R only~R පමණයි',
+      'P and Q~P හා Q',
+      'The minimum includes 13 exactly. Both 13 and 14 meet it, while 11 is below it.~අවම අගය වන 13 ද ඇතුළත්. 13 හා 14 දෙකම ගැළපෙන නමුත් 11 ඊට අඩුයි.',
+    ],
+  ],
+  tomatoDelivery: [
+    [
+      'A grower picks 80 kg and rejects 4 kg before dispatch. How much leaves the farm?~ගොවියෙක් 80 kg ක් නෙළා යැවීමට පෙර 4 kg ක් ඉවත් කරයි. ගොවිපොළෙන් පිටවන ස්කන්ධය කීයද?',
+      '76 kg',
+      '84 kg',
+      '80 kg',
+      'Only the accepted mass leaves. 80 − 4 = 76 kg.~පිටවන්නේ පිළිගත් ප්‍රමාණය පමණයි. 80 − 4 = 76 kg යි.',
+    ],
+    [
+      'A shipment starts at 200 kg. The farm rejects 10 kg and the market rejects another 20 kg. What is the overall loss?~200 kg තොගයකින් ගොවිපොළේදී 10 kg ක් හා වෙළෙඳපොළේදී තවත් 20 kg ක් ඉවත් කරයි. සමස්ත හානිය කීයද?',
+      '15%',
+      '10%',
+      '30%',
+      'The loss is 30 kg out of 200 kg. 30 ÷ 200 × 100 = 15%.~මුළු හානිය 200 kg න් 30 kg යි. 30 ÷ 200 × 100 = 15% යි.',
+    ],
+    [
+      'Of 100 kg picked, 90 kg enter transport and 81 kg arrive intact. What is the transport loss rate?~නෙළූ 100 kg න් 90 kg ක් ප්‍රවාහනයට ඇතුළු වී 81 kg ක් හානි නැතිව ළඟා වෙයි. ප්‍රවාහන හානිය කීයද?',
+      '10%',
+      '9%',
+      '19%',
+      'The truck lost 9 kg out of the 90 kg loaded. 9 ÷ 90 × 100 = 10%.~ලොරියට පැටවූ 90 kg න් 9 kg ක් හානි වුණා. 9 ÷ 90 × 100 = 10% යි.',
+    ],
+    [
+      'A bruised lot weighs the same but sells for less. What loss does this show?~තැළුණු තොගයක බර වෙනස් නැතත් අඩු මිලක් ලැබුණා. පෙන්වන හානිය කුමක්ද?',
+      'Quality loss~ගුණාත්මක හානිය',
+      'A measured loss of mass~මැනගත් ස්කන්ධ හානියක්',
+      'No loss at all~කිසිදු හානියක් නැහැ',
+      'Bruising lowers the grade and price even when the scale reading stays the same.~තරාදියේ පාඨාංකය නොවෙනස් වුවත් තැළීම නිසා ශ්‍රේණිය හා මිල පහළ යයි.',
+    ],
+    [
+      'You want to test a new crate. Which comparison gives the fairest result?~නව පෙට්ටියක් පරීක්ෂා කිරීමට සාධාරණම සැසඳීම කුමක්ද?',
+      'Use equal loads of similar fruit on the same trip~එකම ගමනේ සමාන පලතුරු සමාන බරින් යවන්න',
+      'Use ripe fruit only in the old crate~පැරණි පෙට්ටියට පමණක් ඉදුණු ගෙඩි දමන්න',
+      'Send the new crate on a shorter trip~නව පෙට්ටිය කෙටි ගමනක යවන්න',
+      'Keep ripeness, mass and journey the same. Compare the rejected mass for each crate type.~ඉදුණු බව, ස්කන්ධය හා ගමන සමානව තබන්න. පෙට්ටි වර්ග දෙකේ ඉවත් කළ ස්කන්ධ සසඳන්න.',
+    ],
+  ],
+};

@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f9f2e7"><meta name="description" content="Step inside Sisu Learnverse. Discover technology through real-world examples, guided lessons and hands-on practice.">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#f9f2e7"><meta name="description" content="Study in Sinhala or English with an AI teacher and explore virtual labs in Sisu Learnverse. Ask questions, try experiments and connect lessons to everyday life.">
 <title>Sisu Learnverse — Step into the classroom</title>
+<link rel="preload" as="image" href="assets/brand1.webp">
 <link rel="icon" href="assets/icon.png"><link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="sisu.css">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/jakarta.woff2">
@@ -10,6 +11,75 @@
 <link rel="preload" as="font" type="font/ttf" crossorigin href="assets/inter.ttf">
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading Sisu Learnverse">
+  <div class="splashArt" aria-hidden="true">
+    <svg viewBox="0 0 480 330" fill="none">
+      <defs>
+        <linearGradient id="pageStack" x2="0" y2="1">
+          <stop stop-color="#faf2ff"/><stop offset="1" stop-color="#a692df"/>
+        </linearGradient>
+        <linearGradient id="pageLight">
+          <stop stop-color="#fffdf4"/><stop offset=".72" stop-color="#fff3c8"/><stop offset="1" stop-color="#efa75b"/>
+        </linearGradient>
+        <linearGradient id="planetLight" x1=".2" x2=".8" y2="1">
+          <stop stop-color="#fff0a5"/><stop offset=".48" stop-color="#ffb458"/><stop offset="1" stop-color="#e45d76"/>
+        </linearGradient>
+        <radialGradient id="bookLight" cy="1" r=".93">
+          <stop stop-color="#fff6bc"/><stop offset=".32" stop-color="#ffca66" stop-opacity=".65"/>
+          <stop offset="1" stop-color="#ffbd86" stop-opacity="0"/>
+        </radialGradient>
+        <path id="glint" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13" fill="currentColor"/>
+        <clipPath id="planetEdge"><circle r="47"/></clipPath>
+        <g id="bookHalf">
+          <path d="M240 296Q190 267 86 274L108 196Q186 193 240 223" fill="#4e28a6" stroke="#a187ff" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M240 285Q186 252 99 263L117 189Q190 180 240 222" fill="url(#pageStack)"/>
+          <path d="M108 256Q185 247 234 281M114 249Q188 240 232 276" stroke="#8c6dc3" stroke-opacity=".55" stroke-width="1.6"/>
+          <path d="M240 282Q187 246 106 252L124 183Q198 171 240 222" fill="#f6e5ed"/>
+          <path d="M240 282Q184 236 116 243L135 173Q201 171 240 222" fill="url(#pageLight)"/>
+          <path d="M240 282Q197 238 132 232L151 163Q211 171 240 222" fill="url(#pageLight)" stroke="#fff7d9" stroke-width="2"/>
+          <path d="M160 187Q196 194 219 217M157 200Q193 208 216 230M154 213Q179 219 194 230" stroke="#cd8449" opacity=".32" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <path id="turningPage" d="M240 282Q195 226 131 220L153 150Q212 161 240 222Z"/>
+      </defs>
+      <ellipse cx="240" cy="231" rx="198" ry="52" transform="rotate(-12 240 231)" stroke="#c8aaff" stroke-opacity=".28" stroke-dasharray="3 8"/>
+      <use href="#bookHalf"/>
+      <use href="#bookHalf" transform="translate(480) scale(-1 1)"/>
+      <path d="M219 289Q240 302 261 289" stroke="#7448d5" stroke-width="10" stroke-linecap="round"/>
+      <path d="M298 253q8-3 19-4l7 52-12-7-8 10z" fill="url(#planetLight)"/>
+      <g class="splashPages" fill="url(#pageLight)" stroke="#fff6d6" stroke-width="2">
+        <use href="#turningPage"/><use href="#turningPage"/>
+      </g>
+      <path d="M240 246L67 35H413Z" fill="url(#bookLight)"/>
+      <g class="splashSky">
+        <g transform="translate(244 112) rotate(-22)">
+          <ellipse rx="82" ry="18" stroke="#ffe1a6" stroke-width="5"/>
+          <circle r="47" fill="url(#planetLight)"/>
+          <path d="M-44-27Q-5-16 44-27M-50-9Q-9 3 50-10M-40 30Q-8 38 40 30" clip-path="url(#planetEdge)" stroke="#ffedb0" stroke-opacity=".45" stroke-width="6"/>
+          <path d="M-82 0a82 18 0 0 0 164 0" stroke="#fff5ca" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="-23" cy="-26" r="4" fill="#fff9db"/>
+        </g>
+        <g fill="#e1d5ff">
+          <circle cx="127" cy="123" r="3"/><circle cx="277" cy="40" r="3"/>
+          <circle cx="340" cy="129" r="4"/><circle cx="205" cy="172" r="2.5"/>
+        </g>
+        <g class="splashStars" color="#ffdc82">
+          <use href="#glint" transform="translate(156 83) scale(1.25)"/>
+          <use href="#glint" transform="translate(320 158) scale(.85)"/>
+          <use href="#glint" transform="translate(395 198) scale(.65)"/>
+        </g>
+        <g class="splashStars" color="#fff8ec">
+          <use href="#glint" transform="translate(202 41) scale(.7)"/>
+          <use href="#glint" transform="translate(344 66) scale(1.35)"/>
+          <use href="#glint" transform="translate(92 161) scale(.8)"/>
+          <use href="#glint" transform="translate(263 184) scale(.55)"/>
+        </g>
+      </g>
+    </svg>
+    <strong>Sisu Learnverse<span>.</span></strong>
+    <div class="splashStatus">Opening your classroom<span></span><span></span><span></span></div>
+  </div>
+  <a href="" class="splashRetry">Taking longer than expected? Reload</a>
+</div>
 <div id="room">
 <canvas id="stage" aria-label="Interactive classroom. Select the teacher, globe or crystal to explore."></canvas>
 <div class="grain"></div>
@@ -18,22 +88,33 @@
  <text id="today" x="974" y="45" fill="#fcf1d1" stroke="none" text-anchor="end" style="font:600 26px Caveat"></text>
  <path d="M849 55l126 -1" opacity=".55" stroke-width="1.6"/>
  </svg>
- <h1 class="caption">SISU LEARNVERSE</h1>
+ <h1 class="roomTitle">Sisu Learnverse</h1>
  <p class="mathFallback">a² + b² = c²<br>sin 2x = 2 sin x cos x<br>sin² x + cos² x = 1</p>
 </div>
 <div id="choices" hidden></div>
+<div class="flatStart">
+  <em>a² + b² = c²</em>
+  <strong>Sisu Learnverse</strong>
+  <div class="inline">
+    <button data-act="joinLesson">Virtual Classroom</button>
+    <button data-act="joinLab">Practical World</button>
+  </div>
+</div>
 <div id="scrim"></div>
 <div id="copy"></div>
 <div id="spots"></div>
 <div class="dock"><button data-act="audio" aria-label="Sound off" aria-pressed="false"><span class="wave"><b></b><b></b><b></b><b></b><b></b></span><span id="soundtext">Sound off</span></button>
 <button id="go"><span class="mouse"></span><span id="scrolltext">Scroll to explore</span></button>
+<p class="heroTagline">Learn with an AI teacher. Try it in a virtual lab.</p>
 </div>
 </div>
 <main id="page" hidden></main>
 <header>
  <a class="logo" href="#home" aria-label="Sisu Learnverse home"><img src="assets/brand1.webp" alt="Sisu"></a>
  <nav><a href="#why">Why Sisu</a><a href="#teacher">Virtual Classroom</a><a href="#experiment">Practical World</a><a href="#pricing">Pricing</a><a href="#about">About us</a></nav>
- <div class="right"><button class="profile" data-act="account"><i data-icon="user"></i><span id="who">Log in / Sign up</span></button>
+ <div class="right"><button class="profile" data-act="account"><i data-icon="user"></i><span id="who">Log in / Sign up</span>
+   <span class="profileGlow" aria-hidden="true"><span></span></span>
+ </button>
  <button class="burger" aria-label="Menu" aria-haspopup="dialog" aria-controls="pop" data-act="menu"><span></span><span></span></button></div>
 </header>
 <template id="footerProducts">
@@ -48,7 +129,7 @@
 </template>
 <dialog id="pop"><div id="inside"></div></dialog>
 <div role="status" id="notice"></div>
-<script src="sisu.js"></script>
+<script defer src="sisu.js"></script>
 </body></html>
 
 

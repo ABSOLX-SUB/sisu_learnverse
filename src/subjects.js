@@ -104,6 +104,7 @@ const advanced = [
       'Power tells you how quickly energy is supplied. Multiply 200 W by three hours to get 600 watt-hours.',
     lab: {
       name: 'Solar array',
+      workshop: 'SFT · 25 workshops · 92 practicals',
       prompt: 'Choose enough panels to supply 4,000 Wh in five hours of steady sunshine.',
       control: 'Panels',
       unit: 'panels',
@@ -126,7 +127,7 @@ const advanced = [
     explain:
       'Three turns of the small gear move 36 teeth past the contact point. That’s one turn of the large gear.',
     lab: {
-      name: 'Gear train',
+      name: 'Engineering campus · 86 stations',
       prompt: 'Size the driven gear to reduce the output speed to 40 rpm.',
       control: 'Driven gear',
       unit: 'teeth',
@@ -151,7 +152,7 @@ const advanced = [
     explain:
       'For every 10 litres that fall, the tank collects 8. Ten groups of 8 give us 80 litres.',
     lab: {
-      name: 'Rainwater collection',
+      name: 'Biosystems campus',
       prompt: 'Find the rainfall needed to collect 160 litres for the school garden.',
       rule: 'Each millimetre of rain brings 20 litres to the 20 m² roof. The gutters collect 80% of that water.',
       control: 'Rainfall',
@@ -188,7 +189,7 @@ const advanced = [
   },
   {
     id: 'agriculture',
-    name: 'Agriculture',
+    name: 'Agricultural Science',
     title: 'Water use',
     question:
       'Two garden beds each use 6 litres of water per day. How much water do they use together over five days?',
@@ -281,6 +282,10 @@ const internationalGroups = {
   Technology: ['it'],
 };
 const groupsFor = (syllabus) => (syllabus === 'international' ? internationalGroups : localGroups);
+function selectedStream({ level, syllabus, stream }) {
+  if (level === 'al' && typeof stream === 'string' && Object.hasOwn(groupsFor(syllabus), stream))
+    return stream;
+}
 export const categories = ['All subjects', ...Object.keys(localGroups)];
 export function categoriesFor({ syllabus, level }) {
   if (level === 'ol') return [categories[0]];
@@ -317,30 +322,43 @@ export const courses = [...subjects, ...localOL].flatMap((s) => {
 });
 export function preferences(learner) {
   const pref = learner.catalog ?? {};
-  return {
+  const result = {
     syllabus: pref.syllabus === 'international' ? 'international' : 'local',
     level: pref.level === 'ol' ? 'ol' : 'al',
     medium: pref.medium === 'si' ? 'si' : 'en',
   };
+  const stream = selectedStream({ ...result, stream: pref.stream });
+  if (stream) result.stream = stream;
+  return result;
 }
-export function subjectsFor({ syllabus, level }, category = 'All subjects') {
+export function subjectsFor(pref, category = categories[0]) {
+  const { syllabus, level } = pref;
+  const stream = selectedStream(pref);
+  if (stream && category !== categories[0] && category !== stream) return [];
   const list = courses.filter((s) => s.syllabus === syllabus && s.level === level);
-  if (category === 'All subjects') return list;
+  const group = stream ?? category;
+  if (group === categories[0]) return list;
   const groups = groupsFor(syllabus);
-  if (level !== 'al' || !Object.hasOwn(groups, category)) return [];
-  return groups[category].map((id) => list.find((s) => s.source === id));
+  if (level !== 'al' || !Object.hasOwn(groups, group)) return [];
+  return groups[group].map((id) => list.find((s) => s.source === id));
+}
+// A stream limits the courses a learner sees and can open, without changing
+// their saved subjects, purchases or progress when they switch streams.
+export function profileCourses(learner) {
+  const pref = preferences(learner);
+  return pref.stream ? subjectsFor(pref) : courses;
 }
 export function hasAccess(learner, product, subject, now = Date.now()) {
   return (
     Object.hasOwn(products, product) &&
-    courses.includes(subject) &&
+    profileCourses(learner).includes(subject) &&
     available(access(learner, product, subject, now))
   );
 }
 export function confirmStart(learner, product, subject, expected, now = Date.now(), medium) {
   return (
     Object.hasOwn(products, product) &&
-    courses.includes(subject) &&
+    profileCourses(learner).includes(subject) &&
     start(learner, product, subject, expected, now, medium)
   );
 }

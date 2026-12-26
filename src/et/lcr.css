@@ -1,0 +1,35 @@
+.lcrLab .scControls {
+  font-size: 14px;
+  font-weight: 600;
+  gap: 8px;
+}
+.lcrLab .rmRead b {
+  font-size: clamp(14px, 1.24vw, 19px);
+  white-space: nowrap;
+}
+.lcrLab .rmRead div + div {
+  padding-left: 8px;
+}
+.lcrLab .rmRead div:nth-child(3) b {
+  color: #ff97b8;
+}
+.lcrLab .scControls .rmChoices button {
+  min-height: 42px;
+}
+.lcrLab .scFlat .scScreen {
+  cursor: crosshair;
+  touch-action: none;
+}
+.lcrLab .mtNotice:empty,
+.lcrLab .mtActions:empty {
+  display: none;
+}
+@media (max-width: 710px), (max-height: 740px) {
+  .lcrLab .scControls {
+    gap: 5px;
+  }
+  .lcrLab .rmRead b,
+  .lcrLab:lang(si) .rmRead div + div b {
+    font-size: 14px;
+  }
+}

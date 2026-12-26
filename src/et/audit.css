@@ -1,0 +1,390 @@
+.auditLab {
+  --leaf: #075e53;
+  --ink: #162f35;
+  --line: #d9e3de;
+  --paper: #fafaf6;
+}
+.auditLab .mtHeader {
+  background: #122d30;
+  color: white;
+}
+.auditLab .mtHeader b {
+  color: white;
+}
+.auditLab .mtBody {
+  grid-template-columns: 1fr clamp(360px, 30vw, 448px);
+}
+.auditLab .mtPanel {
+  background: var(--paper);
+  color: var(--ink);
+  gap: 17px;
+  padding: clamp(20px, 2vw, 34px);
+}
+.auditLab [hidden],
+.auditLab .auFlat canvas,
+.auditLab .auPaper {
+  display: none;
+}
+.auFlat .auPaper {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background-color: #eff4f3;
+  background-image:
+    linear-gradient(90deg, #789aab18 1px, transparent 1px),
+    linear-gradient(#789aab18 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.auPaper svg {
+  width: 98%;
+  max-height: calc(100% - 114px);
+}
+.auPaper g[data-act] {
+  cursor: pointer;
+}
+.auStatus,
+.auDock,
+.auZoom {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  gap: 3px;
+  border-radius: 15px;
+  box-shadow:
+    0 3px 12px #12343826,
+    0 1px 2px #122e352b;
+  background: #fffffaf5;
+  color: var(--ink);
+}
+.auStatus {
+  left: 18px;
+  top: 18px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 650;
+  gap: 9px;
+  pointer-events: none;
+}
+.auStatus:before {
+  content: '';
+  background: #f5ad34;
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #f6af3824;
+}
+.auDock {
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.auZoom {
+  right: 18px;
+  top: 18px;
+}
+.auditLab :is(.auDock, .auZoom) button {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.auditLab .auZoom button {
+  font-size: 20px;
+  padding: 2px 11px;
+}
+.auditLab .auDock button[aria-pressed='true'],
+.auditLab .auPrimary {
+  background: var(--leaf);
+  color: white;
+}
+.auditLab .auDock button[data-act='labels'][aria-pressed='true'] {
+  background: #d4ece0;
+  color: var(--leaf);
+}
+.auditLab .auPin {
+  position: absolute;
+  z-index: 1;
+  border: 2px solid white;
+  translate: -50% -50%;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  padding: 0;
+  color: white;
+  background: #193539;
+  box-shadow:
+    0 2px 5px #122e3559,
+    0 0 0 5px #ffffff42;
+  transform: none !important;
+}
+.auditLab .auPin[data-port='guard'] {
+  margin-left: 48px;
+}
+.auditLab .auPin[data-port='stock'] {
+  margin-left: -48px;
+}
+.auditLab .auPin[data-port='spill'] {
+  margin-left: 40px;
+}
+.auditLab .auPin[data-port='cable'] {
+  margin-top: -21px;
+}
+.auditLab .auPin:hover,
+.auditLab .auPin:focus-visible {
+  background: var(--leaf);
+  box-shadow: 0 0 0 8px #6fffdb59;
+}
+.auditLab .auPin.auMarked {
+  background: #00765d;
+}
+.auMeta,
+.auCount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--leaf);
+}
+.auditLab .mtStep {
+  margin: 0;
+  background: #e3eee8;
+  color: var(--leaf);
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+.auditLab h2 {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 35px);
+  font-weight: 700;
+}
+.auTitle:focus {
+  outline: none;
+}
+.auditLab .auTitle p {
+  margin-top: 10px;
+  color: #465f63;
+  font-size: 15px;
+}
+.auForm,
+.auActions,
+.auList,
+.auChoices,
+.auReport {
+  display: grid;
+  gap: 9px;
+}
+.auditLab :is(.auList, .auChoices) button,
+.auditLab .auPair button,
+.auditLab .auLight,
+.auReport > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  text-align: left;
+  border-radius: 12px;
+}
+.auditLab :is(.auList, .auChoices) i {
+  background: #e9efec;
+  color: #245e56;
+  font-size: 13px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-weight: 750;
+  font-style: normal;
+}
+.auditLab .auList b {
+  margin-left: auto;
+  font-size: 18px;
+  color: var(--leaf);
+}
+.auditLab .auForm button[aria-pressed='true'] {
+  background: #dff4eb;
+  border-color: #168469;
+  color: #085b4a;
+}
+.auditLab .auForm .auWrong[aria-pressed='true'] {
+  background: #fff2e4;
+  border-color: #dc8737;
+  color: #8c3907;
+}
+.auPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.auditLab .auPair button,
+.auditLab .auLight {
+  justify-content: center;
+  text-align: center;
+  padding: 10px;
+}
+.auOwner {
+  font-size: 14px;
+  font-weight: 680;
+  margin-top: 6px;
+}
+.auCount {
+  margin-top: 6px;
+}
+.auNote {
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: #e6f1ee;
+  color: #194a42;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.auNote.auWarn {
+  background: #fff0df;
+  color: #803707;
+}
+.auditLab .auPrimary {
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+.auditLab .mtBase {
+  font-size: 12px;
+  color: #536a6f;
+  line-height: 1.5;
+}
+.auActions summary {
+  cursor: pointer;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+.auReport > div {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+}
+.auReport small {
+  color: var(--leaf);
+  font-weight: 650;
+}
+@media (max-width: 920px) and (orientation: portrait), (max-width: 710px) {
+  .auditLab .mtBody {
+    grid-template-columns: 1fr;
+  }
+  .auditLab .mtPanel {
+    padding: 16px;
+    gap: 11px;
+  }
+  .auditLab .auTitle p {
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .auList {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .auditLab :is(.auList, .auChoices) button {
+    padding: 9px;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .auditLab .auList b {
+    font-size: 14px;
+  }
+  .auditLab .auList i {
+    width: 23px;
+    height: 23px;
+  }
+  .auditLab .auMeta {
+    font-size: 11px;
+  }
+  .auditLab .auNote {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .auditLab .mtBody {
+    grid-template-columns: 1fr 300px;
+  }
+  .auditLab .mtPanel {
+    padding: 14px;
+    gap: 11px;
+  }
+}
+@container (height < 560px) or (width < 560px) {
+  .auStatus {
+    left: 8px;
+    top: 8px;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  .auZoom {
+    top: 8px;
+    right: 8px;
+    padding: 1px 4px;
+  }
+  .auDock {
+    bottom: 8px;
+    padding: 3px;
+    gap: 1px;
+  }
+  .auditLab .auDock button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .auditLab .auPin {
+    width: 31px;
+    height: 31px;
+    font-size: 12px;
+  }
+  .auditLab .auPin[data-port='guard'] {
+    margin-left: 31px;
+  }
+  .auditLab .auPin[data-port='stock'] {
+    margin-left: -28px;
+  }
+  .auditLab .auPin[data-port='spill'] {
+    margin-left: 24px;
+  }
+  .auPaper svg {
+    max-height: calc(100% - 80px);
+  }
+}
+.auditLab .auPin span {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 31px;
+  height: 2px;
+  background: #fff;
+  box-shadow: 0 1px 2px #112a39a0;
+  pointer-events: none;
+}
+.auditLab .auPin[data-port='stock'] span {
+  right: auto;
+  left: 100%;
+}
+.auditLab .auPin[data-port='spill'] span {
+  width: 23px;
+}
+.auditLab .auPin[data-port='cable'] span {
+  width: 2px;
+  height: 6px;
+  top: 100%;
+  left: 50%;
+}
+@container (height < 560px) or (width < 560px) {
+  .auditLab .auPin span {
+    width: 15px;
+  }
+  .auditLab .auPin[data-port='spill'] span {
+    width: 9px;
+  }
+}

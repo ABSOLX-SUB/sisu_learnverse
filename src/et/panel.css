@@ -1,0 +1,140 @@
+.panelLab .rmChoices button {
+  font-size: clamp(12px, 1.03vw, 14px);
+  min-height: 44px;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.25;
+}
+.panelLab .rmChoices button:is([data-board='test'], [data-board='N'], [data-board='PE']) {
+  min-width: 40px;
+  flex-grow: 0.68;
+}
+.panelLab .rmChoices button[aria-pressed] {
+  white-space: nowrap;
+}
+.panelLab .rmChoices button[aria-pressed='true'] {
+  background: #d5eee8;
+  color: #13564b;
+}
+.panelLab .rmChoices small {
+  display: block;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.panelLab .rmRead b {
+  font-size: clamp(14px, 1.14vw, 18px);
+}
+.dbSample {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #fff3d6;
+  color: #734311;
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.dbSample b {
+  display: block;
+  font: bold 16px monospace;
+}
+.dbSample:empty,
+.boardDiagram {
+  display: none;
+}
+.scFlat .boardDiagram {
+  display: grid;
+  position: absolute;
+  inset: 46px 4% 56px;
+  place-items: center;
+  color: #eefaf9;
+  font-size: clamp(11px, min(3.6cqw, 3.7cqh), 19px);
+}
+.boardDiagram section {
+  width: min(100%, 700px);
+  text-align: center;
+  --line: #85a1ab;
+  --gap: min(4.5cqh, 34px);
+}
+.dbCommon,
+.dbBranches,
+.dbLoads,
+.dbBars {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+.dbCommon {
+  justify-content: center;
+}
+.dbCommon i {
+  width: 11%;
+  border-top: 2px solid var(--line);
+}
+.boardDiagram section div div,
+.dbBars b {
+  font-weight: bold;
+  width: 30%;
+  border: 1px solid #84979a;
+  border-radius: 7px;
+  padding: min(1.45cqh, 14px) 2px;
+  background: #182c32;
+  position: relative;
+}
+.boardDiagram section div .closed {
+  background: #14403b;
+  color: #94ffe2;
+  border-color: #56d9b4;
+}
+.boardDiagram section div .trip {
+  background: #543820;
+  color: #ffcd76;
+  border-color: #ffbc5a;
+}
+.boardDiagram small {
+  display: block;
+  margin-top: 2px;
+}
+.dbFork {
+  height: var(--gap);
+  border: solid var(--line);
+  border-width: 2px 2px 0;
+  width: 66.67%;
+  margin: var(--gap) auto 0;
+  position: relative;
+}
+.dbFork:before,
+.dbFork:after,
+.dbLoads div:before {
+  content: '';
+  width: 2px;
+  background: var(--line);
+  position: absolute;
+  height: var(--gap);
+  left: calc(50% - 1px);
+  bottom: 100%;
+}
+.dbFork:before {
+  left: 81%;
+}
+.dbFork:after {
+  bottom: 0;
+}
+.dbLoads,
+.dbBars {
+  margin-top: var(--gap);
+}
+.boardDiagram .dbBars b {
+  width: 46%;
+  color: white;
+  background: #1a507d;
+  padding: 5px;
+}
+.boardDiagram .dbBars b + b {
+  background: #14654d;
+}
+.panelLab .mtFoot .mtTools button {
+  padding-inline: clamp(6px, 2cqw, 14px);
+}

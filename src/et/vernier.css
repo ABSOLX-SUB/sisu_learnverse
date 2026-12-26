@@ -1,0 +1,265 @@
+.vnLab {
+  --leaf: #07665b;
+  --ink: #142f37;
+  --fog: #e7efed;
+}
+.vnLab .mtHeader {
+  background: #122d30;
+  color: #fff;
+}
+.vnLab .mtPanel {
+  background: #fafbf8;
+  gap: 18px;
+  color: var(--ink);
+}
+.vnLab .mtHeader b {
+  color: white;
+}
+.vnLab [hidden],
+.vnLab .vnSheet,
+.vnLab .vnFlat canvas,
+.vnLab .vnInputs:empty,
+.vnLab .vnActions:empty,
+.vnMarks:empty {
+  display: none;
+}
+.vnLab .vnFlat {
+  display: grid;
+  place-items: center;
+  background-color: #162e37;
+  background-image:
+    linear-gradient(#6ee5d412 1px, transparent 1px),
+    linear-gradient(90deg, #6ee5d412 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.vnLab .vnFlat .vnSheet {
+  display: grid;
+  gap: 13px;
+  width: min(95cqw, calc(186cqh - 365px), 890px);
+}
+.vnGraphic svg {
+  display: block;
+  width: 100%;
+  text-anchor: middle;
+  font: 650 21px system-ui;
+}
+.vnGraphic [data-act],
+.vnGraphic [data-num] {
+  cursor: pointer;
+}
+.vnMarks:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.vnLab .vnMarks button {
+  color: white;
+  background: #ffffff13;
+  border: 1px solid #ffffff30;
+  padding: 11px 1px;
+  margin: 0 3px;
+  font-size: 17px;
+}
+.vnLab .vnMarks button[aria-pressed='true'] {
+  background: #ffc45a;
+  color: #19303b;
+}
+.vnDock,
+.vnStatus,
+.vnZoom {
+  position: absolute;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  box-shadow: 0 3px 15px #0a212752;
+  background: #fafcf9;
+  color: #172f34;
+  border-radius: 15px;
+  padding: 4px;
+}
+.vnDock {
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.vnZoom {
+  top: 18px;
+  right: 18px;
+}
+.vnStatus {
+  top: 18px;
+  left: 18px;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 10px 14px;
+}
+.vnFlat + .vnStatus {
+  background: transparent;
+  color: #dfefea;
+  box-shadow: none;
+}
+.vnLab .vnZoom button {
+  padding: 5px 12px;
+  font-size: 19px;
+}
+.vnLab .vnDock button[aria-pressed='true'],
+.vnLab .vnMain {
+  background: var(--leaf);
+  color: #fff;
+}
+.vnLab .vnSub,
+.vnLab .vnRange button {
+  background: var(--fog);
+  color: #114d46;
+}
+.vnLab .vnSub,
+.vnLab .vnMain {
+  min-height: 46px;
+}
+.vnMeta,
+.vnInputs label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.vnMeta {
+  font-size: 12px;
+  color: var(--leaf);
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+.vnLab .mtStep {
+  margin: 0;
+  color: #825014;
+  background: #fff0cd;
+  border-radius: 8px;
+  padding: 5px 9px;
+}
+.vnTitle:focus {
+  outline: none;
+}
+.vnLab h2 {
+  margin: 0;
+}
+.vnLab p {
+  margin-top: 9px;
+  color: #435861;
+}
+.vnMeter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #142f35;
+  color: #c7e4df;
+  font-size: 13px;
+  padding: 16px;
+  border-radius: 13px;
+}
+.vnMeter div + div {
+  border-left: 1px solid #476168;
+  padding-left: 14px;
+}
+.vnMeter b {
+  display: block;
+  color: #60f2ce;
+  font-size: clamp(14px, 1.29vw, 20px);
+  font-variant-numeric: tabular-nums;
+}
+.vnMeter div:first-child b {
+  color: #ffca66;
+}
+.vnInputs,
+.vnActions {
+  display: grid;
+  gap: 9px;
+}
+.vnRange {
+  display: grid;
+  grid-template-columns: 42px 1fr 42px;
+  gap: 9px;
+}
+.vnLab .vnRange button {
+  font-size: 19px;
+  padding: 5px;
+}
+.vnRange input {
+  width: 100%;
+  accent-color: var(--leaf);
+  height: 42px;
+  cursor: pointer;
+  margin: 0;
+}
+.vnInputs output {
+  color: var(--leaf);
+  font-variant-numeric: tabular-nums;
+}
+.vnNote {
+  background: #e4f3ed;
+  color: #144e45;
+  padding: 14px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+.vnNote.vnWarn {
+  background: #ffefdf;
+  color: #883900;
+}
+.vnLab .mtBase {
+  font-size: 12px;
+}
+@media (max-width: 920px) and (orientation: portrait), (max-width: 710px), (max-height: 530px) {
+  .vnLab .mtPanel {
+    gap: 11px;
+    padding: 15px;
+  }
+  .vnMeter,
+  .vnNote {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .vnLab .vnMain,
+  .vnLab .vnSub {
+    min-height: 41px;
+    padding: 9px;
+  }
+  .vnMeta {
+    font-size: 11px;
+  }
+}
+@container (height<550px) or (width<550px) {
+  .vnLab .vnFlat .vnSheet {
+    width: min(96cqw, calc(186cqh - 302px));
+    gap: 6px;
+  }
+  .vnLab .vnMarks button {
+    font-size: 14px;
+    padding: 8px 0;
+    margin: 0 2px;
+  }
+  .vnLab .vnFlat {
+    padding-bottom: 20px;
+  }
+  .vnStatus,
+  .vnZoom {
+    top: 7px;
+    padding: 3px;
+  }
+  .vnStatus {
+    left: 8px;
+    font-size: 11px;
+    padding: 7px 9px;
+  }
+  .vnZoom {
+    right: 8px;
+  }
+  .vnDock {
+    bottom: 7px;
+  }
+  .vnLab .vnZoom button,
+  .vnLab .vnDock button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+}

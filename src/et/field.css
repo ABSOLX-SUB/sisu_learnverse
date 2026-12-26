@@ -1,0 +1,120 @@
+.fieldLab .mtStage.ldFlat {
+  background: #102e38;
+  background-image:
+    linear-gradient(#73ccce10 1px, transparent 1px),
+    linear-gradient(90deg, #73ccce10 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.fieldLab .ldFlat > canvas {
+  display: none;
+}
+.fieldLab .fieldDisplay {
+  position: absolute;
+  inset: 13% 4% 17%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.fieldLab .fieldDisplay > div {
+  width: 100%;
+  min-height: 0;
+  max-width: 900px;
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+.fieldLab .fieldDisplay > div:empty {
+  display: none;
+}
+.fieldLab .fieldDisplay svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.fieldLab .fieldDisplay .fieldLite:not([hidden]) {
+  display: block;
+  min-height: 0;
+  flex: 1;
+  object-fit: contain;
+  cursor: default;
+}
+.fieldLab .fieldDisplay .fieldLite:not([hidden]) ~ div:not(:empty) {
+  flex: 0.72;
+}
+.fieldLab .fieldPin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 5px;
+  min-width: 36px;
+  min-height: 36px;
+  background: #005d53;
+  color: #fff;
+  border-radius: 18px;
+  border: 2px solid white;
+  box-shadow: 0 2px 8px #0006;
+}
+.fieldLab .fieldPin:disabled {
+  opacity: 0.45;
+}
+.fieldLab .fieldKeys,
+.fieldLab .vnActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.fieldLab .vnActions .vnMain,
+.fieldLab .vnActions button:only-child {
+  grid-column: 1/-1;
+}
+.fieldLab .vnInputs [aria-pressed='true'] {
+  background: #096757;
+  color: white;
+}
+.fieldLab input[type='number'] {
+  width: 100%;
+  min-width: 0;
+  background: white;
+  color: #163137;
+  border: 1px solid #779592;
+  border-radius: 8px;
+  padding: 12px;
+  font: inherit;
+}
+.fieldLab .vnInputs details,
+.fieldLab td,
+.fieldLab th {
+  padding: 9px;
+  background: #edf3f2;
+  border-radius: 5px;
+  font-size: 14px;
+  text-align: left;
+}
+.fieldLab summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.fieldLab .vnInputs table {
+  table-layout: fixed;
+  width: 100%;
+}
+.fieldLab .vnNote {
+  overflow-wrap: anywhere;
+}
+.fieldLab .vnTitle h2 {
+  font-size: clamp(22px, 2.2vw, 32px);
+}
+.fieldLab .vnInputs button {
+  white-space: normal;
+}
+@container (width<510px) or (height<490px) {
+  .fieldLab .vnDock button {
+    font-size: 11px;
+    padding: 7px;
+  }
+  .fieldLab .fieldDisplay {
+    inset: 40px 2% 52px;
+    gap: 3px;
+  }
+}

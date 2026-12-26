@@ -130,6 +130,7 @@ export function lessonBoard({
   const studio = find('.studio');
   function showTranscript(value) {
     transcript.checked = value;
+    find('.readScript')?.setAttribute('aria-pressed', String(value));
     studio.classList.toggle('withTranscript', value);
   }
   showTranscript(!!ui.student().showTranscript);
@@ -450,6 +451,7 @@ export function lessonBoard({
     syncControls();
   }
   return {
+    guided,
     restore(topic) {
       loading(false);
       const i = topic ?? book.current?.canvas?.active ?? 0;

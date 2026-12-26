@@ -1,0 +1,372 @@
+.sft .etQuizLinks [data-report-job] {
+  color: #08695e;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #e3f6f0;
+}
+.ictReport::backdrop {
+  background: #081a30aa;
+  backdrop-filter: blur(4px);
+}
+dialog.ictReport {
+  width: min(1070px, 96vw);
+  height: min(830px, 94dvh);
+  max-height: 100dvh;
+  max-width: 100vw;
+  margin: auto;
+  border: 0;
+  background: white;
+  padding: 0;
+  color: #172e46;
+  border-radius: 18px;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.ictReport[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.ictReport * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.ictReport button {
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border: 0;
+  color: inherit;
+  font-weight: 650;
+  border-radius: 9px;
+  padding: 10px 15px;
+  background: #eef3f7;
+}
+.ictReport button:hover {
+  box-shadow: inset 0 0 0 2px #3ac9ad;
+}
+.ictReport :is(button, input, textarea, select):focus-visible {
+  outline: 3px solid #8f78ea;
+  outline-offset: 1px;
+}
+.irHead,
+.irActions,
+.irHead b,
+.irMeter,
+.irCase > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.irHead,
+.irActions {
+  padding: 13px 24px;
+}
+.irHead {
+  background: #122b40;
+  color: white;
+}
+.irHead b {
+  font-size: 18px;
+}
+.irHead svg {
+  color: #65e2c9;
+  flex: none;
+}
+.irHead button {
+  color: white;
+  background: #ffffff20;
+  font-size: 24px;
+  line-height: 1;
+  padding: 6px 11px;
+  flex: none;
+}
+.irSaved {
+  font-size: 13px;
+  margin-left: auto;
+  color: #96eed8;
+}
+.irLayout {
+  display: grid;
+  grid-template-columns: 282px minmax(0, 1fr);
+  overflow: hidden;
+}
+.irSide,
+.irMain {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 26px 22px;
+}
+.irSide {
+  background: #f3f7fa;
+  border-right: 1px solid #d9e5eb;
+}
+.irMain {
+  padding: 30px 36px;
+  outline: none;
+}
+.irMain > h2 {
+  font-size: 26px;
+  margin: 6px 0 20px;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+}
+.irEyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  color: #087169;
+}
+.ictReport label {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  margin: 0 0 17px;
+  line-height: 1.55;
+}
+.ictReport :is(input, textarea, select) {
+  display: block;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 450;
+  color: #102c40;
+  background: white;
+  border: 1px solid #c5d6df;
+  border-radius: 9px;
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  width: 100%;
+  min-height: 44px;
+  line-height: 1.5;
+}
+.ictReport textarea {
+  resize: vertical;
+}
+.ictReport textarea::placeholder {
+  color: #617389;
+}
+.irTriple {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.irMeter {
+  font-size: 13px;
+  justify-content: space-between;
+  margin-top: 29px;
+}
+.irSide progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  accent-color: #0d8574;
+  margin: 9px 0 22px;
+}
+.irStages {
+  display: grid;
+  gap: 6px;
+}
+.irStages button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  background: transparent;
+  padding: 10px 8px;
+}
+.irStages button span {
+  background: #dfe9f1;
+  padding: 5px;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.irStages button small {
+  margin-left: auto;
+  font-size: 12px;
+}
+.irStages button[aria-pressed='true'] {
+  background: #d7f1eb;
+  color: #065e56;
+}
+.irStages button[aria-pressed='true'] span,
+.irImport button {
+  background: #076c65;
+  color: white;
+}
+.irSide .irExample {
+  margin: 22px 0 10px;
+  color: #5632b7;
+  background: #ede9ff;
+  width: 100%;
+}
+.irSide > small {
+  display: block;
+  color: #637489;
+  text-align: center;
+  font-size: 12px;
+}
+.irSummary {
+  padding: 12px;
+  border-radius: 8px;
+  background: #e5f5f2;
+  color: #075e56;
+  font-size: 14px;
+  margin: 15px 0;
+  font-weight: 650;
+}
+.irCase {
+  padding: 16px 0;
+  border-bottom: 1px solid #dde6ed;
+}
+.irCase > div:first-child {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.irCase label {
+  color: #456077;
+  font-size: 13px;
+  margin: 0;
+}
+.irCase strong {
+  border-radius: 20px;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+.irCase .ir-pending {
+  background: #eef3f7;
+  color: #496080;
+}
+.irCase .ir-fail {
+  background: #ffede7;
+  color: #993716;
+}
+.irCase .ir-pass {
+  background: #daf6e9;
+  color: #02624f;
+}
+.irImport {
+  background: #f2f5f9;
+  border: 1px solid #d5e1ef;
+  padding: 14px;
+  border-radius: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.irImport select {
+  width: auto;
+  margin: 0;
+  flex-grow: 1;
+}
+.irImport :is(b, .irEvidence, [role='status']) {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.irImport [role='status']:empty {
+  display: none;
+}
+.irActions {
+  border-top: 1px solid #dbe5ed;
+  justify-content: flex-end;
+}
+.irActions button:last-child {
+  background: #5533bd;
+  color: white;
+}
+@media (max-width: 780px) {
+  dialog.ictReport {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    font-size: 14px;
+  }
+  .irLayout {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .irSide,
+  .irMain {
+    overflow: visible;
+    padding: 15px 14px;
+  }
+  .irMain > h2 {
+    font-size: 21px;
+    margin-bottom: 14px;
+  }
+  .irHead,
+  .irActions {
+    padding: 10px;
+    gap: 7px;
+  }
+  .irHead b {
+    font-size: 15px;
+  }
+  .irSaved {
+    font-size: 11px;
+    text-align: right;
+  }
+  .irSelects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .irMeter {
+    margin: 0;
+  }
+  .irSide progress {
+    margin: 6px 0 8px;
+  }
+  .irSide .irExample {
+    margin: 8px 0 0;
+    padding: 7px;
+  }
+  .irSide > small {
+    display: none;
+  }
+  .irStages {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+  }
+  .irStages button {
+    display: block;
+    padding: 8px 1px;
+    text-align: center;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .irStages button small {
+    display: block;
+  }
+  .irStages button span {
+    display: none;
+  }
+  .irActions button {
+    font-size: 13px;
+    padding: 10px;
+    flex: auto;
+  }
+}
+@media (max-width: 540px) {
+  .irTriple {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .ictReport label {
+    margin-bottom: 10px;
+  }
+  .ictReport :is(input, textarea, select) {
+    font-size: 16px;
+    padding: 8px;
+  }
+  .irActions button {
+    font-size: 12px;
+    padding: 9px 5px;
+  }
+}

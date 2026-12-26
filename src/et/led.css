@@ -1,0 +1,134 @@
+.ldReadout {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  background: #152427;
+  color: white;
+  border: 5px solid #2f3a3c;
+  border-radius: 12px;
+  padding: 15px 12px;
+}
+.ldReadout small {
+  color: #adc5c3;
+  font-weight: 600;
+}
+.ldReadout b {
+  display: block;
+  color: #79ffcd;
+  font: 600 clamp(14px, 1.1vw, 18px) / 1.55 monospace;
+  white-space: nowrap;
+}
+.ldReadout div:nth-child(2) b {
+  color: #ffcb68;
+}
+.ldReadout div:last-child b {
+  color: #e7ebe9;
+}
+.ledLab .ohRow button {
+  padding: 12px 4px;
+  font-size: 14px;
+}
+.ledLab .ldChoices button {
+  font: 600 13px/1.4 monospace;
+}
+.ledLab .ohRow button:hover {
+  border-color: #669988;
+}
+.ledLab .mtStage [data-port] {
+  position: absolute;
+  width: 43px;
+  height: 43px;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  color: #fff;
+  font: 700 13px monospace;
+}
+.ledLab [data-port] span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 80%;
+  box-shadow: 0 2px 8px #0004;
+  background: #203238;
+  border: 1px solid #fff9;
+  border-radius: 7px;
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+.ledLab [data-port='0'] span {
+  background: #b12620;
+}
+.ledLab [data-port='1'] span,
+.ledLab [data-port='3'] span {
+  bottom: auto;
+  top: 80%;
+}
+.ledLab [data-port].ldConnected span {
+  background: #075b52;
+}
+.ledLab [data-port][aria-pressed='true'] span {
+  background: #ffbb44;
+  color: #102228;
+}
+.ledLab .ldFlat {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  aspect-ratio: 5/3;
+  width: 96%;
+  width: min(96cqw, calc(166cqh - 142px));
+  height: auto;
+  overflow: visible;
+}
+.ldFlat canvas {
+  display: none;
+}
+.ldDrawing {
+  display: none;
+}
+.ldFlat .ldDrawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ldDrawing svg {
+  width: 100%;
+  height: 100%;
+}
+.ledLab .ldFlat [data-port] span {
+  position: static;
+  display: inline-block;
+  transform: none;
+}
+.ledLab .ldFlat [data-port] {
+  width: auto;
+  min-width: 41px;
+}
+.ledLab .ldFlat [data-port]:disabled {
+  opacity: 1;
+}
+.ledLab .mtViewport:after {
+  pointer-events: none;
+}
+@media (max-width: 710px) {
+  .ledLab .ldReadout {
+    padding: 7px 12px;
+    border-width: 3px;
+  }
+  .ledLab .mtStage [data-port] {
+    font-size: 11px;
+    width: 35px;
+    height: 35px;
+  }
+  .ledLab [data-port] span {
+    padding: 3px 4px;
+  }
+  .ledLab .ohRow button {
+    font-size: 12px;
+    white-space: normal;
+  }
+  .ledLab .ldChoices button {
+    font-size: 12px;
+    padding: 10px 1px;
+  }
+}

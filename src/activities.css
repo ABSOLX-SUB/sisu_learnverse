@@ -1,3 +1,35 @@
+.studio .askTeacher .newTool[hidden] + textarea {
+  padding-inline-start: 12px;
+}
+.studio .boardPrefs .removeDownload {
+  width: auto;
+  border-top: 1px solid var(--line, #e0ddea);
+  border-radius: 0;
+  padding-top: 10px;
+  color: var(--accent, #6034be);
+}
+.deviceTeacher p {
+  margin-block: 16px;
+  line-height: 1.65;
+}
+.deviceTeacher > div {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.studio .readScript {
+  flex: none;
+  color: var(--accent, #6034be);
+  margin-left: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-weight: 600;
+}
+.studio .readScript:is(:hover, [aria-pressed='true']) {
+  background: #efe9ff;
+}
+
 /* Pricing, balances and the confirmation shared by both learning modes. */
 :is(.workspace, .inLesson) .balanceButton {
   color: var(--accent, #6034be);

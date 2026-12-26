@@ -1,0 +1,482 @@
+.mhCard,
+.mhFocus {
+  padding: 18px;
+  border: 1px solid #dce6ef;
+  border-radius: 14px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.mhTop,
+.mhLast,
+.mhKey,
+.mhFocus button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mhTop {
+  justify-content: space-between;
+}
+.mhTop > b {
+  color: #844508;
+  background: #fff2cf;
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.mhLast {
+  margin: 8px 0 10px;
+  color: #516b85;
+  font-size: 13px;
+}
+.mhLast strong {
+  color: #142d46;
+  font-size: 22px;
+}
+.mhCard summary {
+  cursor: pointer;
+  color: #5b32ab;
+  font-size: 14px;
+  padding: 8px 0;
+  font-weight: 650;
+}
+.mhKey {
+  font-size: 12px;
+  color: #415b72;
+  margin: 4px 0 12px;
+}
+.mhKey span:before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+.mhKey span:first-child:before,
+.mhBar i:first-child {
+  background: #6842be;
+}
+.mhKey span:nth-child(2):before,
+.mhBar i:nth-child(2) {
+  background: #148d80;
+}
+.mhKey span:last-child:before,
+.mhBar i:last-child {
+  background: #e6a130;
+}
+.mhRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 3px 14px;
+  padding: 10px 0;
+  border-top: 1px solid #e3ebf4;
+  font-size: 14px;
+}
+.mhRow small {
+  grid-column: 1/-1;
+  color: #4b657d;
+  font-size: 12px;
+}
+.mhBar {
+  display: flex;
+  height: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e8edf4;
+}
+.mhCard.idPanel .mhRow {
+  grid-template-columns: 1fr auto;
+}
+.mhCard.idPanel .mhBar {
+  grid-column: 1/-1;
+  grid-row: 2;
+  margin: 4px 0;
+}
+.mhFocus {
+  background: #eff8f7;
+  border-color: #cceae5;
+}
+.mhFocus button {
+  width: 100%;
+  background: white;
+  margin-top: 9px;
+  color: #09685f;
+  text-align: left;
+}
+.mhFocus span {
+  flex: 1;
+  color: #15334a;
+}
+@media (max-width: 580px) {
+  .mhCard,
+  .mhFocus {
+    padding: 12px;
+  }
+  .mhRow {
+    grid-template-columns: 1fr auto;
+  }
+  .mhBar {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin: 4px 0;
+  }
+  .mhFocus button {
+    padding: 10px;
+  }
+  .mhFocus b {
+    width: 100%;
+  }
+}
+.sft .etStats [data-mock-exam] {
+  background: #12364a;
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.sft .etStats [data-mock-exam]:hover {
+  background: #0e685f;
+}
+.mxIntro,
+.mxReport {
+  max-width: 830px;
+  margin: auto;
+  display: grid;
+  gap: 18px;
+  padding: 32px;
+  align-content: center;
+  min-height: 100%;
+  overflow-wrap: anywhere;
+}
+.mxIntro p,
+.mxReport p,
+.mxMain p {
+  color: #445f78;
+  line-height: 1.65;
+}
+.mxIntro .primary {
+  justify-self: start;
+  padding: 14px 32px;
+  font-size: 16px;
+}
+.mxBanner {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(117deg, #142c46, #146461);
+  border-radius: 16px;
+  padding: 28px;
+  gap: 12px;
+  color: white;
+}
+.mxBanner small {
+  letter-spacing: 0.12em;
+  font-weight: 750;
+  color: #90f5d9;
+}
+.mxBanner h2 {
+  font-size: clamp(22px, 3vw, 32px);
+  margin: 8px 0;
+}
+.mxBanner p {
+  color: #e3eff5;
+}
+.mxBanner svg {
+  width: 24%;
+  flex: none;
+}
+.mxParts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.mxParts div {
+  padding: 20px;
+  border-radius: 14px;
+  background: #eff8f6;
+}
+.mxParts div + div {
+  background: #f3f1fc;
+}
+.mxParts strong {
+  float: right;
+  color: #076d60;
+  font: 700 15px/1.6 monospace;
+}
+.mxParts div + div strong {
+  color: #5c36b1;
+}
+.mxParts h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.mxSeal {
+  display: grid;
+  place-items: center;
+  background: #d7f6ec;
+  color: #066c5c;
+  font-size: 40px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+}
+.mxLine,
+.mxActions,
+.mxSide button,
+.ictMock .mxRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mxActions {
+  flex-wrap: wrap;
+}
+.ictMock .mxRow {
+  text-align: left;
+  min-height: 52px;
+  margin-top: -8px;
+}
+.mxRow b,
+.mxSide b {
+  border-radius: 8px;
+  background: white;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  flex: none;
+  color: #087769;
+}
+.mxRow small {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.mxSheet {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  align-items: start;
+}
+.mxSide {
+  position: sticky;
+  top: 0;
+  padding: 22px 14px;
+  display: grid;
+  gap: 8px;
+  background: #f5f8fb;
+  border-radius: 0 0 18px;
+}
+.mxSide h3 {
+  padding: 0 10px 10px;
+}
+.mxSide button {
+  padding: 12px;
+  text-align: left;
+  line-height: 1.5;
+}
+.mxSide small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.85;
+}
+.mxSide button[aria-current='step'] {
+  background: #116e69;
+  color: white;
+}
+.mxMain {
+  padding: 26px 32px;
+  overflow-wrap: anywhere;
+}
+.mxLine {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.mxLine button {
+  flex: none;
+}
+.mxLine button[aria-pressed='true'] {
+  background: #ffedbb;
+  color: #764c00;
+}
+.mxMain .rvDiagram {
+  margin-bottom: 16px;
+}
+.mxMain fieldset {
+  margin: 22px 0;
+  border: none;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.mxMain legend {
+  font-size: 16px;
+  font-weight: 650;
+  margin-bottom: 10px;
+  width: 100%;
+}
+.mxMain label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 45px;
+  cursor: pointer;
+  border: 1px solid #d4e0ea;
+  border-radius: 9px;
+  padding: 8px 12px;
+  white-space: pre-wrap;
+}
+.mxMain label:hover {
+  border-color: #84b4b9;
+}
+.mxMain label:has(:checked) {
+  background: #eafaf6;
+  border-color: #16988a;
+  color: #075a53;
+}
+.mxMain input {
+  accent-color: #06786b;
+  margin: 0;
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.mxMain input[type='text'],
+.mxMain textarea {
+  width: 100%;
+  height: auto;
+  border: 1px solid #b3c6d7;
+  font: inherit;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff;
+  color: #15334a;
+}
+.mxMain textarea,
+.mxWrite pre {
+  font:
+    15px/1.6 ui-monospace,
+    monospace;
+  resize: vertical;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mxWrite {
+  border-top: 1px solid #d6e3ef;
+  padding: 18px 0;
+  outline: none;
+}
+.mxWrite p {
+  margin: 10px 0 18px;
+}
+.mxWrite pre {
+  color: #14334b;
+  background: #eef3fa;
+  padding: 14px;
+  border-radius: 10px;
+}
+.mxFeedback {
+  padding: 16px;
+  background: #fff4e5;
+  border-radius: 10px;
+  color: #843d04;
+}
+.mxFeedback.mxRight {
+  background: #e9f9f5;
+  color: #006755;
+}
+.mxFeedback p {
+  margin-top: 5px;
+}
+@media (max-width: 760px) {
+  .mxSheet {
+    display: block;
+  }
+  .mxSide {
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+    z-index: 1;
+    border-radius: 0;
+  }
+  .mxSide h3,
+  .mxSide span {
+    display: none;
+  }
+  .mxSide button {
+    padding: 6px;
+  }
+  .mxSide button[aria-current='step'] b {
+    color: white;
+    background: transparent;
+  }
+  .mxMain,
+  .mxIntro,
+  .mxReport {
+    padding: 16px;
+  }
+  .mxReport {
+    gap: 14px;
+  }
+  .mxIntro {
+    gap: 12px;
+  }
+  .mxBanner {
+    padding: 18px;
+  }
+  .mxBanner svg {
+    display: none;
+  }
+  .mxParts {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .mxParts div {
+    padding: 14px;
+  }
+  .mxMain .rvDiagram {
+    gap: 3px;
+    padding: 9px 5px;
+  }
+  .mxMain .rvDiagram small {
+    font-size: 10px;
+  }
+  .mxMain .rvDiagram b {
+    font-size: 13px;
+  }
+  .mxMain input[type='text'],
+  .mxMain textarea {
+    font-size: 16px;
+  }
+  .mxWrite {
+    scroll-margin-top: 68px;
+  }
+  .ictMock .mxRow {
+    padding: 10px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .ictMock .oneHead strong {
+    font-size: 14px;
+  }
+  .ictMock .oneHead time {
+    font-size: 14px;
+  }
+  .ictMock .oneHead {
+    padding: 10px;
+  }
+  .ictMock .oneHead .oneClose {
+    margin-left: auto;
+  }
+  .ictMock footer {
+    gap: 6px;
+    padding: 10px;
+  }
+  .ictMock .oneResult {
+    flex-wrap: wrap;
+  }
+}

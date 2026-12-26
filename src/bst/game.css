@@ -1,0 +1,247 @@
+.bst .etRow strong {
+  color: #97620d;
+}
+.bst .etScene {
+  background-color: #e9f6f3;
+}
+.bst .btArt {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw, 131.25cqh);
+  height: auto;
+  aspect-ratio: 840/640;
+}
+.btArt canvas {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 12px 10px #12393f27);
+}
+.bst .etPins button {
+  background: #086d62;
+}
+.bst .etPins button:hover,
+.bst .etPins button:focus-visible {
+  background: #482593;
+}
+.bst .btStage {
+  background: #153449;
+  border-radius: 18px;
+  overflow: hidden;
+  color: white;
+  box-shadow: 0 15px 28px #142d4214;
+}
+.btStage .cyTools,
+.btControls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+}
+.btStage .cyTools {
+  font-size: 13px;
+  padding: 13px 17px;
+}
+.btStage .etViewport {
+  background: radial-gradient(white, #def1ef);
+  min-height: 0;
+
+  max-height: 51dvh;
+}
+.bst .btDemo {
+  padding: 17px 20px;
+  text-align: center;
+  background: linear-gradient(to right, #126959 var(--fill, 0%), transparent var(--fill, 0%));
+}
+.btDemo p {
+  color: #e7fcf8;
+  margin: 14px 0 0;
+  font:
+    500 15px/1.5 Inter,
+    Noto,
+    sans-serif;
+  min-height: 3em;
+}
+.btControls button,
+.bst .btAgain {
+  background: #ffffff13;
+  border: 1px solid #ffffff45;
+  color: white;
+  padding: 10px 14px;
+  min-height: 42px;
+  min-width: 42px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-align: center;
+}
+.btControls button:first-child {
+  margin-right: auto;
+}
+.btControls [aria-pressed='true'],
+.btControls button:hover {
+  background: #ffca55;
+  color: #10273b;
+}
+.btGame .cyTask p {
+  margin: 14px 0;
+  line-height: 1.65;
+}
+.btGame .cyAction {
+  margin: 18px 0 6px;
+  justify-content: center;
+}
+.bst .btAgain,
+.btDial button[data-add] {
+  background: #e8f5f1;
+  color: #006659;
+}
+.btDial button[data-add]:first-child {
+  margin: 0;
+}
+.btDial input {
+  width: 100%;
+  margin: 16px 0 2px;
+  accent-color: #00776a;
+}
+.btDial output {
+  font-size: 22px;
+  font-weight: 680;
+}
+.btDial input + div {
+  display: flex;
+  justify-content: space-between;
+}
+.bst .btJobs {
+  margin: 12px -10px 0;
+  max-height: 41dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.btJobs .etRow {
+  padding: 12px 10px;
+}
+.btJobs .etRow i {
+  font-size: 11px;
+  width: auto;
+  min-width: 32px;
+}
+.btJobs .etRow:disabled {
+  opacity: 0.56;
+}
+.btKicker {
+  font-size: 13px;
+  font-weight: 700;
+  color: #00776a;
+}
+.btGame .btNote {
+  background: #eaf7f3;
+  padding: 15px;
+  border-left: 3px solid #00776a;
+  border-radius: 0 12px 12px 0;
+}
+.btGame .cyTask h2 {
+  font-size: clamp(20px, 1.7vw, 28px);
+  margin-bottom: 18px;
+}
+.bst .etRow small {
+  white-space: normal;
+}
+.bst .etRow > small {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .bst .etMap .etViewport {
+    min-height: 0;
+    aspect-ratio: 1.08;
+  }
+  .bst .etRow {
+    padding: 11px 8px;
+    gap: 6px;
+  }
+  .bst .btJobs {
+    max-height: none;
+  }
+  .btStage .cyTools,
+  .bst .btDemo {
+    padding: 10px 12px;
+  }
+  .btDemo p {
+    font-size: 13px;
+  }
+  .bst .btControls {
+    gap: 4px;
+  }
+  .bst .btControls button {
+    padding: 8px 9px;
+  }
+  .bst .etRotate {
+    bottom: 5px;
+    right: 6px;
+  }
+  .bst .etRotate button {
+    width: 34px;
+    height: 34px;
+  }
+  .bst .cyBar b {
+    overflow-wrap: anywhere;
+  }
+}
+.bst .btStage .etViewport {
+  width: 100%;
+  aspect-ratio: auto;
+  height: clamp(260px, 46dvh, 560px);
+}
+.bst .etMap .btArt {
+  width: min(94cqw, 126cqh);
+}
+.bst .btControls button {
+  font-size: 14px;
+}
+.bst .etMenu .etFilters {
+  grid-template-columns: 1.1fr 1fr 1.1fr;
+}
+@media (max-width: 700px) {
+  .bst .btStage .etViewport {
+    height: min(68vw, 39dvh);
+  }
+}
+
+.bst .btLetters {
+  display: flex;
+  gap: 10px;
+}
+.bst .btLetters button {
+  margin: 0;
+  justify-content: center;
+}
+.bst .btStage .etPins button {
+  width: clamp(24px, 6cqw, 40px);
+}
+.bst .etPins .etCorrectChoice {
+  background: #ffca55;
+  color: #112c40;
+  box-shadow: 0 0 0 3px #00776a;
+}
+.btStage .etPins svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.btDiagram {
+  position: absolute;
+  inset: 0;
+}
+.btDiagram svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+}
+.bst .btStage .etViewport:has(.btDiagram:not([hidden])) {
+  background: #0f2d33;
+}
+
+.btDemo .btControls {
+  flex-wrap: wrap;
+}

@@ -4,11 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --loader:.glb=binary --minify --outfile=public/sisu.js",
+    "build": "node model/ict.mjs && node model/split-faculty.mjs && esbuild src/main.js --bundle --loader:.glb=file --asset-names=assets/[name] --minify --outfile=public/sisu.js",
     "start": "node preview.cjs",
     "model": "node model/download.mjs"
   },
   "dependencies": {
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-html": "6.4.12",
+    "@wllama/wllama": "4.1.0",
     "fflate": "^0.8.4",
     "google-auth-library": "^11.4.1",
     "node-llama-cpp": "^3.22.4",
@@ -17,6 +20,13 @@
     "youtube-transcript-plus": "^2.0.5"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/view": "6.44.4",
+    "@lezer/highlight": "1.2.5",
+    "codemirror": "6.0.2",
+    "esbuild": "0.28.2",
+    "pyodide": "0.27.7"
   }
 }

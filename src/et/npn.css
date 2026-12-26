@@ -1,0 +1,37 @@
+.npLab #npValue {
+  width: 100%;
+  padding: 10px;
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid #899f9c;
+  font: inherit;
+  font-size: 17px;
+  color: #142f35;
+  background: #fff;
+}
+.npLog {
+  padding: 10px 3px;
+  font-size: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #35565c;
+}
+.npLab .rgThree button {
+  min-height: 48px;
+}
+.npLab .vnDock {
+  max-width: 97%;
+}
+.npLab .vnNote {
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .npLab .npFlow {
+    animation: npCurrent 1s linear infinite;
+  }
+}
+@keyframes npCurrent {
+  to {
+    stroke-dashoffset: -40;
+  }
+}

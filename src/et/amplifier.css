@@ -1,0 +1,30 @@
+.acGainLab #acAnswer {
+  width: 100%;
+  padding: 10px;
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid #899f9c;
+  font: inherit;
+  font-size: 17px;
+  color: #142f35;
+  background: #fff;
+}
+
+.acGainLab .vnDock button {
+  padding-inline: clamp(3px, 0.9cqw, 9px);
+}
+.acGainLab .vnFlat .vnSheet {
+  width: min(96cqw, calc(187cqh - 208px), 1100px);
+}
+.acGainLab .vnRange button {
+  min-height: 42px;
+}
+.acGainLab .vnInputs output {
+  font-weight: 700;
+}
+@container (max-width:430px) {
+  .acGainLab .vnDock button {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+}

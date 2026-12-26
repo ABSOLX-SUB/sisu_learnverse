@@ -1,6 +1,53 @@
 # Sisu Learnverse
 
-Open the classroom in a current browser with WebGL 2 enabled. The whiteboard needs the included local server for AI answers and timed English speech. The HTML export previews the interface and recorded introductions.
+[Open the live site](https://absolx-sub.github.io/sisu_learnverse/) · [Virtual Classroom](https://absolx-sub.github.io/sisu_learnverse/#lesson) · [Practical World](https://absolx-sub.github.io/sisu_learnverse/#game)
+
+On GitHub Pages, type a question below the board and press Enter or the up arrow. Try “Explain this”, “Give me an example” or “Why is the second gear slower?” for instant lesson help in English or Sinhala. Revisit answers in Topics or My Work. Profiles and progress stay in your browser.
+
+Questions beyond the built-in lessons offer an optional on-device AI teacher. The first use asks before downloading [Qwen3 0.6B](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF) and the WebAssembly runtime (about 407 MB combined). It uses browser storage and runs locally via Wllama. Typed questions are kept on the device. Browser dictation and speech depend on your system. Small models can be slow or give incorrect answers, especially in Sinhala.
+
+Remove the downloaded teacher from Class settings on the board to free browser storage. Saved lessons stay available.
+
+The Pages workflow tests and builds every push to `main`. Only the static app and its assets are published. The Node server, model files and temporary preview settings stay out of the deployment.
+
+Open the classroom in a current browser with WebGL 2 enabled. The local server provides the full AI teacher, file and YouTube explanations, timed English speech and optional Google sign-in. The HTML export previews the interface and recorded introductions.
+
+## Engineering Technology campus
+
+Choose a district on the campus or use a direct game link.
+
+- [01 · Construction Yard](https://absolx-sub.github.io/sisu_learnverse/?play=construction#game/engineering) has 14 jobs worth 42 stars. Practise ten core activities, a bill of quantities and three mock tasks.
+- [02 · Auto Workshop](https://absolx-sub.github.io/sisu_learnverse/?play=automobile#game/engineering) has nine jobs worth 27 stars. Fit a piston pin, compare ignition gaps, check a belt and cap, inspect a pump, assemble a tandem cylinder and switch a relay. Two extra skills and an ignition mock exam follow.
+- [03 · DC Circuits](https://absolx-sub.github.io/sisu_learnverse/?play=dc#game/engineering) · [04 · AC Measurements](https://absolx-sub.github.io/sisu_learnverse/?play=ac#game/engineering) · [05 · Installation](https://absolx-sub.github.io/sisu_learnverse/?play=installation#game/engineering)
+- [06 · Manufacturing](https://absolx-sub.github.io/sisu_learnverse/?play=manufacturing#game/engineering) · [07 · Electrical Machines](https://absolx-sub.github.io/sisu_learnverse/?play=machines#game/engineering) · [08 · Analogue Electronics](https://absolx-sub.github.io/sisu_learnverse/?play=analogue#game/engineering)
+- [09 · Digital Electronics](https://absolx-sub.github.io/sisu_learnverse/?play=digital#game/engineering) · [10 · Fluid Machinery](https://absolx-sub.github.io/sisu_learnverse/?play=fluid#game/engineering) · [11 · Land Surveying](https://absolx-sub.github.io/sisu_learnverse/?play=survey#game/engineering)
+- [12 · Water Supply](https://absolx-sub.github.io/sisu_learnverse/?play=water#game/engineering) has three jobs worth nine stars. Fit two pipe runs, isolate a leak, compare measured flow rates and prepare a cut list for Station H. The valves show which paths are open. The separate collection exercise uses simulated times for a fixed volume.
+
+[Open Day Challenge](https://absolx-sub.github.io/sisu_learnverse/?play=challenge#game/engineering) combines one instrument task and one applied question from each district. Complete both to unlock the next district. The best score in each round counts toward 36 challenge stars. Workshop stars and handbook XP stay separate.
+
+Start with job 01 in any district. Complete a job with any star rating to unlock the next. Continue opens the first unfinished job. Completed jobs remain playable, including earlier scores earned out of order. Each district progresses independently on your local learner profile.
+
+Select **Explore vehicle lessons** or **Explore construction lessons** on a district menu for the introductory chapters. Each job opens with a lesson and an example. Select **Start practical** when ready. During a job, **Lesson** and **Resume practical** let you review a concept without resetting the bench. Lessons and self-checks are unscored. The diagrams are simplified teaching models. Use the crank angle slider or Play to explore the four strokes of a petrol engine.
+
+The vehicle lessons draw on the US Department of Energy's [engine overview](https://www.energy.gov/cmei/vehicles/articles/internal-combustion-engine-basics) and its guides to [electric](https://afdc.energy.gov/vehicles/how-do-all-electric-cars-work), [hybrid](https://afdc.energy.gov/vehicles/how-do-hybrid-electric-cars-work) and [plug-in hybrid vehicles](https://afdc.energy.gov/vehicles/how-do-plug-in-hybrid-electric-cars-work). Construction examples include [BIM clash detection](https://www.autodesk.com/support/technical/article/caas/tsarticles/ts/aTSGtNsYi8NCeDgYtDS6l.html), [offsite construction](https://www.huduser.gov/portal/sites/default/files/pdf/Offsite-Construction-for-Housing-Research-Roadmap.pdf) and [concrete extrusion](https://www.nist.gov/publications/3d-printing-using-concrete-extrusion-roadmap-research).
+
+English and Sinhala are available for the game instructions, hints and explanations. Choose an operation, adjust a measurement or press a placement marker on the model. The numbered buttons provide an alternative to the markers. Drag the Lite bench horizontally to adjust a value. In Godot, drag to rotate and tap either side to adjust.
+
+Each job awards three stars with no mistakes, two with one or two mistakes, and one on completion after further attempts. You can retry without losing your best result. Stars are separate from handbook XP. These simplified virtual models use exercise values and exaggerated gaps for visibility. Run `node --test` to check the jobs, progression and models.
+
+In [Practical World](https://absolx-sub.github.io/sisu_learnverse/#game), choose Engineering Technology and select a numbered district or its name. Lite view runs all the activities. **Enter 3D** loads the Godot player on demand (about 32 MB). Select a building, drag to rotate a district, and tap the left or right half of a bench to adjust the input. The slider and buttons also work with the keyboard.
+
+The 12 districts cover the ET practical handbook's 36 Grade 12 and 30 Grade 13 activities, plus 12 skills and eight mock stations. Each uses one of seven shared instruments to explore an aspect of the practical. Arrange four steps for 30 XP, reach a target for 40 XP and predict another reading for 30 XP. The profile stores the highest stage per station in this browser, up to 8,600 XP. Replays earn only missing points. These are simulated exercises for revision. They do not assess hands-on competence or award exam marks.
+
+Navigation and station names support English and Sinhala. Detailed methods and formulas are in English. **Explain this** and **Hint** use local station content. After choosing a station you can type a question about the current experiment. GitHub Pages uses the optional browser model described above.
+
+The web export is checked in. Run `npm run build` for JavaScript or CSS changes and `node --test engineering.test.js` for the station checks. The standalone file version keeps the gear exercise. To regenerate the 3D world from the project root, use Blender 5.3 and Godot 4.8 stable. Put the official single-threaded `web_nothreads_release.zip` template at `.local/et/web.zip` first.
+
+```sh
+blender -b --factory-startup --python model/et-campus.py
+godot --headless --path engineering --import
+godot --headless --path engineering --export-release Web
+```
 
 ## Local development
 
@@ -99,7 +146,9 @@ The preview serves one model request at a time on loopback. The server and walle
 
 Open the separate Sisu Classroom - LED.blend project in Blender 5.3. At frame 1 the animated camera shows the whole room. Press Space over the 3D viewport to play 480 frames at 30 fps. Timeline markers identify the reading, page turn and typing segments. Camera 04 is a stationary wide view. For the full lighting and textures, render a frame with F12. Solid view uses material colors and simplified lighting.
 
-The model folder contains the teacher-only Blender source and the exported teacher.glb. The meshes are animated as named parts. This is a seated performance with keyed object transforms. The web version uses src/tutor.js to drive the head, eyes, hands and page, with a focus response in the Virtual Classroom chapter. Keep those object names on re-export. The esbuild binary loader includes the GLB inside the JavaScript bundle so local playback needs no model server. The teacher.py script was authored for Blender 4.5. Run it only in a fresh background process as it resets the scene and regenerates the files in its directory.
+The model folder contains the teacher-only Blender source and the exported teacher.glb. The meshes are animated as named parts. This is a seated performance with keyed object transforms. The web version uses src/tutor.js to drive the head, eyes, hands and page, with a focus response in the Virtual Classroom chapter. Keep those object names on re-export. The teacher.py script was authored for Blender 4.5. Run it only in a fresh background process as it resets the scene and regenerates the files in its directory.
+
+Run `npm run build` after changing the models. The build copies the tour models to `public/assets` and splits `faculty.glb` into one file per teacher. Serve that directory alongside the scripts. Direct links to lessons skip the tour downloads, and the board loads only the selected teacher. The standalone HTML export embeds the combined faculty model for offline use.
 
 The room is built in Three.js. The separate classroom project includes its editable geometry, packed textures, a green board with Caveat lettering, a teacher, lighting and four cameras. Changes made in the Blender project are separate from the web scene. The font and map notices are in public/assets.
 

@@ -1,0 +1,76 @@
+export const soillessBank = {
+  nutrientLoop: [
+    [
+      'Which sequence follows the solution in this model?~මෙම ආකෘතියේ ද්‍රාවණය ගමන් කරන අනුපිළිවෙළ කුමක්ද?',
+      'Tank → pump → channel → tank~ටැංකිය → පොම්පය → පීල්ල → ටැංකිය',
+      'Tank → leaves → pump → tank~ටැංකිය → පත්‍ර → පොම්පය → ටැංකිය',
+      'Channel → pump → leaves → tank~පීල්ල → පොම්පය → පත්‍ර → ටැංකිය',
+      'The pump supplies the high end of the channel. Excess solution flows down to the tank.~පොම්පයෙන් පීල්ලේ ඉහළ කෙළවරට ද්‍රාවණය ලැබේ. අතිරික්ත ද්‍රාවණය පහළට ගලා ටැංකියට යයි.',
+    ],
+    [
+      'The tank is still full but the channel has stopped flowing. What is the immediate concern?~ටැංකිය පිරී තිබුණත් පීල්ලේ ප්‍රවාහය නතර වී ඇත. ඉක්මනින් ඇති විය හැකි ගැටලුව කුමක්ද?',
+      'Roots in the channel can dry~පීල්ලේ මුල් වියළිය හැකියි',
+      'All ions vanish from the tank~ටැංකියේ සියලු අයන අතුරුදහන් වේ',
+      'The pH must be 7~pH අගය අනිවාර්යයෙන් 7 වේ',
+      'Flow replenishes the thin layer around the roots. A full tank alone cannot keep that layer in place.~මුල් අසල තුනී පටලය අලුත් වන්නේ ප්‍රවාහයෙනි. ටැංකිය පිරී තිබීම පමණක් එම පටලය පවත්වාගැනීමට ප්‍රමාණවත් නැහැ.',
+    ],
+    [
+      'Why is aeration important when roots stay immersed in deep water?~ගැඹුරු ජලයේ මුල් ගිලී ඇති විට වාතනය වැදගත් ඇයි?',
+      'Roots need oxygen for respiration~මුල්වල ශ්වසනයට ඔක්සිජන් අවශ්‍යයි',
+      'Air replaces mineral nutrients~වාතයෙන් ඛනිජ පෝෂක ප්‍රතිස්ථාපනය වේ',
+      'Air guarantees a fixed pH~වාතයෙන් pH අගය ස්ථිරව පවතී',
+      'Aeration helps supply dissolved oxygen to submerged roots. They still need oxygen to respire.~වාතනයෙන් ගිලී ඇති මුල්වලට ද්‍රාවිත ඔක්සිජන් සැපයීමට උපකාර වේ. ඒවායේ ශ්වසනයට ඔක්සිජන් අවශ්‍යයි.',
+    ],
+    [
+      'Which system delivers droplets of nutrient solution to roots suspended in air?~වාතයේ එල්ලා ඇති මුල්වලට පෝෂක ද්‍රාවණය කුඩා බිඳිති ලෙස සපයන්නේ කුමන ක්‍රමයෙන්ද?',
+      'Aeroponics~වායව වගාව',
+      'Deep water culture~ගැඹුරු ජල වගාව',
+      'Nutrient film technique~තුනී පටල ක්‍රමය',
+      'Aeroponics uses fine droplets. Deep water surrounds the roots, while a thin film flows past them in a channel.~වායව වගාවේදී සිහින් බිඳිති ලැබේ. ගැඹුරු ජල ක්‍රමයේදී මුල් ජලයේ ගිලෙන අතර තුනී පටල ක්‍රමයේදී ද්‍රාවණය පීල්ලක් ඔස්සේ ගලා යයි.',
+    ],
+    [
+      'The EC reading stays steady but pH changes. What might change for the plant?~EC අගය ස්ථිරව පැවතුණත් pH අගය වෙනස් වේ. ශාකයට බලපාන කුමන කරුණ වෙනස් විය හැකිද?',
+      'Nutrient availability~පෝෂක ලබාගැනීමේ හැකියාව',
+      'The number of channels~පීලි ගණන',
+      'The length of the pipe~නළයේ දිග',
+      'pH affects nutrient availability. EC describes electrical conductivity, so the two readings answer different questions.~pH අගය පෝෂක ලබාගැනීමේ හැකියාවට බලපායි. EC මගින් දක්වන්නේ විද්‍යුත් සන්නායකතාවයි. මේ මිනුම් දෙකෙන් ලැබෙන්නේ වෙනස් තොරතුරුයි.',
+    ],
+  ],
+  drainageTrial: [
+    [
+      'Both pots received equal water. Which other condition should match when comparing drainage?~බඳුන් දෙකට සමාන ජල ප්‍රමාණ ලැබුණා. ජලවහනය සසඳන විට සමාන විය යුතු තවත් කරුණක් කුමක්ද?',
+      'Time allowed for drainage~ජලය බැස යාමට දෙන කාලය',
+      'Colour of the labels~ලේබලවල වර්ණය',
+      'Final volume collected~අවසානයේ එකතු වූ පරිමාව',
+      'Water can continue to drain. Compare the collected volumes after equal times with the same starting moisture and medium volume.~ජලය දිගටම බැස යා හැකියි. ආරම්භක තෙතමනය හා මාධ්‍ය පරිමාව සමාන කර එකම කාලයකදී එකතු වන පරිමා සසඳන්න.',
+    ],
+    [
+      'A pot receives 250 mL and drains 90 mL. With no other losses, how much of the added water stays?~බඳුනකට 250 mL දුන් විට 90 mL බැස යයි. වෙනත් හානි නැති විට යෙදූ ජලයෙන් ඉතිරි වන්නේ කොපමණද?',
+      '160 mL',
+      '90 mL',
+      '340 mL',
+      'The 90 mL in the collector has left the medium. Subtract it from 250 mL to get 160 mL.~යට බඳුනේ 90 mL මාධ්‍යයෙන් පිට වූ ජලයයි. එය 250 mL වෙතින් අඩු කළ විට 160 mL ලැබේ.',
+    ],
+    [
+      'A holds 120 mL of the 200 mL supplied. What percentage is that?~A වෙත යෙදූ 200 mL වලින් 120 mL රැඳේ. එය ප්‍රතිශතයක් ලෙස කීයද?',
+      '60%',
+      '40%',
+      '120%',
+      'Divide the retained amount by the amount supplied. 120 ÷ 200 × 100 = 60%. The other 40% drained.~රැඳුණු ප්‍රමාණය යෙදූ ප්‍රමාණයෙන් බෙදන්න. 120 ÷ 200 × 100 = 60% යි. ඉතිරි 40% බැස ගියා.',
+    ],
+    [
+      'Two equal pots receive 200 mL each. A drains 80 mL and B drains 140 mL. How much more water does A retain?~සමාන බඳුන් දෙකට 200 mL බැගින් ලැබේ. A වෙතින් 80 mL හා B වෙතින් 140 mL බැස යයි. A වැඩිපුර රඳවාගන්නා ජලය කොපමණද?',
+      '60 mL',
+      '120 mL',
+      '220 mL',
+      'A holds 120 mL and B holds 60 mL. The difference is 120 − 60 = 60 mL.~A හි 120 mL හා B හි 60 mL රැඳේ. වෙනස 120 − 60 = 60 mL යි.',
+    ],
+    [
+      'After water drains from the larger pores, what can enter those spaces?~විශාල සිදුරුවලින් ජලය බැස ගිය පසු ඒවාට ඇතුළු විය හැක්කේ කුමක්ද?',
+      'Air~වාතය',
+      'Only light~ආලෝකය පමණයි',
+      'Nothing can enter~කිසිවක් ඇතුළු විය නොහැකියි',
+      'Larger pores allow drainage and air entry. Smaller pores can still retain water for the roots.~විශාල සිදුරුවලින් ජලය බැස වාතය ඇතුළු වේ. කුඩා සිදුරුවලට මුල් සඳහා ජලය රඳවාගත හැකියි.',
+    ],
+  ],
+};

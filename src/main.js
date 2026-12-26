@@ -1,8 +1,10 @@
 import { profileWizard, learnerProfile } from './profile.js';
+import { hostedPreview } from './hosting.js';
 import { workspace } from './workspace.js';
 import './workspace.css';
 import './student.css';
 import './activities.css';
+import './devices.css';
 import './modules.css';
 import './visuals.css';
 import './lessonBoard.css';
@@ -27,6 +29,11 @@ import { ambience } from './ambience.js';
 import { productMarkup } from './products.js';
 import { world } from './world.js';
 import { play } from './light.js';
+import { engineering } from './et/game.js';
+import { benches } from './et/benches.js';
+import { motorLink } from './et/motor-state.js';
+import { subjectCampus } from './sft/game.js';
+import { biosystems } from './bst/game.js';
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const icons = {
@@ -65,7 +72,7 @@ const panel = $('#pop'),
 const pref = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = pref.matches;
 document.body.classList.toggle('still', paused);
-const key = 'sisu.classroom.v2';
+const key = hostedPreview ? 'sisu_learnverse.pages.classroom.v2' : 'sisu.classroom.v2';
 const fresh = (name) => ({ name, solved: [], best: {} });
 const initialSession = Promise.all([getSession(), loadPreview(location)]);
 let session = { unavailable: true };
@@ -107,7 +114,9 @@ function updateHeader() {
         ? 'Sign out'
         : session.user
           ? 'Finish setup'
-          : 'Log in / Sign up';
+          : hostedPreview
+            ? 'Local profile'
+            : 'Log in / Sign up';
   button.hidden = action === 'hidden';
   button.dataset.act = action;
   button.classList.toggle('hasLearner', !!learner);
@@ -132,7 +141,9 @@ window.addEventListener('storage', (event) => {
 });
 // Recheck the server cookie when a Google session changes in another tab.
 const authChanges =
-  typeof BroadcastChannel === 'function' ? new BroadcastChannel('sisu.account') : null;
+  !hostedPreview && typeof BroadcastChannel === 'function'
+    ? new BroadcastChannel('sisu.account')
+    : null;
 async function syncSession() {
   const previous = session;
   const next = await getSession();
@@ -162,30 +173,30 @@ const stories = [
   null,
   [
     'Why Sisu',
-    'Spend less time <em>stuck.</em>',
-    'How does a driver see behind them in a mirror? Ask your virtual teacher how reflection works, then turn a mirror yourself in Practical World. Watch the light move and find the angle that works.',
-    '<button class="primary" data-act="why">Why it works ' +
+    'A new way to <em>learn.</em>',
+    'Sisu Learnverse brings an AI teacher and virtual labs together in one place. We built it for the moment when you remember the formula but still wonder why it works. Ask your question, then test the idea yourself.',
+    '<button class="primary" data-act="why">How it works ' +
       icon('plus') +
-      '</button><a class="minor" href="#experiment">Try it ' +
+      '</button><a class="minor" href="#experiment">Explore the labs ' +
       icon('right') +
       '</a>',
   ],
   [
     'Practical World',
-    'Try it <em>yourself.</em>',
-    'Practise real-world skills in a virtual space where you can change one thing, see what happens and try again. Choose a subject to explore its first activity.',
-    link('game', 'Choose a subject'),
+    'A lab of <em>your own.</em>',
+    'Lab time is often short. In Practical World, you can run experiments in your browser without special equipment. Predict what will happen, change one thing and watch the result. Try again as many times as you need.',
+    link('game', 'Explore virtual labs'),
   ],
   [
     'Virtual Classroom',
-    'Step into <em>class.</em>',
-    'Learn at your own pace with a virtual teacher. Explore how everyday things work, from the reflection in a car mirror to the way light travels through a camera.',
+    'Learn at <em>your pace.</em>',
+    'Sometimes the class moves on while you’re still working through a step. Here, you can choose an AI teacher, ask questions in Sinhala or English and follow the explanation on the board. Ask for another example or save the lesson for later.',
     '<button class="primary" data-act="joinLesson">Join the classroom</button>',
   ],
   [
     'Beyond the classroom',
-    'Out in the <em>world.</em>',
-    'Once you’ve steered light around a corner, look at a bicycle reflector. How does it send light back towards a headlamp? That’s the kind of question we want you to take home.',
+    'Use what <em>you learn.</em>',
+    'How do the gears on your bicycle make a steep hill easier to climb? We want you to recognise the science in things you use every day. Bring a question from your life into class, explore it in the lab and explain it in your own words.',
     link('products', 'Explore both experiences') +
       '<a class="minor" href="#about">About us ' +
       icon('right') +
@@ -210,7 +221,9 @@ function story(n, first) {
   page.hidden = true;
   page.innerHTML = '';
   page.onclick = null;
-  if (off) room?.resize();
+  if (!room && !body.classList.contains('flat')) initRoom();
+  else if (off) room?.resize();
+  if (room && !tourFrame) tourFrame = requestAnimationFrame(tick);
   if (room) room.move(n, first || paused || off, zoomStep);
   else {
     $('#choices').hidden = n !== 5;
@@ -264,6 +277,7 @@ panel.addEventListener('click', (e) => {
   if (e.target === panel || e.target.closest('a')) panel.close();
 });
 let profileOrigin = 'lesson';
+let editOrigin = 'profile';
 let setupIntent;
 
 function arrive({ destination, resume }) {
@@ -368,6 +382,7 @@ function dashboard() {
 }
 function profilePage() {
   const intent = setupIntent ?? { destination: 'lesson', back: 'teacher' };
+  const editing = route === 'edit-profile';
   const ui = {
     student,
     persist,
@@ -376,7 +391,7 @@ function profilePage() {
     still: () => paused,
     storage: () => stored,
     back: () => {
-      location.hash = route === 'create' ? intent.back : 'profile';
+      location.hash = route === 'create' ? intent.back : editing ? editOrigin : 'profile';
     },
   };
   if (route === 'personalize') {
@@ -384,7 +399,6 @@ function profilePage() {
     return;
   }
   const source = student();
-  const editing = route === 'edit-profile';
   const canMove =
     source === data.profiles[0] &&
     !!(
@@ -407,7 +421,7 @@ function profilePage() {
       if (editing) {
         Object.assign(source, draft);
         persist();
-        location.replace('#profile');
+        location.replace('#' + editOrigin);
         return;
       }
       addProfile(data, session, draft, move);
@@ -476,14 +490,14 @@ function pricing() {
   planPage(page, student(), icon);
 }
 function why() {
-  show(`${tag('Why Sisu')}<h2>One question, <em>two ways in.</em></h2>
- <p>You’re studying reflection. You know the rule, but the beam still misses the target. Where do you start?</p>
- <h3>Ask at the point of confusion.</h3>
- <p>Virtual Classroom is designed for short, focused questions. Ask which angle to measure and hear a worked example without replaying an entire lesson.</p>
- <h3>Try the answer yourself.</h3>
- <p>In Practical World, turn a mirror and watch the light change direction. Reset instantly, test another idea and ask for a hint only when you need one.</p>
- <h3>Know when to move on.</h3>
- <p>The next puzzle changes the layout. Solving it shows you can use the rule in a new situation. You can spend your study time on the parts that still need work.</p>
+  show(`${tag('Why Sisu')}<h2>What makes Sisu <em>different?</em></h2>
+ <p>You might have a question long after class ends, or an idea you didn’t get time to try in the lab. Sisu gives you a place to do both, whenever you study.</p>
+ <h3>Start where you need help</h3>
+ <p>Choose your stream, language and teacher. In the Virtual Classroom, ask about the exact step that lost you. You can start with the basics, work through examples or focus on revision.</p>
+ <h3>Find out by doing</h3>
+ <p>In Practical World, you control the experiment. Make a prediction and compare it with what happens on screen. If the result surprises you, you have a new question to take back to your teacher.</p>
+ <h3>See how far you’ve come</h3>
+ <p>Return to a saved lesson and try explaining the idea without looking at the board. Can you use it to solve a different problem? That’s the goal behind Sisu.</p>
  <div class="inline">${link('game', 'Practical World')}${link('lesson', 'Virtual Classroom')}</div>`);
 }
 function about() {
@@ -540,12 +554,40 @@ function browse() {
     disposeClass = classroom(page, course.subject, ui, course.module);
   else catalog(page, course.product, ui);
 }
+function sharedWorkbench() {
+  return benches.find(({ id }) => motorLink(location, id))?.open;
+}
 function practical() {
-  if (!course.subject) return browse();
   const { medium } = preferences(student());
-  if (course.subject.source === 'physics')
-    return play(page, student(), persist, tone, icon, medium);
-  activity(page, localized(course.subject, medium), icon, tone, medium);
+  if (!course.subject) {
+    browse();
+    const preview = sharedWorkbench();
+    if (preview) {
+      // A shared sample runs on top of the catalogue, outside the scored workshop.
+      disposeClass = preview({
+        t: (en, si) => medium === 'si' ? si : en,
+        back() {
+          const url = new URL(location.href);
+          url.searchParams.delete('play');
+          history.replaceState(history.state, '', url);
+        },
+      });
+    }
+    return;
+  }
+  const subject = localized(course.subject, medium);
+  const campus = { engineering, biosystems }[subject.source] ?? subjectCampus;
+  const bonus = (host) => subject.source === 'physics'
+    ? play(host, student(), persist, tone, icon, medium)
+    : activity(host, subject, icon, tone, medium);
+  if (location.protocol !== 'file:' || campus === subjectCampus) {
+    disposeClass = campus(page, {
+      subject, bonus, rain: subject.lab,
+      learner: student(), medium, persist, tone, safe, still: () => paused, storage: () => stored,
+    });
+    return;
+  }
+  bonus(page);
 }
 const pages = {
   library: browse,
@@ -564,7 +606,7 @@ function navigate() {
   disposeClass = null;
   if (panel.open) panel.close();
   const first = !route;
-  let hash = location.hash.slice(1);
+  let hash = sharedWorkbench() ? 'game/engineering' : location.hash.slice(1);
   const learner = currentProfile(data, session);
   const requested = requiresSignIn(hash, session, learner) ? hash : null;
   if (requested) {
@@ -575,6 +617,7 @@ function navigate() {
     history.replaceState(null, '', '#profile');
   }
   if (hash !== 'create') setupIntent = null;
+  if (hash === 'edit-profile' && route !== hash) editOrigin = course?.product ?? 'profile';
   course = selection(hash, student());
   // A bookmarked lesson or game must never spend credits on its own.
   if (course) {
@@ -582,7 +625,7 @@ function navigate() {
       course.product +
       (course.subject ? '/' + course.subject.id : '') +
       (course.module ? '/' + course.module.number : course.ask ? '/ask' : '');
-    if (hash !== canonical) history.replaceState(null, '', '#' + canonical);
+    if (location.hash !== '#' + canonical) history.replaceState(null, '', '#' + canonical);
   }
   if (course?.subject) {
     const { level, syllabus } = course.subject;
@@ -612,6 +655,8 @@ function navigate() {
   all('header nav a').forEach((el) => el.classList.toggle('selected', el.hash === '#' + route));
   window.scrollTo(0, 0);
   if (n < 0) {
+    cancelAnimationFrame(tourFrame);
+    tourFrame = 0;
     body.classList.remove('pullback', 'products');
     $('#room').hidden = true;
     page.hidden = false;
@@ -648,14 +693,37 @@ function navigate() {
 }
 $('#go').onclick = () => go(scene + 1);
 
-const active = () => !panel.open && !$('#room').hidden;
+const splash = $('#splash');
+const roomVisible = () => !panel.open && !$('#room').hidden;
+const active = () => roomVisible() && !splash.isConnected;
+
+async function revealPage() {
+  if (route === 'home' && room) {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    // Count network and startup time towards the intro, even on a slow connection.
+    await Promise.all([
+      Promise.race([room.ready, wait(5000)]),
+      wait(paused ? 0 : Math.max(0, 1250 - performance.now())),
+    ]);
+  }
+  // Let the render loop draw the loaded models before revealing the canvas.
+  requestAnimationFrame(() => {
+    if (paused || route !== 'home') return splash.remove();
+    splash.classList.add('leaving');
+    setTimeout(() => splash.remove(), 450);
+  });
+}
 let lastWheel = 0,
   sum = 0,
   start;
+function scrollingContent(target) {
+  const region = target.closest?.('#copy article, .flatStart, .flat #choices');
+  return region && region.scrollHeight > region.clientHeight;
+}
 window.addEventListener(
   'wheel',
   (e) => {
-    if (!active() || e.ctrlKey) return;
+    if (!active() || e.ctrlKey || scrollingContent(e.target)) return;
     const t = performance.now();
     if (t - lastWheel > 170) sum = 0;
     lastWheel = t;
@@ -679,7 +747,7 @@ window.addEventListener(
 window.addEventListener(
   'touchstart',
   (e) => {
-    start = active() && e.touches.length === 1 ? e.touches[0] : null;
+    start = active() && e.touches.length === 1 && !scrollingContent(e.target) ? e.touches[0] : null;
   },
   { passive: true },
 );
@@ -701,9 +769,10 @@ window.addEventListener(
   { passive: true },
 );
 window.addEventListener('keydown', (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey || panel.open) return;
+  if (splash.isConnected || e.altKey || e.ctrlKey || e.metaKey || panel.open || scrollingContent(e.target)) return;
   if (
     e.key === 'Escape' &&
+    !document.querySelector('dialog[open]') &&
     !body.classList.contains('inLesson') &&
     !active() &&
     !e.target.matches('input,textarea,select')
@@ -723,39 +792,44 @@ window.addEventListener('keydown', (e) => {
     go(dest);
   }
 });
-try {
-  room = world($('#stage'), (i) => {
-    if (i === scene) {
-      if (i === 2) location.hash = 'game';
-      else if (i === 3 && !course) goCatalog('lesson');
-      else if (i === 4) location.hash = 'about';
-    } else go(i);
-  });
-  room.setStill(paused);
-} catch (err) {
-  body.classList.add('flat');
-  const fit = () =>
-    body.style.setProperty(
-      '--fit',
-      Math.min(innerWidth / (innerWidth / innerHeight < 1.03 ? 680 : 1050), innerHeight / 730),
-    );
-  fit();
-  window.addEventListener('resize', fit);
-  console.warn('3D not available. Showing the accessible chalkboard.', err);
+// Direct links to the dashboard, lab or board never need the tour's models or GPU context.
+let tourFrame = 0;
+function initRoom() {
+  try {
+    room = world($('#stage'), (i) => {
+      if (i === scene) {
+        if (i === 2) location.hash = 'game';
+        else if (i === 3 && !course) goCatalog('lesson');
+        else if (i === 4) location.hash = 'about';
+      } else go(i);
+    });
+    room.setStill(paused);
+  } catch (err) {
+    body.classList.add('flat');
+    const fit = () =>
+      body.style.setProperty(
+        '--fit',
+        Math.min(innerWidth / (innerWidth / innerHeight < 1.03 ? 680 : 1050), innerHeight / 730),
+      );
+    fit();
+    window.addEventListener('resize', fit);
+    console.warn('3D not available. Showing the accessible chalkboard.', err);
+  }
 }
 initialSession.then(([initial]) => {
   session = initial;
   window.onhashchange = navigate;
   navigate();
+  revealPage();
   // Refresh the catalogue at expiry without discarding an open exercise or draft.
   if (previewActive())
     setTimeout(() => {
-      if ((course && !course.subject) || route === 'library' || route === 'pricing') refreshAccess();
+      if ((course && !course.subject) || route === 'library' || route === 'pricing')
+        refreshAccess();
       else updateHeader();
     }, previewUntil - Date.now());
 });
 function tick(t) {
-  if (active()) room?.update(t);
-  requestAnimationFrame(tick);
+  if (roomVisible()) room?.update(t);
+  tourFrame = requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);

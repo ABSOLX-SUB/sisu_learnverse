@@ -1,0 +1,303 @@
+.cyGame .cyMain[hidden],
+.thNav button[hidden] {
+  display: none;
+}
+.cyList .thOverview {
+  color: var(--teal);
+  font-weight: 650;
+  font-size: 14px;
+  padding: 8px 0 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.thReader .cyTools select {
+  min-width: 0;
+  max-width: 72%;
+  padding: 10px;
+  background: #224559;
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid #ffffff36;
+  border-radius: 10px;
+  text-overflow: ellipsis;
+}
+.thReader .cyTools button {
+  flex: none;
+}
+.thReader .thVisual {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 640/414;
+  max-height: 55vh;
+  width: 100%;
+  background:
+    linear-gradient(#8ecbff0b 1px, transparent 1px),
+    linear-gradient(90deg, #8ecbff0b 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 50%, #215369, #10253b);
+  background-size:
+    27px 27px,
+    27px 27px,
+    auto;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.thVisual.thBench {
+  position: relative;
+  background: radial-gradient(ellipse at 45% 31%, #fbfdff, #deedf3);
+  overflow: hidden;
+}
+.thBench canvas {
+  filter: drop-shadow(3px 6px 3px #18394a25) drop-shadow(7px 14px 12px #29445526);
+}
+.thVisual svg,
+.thVisual canvas {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  display: block;
+}
+.thVisual svg {
+  padding: 8px 0;
+}
+/* Scenes that paint their own sky or screen fill the stage edge to edge. */
+.thVisual.thScene svg {
+  padding: 0;
+}
+.thReader .thControls {
+  padding: 14px 18px 17px;
+}
+.thViews,
+.thTimeline,
+.thNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.thViews {
+  flex-wrap: wrap;
+}
+.thControls button,
+.thNav button {
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 14px;
+  font-weight: 680;
+  min-height: 44px;
+}
+.thControls button {
+  color: #fff;
+  background: #ffffff12;
+  border: 1px solid #ffffff2e;
+  flex: 1 0 auto;
+}
+.thControls button:hover {
+  background: #ffffff26;
+}
+.thControls button[aria-pressed='true'] {
+  color: var(--dark);
+  background: var(--amber);
+}
+.thTimeline {
+  padding: 14px 18px 0;
+  gap: 12px;
+}
+.thTimeline input {
+  accent-color: #52e5c5;
+  min-width: 48px;
+  height: 38px;
+  flex: 1;
+}
+.thTimeline button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 9px;
+  background: #ffffff13;
+  border: 1px solid #ffffff40;
+}
+.thTimeline output {
+  font-variant-numeric: tabular-nums;
+  min-width: 43px;
+  text-align: center;
+  color: #c8e9f4;
+  font-size: 14px;
+}
+.thNav {
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.thNav button {
+  background: #eaf4f5;
+  color: #00594f;
+  flex: 1 0 auto;
+}
+.thNav button:disabled {
+  opacity: 0.4;
+}
+.thNav button[data-prev] {
+  flex: 0 0 44px;
+}
+.thNav button[data-next],
+.thNav button.thPrimary {
+  color: var(--dark);
+  background: var(--amber);
+}
+.thNav:has(.thPrimary) button[data-next] {
+  background: #eaf4f5;
+  color: #00594f;
+}
+.thNav button:enabled:hover {
+  filter: brightness(0.94);
+}
+.thReader .thExample {
+  border-left: 3px solid var(--teal);
+  padding: 12px 16px;
+  background: #edf8f6;
+  border-radius: 0 12px 12px 0;
+}
+.thExample b {
+  font-size: 13px;
+  color: var(--teal);
+}
+.thExample p {
+  font-size: 15px;
+  margin: 4px 0 0;
+}
+.thReader h2:focus {
+  outline: none;
+}
+.thFlow {
+  stroke-dasharray: 10 11;
+  animation: thFlow 1s linear infinite;
+}
+.thSpin {
+  animation: thSpin 4s linear infinite;
+}
+@keyframes thFlow {
+  to {
+    stroke-dashoffset: -42;
+  }
+}
+@keyframes thSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 850px) {
+  .thReader .cyTools select {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .thReader .thControls {
+    padding: 10px;
+  }
+  .thViews button,
+  .thNav button {
+    font-size: 13px;
+    padding: 8px;
+    min-height: 40px;
+  }
+  .thReader .thVisual {
+    max-height: 44dvh;
+  }
+  .thReader .cyTask {
+    padding: 16px;
+  }
+  .thNav {
+    margin-top: 14px;
+  }
+  .cyGame .cyTools {
+    gap: 6px;
+  }
+  .cyGame .cyTools button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 440px) {
+  .thViews:not(.thSequence):has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.thQuiz details {
+  margin-top: 15px;
+  padding: 12px 0;
+  border-block: 1px solid #dce6ed;
+}
+.thQuiz summary {
+  color: #00594f;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.thQuiz p {
+  font-size: 14px;
+  margin-bottom: 0;
+}
+
+.thTimeline [data-play] {
+  color: #6ef3d3;
+  min-width: 94px;
+}
+.thTimeline button:hover {
+  background: #ffffff24;
+}
+.thTimeline input {
+  cursor: pointer;
+}
+.thTimeline [hidden] {
+  display: none;
+}
+.thViews.thSequence {
+  display: flex;
+  gap: 5px;
+}
+.thSequence button {
+  padding: 7px 5px;
+  min-width: 36px;
+  min-height: 40px;
+}
+.thReader .cyTask {
+  overflow-wrap: anywhere;
+}
+.thReader .thExample b {
+  display: block;
+  line-height: 1.5;
+}
+@media (max-width: 580px) {
+  .thTimeline {
+    padding: 10px 10px 0;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .thTimeline button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .thTimeline [data-play] {
+    min-width: 74px;
+  }
+  .thTimeline input {
+    width: 60px;
+  }
+  .thTimeline output {
+    font-size: 12px;
+    min-width: 34px;
+  }
+}
+
+.thReading {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border: 1px solid #cbe1ea;
+  border-radius: 8px;
+  color: #0a4556;
+  background: #ffffffef;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,72 @@
+.rmLab .scFlat .scScreen.rmScrub {
+  cursor: ew-resize;
+}
+.rmLab .scTrigger.rmAc {
+  background: #cff3e5;
+  color: #065743;
+}
+.rmLab .scFlat .scScreen {
+  cursor: default;
+}
+.rmRead,
+.rmChoices {
+  display: flex;
+  gap: 8px;
+}
+.rmRead {
+  background: #14262d;
+  padding: 15px;
+  border-radius: 12px;
+  color: #c1d8d8;
+  box-shadow: inset 0 0 0 1px #05181d;
+  font-size: 13px;
+}
+.rmRead div,
+.rmChoices button {
+  flex: 1;
+}
+.rmRead b {
+  display: block;
+  font: bold clamp(16px, 1.55vw, 22px) monospace;
+  color: #ffda53;
+  margin-top: 5px;
+}
+.rmRead div + div {
+  padding-left: 14px;
+  border-left: 1px solid #395054;
+}
+.rmRead div + div b {
+  color: #59f3ca;
+}
+.rmLab .scControls {
+  gap: 10px;
+}
+.rmLab .rmChoices button {
+  padding: 7px 4px;
+}
+.rmLab .scTrigger {
+  margin: 0;
+}
+.rmLab .scControls label {
+  grid-template-columns: auto 1fr 46px;
+  gap: 16px;
+}
+.rmLab .mtActions button {
+  min-height: 44px;
+}
+@media (max-width: 920px), (max-height: 740px) {
+  .rmRead {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .rmRead b {
+    margin-top: 2px;
+  }
+  .rmLab .scControls {
+    gap: 6px;
+  }
+  .rmLab .mtFoot button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+}

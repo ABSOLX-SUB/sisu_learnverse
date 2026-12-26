@@ -1,0 +1,84 @@
+.genLab .vnFlat .vnSheet {
+  width: min(97cqw, calc(170cqh - 192px), 1070px);
+}
+.genLab .vnGraphic svg {
+  height: auto;
+}
+.genLab .vnGraphic [data-vn] {
+  cursor: pointer;
+}
+.genLab .genGroup {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 7px;
+}
+.genLab .genGroup button {
+  padding: 8px 2px;
+  min-height: 42px;
+}
+.genLab .genStop {
+  background: #a42f23;
+  color: white;
+}
+.genLab .vnNote {
+  line-height: 1.55;
+}
+.genLab .genInput {
+  width: 100%;
+  font: inherit;
+  font-size: 17px;
+  min-height: 45px;
+  border-radius: 9px;
+  border: 1px solid #8ca6a0;
+  color: inherit;
+  background: white;
+  padding: 10px 12px;
+}
+.genLab .genTag {
+  font-size: 13px;
+  font-weight: 650;
+  color: #28534e;
+}
+.genLab .mtPanel {
+  gap: 13px;
+}
+.genLab .vnMeter {
+  font-variant-numeric: tabular-nums;
+}
+.genLab .genResult {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  background: #e2efec;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+@media (max-width: 710px), (max-height: 700px) {
+  .genLab .mtPanel {
+    gap: 9px;
+  }
+  .genLab .vnInputs {
+    gap: 6px;
+  }
+  .genLab .vnActions button {
+    padding: 9px 5px;
+  }
+  .genLab .vnDock button {
+    padding-inline: 6px;
+  }
+  .genLab .vnMeter b {
+    font-size: 16px;
+  }
+}
+.genLog:empty {
+  display: none;
+}
+.genResult + .genResult {
+  margin-top: 5px;
+}
+.genLab .genGroup .vnMain[aria-pressed='true']:disabled {
+  opacity: 0.83;
+}
