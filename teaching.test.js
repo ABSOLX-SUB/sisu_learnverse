@@ -179,3 +179,21 @@ test("the teacher's words match what the board shows", () => {
   assert.equal(matchVoice('Look at the picture closely.', readVisual('picture | lens ray diagram')), 'Look at the picture closely.');
   assert.equal(matchVoice('Look at the picture.', null, true), 'Look at the picture.', 'existing notes are re-voiced unchanged');
 });
+
+test('LaTeX and markdown from the model are shown as plain symbols', async () => {
+  const { plainMath } = await import('./teaching.mjs');
+  assert.equal(plainMath('Ohm (\\Omega) is the unit'), 'Ohm (Ω) is the unit');
+  assert.equal(plainMath('N has $2p^3$, needing *more* energy'), 'N has 2p³, needing more energy');
+  assert.equal(plainMath('Q = I * t * 2'), 'Q = I * t * 2', 'multiplication stars stay');
+  assert.equal(plainMath('**Key** idea'), 'Key idea');
+});
+
+test('a voice that only talks about a missing visual is not kept', () => {
+  assert.equal(matchVoice('Drag the slider to see how the voltage changes.', null), '');
+  const events = [];
+  const stream = lessonStream((e) => events.push(e));
+  stream.push("Board: Ohm's law needs constant temperature\nTeacher: Drag the slider to see how the voltage and current relate.\n");
+  stream.finish();
+  const [step] = events.at(-1).steps;
+  assert.equal(step.voice, "Look at the board: Ohm's law needs constant temperature");
+});

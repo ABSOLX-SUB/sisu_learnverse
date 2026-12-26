@@ -65,7 +65,7 @@ export const visualInstructions =
   'After each new idea, ask a quick question about it with a check, so the student remembers it: short, about one thing only, with exactly four answers. Exactly one answer is right; the other three are clearly wrong, never another way of saying the right answer. Never ask for several things at once, such as what are the three particles. Put the right one in a different place each time. ' +
   'The Teacher line talks only about the visual on its own step: mention a slider, picture or graph only when that step has one. ' +
   'In a later part of a module, let the last question go back to something from an earlier part. ' +
-  'On a question step, the Board: line names the idea being checked, such as Quick check: series resistors, and the Teacher line asks the question in their own words and tells the student to tap the answer they think is right. Never say the answer or hint at it in that Teacher line: the teacher waits for the tap, and the why is shown after it. ' +
+  'On a question step, the Board: line is a few words naming the idea being checked, for example Quick check: series resistors. Its Teacher line puts the question in the teacher\'s own words and asks the student to tap the answer they think is right. Never say the answer or hint at it in that Teacher line: the teacher waits for the tap, and the why is shown after it. ' +
   'When a step has a visual, its Teacher line tells the student what to do with it: drag the slider and watch what changes, look at or tap the picture to see it larger, or tap the answer they think is right. ' +
   'For a check, work out the right answer first, and make sure the answer number points to it and the why explains it. ' +
   'The Board: line stays a short note in words; the visual always goes on its own Visual: line. Example of one step:\n' +
@@ -136,7 +136,21 @@ export function matchVoice(voice, shown, given = false) {
   let out = kept.join('').trim();
   if (kind === 'check' && !mentions.check.test(out))
     out = (out ? out + ' ' : '') + (/[\u0D80-\u0DFF]/.test(voice) ? 'ඔබ හිතන නිවැරදි පිළිතුර තට්ටු කරන්න.' : 'Tap the answer you think is right.');
-  return out || voice;
+  // Everything said was about something the step does not show: say nothing rather than mislead.
+  return out;
+}
+
+// The model sometimes writes LaTeX ($2p^3$, \\Omega). Show plain symbols instead.
+const latex = { Omega: 'Ω', omega: 'ω', times: '×', div: '÷', pi: 'π', theta: 'θ', lambda: 'λ', mu: 'μ', Delta: 'Δ', delta: 'δ', alpha: 'α', beta: 'β', gamma: 'γ', rho: 'ρ', sigma: 'σ', degree: '°', circ: '°', rightarrow: '→', to: '→', approx: '≈', leq: '≤', geq: '≥', pm: '±', cdot: '·', sqrt: '√' };
+const superscript = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '-': '⁻', '+': '⁺' };
+export function plainMath(text) {
+  return text
+    .replace(/\\([A-Za-z]+)\b/g, (m, name) => latex[name] ?? m)
+    .replace(/\^\{?([-+]?\d+)\}?/g, (m, n) => [...n].map((c) => superscript[c] ?? c).join(''))
+    .replace(/\\?\$+/g, '')
+    .replace(/\\[()[\]]/g, '')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/(^|\s)\*(\S(?:[^*\n]*\S)?)\*(?=\s|[.,!?;:]|$)/g, '$1$2');
 }
 
 export function lessonStream(write, notes = []) {
@@ -147,7 +161,7 @@ export function lessonStream(write, notes = []) {
     lastLength = 0;
   function consume(line) {
     if (line.startsWith('Board: ')) {
-      note = line.slice(7).trim();
+      note = plainMath(line.slice(7).trim()).replace(/,? and the Teacher.*$/i, '');
       visual = '';
       // The model sometimes writes the visual as the board note: keep it as the visual,
       // and put readable words on the board instead.
@@ -164,7 +178,8 @@ export function lessonStream(write, notes = []) {
       // A visual the board cannot show (or an unfair question) is left out, and the
       // teacher's words are matched to what the board really shows.
       if (visual && !readVisual(visual)) visual = '';
-      const voice = matchVoice(line.slice(9).trim(), visual ? readVisual(visual) : null, !!notes.length);
+      const voice = matchVoice(plainMath(line.slice(9).trim()), visual ? readVisual(visual) : null, !!notes.length) ||
+        (/[\u0D80-\u0DFF]/.test(note) ? 'පුවරුව බලන්න: ' : 'Look at the board: ') + note;
       const board = notes[steps.length] ?? note;
       steps.push(visual ? { note: board, voice, visual } : { note: board, voice });
       note = '';
